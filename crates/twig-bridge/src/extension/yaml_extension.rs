@@ -14,13 +14,14 @@ use std::any::Any;
 
 use php2rs_compatibility_tools::value::{PhpString, Value};
 use symfony_yaml::{Dumper, Flags};
-use twig::TwigCallable;
 use twig::error::Error;
 use twig::extension::Extension;
 use twig::extension::attribute::ClassMetadata;
+use twig::interpreter::functions::NamedFunction;
 use twig::node::Attr;
 use twig::runtime::{Call, R};
 use twig::util::callable_arguments::Parameter;
+use twig::{TwigCallable, named_functions};
 
 use super::attribute_declarations::{Declaration, class_metadata};
 use crate::php;
@@ -111,6 +112,14 @@ fn filters() -> Vec<TwigCallable> {
 impl Extension for YamlExtension {
     fn name(&self) -> &str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::yaml_extension",
+            crate::extension::yaml_extension,
+            [yaml_encode, yaml_dump]
+        )
     }
 
     fn filters(&self) -> Vec<TwigCallable> {

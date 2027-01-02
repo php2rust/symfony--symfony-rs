@@ -11,12 +11,13 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::{PhpString, Value};
 use symfony_asset::Packages;
 use symfony_asset::exception::Error as AssetError;
-use twig::TwigCallable;
 use twig::error::Error;
 use twig::extension::Extension;
 use twig::extension::attribute::ClassMetadata;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
 use twig::util::callable_arguments::Parameter;
+use twig::{TwigCallable, named_functions};
 
 use super::attribute_declarations::{Declaration, class_metadata};
 use crate::php;
@@ -120,6 +121,14 @@ fn functions() -> Vec<TwigCallable> {
 impl Extension for AssetExtension {
     fn name(&self) -> &str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::asset_extension",
+            crate::extension::asset_extension,
+            [asset, asset_version]
+        )
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

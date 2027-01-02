@@ -34,6 +34,7 @@ mod import_map_extension_test;
 mod loader_objects_recorded;
 mod logout_url_extension_test;
 mod mime;
+mod named_functions_test;
 mod node;
 mod node_visitor;
 mod objects_by_name;

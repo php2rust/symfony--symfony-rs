@@ -32,12 +32,13 @@ use symfony_translation_contracts::{TranslatableInterface, TranslatorInterface, 
 use twig::compiler::Compiler;
 use twig::error::Error;
 use twig::extension::Extension;
+use twig::interpreter::functions::NamedFunction;
 use twig::interpreter::{Interpreter, Statement};
 use twig::markup::Markup;
 use twig::node_visitor::NodeVisitor;
 use twig::runtime::{Call, R, to_php_string};
 use twig::token_parser::TokenParser;
-use twig::{Environment, Node, TwigCallable};
+use twig::{Environment, Node, TwigCallable, named_functions};
 
 use crate::php;
 
@@ -329,6 +330,14 @@ impl TranslationExtension {
 impl Extension for TranslationExtension {
     fn name(&self) -> &str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::translation_extension",
+            crate::extension::translation_extension,
+            [trans, trans_html, t]
+        )
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

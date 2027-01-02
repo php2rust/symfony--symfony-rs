@@ -14,11 +14,12 @@ use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_http_foundation::request_stack::RequestStack;
 use symfony_web_link::generic_link_provider::GenericLinkProvider;
 use symfony_web_link::link::Link;
-use twig::TwigCallable;
 use twig::extension::Extension;
 use twig::extension::attribute::ClassMetadata;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
 use twig::util::callable_arguments::Parameter;
+use twig::{TwigCallable, named_functions};
 
 use super::attribute_declarations::{Declaration, class_metadata};
 use crate::php;
@@ -155,6 +156,14 @@ fn functions() -> Vec<TwigCallable> {
 impl Extension for WebLinkExtension {
     fn name(&self) -> &str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::web_link_extension",
+            crate::extension::web_link_extension,
+            [link, preload, dns_prefetch, preconnect, prefetch, prerender]
+        )
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

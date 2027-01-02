@@ -14,11 +14,12 @@ use std::any::Any;
 
 use php2rs_compatibility_tools::value::{PhpString, Value};
 use symfony_security_csrf::CsrfTokenManagerRef;
-use twig::TwigCallable;
 use twig::error::Error;
 use twig::extension::Extension;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
 use twig::util::callable_arguments::Parameter;
+use twig::{TwigCallable, named_functions};
 
 use crate::php;
 
@@ -36,6 +37,14 @@ impl CsrfExtension {
 impl Extension for CsrfExtension {
     fn name(&self) -> &str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::csrf_extension",
+            crate::extension::csrf_extension,
+            [csrf_token]
+        )
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

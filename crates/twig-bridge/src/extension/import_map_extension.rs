@@ -18,11 +18,12 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_asset_mapper::import_map::ImportMapRenderer;
-use twig::TwigCallable;
 use twig::error::Error;
 use twig::extension::Extension;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
 use twig::util::callable_arguments::Parameter;
+use twig::{TwigCallable, named_functions};
 
 use crate::php;
 
@@ -40,6 +41,14 @@ impl ImportMapExtension {
 impl Extension for ImportMapExtension {
     fn name(&self) -> &str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::import_map_extension",
+            crate::extension::import_map_extension,
+            [importmap]
+        )
     }
 
     /// `getFunctions()`.

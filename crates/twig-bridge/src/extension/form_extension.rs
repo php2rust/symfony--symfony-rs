@@ -41,10 +41,11 @@ use symfony_translation_contracts::{TranslatableInterface, TranslatorInterface};
 use twig::compiler::Compiler;
 use twig::error::Error;
 use twig::extension::Extension;
+use twig::interpreter::functions::NamedFunction;
 use twig::interpreter::{Interpreter, Statement};
 use twig::runtime::{Call, R};
 use twig::token_parser::TokenParser;
-use twig::{Environment, Node, TwigCallable};
+use twig::{Environment, Node, TwigCallable, named_functions};
 
 use crate::form::{EngineError, TwigRendererEngine};
 use crate::{php, php_strings};
@@ -412,6 +413,44 @@ impl Default for FormExtension {
 impl Extension for FormExtension {
     fn name(&self) -> &str {
         CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::form_extension",
+            crate::extension::form_extension,
+            [
+                search_and_render_block,
+                render_block_form,
+                render_block_form_start,
+                render_block_form_end,
+                csrf_token,
+                form_parent,
+                humanize,
+                form_encode_currency,
+                is_selected_choice,
+                is_root_form,
+                field_name,
+                field_id,
+                field_value,
+                field_label,
+                field_help,
+                field_errors,
+                field_choices,
+                form_flow_total_steps,
+                form_flow_steps,
+                form_flow_step_index,
+                form_flow_current_step,
+                form_flow_next_step,
+                form_flow_previous_step,
+                form_flow_first_step,
+                form_flow_last_step,
+                form_flow_is_first_step,
+                form_flow_is_last_step,
+                form_flow_can_move_next,
+                form_flow_can_move_back
+            ]
+        )
     }
 
     fn token_parsers(&self) -> Vec<Rc<dyn TokenParser>> {
