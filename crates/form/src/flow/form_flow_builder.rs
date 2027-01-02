@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/form Flow/FormFlowBuilder.php Flow/FormFlowBuilderInterface.php Flow/FormFlowConfigInterface.php
 
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak};
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_event_dispatcher::{EventSubscriber, Listener};
@@ -158,6 +158,8 @@ fn uninitialized(property: &str) -> Error {
 pub struct FormFlowBuilder {
     config: Arc<FormBuilder>,
     flow: Mutex<Flow>,
+    /// The builder as its form type shares it.
+    shared: OnceLock<Weak<dyn FormBuilderInterface>>,
 }
 
 impl std::fmt::Debug for FormFlowBuilder {
@@ -185,6 +187,7 @@ impl FormFlowBuilder {
         Ok(Arc::new(Self {
             config: FormBuilder::new(name, data_class, dispatcher, factory, options)?,
             flow: Mutex::default(),
+            shared: OnceLock::new(),
         }))
     }
 
@@ -596,6 +599,15 @@ impl FormBuilderInterface for FormFlowBuilder {
         }
 
         Ok(form)
+    }
+
+    fn shared(&self) -> Option<FormBuilderRef> {
+        self.shared.get()?.upgrade()
+    }
+
+    fn set_shared(&self, this: &FormBuilderRef) {
+        // Only the first handle counts: a builder has one.
+        let _ = self.shared.set(Arc::downgrade(this));
     }
 }
 

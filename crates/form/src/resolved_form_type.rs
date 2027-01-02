@@ -154,6 +154,7 @@ impl ResolvedFormTypeInterface for ResolvedFormType {
         if let Some(this) = self.this.upgrade() {
             builder.set_type(this)?;
         }
+        builder.set_shared(&builder);
         Ok(builder)
     }
 

@@ -1,0 +1,359 @@
+{
+    "forms": {
+        "defaults": {
+            "gives": {
+                "data": null,
+                "fields": [
+                    "amount",
+                    "note"
+                ],
+                "view_data": {
+                    "amount": "",
+                    "note": "NOTE:AMOUNT,NOTE"
+                },
+                "synchronized": {
+                    "amount": true,
+                    "note": true
+                },
+                "errors": [],
+                "block_prefixes": [
+                    "form",
+                    "shop_order",
+                    "_order"
+                ],
+                "kind": "order",
+                "currency": "EUR",
+                "hint": "Say something",
+                "label": "EUR",
+                "attr": {
+                    "data-currency": "EUR"
+                },
+                "amount_prefixes": [
+                    "form",
+                    "text",
+                    "amount",
+                    "_order_amount"
+                ]
+            }
+        },
+        "currency": {
+            "gives": {
+                "data": {
+                    "amount": 5
+                },
+                "fields": [
+                    "amount",
+                    "note"
+                ],
+                "view_data": {
+                    "amount": "5 cents",
+                    "note": "NOTE:AMOUNT,NOTE"
+                },
+                "synchronized": {
+                    "amount": true,
+                    "note": true
+                },
+                "errors": [],
+                "block_prefixes": [
+                    "form",
+                    "shop_order",
+                    "_order"
+                ],
+                "kind": "order",
+                "currency": "JPY",
+                "hint": "Say something",
+                "label": "JPY",
+                "attr": {
+                    "data-currency": "JPY"
+                },
+                "amount_prefixes": [
+                    "form",
+                    "text",
+                    "amount",
+                    "_order_amount"
+                ]
+            }
+        },
+        "gift": {
+            "gives": {
+                "data": {
+                    "amount": 5,
+                    "gift": true
+                },
+                "fields": [
+                    "amount",
+                    "note",
+                    "card"
+                ],
+                "view_data": {
+                    "amount": "5 cents",
+                    "note": "NOTE:AMOUNT,NOTE,CARD",
+                    "card": "Dear order"
+                },
+                "synchronized": {
+                    "amount": true,
+                    "note": true,
+                    "card": true
+                },
+                "errors": [],
+                "block_prefixes": [
+                    "form",
+                    "shop_order",
+                    "_order"
+                ],
+                "kind": "order",
+                "currency": "EUR",
+                "hint": "Say something",
+                "label": "EUR",
+                "attr": {
+                    "data-currency": "EUR"
+                },
+                "amount_prefixes": [
+                    "form",
+                    "text",
+                    "amount",
+                    "_order_amount"
+                ]
+            }
+        },
+        "locked_gift": {
+            "gives": {
+                "data": {
+                    "gift": true
+                },
+                "fields": [
+                    "amount",
+                    "note"
+                ],
+                "view_data": {
+                    "amount": "",
+                    "note": "NOTE:AMOUNT,NOTE"
+                },
+                "synchronized": {
+                    "amount": true,
+                    "note": true
+                },
+                "errors": [],
+                "block_prefixes": [
+                    "form",
+                    "shop_order",
+                    "_order"
+                ],
+                "kind": "order",
+                "currency": "EUR",
+                "hint": "Say something",
+                "label": "EUR",
+                "attr": {
+                    "data-currency": "EUR"
+                },
+                "amount_prefixes": [
+                    "form",
+                    "text",
+                    "amount",
+                    "_order_amount"
+                ]
+            }
+        },
+        "submitted": {
+            "gives": {
+                "data": {
+                    "amount": "7",
+                    "note": "hello!",
+                    "seen": "second,",
+                    "events": "second,first"
+                },
+                "fields": [
+                    "amount",
+                    "note"
+                ],
+                "view_data": {
+                    "amount": "7 cents",
+                    "note": "HELLO!"
+                },
+                "synchronized": {
+                    "amount": true,
+                    "note": true
+                },
+                "errors": [],
+                "block_prefixes": [
+                    "form",
+                    "shop_order",
+                    "_order"
+                ],
+                "kind": "order",
+                "currency": "EUR",
+                "hint": "Say something",
+                "label": "EUR",
+                "attr": {
+                    "data-currency": "EUR"
+                },
+                "amount_prefixes": [
+                    "form",
+                    "text",
+                    "amount",
+                    "_order_amount"
+                ]
+            }
+        },
+        "bad_note": {
+            "gives": {
+                "data": {
+                    "amount": "7",
+                    "note": "bad!",
+                    "seen": "second,",
+                    "events": "second,first"
+                },
+                "fields": [
+                    "amount",
+                    "note"
+                ],
+                "view_data": {
+                    "amount": "7",
+                    "note": "BAD!"
+                },
+                "synchronized": {
+                    "amount": true,
+                    "note": true
+                },
+                "errors": [
+                    "A bad note."
+                ],
+                "block_prefixes": [
+                    "form",
+                    "shop_order",
+                    "_order"
+                ],
+                "kind": "order",
+                "currency": "EUR",
+                "hint": "Say something",
+                "label": "EUR",
+                "attr": {
+                    "data-currency": "EUR"
+                },
+                "amount_prefixes": [
+                    "form",
+                    "text",
+                    "amount",
+                    "_order_amount"
+                ]
+            }
+        },
+        "not_a_price": {
+            "gives": {
+                "data": {
+                    "amount": null,
+                    "note": "x!",
+                    "seen": "second,",
+                    "events": "second,first"
+                },
+                "fields": [
+                    "amount",
+                    "note"
+                ],
+                "view_data": {
+                    "amount": "free",
+                    "note": "X!"
+                },
+                "synchronized": {
+                    "amount": false,
+                    "note": true
+                },
+                "errors": [
+                    "This value is not valid."
+                ],
+                "block_prefixes": [
+                    "form",
+                    "shop_order",
+                    "_order"
+                ],
+                "kind": "order",
+                "currency": "EUR",
+                "hint": "Say something",
+                "label": "EUR",
+                "attr": {
+                    "data-currency": "EUR"
+                },
+                "amount_prefixes": [
+                    "form",
+                    "text",
+                    "amount",
+                    "_order_amount"
+                ]
+            }
+        },
+        "own_exception": {
+            "class": "DomainException",
+            "message": "No prices today.",
+            "code": 5
+        },
+        "wrong_option": {
+            "class": "Symfony\\Component\\OptionsResolver\\Exception\\InvalidOptionsException",
+            "message": "An error has occurred resolving the options of the form \"OrderType\": The option \"currency\" with value 7 is expected to be of type \"string\", but is of type \"int\".",
+            "code": 0
+        },
+        "unknown_option": {
+            "class": "Symfony\\Component\\OptionsResolver\\Exception\\UndefinedOptionsException",
+            "message": "An error has occurred resolving the options of the form \"OrderType\": The option \"color\" does not exist. Defined options are: \"action\", \"allow_array_submission\", \"allow_file_upload\", \"attr\", \"attr_translation_parameters\", \"auto_initialize\", \"block_name\", \"block_prefix\", \"by_reference\", \"compound\", \"currency\", \"data\", \"data_class\", \"disabled\", \"empty_data\", \"error_bubbling\", \"form_attr\", \"getter\", \"help\", \"help_attr\", \"help_html\", \"help_translation_parameters\", \"hint\", \"inherit_data\", \"invalid_message\", \"invalid_message_parameters\", \"is_empty_callback\", \"label\", \"label_attr\", \"label_format\", \"label_html\", \"label_translation_parameters\", \"locked\", \"mapped\", \"method\", \"post_max_size_message\", \"priority\", \"property_path\", \"required\", \"row_attr\", \"setter\", \"translation_domain\", \"trim\", \"upload_max_size_message\".",
+            "code": 0
+        }
+    },
+    "helpers": {
+        "callback": {
+            "gives": 8
+        },
+        "callback_fails": {
+            "class": "Symfony\\Component\\Form\\Exception\\TransformationFailedException",
+            "message": "No way back.",
+            "code": 0
+        },
+        "reversed": {
+            "gives": "9 cents"
+        },
+        "money": {
+            "gives": "123.45"
+        },
+        "money_back": {
+            "gives": 1234
+        },
+        "percent": {
+            "gives": "12.5"
+        },
+        "not_a_callable": {
+            "class": "TypeError",
+            "message": "Symfony\\Component\\Form\\CallbackTransformer::__construct(): Argument #1 ($transform) must be of type callable, string given",
+            "code": 0
+        },
+        "not_a_transformer": {
+            "class": "TypeError",
+            "message": "Symfony\\Component\\Form\\ReversedTransformer::__construct(): Argument #1 ($reversedTransformer) must be of type Symfony\\Component\\Form\\DataTransformerInterface, Symfony\\Component\\Form\\Extension\\Core\\DataMapper\\DataMapper given",
+            "code": 0
+        }
+    },
+    "errors": {
+        "listener": {
+            "class": "TypeError",
+            "message": "Symfony\\Component\\Form\\FormConfigBuilder::addEventListener(): Argument #2 ($listener) must be of type callable, int given",
+            "code": 0
+        },
+        "subscriber": {
+            "class": "TypeError",
+            "message": "Symfony\\Component\\Form\\FormConfigBuilder::addEventSubscriber(): Argument #1 ($subscriber) must be of type Symfony\\Component\\EventDispatcher\\EventSubscriberInterface, Symfony\\Component\\Form\\Extension\\Core\\DataMapper\\DataMapper given",
+            "code": 0
+        },
+        "transformer": {
+            "class": "TypeError",
+            "message": "Symfony\\Component\\Form\\FormConfigBuilder::addModelTransformer(): Argument #1 ($modelTransformer) must be of type Symfony\\Component\\Form\\DataTransformerInterface, Symfony\\Component\\Form\\Extension\\Core\\DataMapper\\DataMapper given",
+            "code": 0
+        },
+        "mapper": {
+            "class": "TypeError",
+            "message": "Symfony\\Component\\Form\\FormConfigBuilder::setDataMapper(): Argument #1 ($dataMapper) must be of type ?Symfony\\Component\\Form\\DataMapperInterface, CentsTransformer given",
+            "code": 0
+        },
+        "child": {
+            "class": "Symfony\\Component\\Form\\Exception\\InvalidArgumentException",
+            "message": "The child with the name \"missing\" does not exist.",
+            "code": 0
+        }
+    }
+}

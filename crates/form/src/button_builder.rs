@@ -10,7 +10,7 @@
 //! Upstream: symfony/form ButtonBuilder.php SubmitButtonBuilder.php
 
 use std::any::Any;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak};
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 use symfony_event_dispatcher::{EventSubscriber, Listener};
@@ -58,6 +58,8 @@ pub struct ButtonBuilder {
     /// A `ButtonFlowBuilder`'s form is a `ButtonFlow`.
     kind: Kind,
     state: Mutex<State>,
+    /// The builder as its form type shares it.
+    shared: OnceLock<Weak<dyn FormBuilderInterface>>,
 }
 
 impl std::fmt::Debug for ButtonBuilder {
@@ -133,6 +135,7 @@ impl ButtonBuilder {
             options,
             kind: if submit { Kind::Submit } else { Kind::Button },
             state: Mutex::default(),
+            shared: OnceLock::new(),
         })
     }
 
@@ -165,6 +168,7 @@ impl ButtonBuilder {
             options: self.options.clone(),
             kind: self.kind,
             state: Mutex::new(state),
+            shared: OnceLock::new(),
         }
     }
 }
@@ -492,5 +496,14 @@ impl FormBuilderInterface for ButtonBuilder {
             Button::new(config)
         };
         Ok(button)
+    }
+
+    fn shared(&self) -> Option<FormBuilderRef> {
+        self.shared.get()?.upgrade()
+    }
+
+    fn set_shared(&self, this: &FormBuilderRef) {
+        // Only the first handle counts: a builder has one.
+        let _ = self.shared.set(Arc::downgrade(this));
     }
 }
