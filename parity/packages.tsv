@@ -3,8 +3,8 @@
 # moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/http-client-contracts symfony/service-contracts symfony/translation-contracts (v3.8.1)
 # moved: symfony/debug-bundle symfony/options-resolver symfony/password-hasher symfony/security-csrf symfony/stopwatch (v8.2.0)
 # moved: symfony/asset-mapper symfony/event-dispatcher symfony/runtime symfony/twig-bridge symfony/twig-bundle symfony/type-info (v8.2.1)
-# moved: symfony/browser-kit symfony/console symfony/dependency-injection symfony/dom-crawler symfony/form symfony/framework-bundle symfony/http-client symfony/http-foundation symfony/http-kernel symfony/mailer symfony/mime symfony/property-info symfony/routing symfony/security-core symfony/security-http symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle (v8.2.2)
-# moved: symfony/asset symfony/cache symfony/clock symfony/config symfony/css-selector symfony/doctrine-bridge symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/html-sanitizer symfony/intl symfony/monolog-bridge symfony/process symfony/property-access symfony/security-bundle symfony/string symfony/var-dumper symfony/yaml (v8.2.3)
+# moved: symfony/console symfony/dependency-injection symfony/dom-crawler symfony/form symfony/framework-bundle symfony/http-client symfony/http-foundation symfony/http-kernel symfony/mailer symfony/mime symfony/property-info symfony/routing symfony/security-core symfony/security-http symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle (v8.2.2)
+# moved: symfony/asset symfony/browser-kit symfony/cache symfony/clock symfony/config symfony/css-selector symfony/doctrine-bridge symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/html-sanitizer symfony/intl symfony/monolog-bridge symfony/process symfony/property-access symfony/security-bundle symfony/string symfony/var-dumper symfony/yaml (v8.2.3)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -27,7 +27,7 @@ symfony/beanstalkd-messenger	v8.2.0	757a5bdd5148585b8df73410ac9a7c43c4bfbc7a	htt
 symfony/bluesky-notifier	v8.2.0	f313f996fa4994d33a84d9cbc6f623b4c959f523	https://github.com/symfony/bluesky-notifier.git
 symfony/brevo-mailer	v8.2.0	dd905794ed640cef724c0220e3fd35ee9bfea063	https://github.com/symfony/brevo-mailer.git
 symfony/brevo-notifier	v8.2.0	73de4c3f1e1e0a74f041bf820d6930d5307e8d35	https://github.com/symfony/brevo-notifier.git
-symfony/browser-kit	v8.2.2	e6ec80ebc4cbcbc796aa0746ae8cb3886f5e7f80	https://github.com/symfony/browser-kit.git
+symfony/browser-kit	v8.2.3	564dcffa214b5eeb064fc04d544a83e3fa377aa2	https://github.com/symfony/browser-kit.git
 symfony/cache	v8.2.3	f86aad5c60e01f19469f129f2cd8c78d376b84a3	https://github.com/symfony/cache.git
 symfony/cache-contracts	v3.8.1	af26a91232085b7edd4e04be62f75e7c25159ece	https://github.com/symfony/cache-contracts.git
 symfony/chatwork-notifier	v8.2.0	1b2ba947d57ccf5ae0211e163ab1a833631a9dca	https://github.com/symfony/chatwork-notifier.git
@@ -71,9 +71,9 @@ symfony/free-mobile-notifier	v8.2.1	bb705cb3b32723ef372447b4bc3675de2edf4d28	htt
 symfony/gateway-api-notifier	v8.2.0	424275b9c9f7801bff316b358484b427efefeb7f	https://github.com/symfony/gateway-api-notifier.git
 symfony/go-ip-notifier	v8.2.1	033b4b6a105cdd4b0e79ec76fd383c0c36e4677b	https://github.com/symfony/go-ip-notifier.git
 symfony/google-chat-notifier	v8.2.1	f3032da89054a9532c632b415b3295fdcf009dfd	https://github.com/symfony/google-chat-notifier.git
-symfony/google-cloud-key-management	v8.2.0	190dbfa4285c8408f133c09ed1854c44f4214b5e	https://github.com/symfony/google-cloud-key-management.git
+symfony/google-cloud-key-management	v8.2.3	22b978b5f27ff3ae4fcf185b2033ea083d25f602	https://github.com/symfony/google-cloud-key-management.git
 symfony/google-mailer	v8.2.0	01f10ddb79ec220b357dfc40a9d47b5fb3dd8005	https://github.com/symfony/google-mailer.git
-symfony/hashicorp-vault-key-management	v8.2.0	08dea433962b66c7d810822caee0febe809e859e	https://github.com/symfony/hashicorp-vault-key-management.git
+symfony/hashicorp-vault-key-management	v8.2.3	75fad903cdd440760bb040c1d8cbd7dba9ccf180	https://github.com/symfony/hashicorp-vault-key-management.git
 symfony/html-sanitizer	v8.2.3	411cd671762ebbfb00c2bd437019c0d48aeda511	https://github.com/symfony/html-sanitizer.git
 symfony/http-client	v8.2.2	76286980ba2eb91cff4e7de054ddcae2de9bbf50	https://github.com/symfony/http-client.git
 symfony/http-client-contracts	v3.8.1	f9f94260f787446c6fd430b2ae1969fe41ae1ba8	https://github.com/symfony/http-client-contracts.git
@@ -87,7 +87,7 @@ symfony/iqsms-notifier	v8.2.0	4a8627269f8d16c82f9384a5914c7e186dbe8478	https://g
 symfony/isendpro-notifier	v8.2.0	ea7f05b9e55e680ff5b9790a07e4f2ef1b2a6335	https://github.com/symfony/isendpro-notifier.git
 symfony/json-path	v8.2.3	fa98b40b6ef31a4e5cb2fe3893e67c23082e4f13	https://github.com/symfony/json-path.git
 symfony/json-schema	v8.2.3	b8954aaf6ac037abae0b062290c4c0c407cab6bc	https://github.com/symfony/json-schema.git
-symfony/json-streamer	v8.2.1	48cac3f75c85bf8d391e0ba9af51aaf8434d47aa	https://github.com/symfony/json-streamer.git
+symfony/json-streamer	v8.2.3	85f4c1c65764a5cdbd81515e8c6fd4cf6cdeb133	https://github.com/symfony/json-streamer.git
 symfony/joli-notif-notifier	v8.2.0	a5d901fd6d0f9bb4a58576eb0003ee02e24f19b7	https://github.com/symfony/joli-notif-notifier.git
 symfony/kaz-info-teh-notifier	v8.2.1	6777dc2a71525bdcaffe5b66bcca9e55ed38aced	https://github.com/symfony/kaz-info-teh-notifier.git
 symfony/key-management	v8.2.1	50b69f9838d58402d0426c8cdbef5974995a1647	https://github.com/symfony/key-management.git

@@ -217,13 +217,13 @@ pub fn read(
 ///
 /// # Errors
 ///
-/// What the provider and `send` throw; a `RuntimeException` with the
+/// What the provider, `send` and `is_rejected` throw; a `RuntimeException` with the
 /// message `unreachable` when the provider has an error of the transport.
 pub fn send_with_token(
     tokens: &dyn TokenProviderInterface,
     unreachable: &str,
     send: impl Fn(&[u8]) -> Result<(Response, i64)>,
-    is_rejected: impl Fn(&Response, i64) -> bool,
+    is_rejected: impl Fn(&Response, i64) -> Result<bool>,
 ) -> Result<(Response, i64)> {
     let get_token = || {
         tokens.get_token().map_err(|e| {
@@ -237,7 +237,7 @@ pub fn send_with_token(
 
     let token = get_token()?;
     let (response, status) = send(token.as_bytes())?;
-    if !is_rejected(&response, status) {
+    if !is_rejected(&response, status)? {
         return Ok((response, status));
     }
     tokens.invalidate_token(token.as_bytes());
@@ -251,7 +251,7 @@ pub fn send_with_token(
     }
     response.cancel();
     let (response, status) = send(new_token.as_bytes())?;
-    if is_rejected(&response, status) {
+    if is_rejected(&response, status)? {
         tokens.invalidate_token(new_token.as_bytes());
     }
     Ok((response, status))

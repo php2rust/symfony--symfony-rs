@@ -1,5 +1,5 @@
-# symfony/browser-kit at e6ec80ebc4cbcbc796aa0746ae8cb3886f5e7f80: upstream file	classes	code lines	status	rust files
-AbstractBrowser.php	AbstractBrowser	401	ported	crates/browser-kit/src/abstract_browser.rs
+# symfony/browser-kit at 564dcffa214b5eeb064fc04d544a83e3fa377aa2: upstream file	classes	code lines	status	rust files
+AbstractBrowser.php	AbstractBrowser	416	ported	crates/browser-kit/src/abstract_browser.rs
 Cookie.php	Cookie	215	ported	crates/browser-kit/src/cookie.rs
 CookieJar.php	CookieJar	196	ported	crates/browser-kit/src/cookie_jar.rs
 Exception/BadMethodCallException.php	BadMethodCallException	4	ported	crates/browser-kit/src/error.rs
@@ -10,7 +10,7 @@ Exception/LogicException.php	LogicException	4	ported	crates/browser-kit/src/erro
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/browser-kit/src/error.rs
 Exception/UnexpectedValueException.php	UnexpectedValueException	4	ported	crates/browser-kit/src/error.rs
 History.php	History	51	ported	crates/browser-kit/src/history.rs
-HttpBrowser.php	HttpBrowser	121	ported	crates/browser-kit-http-browser/src/http_browser.rs
+HttpBrowser.php	HttpBrowser	124	ported	crates/browser-kit-http-browser/src/http_browser.rs
 Request.php	Request	46	ported	crates/browser-kit/src/request.rs
 Response.php	Response	66	ported	crates/browser-kit/src/response.rs
 Test/Constraint/BrowserCookieValueSame.php	BrowserCookieValueSame	38	ported	crates/browser-kit/src/test/constraint/browser_cookie_value_same.rs

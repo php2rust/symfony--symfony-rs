@@ -53,7 +53,8 @@ impl<H: HttpClientInterface> HttpBrowser<H> {
 
     /// `getHeaders($request)`: the `HTTP_*` and `CONTENT_*` server
     /// parameters as header names, and the cookies of the jar for the URI.
-    pub fn get_headers(request: &Request, cookie_jar: &mut CookieJar) -> PhpArray {
+    /// A redirect to another origin drops the credentials.
+    pub fn get_headers(&self, request: &Request, cookie_jar: &mut CookieJar) -> PhpArray {
         let mut headers = PhpArray::new();
         for (key, value) in request.get_server().iter() {
             let key = key.bytes().to_ascii_lowercase();
@@ -70,6 +71,10 @@ impl<H: HttpClientInterface> HttpBrowser<H> {
                 // CONTENT_* are not prefixed with HTTP_
                 headers.insert(Key::from_bytes(&key), value.clone());
             }
+        }
+        if self.is_cross_origin_redirect {
+            headers.remove(&Key::from("authorization"));
+            headers.remove(&Key::from("cookie"));
         }
         let mut cookies: Vec<Vec<u8>> = Vec::new();
         for (name, value) in cookie_jar.all_raw_values(request.get_uri()).iter() {
@@ -160,7 +165,7 @@ impl<H: HttpClientInterface> HttpBrowser<H> {
 
     /// `doRequest($request)` with the browser's cookie jar.
     fn send(&self, request: &Request, cookie_jar: &mut CookieJar) -> Result<Response, Error> {
-        let headers = Self::get_headers(request, cookie_jar);
+        let headers = self.get_headers(request, cookie_jar);
         let (body, extra_headers) = Self::get_body_and_extra_headers(request, &headers)?;
 
         let mut options = PhpArray::new();

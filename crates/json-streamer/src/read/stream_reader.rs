@@ -20,7 +20,7 @@ use crate::data_model::read::{Node, Property};
 use crate::exception::Previous;
 use crate::mapping::ValueTransformerRef;
 use crate::read::php_generator::{
-    PhpGenerator, SplitMethod, can_be_decoded_with_json_decode, collect_object_nodes,
+    IS_OBJECT, PhpGenerator, SplitMethod, can_be_decoded_with_json_decode, collect_object_nodes,
     collection_is_list, enum_needs_try_from, has_list_and_other_collection, needs_float_cast,
 };
 use crate::read::splitter::{self, Boundaries, Nested};
@@ -288,6 +288,11 @@ fn collection_condition(ty: &Type, value: &Value) -> bool {
     }
 }
 
+/// `[] === $value`.
+fn is_empty(value: &Value) -> bool {
+    matches!(value, Value::Array(array) if array.is_empty())
+}
+
 /// The entries of a decoded JSON list or object.
 fn entries(value: &Value) -> Option<PhpArray> {
     match value {
@@ -467,6 +472,7 @@ impl StreamReader {
             Node::Collection { item, ty } => {
                 let accepted = if denormalize {
                     collection_condition(ty, &data)
+                        || (matches!(SplitMethod::of(ty), SplitMethod::Dict) && is_empty(&data))
                 } else {
                     matches!(data, Value::Array(_))
                 };
@@ -495,6 +501,7 @@ impl StreamReader {
                 let array = match &data {
                     Value::Array(array) if !denormalize => array.clone(),
                     Value::Object(object) if denormalize => object.properties(),
+                    Value::Array(array) if array.is_empty() => PhpArray::new(),
                     _ => return Err(unexpected_value(&data, node)),
                 };
                 let object = if denormalize {
@@ -592,6 +599,13 @@ impl StreamReader {
                 continue;
             }
             return Ok(Branch::Node(n));
+        }
+        if denormalize && is_empty(data) {
+            // "json_encode()" writes an empty object as "[]"
+            let conditions = self.generator().composite_conditions(nodes, denormalize)?;
+            if let Some(i) = conditions.iter().position(|c| c == IS_OBJECT) {
+                return Ok(Branch::Node(&nodes[i]));
+            }
         }
         Err(unexpected_value(data, node))
     }
@@ -942,8 +956,11 @@ impl StreamReader {
             };
         }
         match ty {
-            Type::Object(_) if denormalize => Ok(matches!(data, Value::Object(_))),
-            Type::Object(_) => Ok(matches!(data, Value::Array(_))),
+            ty if identified_by(ty, TypeIdentifier::Object) => Ok(if denormalize {
+                matches!(data, Value::Object(_))
+            } else {
+                matches!(data, Value::Array(_))
+            }),
             Type::Builtin(b) => Ok(is_builtin(b.get_type_identifier(), data)),
             other => Err(Error::logic(format!(
                 "Unexpected \"{}\" type.",

@@ -89,6 +89,7 @@ fn testSplitList() {
 #[test]
 fn testSplitDict() {
     assert_dict_boundaries(Some(&[]), "{}");
+    assert_dict_boundaries(Some(&[]), "[]");
     assert_dict_boundaries(Some(&[("k", [5, 2])]), "{\"k\":10}");
     assert_dict_boundaries(Some(&[("k", [5, 4])]), "{\"k\":[10]}");
 }

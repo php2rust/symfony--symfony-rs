@@ -183,6 +183,13 @@ pub fn never(base_uri: &str) -> Arc<MockHttpClient> {
     sequence(base_uri, vec![]).0
 }
 
+/// `$client->withOptions(['buffer' => false])`.
+pub fn unbuffered(client: &MockHttpClient) -> Arc<MockHttpClient> {
+    let mut options = PhpArray::new();
+    options.insert("buffer", Value::Bool(false));
+    Arc::new(client.with_options(options).unwrap())
+}
+
 /// `$client->withOptions(['on_progress' => ...])`, that counts the
 /// canceled responses.
 pub fn counting_cancels(client: &MockHttpClient) -> (Arc<MockHttpClient>, Arc<Mutex<usize>>) {

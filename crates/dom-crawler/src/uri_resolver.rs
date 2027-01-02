@@ -25,17 +25,20 @@ impl UriResolver {
         let uri = uri.trim_matches(|c| matches!(c, ' ' | '\t' | '\n' | '\r' | '\0' | '\x0B'));
 
         // absolute URL?
-        let probe = if uri.contains(['?', '#']) {
-            uri.to_owned()
-        } else {
-            format!("{uri}#")
-        };
-        // `null !== parse_url(..., PHP_URL_SCHEME)` is also true when
-        // parse_url() returns false (a malformed URL).
-        if php2rs_compatibility_tools::value::url::parse_url(probe.as_bytes())
-            .is_none_or(|url| url.scheme.is_some())
-        {
+        if has_scheme(uri) {
             return Ok(uri.to_owned());
+        }
+
+        // keep network-path references that parse_url() rejects, like "//", as is
+        if uri.starts_with("//") {
+            let probe = if uri.contains(['?', '#']) {
+                uri.to_owned()
+            } else {
+                format!("{uri}#")
+            };
+            if php2rs_compatibility_tools::value::url::parse_url(probe.as_bytes()).is_none() {
+                return Ok(uri.to_owned());
+            }
         }
 
         let Some(base_uri) = base_uri else {
@@ -80,9 +83,7 @@ impl UriResolver {
         } else {
             // relative path
             let rest = base_uri.get(base_uri_cleaned.len()..).unwrap_or_default();
-            let path = php2rs_compatibility_tools::value::url::parse_url(rest.as_bytes())
-                .and_then(|url| url.path)
-                .map_or_default(|p| String::from_utf8_lossy(&p).into_owned());
+            let path = cleanup_uri(rest);
             let dir = path.rfind('/').map_or("", |p| &path[..p]);
             canonicalize_path(&format!("{dir}/{uri}"))
         };
@@ -96,6 +97,16 @@ impl UriResolver {
             }
         ))
     }
+}
+
+/// `preg_match('/^[a-z][a-z0-9+\-.]*:/i', $uri)`.
+fn has_scheme(uri: &str) -> bool {
+    uri.split_once(':').is_some_and(|(scheme, _)| {
+        scheme.starts_with(|c: char| c.is_ascii_alphabetic())
+            && scheme
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'-' | b'.'))
+    })
 }
 
 /// `preg_replace('#^(.*?//[^/]*)(?:\/.*)?$#s', '$1', $uri)`: the scheme
