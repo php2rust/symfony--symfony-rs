@@ -5,6 +5,7 @@
 
 use indexmap::IndexMap;
 
+use crate::ansi::screen_buffer_html_renderer::shows;
 use crate::ansi::{AnsiCodeTracker, AnsiUtils};
 use crate::php;
 
@@ -118,10 +119,9 @@ impl ScreenBuffer {
                     }
                 }
                 c if c < 32 => {}
+                // Skip bytes that cannot start a UTF-8 character
+                0x80..=0xc1 | 0xf5.. => {}
                 _ => {
-                    // grapheme_extract() reads a byte that cannot start a
-                    // character from the next one that can, and then
-                    // reports the next offset from where it was asked.
                     match php::grapheme_extract(data, i) {
                         Some((grapheme, next)) => {
                             self.put_char(grapheme);
@@ -160,11 +160,7 @@ impl ScreenBuffer {
         let mut last_non_empty = None;
         for row in 0..self.height {
             let line = self.get_line_styled(row);
-            if let Some(cells) = self.row(row)
-                && cells
-                    .values()
-                    .any(|cell| cell.char != b" " && !cell.char.is_empty())
-            {
+            if self.row(row).is_some_and(|cells| cells.values().any(shows)) {
                 last_non_empty = Some(result.len());
             }
             result.push(php_rtrim(&line).to_vec());
@@ -407,16 +403,17 @@ impl ScreenBuffer {
     }
 
     fn erase_in_display(&mut self, mode: i64) {
+        let erased = self.get_erased_cells(0, self.width - 1);
         match mode {
             0 => {
                 self.erase_in_line(0);
                 for i in self.cursor_row + 1..self.height {
-                    self.cells.insert(i, Row::new());
+                    self.cells.insert(i, erased.clone());
                 }
             }
             1 => {
                 for i in 0..self.cursor_row {
-                    self.cells.insert(i, Row::new());
+                    self.cells.insert(i, erased.clone());
                 }
                 self.erase_in_line(1);
             }
@@ -425,7 +422,7 @@ impl ScreenBuffer {
                     self.scrollback.clear();
                 }
                 for i in 0..self.height {
-                    self.cells.insert(i, Row::new());
+                    self.cells.insert(i, erased.clone());
                 }
             }
             _ => {}
@@ -434,10 +431,14 @@ impl ScreenBuffer {
 
     fn erase_in_line(&mut self, mode: i64) {
         let cursor_col = self.cursor_col;
-        let Some(row) = self.cells.get_mut(&self.cursor_row) else {
-            self.cells.insert(self.cursor_row, Row::new());
-            return;
+        let last_col = self.width - 1;
+        let erased = match mode {
+            0 => self.get_erased_cells(cursor_col, last_col),
+            1 => self.get_erased_cells(0, cursor_col.min(last_col)),
+            2 => self.get_erased_cells(0, last_col),
+            _ => Row::new(),
         };
+        let row = self.row_entry(self.cursor_row);
         match mode {
             0 => {
                 if cursor_col > 0 && row.get(&cursor_col).is_some_and(|c| c.char.is_empty()) {
@@ -457,12 +458,34 @@ impl ScreenBuffer {
             2 => row.clear(),
             _ => {}
         }
+        for (col, cell) in erased {
+            row.entry(col).or_insert(cell);
+        }
+    }
+
+    /// The cells left by an erase: spaces with the current background, as
+    /// in terminals, or none without a background.
+    fn get_erased_cells(&self, first_col: i64, last_col: i64) -> Row {
+        let style = self.style_tracker.get_background_code();
+        if style.is_empty() {
+            return Row::new();
+        }
+
+        (first_col..=last_col)
+            .map(|col| {
+                let cell = Cell {
+                    char: b" ".to_vec(),
+                    style: style.clone(),
+                };
+                (col, cell)
+            })
+            .collect()
     }
 }
 
 /// The text of a row of cells, with a space for each absent column and no
 /// continuation cells.
-pub(crate) fn render_cells(cells: &Row) -> Vec<u8> {
+fn render_cells(cells: &Row) -> Vec<u8> {
     let Some(&max_col) = cells.keys().max() else {
         return Vec::new();
     };
@@ -477,7 +500,7 @@ pub(crate) fn render_cells(cells: &Row) -> Vec<u8> {
 }
 
 /// `rtrim()` with PHP's default characters.
-pub(crate) fn php_rtrim(s: &[u8]) -> &[u8] {
+fn php_rtrim(s: &[u8]) -> &[u8] {
     let end = s
         .iter()
         .rposition(|b| !b" \t\n\r\0\x0B".contains(b))

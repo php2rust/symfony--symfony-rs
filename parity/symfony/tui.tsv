@@ -1,8 +1,9 @@
-# symfony/tui at 948982c96d82beba9139819ad58058f9ea799fae: upstream test	method	status	rust test
+# symfony/tui at b2e09f30ec218a67eca97db706cf9a4f4b6b88c1: upstream test	method	status	rust test
 Tests/Ansi/AnsiCodeTrackerTest.php	AnsiCodeTrackerTest::testAHyperlinkStaysOpenUntilClosed	ported	crates/tui/tests/ansi/ansi_code_tracker_test.rs::testAHyperlinkStaysOpenUntilClosed
 Tests/Ansi/AnsiCodeTrackerTest.php	AnsiCodeTrackerTest::testBoldAndDimResetTogether	ported	crates/tui/tests/ansi/ansi_code_tracker_test.rs::testBoldAndDimResetTogether
 Tests/Ansi/AnsiCodeTrackerTest.php	AnsiCodeTrackerTest::testColorReplacementOverwritesPreviousColor	ported	crates/tui/tests/ansi/ansi_code_tracker_test.rs::testColorReplacementOverwritesPreviousColor
 Tests/Ansi/AnsiCodeTrackerTest.php	AnsiCodeTrackerTest::testColorTracking	ported	crates/tui/tests/ansi/ansi_code_tracker_test.rs::testColorTracking
+Tests/Ansi/AnsiCodeTrackerTest.php	AnsiCodeTrackerTest::testColorsWrittenWithColonsAreTracked	ported	crates/tui/tests/ansi/ansi_code_tracker_test.rs::testColorsWrittenWithColonsAreTracked
 Tests/Ansi/AnsiCodeTrackerTest.php	AnsiCodeTrackerTest::testCombinedCodes	ported	crates/tui/tests/ansi/ansi_code_tracker_test.rs::testCombinedCodes
 Tests/Ansi/AnsiCodeTrackerTest.php	AnsiCodeTrackerTest::testCursorMovementSequencesAreIgnored	ported	crates/tui/tests/ansi/ansi_code_tracker_test.rs::testCursorMovementSequencesAreIgnored
 Tests/Ansi/AnsiCodeTrackerTest.php	AnsiCodeTrackerTest::testEmptyParamsActsAsReset	ported	crates/tui/tests/ansi/ansi_code_tracker_test.rs::testEmptyParamsActsAsReset
@@ -124,6 +125,7 @@ Tests/Ansi/ScreenBufferHtmlRendererTest.php	ScreenBufferHtmlRendererTest::testRe
 Tests/Ansi/ScreenBufferHtmlRendererTest.php	ScreenBufferHtmlRendererTest::testReverseVideo	ported	crates/tui/tests/ansi/screen_buffer_html_renderer_test.rs::testReverseVideo
 Tests/Ansi/ScreenBufferHtmlRendererTest.php	ScreenBufferHtmlRendererTest::testReverseVideoWithCustomDefaults	ported	crates/tui/tests/ansi/screen_buffer_html_renderer_test.rs::testReverseVideoWithCustomDefaults
 Tests/Ansi/ScreenBufferHtmlRendererTest.php	ScreenBufferHtmlRendererTest::testTextDecorations	ported	crates/tui/tests/ansi/screen_buffer_html_renderer_test.rs::testTextDecorations
+Tests/Ansi/ScreenBufferHtmlRendererTest.php	ScreenBufferHtmlRendererTest::testTheLastRowsWhoseSpacesShowAreKept	ported	crates/tui/tests/ansi/screen_buffer_html_renderer_test.rs::testTheLastRowsWhoseSpacesShowAreKept
 Tests/Ansi/ScreenBufferHtmlRendererTest.php	ScreenBufferHtmlRendererTest::testTrailingWhitespaceOnlyLinesAreStripped	ported	crates/tui/tests/ansi/screen_buffer_html_renderer_test.rs::testTrailingWhitespaceOnlyLinesAreStripped
 Tests/Ansi/ScreenBufferHtmlRendererTest.php	ScreenBufferHtmlRendererTest::testUnderlineAndStrikethrough	ported	crates/tui/tests/ansi/screen_buffer_html_renderer_test.rs::testUnderlineAndStrikethrough
 Tests/Ansi/ScreenBufferHtmlRendererTest.php	ScreenBufferHtmlRendererTest::testUnderlineColor	ported	crates/tui/tests/ansi/screen_buffer_html_renderer_test.rs::testUnderlineColor
@@ -145,6 +147,7 @@ Tests/Ansi/TextWrapperTest.php	TextWrapperTest::testChunksWrapAtASpaceBeforeAWid
 Tests/Ansi/TextWrapperTest.php	TextWrapperTest::testChunksWrapAtTabBoundary	ported	crates/tui/tests/ansi/text_wrapper_test.rs::testChunksWrapAtTabBoundary
 Tests/Ansi/TextWrapperTest.php	TextWrapperTest::testCjkTextBreaksBetweenCharacters	ported	crates/tui/tests/ansi/text_wrapper_test.rs::testCjkTextBreaksBetweenCharacters
 Tests/Ansi/TextWrapperTest.php	TextWrapperTest::testCjkTextKeepsItsStyleAcrossBreaks	ported	crates/tui/tests/ansi/text_wrapper_test.rs::testCjkTextKeepsItsStyleAcrossBreaks
+Tests/Ansi/TextWrapperTest.php	TextWrapperTest::testColorsWrittenWithColonsContinueOnTheWrappedLines	ported	crates/tui/tests/ansi/text_wrapper_test.rs::testColorsWrittenWithColonsContinueOnTheWrappedLines
 Tests/Ansi/TextWrapperTest.php	TextWrapperTest::testInverseIsTurnedOffAtLineEndAndOnAgainOnTheNextLine	ported	crates/tui/tests/ansi/text_wrapper_test.rs::testInverseIsTurnedOffAtLineEndAndOnAgainOnTheNextLine
 Tests/Ansi/TextWrapperTest.php	TextWrapperTest::testLineBeforeALongWordIsTrimmedBeforeTheLineEndReset	ported	crates/tui/tests/ansi/text_wrapper_test.rs::testLineBeforeALongWordIsTrimmedBeforeTheLineEndReset
 Tests/Ansi/TextWrapperTest.php	TextWrapperTest::testLinkEndingAtWrapIsNotReopenedOnNextLine	ported	crates/tui/tests/ansi/text_wrapper_test.rs::testLinkEndingAtWrapIsNotReopenedOnNextLine
@@ -155,6 +158,7 @@ Tests/Ansi/TextWrapperTest.php	TextWrapperTest::testStyleAtABreakInALongWordOnly
 Tests/Ansi/TextWrapperTest.php	TextWrapperTest::testStyleAtACjkBreakOnlyCoversItsCharacters	ported	crates/tui/tests/ansi/text_wrapper_test.rs::testStyleAtACjkBreakOnlyCoversItsCharacters
 Tests/Ansi/TextWrapperTest.php	TextWrapperTest::testStyleEndingAtWrapIsNotCarriedToNextLine	ported	crates/tui/tests/ansi/text_wrapper_test.rs::testStyleEndingAtWrapIsNotCarriedToNextLine
 Tests/Ansi/TextWrapperTest.php	TextWrapperTest::testStyleStartingInWhitespaceAtWrapGoesOnWithNextWord	ported	crates/tui/tests/ansi/text_wrapper_test.rs::testStyleStartingInWhitespaceAtWrapGoesOnWithNextWord
+Tests/Ansi/TextWrapperTest.php	TextWrapperTest::testStyledTextGetsNoBlankLineAtALineBreak	ported	crates/tui/tests/ansi/text_wrapper_test.rs::testStyledTextGetsNoBlankLineAtALineBreak
 Tests/Ansi/TextWrapperTest.php	TextWrapperTest::testTabTreatedAsWhitespaceNotPartOfWord	ported	crates/tui/tests/ansi/text_wrapper_test.rs::testTabTreatedAsWhitespaceNotPartOfWord
 Tests/Ansi/TextWrapperTest.php	TextWrapperTest::testUnderlineAtANewlineOnlyCoversItsCharacters	ported	crates/tui/tests/ansi/text_wrapper_test.rs::testUnderlineAtANewlineOnlyCoversItsCharacters
 Tests/Ansi/TextWrapperTest.php	TextWrapperTest::testWrapAnsiCodesPreservedAcrossLines	ported	crates/tui/tests/ansi/text_wrapper_test.rs::testWrapAnsiCodesPreservedAcrossLines
@@ -171,10 +175,19 @@ Tests/Event/TickEventTest.php	TickEventTest::testDeltaTimeDefaultsToZero	ported	
 Tests/Event/TickEventTest.php	TickEventTest::testHasNoBusyHintByDefault	ported	crates/tui/tests/event/tick_event_test.rs::testHasNoBusyHintByDefault
 Tests/Event/TickEventTest.php	TickEventTest::testSetBusyFalseMarksIdle	ported	crates/tui/tests/event/tick_event_test.rs::testSetBusyFalseMarksIdle
 Tests/Event/TickEventTest.php	TickEventTest::testSetBusyTrueMarksBusy	ported	crates/tui/tests/event/tick_event_test.rs::testSetBusyTrueMarksBusy
+Tests/Focus/FocusManagerTest.php	FocusManagerTest::testAutoFocusKeepsTheFirstWidgetShownBeforeTheFrameIsRendered	ported	crates/tui/tests/focus/focus_manager_test.rs::testAutoFocusKeepsTheFirstWidgetShownBeforeTheFrameIsRendered
+Tests/Focus/FocusManagerTest.php	FocusManagerTest::testAutoFocusSkipsWidgetsHiddenWhenTheFrameIsRendered	ported	crates/tui/tests/focus/focus_manager_test.rs::testAutoFocusSkipsWidgetsHiddenWhenTheFrameIsRendered
 Tests/Focus/FocusManagerTest.php	FocusManagerTest::testCustomFocusKeybindings	ported	crates/tui/tests/focus/focus_manager_test.rs::testCustomFocusKeybindings
+Tests/Focus/FocusManagerTest.php	FocusManagerTest::testExplicitFocusIsKeptOnAWidgetHiddenByABreakpoint	ported	crates/tui/tests/focus/focus_manager_test.rs::testExplicitFocusIsKeptOnAWidgetHiddenByABreakpoint
+Tests/Focus/FocusManagerTest.php	FocusManagerTest::testExplicitFocusOnAHiddenWidgetIsKeptUntilItIsShownAndHiddenAgain	ported	crates/tui/tests/focus/focus_manager_test.rs::testExplicitFocusOnAHiddenWidgetIsKeptUntilItIsShownAndHiddenAgain
 Tests/Focus/FocusManagerTest.php	FocusManagerTest::testFocusChangedEventProvidesPreviousWidget	ported	crates/tui/tests/focus/focus_manager_test.rs::testFocusChangedEventProvidesPreviousWidget
+Tests/Focus/FocusManagerTest.php	FocusManagerTest::testFocusMovesOnInTheSameFrameWhenTheFocusedWidgetBecomesHidden	ported	crates/tui/tests/focus/focus_manager_test.rs::testFocusMovesOnInTheSameFrameWhenTheFocusedWidgetBecomesHidden
+Tests/Focus/FocusManagerTest.php	FocusManagerTest::testFocusMovesToAVisibleWidgetWhenTheFocusedOneIsRemoved	ported	crates/tui/tests/focus/focus_manager_test.rs::testFocusMovesToAVisibleWidgetWhenTheFocusedOneIsRemoved
 Tests/Focus/FocusManagerTest.php	FocusManagerTest::testFocusNavigation	ported	crates/tui/tests/focus/focus_manager_test.rs::testFocusNavigation
+Tests/Focus/FocusManagerTest.php	FocusManagerTest::testFocusNavigationSkipsHiddenWidgets	ported	crates/tui/tests/focus/focus_manager_test.rs::testFocusNavigationSkipsHiddenWidgets
+Tests/Focus/FocusManagerTest.php	FocusManagerTest::testFocusSetByAListenerOfTheAutomaticFocusIsKept	ported	crates/tui/tests/focus/focus_manager_test.rs::testFocusSetByAListenerOfTheAutomaticFocusIsKept
 Tests/Focus/FocusManagerTest.php	FocusManagerTest::testHandleInputMovesFocus	ported	crates/tui/tests/focus/focus_manager_test.rs::testHandleInputMovesFocus
+Tests/Focus/FocusManagerTest.php	FocusManagerTest::testTheFocusStaysWhileAllWidgetsAreHidden	ported	crates/tui/tests/focus/focus_manager_test.rs::testTheFocusStaysWhileAllWidgetsAreHidden
 Tests/Input/KeyParserTest.php	KeyParserTest::testAltBackspaceVariants	ported	crates/tui/tests/input/key_parser_test.rs::testAltBackspaceVariants
 Tests/Input/KeyParserTest.php	KeyParserTest::testAltShiftLetterIsEscFollowedByTheUppercaseLetterWithoutTheKittyProtocol	ported	crates/tui/tests/input/key_parser_test.rs::testAltShiftLetterIsEscFollowedByTheUppercaseLetterWithoutTheKittyProtocol
 Tests/Input/KeyParserTest.php	KeyParserTest::testCsiFunctionKey	ported	crates/tui/tests/input/key_parser_test.rs::testCsiFunctionKey
@@ -293,6 +306,7 @@ Tests/Loop/PeriodicStepperTest.php	PeriodicStepperTest::testTheRejectedIntervalI
 Tests/Loop/TickSchedulerTest.php	TickSchedulerTest::testCancelPreventsFutureExecution	ported	crates/tui/tests/loop/tick_scheduler_test.rs::testCancelPreventsFutureExecution
 Tests/Loop/TickSchedulerTest.php	TickSchedulerTest::testGetNextDelayReturnsNullWhenNoIntervals	ported	crates/tui/tests/loop/tick_scheduler_test.rs::testGetNextDelayReturnsNullWhenNoIntervals
 Tests/Loop/TickSchedulerTest.php	TickSchedulerTest::testGetNextDelayReturnsSmallestDelay	ported	crates/tui/tests/loop/tick_scheduler_test.rs::testGetNextDelayReturnsSmallestDelay
+Tests/Loop/TickSchedulerTest.php	TickSchedulerTest::testIntervalsAreTimedOnTheMonotonicClock	ported	crates/tui/tests/loop/tick_scheduler_test.rs::testIntervalsAreTimedOnTheMonotonicClock
 Tests/Loop/TickSchedulerTest.php	TickSchedulerTest::testRunDueDoesNotDriftBehindTheInterval	ported	crates/tui/tests/loop/tick_scheduler_test.rs::testRunDueDoesNotDriftBehindTheInterval
 Tests/Loop/TickSchedulerTest.php	TickSchedulerTest::testRunDueExecutesAndReschedulesCallbacks	ported	crates/tui/tests/loop/tick_scheduler_test.rs::testRunDueExecutesAndReschedulesCallbacks
 Tests/Loop/TickSchedulerTest.php	TickSchedulerTest::testRunDueSkipsPeriodsMissedWhileTheLoopWasStalled	ported	crates/tui/tests/loop/tick_scheduler_test.rs::testRunDueSkipsPeriodsMissedWhileTheLoopWasStalled
@@ -322,6 +336,7 @@ Tests/Render/CellBufferTest.php	CellBufferTest::testCursorMarkerDetected	ported	
 Tests/Render/CellBufferTest.php	CellBufferTest::testCursorMarkerWithOffset	ported	crates/tui/tests/render/cell_buffer_test.rs::testCursorMarkerWithOffset
 Tests/Render/CellBufferTest.php	CellBufferTest::testEmojiSequenceTakesTwoCells	ported	crates/tui/tests/render/cell_buffer_test.rs::testEmojiSequenceTakesTwoCells
 Tests/Render/CellBufferTest.php	CellBufferTest::testEmptyBuffer	ported	crates/tui/tests/render/cell_buffer_test.rs::testEmptyBuffer
+Tests/Render/CellBufferTest.php	CellBufferTest::testIllFormedUtf8KeepsTheTextAroundIt	ported	crates/tui/tests/render/cell_buffer_test.rs::testIllFormedUtf8KeepsTheTextAroundIt
 Tests/Render/CellBufferTest.php	CellBufferTest::testLineBeyondBufferIgnored	ported	crates/tui/tests/render/cell_buffer_test.rs::testLineBeyondBufferIgnored
 Tests/Render/CellBufferTest.php	CellBufferTest::testMinimalValidBuffer	ported	crates/tui/tests/render/cell_buffer_test.rs::testMinimalValidBuffer
 Tests/Render/CellBufferTest.php	CellBufferTest::testMultipleStyleAttributes	ported	crates/tui/tests/render/cell_buffer_test.rs::testMultipleStyleAttributes
@@ -337,6 +352,7 @@ Tests/Render/CellBufferTest.php	CellBufferTest::testStyleResetsAtEachLine	ported
 Tests/Render/CellBufferTest.php	CellBufferTest::testTabExpansion	ported	crates/tui/tests/render/cell_buffer_test.rs::testTabExpansion
 Tests/Render/CellBufferTest.php	CellBufferTest::testTabTakesTheSameWidthAsInAnsiUtils	ported	crates/tui/tests/render/cell_buffer_test.rs::testTabTakesTheSameWidthAsInAnsiUtils
 Tests/Render/CellBufferTest.php	CellBufferTest::testTextTruncatedAtWidth	ported	crates/tui/tests/render/cell_buffer_test.rs::testTextTruncatedAtWidth
+Tests/Render/CellBufferTest.php	CellBufferTest::testUnderlineStylesAndColonColors	ported	crates/tui/tests/render/cell_buffer_test.rs::testUnderlineStylesAndColonColors
 Tests/Render/CellBufferTest.php	CellBufferTest::testUnicodeAtOffset	ported	crates/tui/tests/render/cell_buffer_test.rs::testUnicodeAtOffset
 Tests/Render/CellBufferTest.php	CellBufferTest::testUnicodeGraphemesWrittenCorrectly	ported	crates/tui/tests/render/cell_buffer_test.rs::testUnicodeGraphemesWrittenCorrectly
 Tests/Render/CellBufferTest.php	CellBufferTest::testWideCharTruncatedAtBoundary	ported	crates/tui/tests/render/cell_buffer_test.rs::testWideCharTruncatedAtBoundary
@@ -408,6 +424,9 @@ Tests/Render/PositionTrackerTest.php	PositionTrackerTest::testSuppressAndRestore
 Tests/Render/RendererTest.php	RendererTest::testAlignedPositionsAreShiftedOnEveryFrame	ported	crates/tui/tests/render/renderer_test.rs::testAlignedPositionsAreShiftedOnEveryFrame
 Tests/Render/RendererTest.php	RendererTest::testAlignedPositionsFollowCachedChildrenThatStartUnshifted	ported	crates/tui/tests/render/renderer_test.rs::testAlignedPositionsFollowCachedChildrenThatStartUnshifted
 Tests/Render/RendererTest.php	RendererTest::testAlignmentAccountsForTextAroundImageSequences	ported	crates/tui/tests/render/renderer_test.rs::testAlignmentAccountsForTextAroundImageSequences
+Tests/Render/RendererTest.php	RendererTest::testBorderFollowsColorsThatAreEqualAsNumbers	ported	crates/tui/tests/render/renderer_test.rs::testBorderFollowsColorsThatAreEqualAsNumbers
+Tests/Render/RendererTest.php	RendererTest::testBorderFollowsTheColorsOfANewParent	ported	crates/tui/tests/render/renderer_test.rs::testBorderFollowsTheColorsOfANewParent
+Tests/Render/RendererTest.php	RendererTest::testBorderFollowsTheColorsOfAnAncestor	ported	crates/tui/tests/render/renderer_test.rs::testBorderFollowsTheColorsOfAnAncestor
 Tests/Render/RendererTest.php	RendererTest::testBorderedChildrenNarrowerThanTheirBorderStayWithinTheirColumns	ported	crates/tui/tests/render/renderer_test.rs::testBorderedChildrenNarrowerThanTheirBorderStayWithinTheirColumns
 Tests/Render/RendererTest.php	RendererTest::testCachedDescendantPositionsMoveWithTheirParent	ported	crates/tui/tests/render/renderer_test.rs::testCachedDescendantPositionsMoveWithTheirParent
 Tests/Render/RendererTest.php	RendererTest::testCachedFillChildDescendantPositionsMoveWithTheirParent	ported	crates/tui/tests/render/renderer_test.rs::testCachedFillChildDescendantPositionsMoveWithTheirParent
@@ -468,6 +487,8 @@ Tests/Render/RendererTest.php	RendererTest::testWidgetPositionTrackingForRootWid
 Tests/Render/RendererTest.php	RendererTest::testWidgetPositionTrackingForVerticalChildren	ported	crates/tui/tests/render/renderer_test.rs::testWidgetPositionTrackingForVerticalChildren
 Tests/Render/RendererTest.php	RendererTest::testWidgetPositionTrackingForgetsChildrenOfAnEmptiedHorizontalLayout	ported	crates/tui/tests/render/renderer_test.rs::testWidgetPositionTrackingForgetsChildrenOfAnEmptiedHorizontalLayout
 Tests/Render/RendererTest.php	RendererTest::testWidgetPositionTrackingForgetsHorizontalChildrenThatNoLongerFit	ported	crates/tui/tests/render/renderer_test.rs::testWidgetPositionTrackingForgetsHorizontalChildrenThatNoLongerFit
+Tests/Render/RendererTest.php	RendererTest::testWidgetPositionTrackingInABoxNarrowerThanItsChrome	ported	crates/tui/tests/render/renderer_test.rs::testWidgetPositionTrackingInABoxNarrowerThanItsChrome
+Tests/Render/RendererTest.php	RendererTest::testWidgetPositionTrackingInATextAlignedContainer	ported	crates/tui/tests/render/renderer_test.rs::testWidgetPositionTrackingInATextAlignedContainer
 Tests/Render/RendererTest.php	RendererTest::testWidgetPositionTrackingReturnsNullForUnrenderedWidget	ported	crates/tui/tests/render/renderer_test.rs::testWidgetPositionTrackingReturnsNullForUnrenderedWidget
 Tests/Render/RendererTest.php	RendererTest::testWidgetPositionTrackingWithGap	ported	crates/tui/tests/render/renderer_test.rs::testWidgetPositionTrackingWithGap
 Tests/Render/RendererTest.php	RendererTest::testWidgetPositionTrackingWithPaddingAndBorder	ported	crates/tui/tests/render/renderer_test.rs::testWidgetPositionTrackingWithPaddingAndBorder
@@ -752,12 +773,14 @@ Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testEraseFromStartOfLineTo
 Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testEraseFromStartToCursorClearsWideCharOnBoundary	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testEraseFromStartToCursorClearsWideCharOnBoundary
 Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testEraseInLineMode1DoesNotExtendLine	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testEraseInLineMode1DoesNotExtendLine
 Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testEraseInLineModes0And1ProduceSameInternalState	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testEraseInLineModes0And1ProduceSameInternalState
+Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testErasedCellsGetTheCurrentBackground	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testErasedCellsGetTheCurrentBackground
 Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testErasingTheScrollbackDropsTheLinesThatScrolledOff	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testErasingTheScrollbackDropsTheLinesThatScrolledOff
 Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testEscapeSequenceIsIgnored	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testEscapeSequenceIsIgnored
 Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testFullwidthForms	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testFullwidthForms
 Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testGetCellsAndHeight	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testGetCellsAndHeight
 Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testGetScreenAndGetStyledScreenTrimConsistently	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testGetScreenAndGetStyledScreenTrimConsistently
 Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testHtmlConversion	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testHtmlConversion
+Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testIllFormedUtf8KeepsTheTextAroundIt	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testIllFormedUtf8KeepsTheTextAroundIt
 Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testOverwriteContinuationCellClearsWideChar	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testOverwriteContinuationCellClearsWideChar
 Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testOverwriteMainCellClearsContinuation	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testOverwriteMainCellClearsContinuation
 Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testReverseVideo	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testReverseVideo
@@ -768,6 +791,8 @@ Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testScrollUpWithStyledCont
 Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testScrollbackOfAZeroHeightBuffer	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testScrollbackOfAZeroHeightBuffer
 Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testSgrCodesInPlainText	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testSgrCodesInPlainText
 Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testSgrCodesPreservedInStyledOutput	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testSgrCodesPreservedInStyledOutput
+Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testStyledScreenKeepsTheLastRowsWhoseSpacesShow	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testStyledScreenKeepsTheLastRowsWhoseSpacesShow
+Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testStyledScreenTrimsTheLastRowsWhoseSpacesDoNotShow	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testStyledScreenTrimsTheLastRowsWhoseSpacesDoNotShow
 Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testUnderlineColorDoesNotCorruptFollowingCodes	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testUnderlineColorDoesNotCorruptFollowingCodes
 Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testUnderlineColorPreservedInStyledOutput	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testUnderlineColorPreservedInStyledOutput
 Tests/Terminal/ScreenBufferTest.php	ScreenBufferTest::testWideCharAtScreenEdgeIsSkipped	ported	crates/tui/tests/terminal/screen_buffer_test.rs::testWideCharAtScreenEdgeIsSkipped
@@ -814,10 +839,16 @@ Tests/TuiCascadingStylesheetTest.php	TuiCascadingStylesheetTest::testWithUserSty
 Tests/TuiCascadingStylesheetTest.php	TuiCascadingStylesheetTest::testWithoutUserStylesheet	ported	crates/tui/tests/tui_cascading_stylesheet_test.rs::testWithoutUserStylesheet
 Tests/TuiTest.php	TuiTest::testARenderRequestedWhileStoppedIsDrawnOnStart	ported	crates/tui/tests/tui_test.rs::testARenderRequestedWhileStoppedIsDrawnOnStart
 Tests/TuiTest.php	TuiTest::testATuiStartedAndDroppedWithoutStoppingIsCollected	ported	crates/tui/tests/tui_test.rs::testATuiStartedAndDroppedWithoutStoppingIsCollected
+Tests/TuiTest.php	TuiTest::testAWidgetInvalidatedBeforeItRendersIsNotRenderedForever	ported	crates/tui/tests/tui_test.rs::testAWidgetInvalidatedBeforeItRendersIsNotRenderedForever
+Tests/TuiTest.php	TuiTest::testAWidgetInvalidatedWhileItRendersIsRenderedAgain	ported	crates/tui/tests/tui_test.rs::testAWidgetInvalidatedWhileItRendersIsRenderedAgain
+Tests/TuiTest.php	TuiTest::testAWidgetRemovingItselfBeforeItRendersIsNotDrawnAgain	ported	crates/tui/tests/tui_test.rs::testAWidgetRemovingItselfBeforeItRendersIsNotDrawnAgain
+Tests/TuiTest.php	TuiTest::testAWidgetSettingTheSameTextOnAChildWhileItRendersIsNotRenderedForever	ported	crates/tui/tests/tui_test.rs::testAWidgetSettingTheSameTextOnAChildWhileItRendersIsNotRenderedForever
+Tests/TuiTest.php	TuiTest::testAWidgetUpdatingASiblingBeforeItRendersIsNotRenderedForever	ported	crates/tui/tests/tui_test.rs::testAWidgetUpdatingASiblingBeforeItRendersIsNotRenderedForever
 Tests/TuiTest.php	TuiTest::testBasicRender	ported	crates/tui/tests/tui_test.rs::testBasicRender
 Tests/TuiTest.php	TuiTest::testClear	ported	crates/tui/tests/tui_test.rs::testClear
 Tests/TuiTest.php	TuiTest::testContainerOperations	ported	crates/tui/tests/tui_test.rs::testContainerOperations
 Tests/TuiTest.php	TuiTest::testDefaultRendersContentAtTop	ported	crates/tui/tests/tui_test.rs::testDefaultRendersContentAtTop
+Tests/TuiTest.php	TuiTest::testDescendantsChangedWhileDetachedAreRenderedOnceAttachedAgain	ported	crates/tui/tests/tui_test.rs::testDescendantsChangedWhileDetachedAreRenderedOnceAttachedAgain
 Tests/TuiTest.php	TuiTest::testEscapeKeyIsDispatchedViaSimulateInput	ported	crates/tui/tests/tui_test.rs::testEscapeKeyIsDispatchedViaSimulateInput
 Tests/TuiTest.php	TuiTest::testExitDuringRunRestoresTheTerminal	n/a: checks that PHP's exit() during run() restores the terminal through the shutdown function Tui registers; Rust has no shutdown functions and std::process::exit() runs no destructors, so the port documents calling Tui::stop() before exiting instead	
 Tests/TuiTest.php	TuiTest::testExitOfAForkedChildDoesNotRestoreTheTerminal	n/a: forks the running TUI with pcntl_fork() and checks the child's exit() skips the shutdown function; forking needs unsafe libc calls, which the port forbids, and Rust has no exit-time terminal restore for a child to skip	
@@ -862,7 +893,11 @@ Tests/TuiTest.php	TuiTest::testStopFromInputEventListenerDoesNotCrash	ported	cra
 Tests/TuiTest.php	TuiTest::testStopLeavesCursorOnTheLineBelowTheFrame	ported	crates/tui/tests/tui_test.rs::testStopLeavesCursorOnTheLineBelowTheFrame
 Tests/TuiTest.php	TuiTest::testStopLeavesCursorOnTheLineBelowTheFrameWhenARepaintIsPending	ported	crates/tui/tests/tui_test.rs::testStopLeavesCursorOnTheLineBelowTheFrameWhenARepaintIsPending
 Tests/TuiTest.php	TuiTest::testStopRightAfterARestartDoesNotMoveTheCursor	ported	crates/tui/tests/tui_test.rs::testStopRightAfterARestartDoesNotMoveTheCursor
+Tests/TuiTest.php	TuiTest::testStyleSheetAddedAfterTheFirstFrameIsApplied	ported	crates/tui/tests/tui_test.rs::testStyleSheetAddedAfterTheFirstFrameIsApplied
+Tests/TuiTest.php	TuiTest::testStyleSheetAddedWhileAWidgetIsDetachedIsAppliedOnceAttachedAgain	ported	crates/tui/tests/tui_test.rs::testStyleSheetAddedWhileAWidgetIsDetachedIsAppliedOnceAttachedAgain
 Tests/TuiTest.php	TuiTest::testTickInvalidationQueuesRenderWithoutExplicitRequest	ported	crates/tui/tests/tui_test.rs::testTickInvalidationQueuesRenderWithoutExplicitRequest
+Tests/TuiTest.php	TuiTest::testUnchangedWidgetsAreNotRenderedAgainOnceAttachedAgain	ported	crates/tui/tests/tui_test.rs::testUnchangedWidgetsAreNotRenderedAgainOnceAttachedAgain
+Tests/TuiTest.php	TuiTest::testWidgetsAreNotRenderedAgainOnceAttachedAgainWithTheSameStyleSheet	ported	crates/tui/tests/tui_test.rs::testWidgetsAreNotRenderedAgainOnceAttachedAgainWithTheSameStyleSheet
 Tests/TuiTest.php	TuiTest::testWidgetsAreNotRenderedOnceStopped	ported	crates/tui/tests/tui_test.rs::testWidgetsAreNotRenderedOnceStopped
 Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testBufferingClearsDataWhileInPaste	ported	crates/tui/tests/widget/bracketed_paste_trait_test.rs::testBufferingClearsDataWhileInPaste
 Tests/Widget/BracketedPasteTraitTest.php	BracketedPasteTraitTest::testConsecutivePastes	ported	crates/tui/tests/widget/bracketed_paste_trait_test.rs::testConsecutivePastes
@@ -1437,6 +1472,7 @@ Tests/Widget/TabsWidgetTest.php	TabsWidgetTest::testFocusMovesBackToTabsWhenSwit
 Tests/Widget/TabsWidgetTest.php	TabsWidgetTest::testFocusedTabsRenderBackgroundOnHeaderLabels	ported	crates/tui/tests/widget/tabs_widget_test.rs::testFocusedTabsRenderBackgroundOnHeaderLabels
 Tests/Widget/TabsWidgetTest.php	TabsWidgetTest::testHeaderCanBeRenderedBelowContent	ported	crates/tui/tests/widget/tabs_widget_test.rs::testHeaderCanBeRenderedBelowContent
 Tests/Widget/TabsWidgetTest.php	TabsWidgetTest::testHeaderCanBeRenderedToTheRightOfContent	ported	crates/tui/tests/widget/tabs_widget_test.rs::testHeaderCanBeRenderedToTheRightOfContent
+Tests/Widget/TabsWidgetTest.php	TabsWidgetTest::testHiddenContentIsNotFocused	ported	crates/tui/tests/widget/tabs_widget_test.rs::testHiddenContentIsNotFocused
 Tests/Widget/TabsWidgetTest.php	TabsWidgetTest::testHorizontalBottomLineFillsToRightEdge	ported	crates/tui/tests/widget/tabs_widget_test.rs::testHorizontalBottomLineFillsToRightEdge
 Tests/Widget/TabsWidgetTest.php	TabsWidgetTest::testHorizontalHeaderKeepsActiveTabVisible	ported	crates/tui/tests/widget/tabs_widget_test.rs::testHorizontalHeaderKeepsActiveTabVisible
 Tests/Widget/TabsWidgetTest.php	TabsWidgetTest::testHorizontalRenderDoesNotPadToContextHeight	ported	crates/tui/tests/widget/tabs_widget_test.rs::testHorizontalRenderDoesNotPadToContextHeight

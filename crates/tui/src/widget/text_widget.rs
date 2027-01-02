@@ -59,8 +59,11 @@ impl TextWidget {
 
     /// `setText()`.
     pub fn set_text(&self, text: impl Into<Vec<u8>>) -> &Self {
-        self.text.replace(text.into());
-        self.base.invalidate();
+        let text = text.into();
+        if *self.text.borrow() != text {
+            self.text.replace(text);
+            self.base.invalidate();
+        }
         self
     }
 

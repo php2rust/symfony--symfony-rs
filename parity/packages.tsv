@@ -3,8 +3,8 @@
 # moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/http-client-contracts symfony/service-contracts symfony/translation-contracts (v3.8.1)
 # moved: symfony/debug-bundle symfony/options-resolver symfony/password-hasher symfony/security-csrf symfony/stopwatch (v8.2.0)
 # moved: symfony/event-dispatcher symfony/runtime (v8.2.1)
-# moved: symfony/console symfony/form symfony/http-client symfony/validator symfony/var-exporter (v8.2.2)
-# moved: symfony/asset symfony/asset-mapper symfony/browser-kit symfony/cache symfony/clock symfony/config symfony/css-selector symfony/dependency-injection symfony/doctrine-bridge symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/framework-bundle symfony/html-sanitizer symfony/http-foundation symfony/http-kernel symfony/intl symfony/mailer symfony/mime symfony/monolog-bridge symfony/process symfony/property-access symfony/property-info symfony/routing symfony/security-bundle symfony/security-core symfony/security-http symfony/string symfony/translation symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper symfony/web-profiler-bundle symfony/yaml (v8.2.3)
+# moved: symfony/form symfony/http-client symfony/validator symfony/var-exporter (v8.2.2)
+# moved: symfony/asset symfony/asset-mapper symfony/browser-kit symfony/cache symfony/clock symfony/config symfony/console symfony/css-selector symfony/dependency-injection symfony/doctrine-bridge symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/framework-bundle symfony/html-sanitizer symfony/http-foundation symfony/http-kernel symfony/intl symfony/mailer symfony/mime symfony/monolog-bridge symfony/process symfony/property-access symfony/property-info symfony/routing symfony/security-bundle symfony/security-core symfony/security-http symfony/string symfony/translation symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper symfony/web-profiler-bundle symfony/yaml (v8.2.3)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -193,7 +193,7 @@ symfony/termii-notifier	v8.2.3	c63871c237720ec765a22cffeb3f0575246cb66e	https://
 symfony/threads-notifier	v8.2.0	8d83fbb0a419cdf10ddd27448f77e1f600d94090	https://github.com/symfony/threads-notifier.git
 symfony/translation	v8.2.3	4d9794b72c7e1c069e44af642083b8b3ada141ea	https://github.com/symfony/translation.git
 symfony/translation-contracts	v3.8.1	0a3ae917402632fcba2aeddae9c98332f3d7dd05	https://github.com/symfony/translation-contracts.git
-symfony/tui	v8.2.2	948982c96d82beba9139819ad58058f9ea799fae	https://github.com/symfony/tui.git
+symfony/tui	v8.2.3	b2e09f30ec218a67eca97db706cf9a4f4b6b88c1	https://github.com/symfony/tui.git
 symfony/turbo-sms-notifier	v8.2.3	85e841dd16cfa86fb80a3a6def0e7c5f9a518ce2	https://github.com/symfony/turbo-sms-notifier.git
 symfony/turbo-smtp-mailer	v8.2.0	47ac2dd02bbac12612f24638babd1d484e2f0793	https://github.com/symfony/turbo-smtp-mailer.git
 symfony/twig-bridge	v8.2.3	08dcc55123b3f061171e338d664b99b31b3041b6	https://github.com/symfony/twig-bridge.git
@@ -218,6 +218,6 @@ symfony/zendesk-notifier	v8.2.3	1d2b310e041b693a8e379c407072959fa160e3de	https:/
 symfony/zoho-cpaas-mailer	v8.2.3	0eecf0f58f5797007eddd1e44a66db4f31b7635e	https://github.com/symfony/zoho-cpaas-mailer.git
 symfony/zulip-notifier	v8.2.3	8560c7e6cb7ecfefd7471650215aef2a571fe0db	https://github.com/symfony/zulip-notifier.git
 
-symfony/console	v8.2.2	a4d1531da6c392a76233dc52f6e3ab610f6dae20	https://github.com/symfony/console.git
+symfony/console	v8.2.3	e118ac57813062a47ec6aa20e9a11c08f0aa850c	https://github.com/symfony/console.git
 symfony/mongodb-messenger	v8.2.0	1d15127d893c133252ac99b08f0bcd351509ad58	https://github.com/symfony/mongodb-messenger.git
 symfony/notifier	v8.2.3	54861e069222caddcd06d9a08f53f32956339081	https://github.com/symfony/notifier.git

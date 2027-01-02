@@ -270,7 +270,7 @@ fn testAnimationResumesWhenAStoppedTuiStartsAgain() {
     tui.start();
     let frame = loader.get_spinner_frame();
 
-    std::thread::sleep(Duration::from_micros(2_000));
+    std::thread::sleep(Duration::from_millis(50));
     tui.tick();
 
     assert_ne!(frame, loader.get_spinner_frame());

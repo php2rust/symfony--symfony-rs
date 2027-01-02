@@ -627,3 +627,84 @@ fn testErasingTheScrollbackDropsTheLinesThatScrolledOff() {
 
     assert_eq!(Vec::<Vec<u8>>::new(), buffer.get_scrollback());
 }
+
+#[rstest]
+#[case::after_ascii(b"ab\xFFcd \xC3\xA9", "abcd é")]
+#[case::after_a_non_ascii_character(b"\xC3\xA9\xFFx", "éx")]
+#[case::overlong_sequence(b"h\xC3\xA9llo \xC0\x80w\xC3\xB6rld", "héllo wörld")]
+#[case::at_the_end(b"e\xCC\x81 ok\xFF", "e\u{301} ok")]
+#[case::before_an_escape_sequence(b"a\xFF\x1b[0mb", "ab")]
+fn testIllFormedUtf8KeepsTheTextAroundIt(#[case] input: &[u8], #[case] expected: &str) {
+    let mut screen = ScreenBuffer::new(40, 10);
+    screen.write(input);
+
+    assert_eq!(expected.as_bytes(), screen.get_screen());
+}
+
+#[rstest]
+#[case::background("\x1b[41m   ")]
+#[case::true_color_background("\x1b[48;2;0;0;0m   ")]
+#[case::reverse("\x1b[7m   ")]
+#[case::underline("\x1b[4m   ")]
+#[case::curly_underline("\x1b[4:3m   ")]
+#[case::double_underline("\x1b[21m   ")]
+#[case::strikethrough("\x1b[9m   ")]
+#[case::after_unstyled_spaces("  \x1b[41m ")]
+fn testStyledScreenKeepsTheLastRowsWhoseSpacesShow(#[case] spaces: &str) {
+    let buffer = screen(
+        5,
+        4,
+        &format!("a\r\n\r\n{spaces}\x1b[0m\r\n \x1b[1m \x1b[0m"),
+    );
+
+    assert_eq!(
+        format!("a\n\n{spaces}\x1b[0m").as_bytes(),
+        buffer.get_styled_screen()
+    );
+    assert_eq!(
+        b"a",
+        &buffer.get_screen()[..],
+        "The plain text has nothing to show there."
+    );
+}
+
+#[rstest]
+#[case::unstyled("   ")]
+#[case::bold("\x1b[1m   ")]
+#[case::foreground("\x1b[31m   ")]
+#[case::underline_color_without_underline("\x1b[58;5;1m   ")]
+#[case::hyperlink("\x1b]8;;https://example.com\x07   \x1b]8;;\x07")]
+#[case::erased_background("\x1b[41m   \x1b[0m\x1b[2K")]
+fn testStyledScreenTrimsTheLastRowsWhoseSpacesDoNotShow(#[case] spaces: &str) {
+    let buffer = screen(5, 3, &format!("a\r\n{spaces}\x1b[0m"));
+
+    assert_eq!(b"a", &buffer.get_styled_screen()[..]);
+}
+
+#[rstest]
+#[case::to_the_end_of_the_line("ab\x1b[41m\x1b[K", "ab\x1b[41m   \x1b[0m")]
+#[case::to_the_cursor("abcde\x1b[41m\x1b[1;3H\x1b[1K", "\x1b[41m   \x1b[0mde")]
+#[case::to_a_cursor_past_the_last_column("abcde\x1b[41m\x1b[1K", "\x1b[41m     \x1b[0m")]
+#[case::line("abc\x1b[41m\x1b[2K", "\x1b[41m     \x1b[0m")]
+#[case::to_the_end_of_the_screen(
+    "ab\r\ncd\x1b[41m\x1b[1;2H\x1b[J",
+    "a\x1b[41m    \x1b[0m\n\x1b[41m     \x1b[0m\n\x1b[41m     \x1b[0m"
+)]
+#[case::to_the_cursor_from_the_start_of_the_screen(
+    "ab\r\ncdef\x1b[41m\x1b[2;2H\x1b[1J",
+    "\x1b[41m     \x1b[0m\n\x1b[41m  \x1b[0mef"
+)]
+#[case::screen(
+    "ab\x1b[41m\x1b[2J",
+    "\x1b[41m     \x1b[0m\n\x1b[41m     \x1b[0m\n\x1b[41m     \x1b[0m"
+)]
+#[case::only_the_background_is_used("ab\x1b[1;4;7;32;48;5;21m\x1b[K", "ab\x1b[48;5;21m   \x1b[0m")]
+#[case::reverse_without_a_background("ab\x1b[7m\x1b[K", "ab")]
+#[case::background_turned_off("ab\x1b[41m\x1b[49m\x1b[K", "ab")]
+#[case::text_written_on_the_erased_cells(
+    "\x1b[41m\x1b[2K\x1b[0m\x1b[1;3Hx",
+    "\x1b[41m  \x1b[0mx\x1b[41m  \x1b[0m"
+)]
+fn testErasedCellsGetTheCurrentBackground(#[case] data: &str, #[case] expected: &str) {
+    assert_eq!(expected.as_bytes(), screen(5, 3, data).get_styled_screen());
+}

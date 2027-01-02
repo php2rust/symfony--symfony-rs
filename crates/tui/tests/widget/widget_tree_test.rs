@@ -43,6 +43,7 @@ fn set_up() -> Fixture {
             Rc::downgrade(&render_requestor),
             None,
             None,
+            None,
         )),
         Renderer::new(),
         terminal,

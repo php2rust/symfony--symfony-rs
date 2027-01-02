@@ -7,9 +7,13 @@
 use std::cell::Cell;
 use std::rc::Rc;
 
-use php2rs_compatibility_tools::value::clock;
 use php2rs_rustfony_tui::Exception;
-use php2rs_rustfony_tui::r#loop::TickScheduler;
+use php2rs_rustfony_tui::r#loop::{LoopClock, TickScheduler};
+
+/// `hrtime(true) / 1e9`.
+fn hrtime() -> f64 {
+    LoopClock::default().now()
+}
 
 /// A callback that counts its calls, and the count.
 fn counter() -> (impl FnMut() + 'static, Rc<Cell<i64>>) {
@@ -32,7 +36,7 @@ fn testScheduleRejectsNonPositiveIntervals() {
 fn testRunDueExecutesAndReschedulesCallbacks() {
     let scheduler = TickScheduler::new();
     let (callback, calls) = counter();
-    let start = clock::microtime();
+    let start = hrtime();
 
     scheduler.schedule(callback, 0.5).unwrap();
 
@@ -58,7 +62,7 @@ fn testRunDueExecutesAndReschedulesCallbacks() {
 fn testRunDueDoesNotDriftBehindTheInterval() {
     let scheduler = TickScheduler::new();
     let (callback, calls) = counter();
-    let start = clock::microtime();
+    let start = hrtime();
 
     scheduler.schedule(callback, 0.100).unwrap();
 
@@ -78,7 +82,7 @@ fn testRunDueDoesNotDriftBehindTheInterval() {
 fn testRunDueSkipsPeriodsMissedWhileTheLoopWasStalled() {
     let scheduler = TickScheduler::new();
     let (callback, calls) = counter();
-    let start = clock::microtime();
+    let start = hrtime();
 
     scheduler.schedule(callback, 0.100).unwrap();
 
@@ -100,7 +104,7 @@ fn testRunDueSkipsPeriodsMissedWhileTheLoopWasStalled() {
 fn testCancelPreventsFutureExecution() {
     let scheduler = TickScheduler::new();
     let (callback, calls) = counter();
-    let start = clock::microtime();
+    let start = hrtime();
 
     let id = scheduler.schedule(callback, 0.01).unwrap();
 
@@ -120,7 +124,7 @@ fn testGetNextDelayReturnsNullWhenNoIntervals() {
 #[test]
 fn testGetNextDelayReturnsSmallestDelay() {
     let scheduler = TickScheduler::new();
-    let start = clock::microtime();
+    let start = hrtime();
 
     scheduler.schedule(|| {}, 0.5).unwrap();
     scheduler.schedule(|| {}, 1.0).unwrap();
@@ -129,4 +133,15 @@ fn testGetNextDelayReturnsSmallestDelay() {
 
     assert!(delay >= 0.001);
     assert!(delay < 0.5);
+}
+
+#[test]
+fn testIntervalsAreTimedOnTheMonotonicClock() {
+    let scheduler = TickScheduler::new();
+    scheduler.schedule(|| {}, 0.5).unwrap();
+
+    let delay = scheduler.get_next_delay(Some(hrtime())).unwrap();
+
+    assert!(delay > 0.25);
+    assert!(delay <= 0.5);
 }

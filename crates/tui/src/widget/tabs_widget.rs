@@ -17,7 +17,7 @@ use super::focusable_interface::forward_focusable;
 use super::keybindings_trait::{KeybindingLabels, bindings};
 use super::{
     AbstractWidget, FocusableInterface, FocusableTrait, KeybindingsTrait, Lines, ParentInterface,
-    TabItem, TabPosition, Widget, WidgetContainerInterface, WidgetContext, WidgetRef, same_widget,
+    TabItem, TabPosition, Widget, WidgetContainerInterface, WidgetRef, same_widget,
 };
 use crate::Result;
 use crate::ansi::AnsiUtils;
@@ -106,7 +106,6 @@ pub struct TabsWidget {
     tabs: RefCell<Vec<TabItem>>,
     position: Cell<TabPosition>,
     active_index: Cell<usize>,
-    active_focusable_content: RefCell<Option<WidgetRef>>,
     focus_content_on_switch: Cell<bool>,
 }
 
@@ -135,7 +134,6 @@ impl TabsWidget {
             tabs: RefCell::new(tabs),
             position: Cell::new(position),
             active_index: Cell::new(0),
-            active_focusable_content: RefCell::new(None),
             focus_content_on_switch: Cell::new(false),
         });
         if let Some(first_content) = first_content {
@@ -175,7 +173,7 @@ impl TabsWidget {
             .push(TabItem::new(id, label, Rc::clone(&widget)));
 
         if tab_count == 0 {
-            self.activate(&widget);
+            self.base.attach_child(&widget);
         }
 
         self.base.invalidate();
@@ -215,9 +213,7 @@ impl TabsWidget {
 
         let new_active = if was_active { self.active_tab() } else { None };
         if let Some(new_active) = &new_active {
-            self.activate(&new_active.get_content());
-        } else if tab_count == 0 {
-            self.active_focusable_content.replace(None);
+            self.base.attach_child(&new_active.get_content());
         }
 
         if let Some(focus_manager) = focus_manager {
@@ -247,7 +243,6 @@ impl TabsWidget {
 
         self.tabs.borrow_mut().clear();
         self.active_index.set(0);
-        self.active_focusable_content.replace(None);
 
         if let Some(focus_manager) = focus_manager {
             self.refocus_after_switch(&focus_manager);
@@ -321,7 +316,7 @@ impl TabsWidget {
 
         self.active_index.set(index);
         if let Some(active_tab) = self.active_tab() {
-            self.activate(&active_tab.get_content());
+            self.base.attach_child(&active_tab.get_content());
         }
 
         if let Some(focus_manager) = focus_manager
@@ -382,11 +377,11 @@ impl TabsWidget {
             }
         }
 
-        if kb.matches(data, "select_confirm") {
-            let content = self.active_focusable_content.borrow().clone();
-            if let (Some(content), Some(focus_manager)) = (content, self.focus_manager()) {
-                focus_manager.set_focus(Some(&content));
-            }
+        if kb.matches(data, "select_confirm")
+            && let (Some(active_tab), Some(focus_manager)) =
+                (self.active_tab(), self.focus_manager())
+        {
+            focus_manager.focus_within(&active_tab.get_content());
         }
     }
 
@@ -432,13 +427,6 @@ impl TabsWidget {
             .map(|context| context.get_focus_manager())
     }
 
-    /// Attach the content of the tab that became active.
-    fn activate(&self, content: &WidgetRef) {
-        self.base.attach_child(content);
-        self.active_focusable_content
-            .replace(find_first_focusable(content));
-    }
-
     fn dispatch_tab_change(&self, previous_index: usize, previous_tab: &TabItem) {
         if let (Some(this), Some(active_tab)) = (self.base.this(), self.active_tab()) {
             self.base.dispatch(&mut TabChangeEvent::new(
@@ -452,11 +440,13 @@ impl TabsWidget {
     }
 
     fn refocus_after_switch(&self, focus_manager: &FocusManager) {
-        let content = self.active_focusable_content.borrow().clone();
-        let target = content
-            .filter(|_| self.focus_content_on_switch.get())
-            .or_else(|| self.base.this());
-        focus_manager.set_focus(target.as_ref());
+        let content_focused = self.focus_content_on_switch.get()
+            && self
+                .active_tab()
+                .is_some_and(|tab| focus_manager.focus_within(&tab.get_content()));
+        if !content_focused {
+            focus_manager.set_focus(self.base.this().as_ref());
+        }
     }
 
     fn is_horizontal(&self) -> bool {
@@ -839,17 +829,6 @@ impl Widget for TabsWidget {
         }
     }
 
-    fn on_attach(&self, _context: &Rc<WidgetContext>) {
-        if let Some(active_tab) = self.active_tab() {
-            self.active_focusable_content
-                .replace(find_first_focusable(&active_tab.get_content()));
-        }
-    }
-
-    fn on_detach(&self) {
-        self.active_focusable_content.replace(None);
-    }
-
     fn as_parent(&self) -> Option<&dyn ParentInterface> {
         Some(self)
     }
@@ -924,18 +903,6 @@ fn compute_vertical_inner_chars(
             }
         })
         .collect()
-}
-
-fn find_first_focusable(widget: &WidgetRef) -> Option<WidgetRef> {
-    if widget.as_focusable().is_some() {
-        return Some(Rc::clone(widget));
-    }
-
-    widget
-        .as_parent()?
-        .all()
-        .iter()
-        .find_map(find_first_focusable)
 }
 
 fn is_widget_contained_in(needle: Option<&WidgetRef>, haystack: &WidgetRef) -> bool {

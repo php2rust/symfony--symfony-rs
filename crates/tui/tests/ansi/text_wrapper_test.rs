@@ -499,3 +499,38 @@ fn testLinkEndingAtWrapIsNotReopenedOnNextLine() {
         wrap("ab \x1b]8;;https://x.org\x1b\\cd\x1b]8;;\x1b\\ ef", 5)
     );
 }
+
+#[test]
+fn testColorsWrittenWithColonsContinueOnTheWrappedLines() {
+    assert_eq!(
+        lines(&["\x1b[38:2::255:0:0maaa", "\x1b[38:2::255:0:0mbbb\x1b[0m"]),
+        wrap("\x1b[38:2::255:0:0maaa bbb\x1b[0m", 3)
+    );
+    assert_eq!(
+        lines(&["\x1b[48:5:1maaa\x1b[49m", "\x1b[48:5:1mbbb\x1b[0m"]),
+        wrap("\x1b[48:5:1maaa bbb\x1b[0m", 3)
+    );
+}
+
+#[rstest]
+#[case::before_a_long_word(
+    "\x1b[31mabc abcdef\x1b[0m",
+    &["\x1b[31mabc", "\x1b[31mabc", "\x1b[31mdef\x1b[0m"]
+)]
+#[case::style_starting_in_the_space(
+    "abc\x1b[31m abcdef\x1b[0m",
+    &["abc\x1b[31m", "\x1b[31mabc", "\x1b[31mdef\x1b[0m"]
+)]
+#[case::hyperlink_before_a_long_word(
+    "\x1b]8;;https://x.org\x07abc abcdef\x1b]8;;\x07",
+    &[
+        "\x1b]8;;https://x.org\x07abc\x1b]8;;\x07",
+        "\x1b]8;;https://x.org\x07abc\x1b]8;;\x07",
+        "\x1b]8;;https://x.org\x07def\x1b]8;;\x07",
+    ]
+)]
+#[case::space_at_the_end("\x1b[31mabc abc ", &["\x1b[31mabc", "\x1b[31mabc"])]
+#[case::space_before_a_newline("\x1b[31mabc \nabc", &["\x1b[31mabc", "\x1b[31mabc"])]
+fn testStyledTextGetsNoBlankLineAtALineBreak(#[case] text: &str, #[case] expected: &[&str]) {
+    assert_eq!(lines(expected), wrap(text, 3));
+}

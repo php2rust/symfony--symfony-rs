@@ -124,7 +124,7 @@ fn testComputeInnerDimensions(
 fn testComputeChromeOffset(#[case] style: Style, #[case] expected: (i64, i64)) {
     let applier = create_applier();
 
-    assert_eq!(expected, applier.compute_chrome_offset(&style));
+    assert_eq!(expected, applier.compute_chrome_offset(&style, 10));
 }
 
 // ---------------------------------------------------------------

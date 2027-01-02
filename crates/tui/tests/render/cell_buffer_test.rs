@@ -514,3 +514,36 @@ fn testWritingAWideCharAcrossTwoWideCharsKeepsTheLineWidth() {
 
     assert_eq!(buf.to_lines()[0], " 漢 ".as_bytes());
 }
+
+#[rstest]
+#[case::after_ascii(b"ab\xFFcd \xC3\xA9", "abcd é")]
+#[case::after_a_non_ascii_character(b"\xC3\xA9\xFFx", "éx")]
+#[case::overlong_sequence(b"h\xC3\xA9llo \xC0\x80w\xC3\xB6rld", "héllo wörld")]
+#[case::at_the_end(b"e\xCC\x81 ok\xFF", "e\u{301} ok")]
+#[case::before_an_escape_sequence(b"a\xFF\x1b[0mb", "ab")]
+fn testIllFormedUtf8KeepsTheTextAroundIt(#[case] input: &[u8], #[case] expected: &str) {
+    let mut buf = buffer(20, 1);
+    buf.write_ansi_lines(&[input], 0, 0, false);
+
+    assert_eq!(expected.as_bytes(), buf.to_lines()[0].trim_ascii_end());
+}
+
+#[rstest]
+#[case::curly_underline("\x1b[4:3m", "\x1b[0;4mx\x1b[0m")]
+#[case::curly_underline_between_other_styles("\x1b[1;4:3;31m", "\x1b[0;1;4;31mx\x1b[0m")]
+#[case::no_underline("\x1b[1;4m\x1b[4:0m", "\x1b[0;1mx\x1b[0m")]
+#[case::rgb_fg_with_an_empty_color_space("\x1b[38:2::255:0:0m", "\x1b[0;38:2::255:0:0mx\x1b[0m")]
+#[case::rgb_bg_without_a_color_space("\x1b[48:2:1:2:3m", "\x1b[0;48:2:1:2:3mx\x1b[0m")]
+#[case::_256_color_fg_and_bg("\x1b[38:5:82;48:5:0m", "\x1b[0;38:5:82;48:5:0mx\x1b[0m")]
+#[case::colors_turned_off("\x1b[38:5:82;48:5:0;39;49m", "x")]
+#[case::underline_color("\x1b[4;58:2::255:0:0m", "\x1b[0;4mx\x1b[0m")]
+#[case::_256_color_underline_with_semicolons("\x1b[4;58;5;1;3m", "\x1b[0;3;4mx\x1b[0m")]
+#[case::rgb_underline_with_semicolons("\x1b[4;58;2;0;0;1;3m", "\x1b[0;3;4mx\x1b[0m")]
+#[case::missing_rgb_component("\x1b[38:2:255:0;1m", "\x1b[0;1mx\x1b[0m")]
+#[case::other_parameter_with_colons("\x1b[31:5;1m", "\x1b[0;1mx\x1b[0m")]
+fn testUnderlineStylesAndColonColors(#[case] sequence: &str, #[case] expected: &str) {
+    let mut buf = buffer(1, 1);
+    buf.write_ansi_lines(&[format!("{sequence}x")], 0, 0, false);
+
+    assert_eq!(expected.as_bytes(), buf.to_lines()[0]);
+}

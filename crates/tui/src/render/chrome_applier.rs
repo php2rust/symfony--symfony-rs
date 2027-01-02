@@ -53,12 +53,12 @@ impl ChromeApplier {
 
         let border = style.get_border();
         let padding = style.get_padding();
-        let mut border_left = border.map_or(0, |b| b.left);
-        let mut border_right = border.map_or(0, |b| b.right);
+        let border_left = border.map_or(0, |b| b.left);
+        let border_right = border.map_or(0, |b| b.right);
         let border_top = border.map_or(0, |b| b.top);
         let border_bottom = border.map_or(0, |b| b.bottom);
-        let mut padding_left = padding.map_or(0, |p| p.left);
-        let mut padding_right = padding.map_or(0, |p| p.right);
+        let padding_left = padding.map_or(0, |p| p.left);
+        let padding_right = padding.map_or(0, |p| p.right);
         let padding_top = padding.map_or(0, |p| p.top);
         let padding_bottom = padding.map_or(0, |p| p.bottom);
 
@@ -69,28 +69,20 @@ impl ChromeApplier {
 
         let outer_style = self.resolve_outer_style(widget);
 
-        // Clamp the border before the padding: a border alone can be wider
-        // than the box (1 column each side in a 2-column container).
-        let mut border = border.cloned();
-        let max_horizontal_border = (width_columns - 1).max(0);
-        if border_left + border_right > max_horizontal_border
-            && let Some(b) = &mut border
-        {
-            border_left = border_left.min(max_horizontal_border);
-            border_right = border_right.min((max_horizontal_border - border_left).max(0));
-            b.left = border_left;
-            b.right = border_right;
-        }
+        let (border_left, border_right, padding_left, padding_right) = clamp_horizontal_chrome(
+            border_left,
+            border_right,
+            padding_left,
+            padding_right,
+            width_columns,
+        );
+        let border = border.cloned().map(|mut border| {
+            border.left = border_left;
+            border.right = border_right;
+            border
+        });
 
         let inner_width = (width_columns - border_left - border_right).max(1);
-
-        // Clamp the padding so at least 1 column is left for content.
-        let max_horizontal_padding = (inner_width - 1).max(0);
-        if padding_left + padding_right > max_horizontal_padding {
-            padding_left = padding_left.min(max_horizontal_padding);
-            padding_right = padding_right.min((max_horizontal_padding - padding_left).max(0));
-        }
-
         let content_width = (inner_width - padding_left - padding_right).max(1);
 
         let (processed_lines, processed_widths): (Lines, Vec<i64>) = lines
@@ -123,22 +115,12 @@ impl ChromeApplier {
         let top_padding = repeat(padding_top);
         let bottom_padding = repeat(padding_bottom);
 
-        // For center and right alignment, every line shifts by the offset
-        // of the widest one, which keeps multi-line content (as FIGlet)
-        // aligned within itself.
-        let text_align = style.get_text_align().unwrap_or(TextAlign::Left);
-        let align_pad_left = if text_align == TextAlign::Left {
-            0
-        } else {
-            let max_content_width = processed_widths.iter().copied().max().unwrap_or(0);
-            let available_space = (content_width - max_content_width).max(0);
-            match text_align {
-                TextAlign::Center => available_space / 2,
-                _ => available_space,
-            }
-        };
-
-        let pad_left = padding_left + align_pad_left;
+        let pad_left = padding_left
+            + self.compute_text_align_offset(
+                style.get_text_align().unwrap_or(TextAlign::Left),
+                processed_widths.iter().copied().max().unwrap_or(0),
+                content_width,
+            );
         let left_pad = spaces(pad_left);
         let content_lines =
             processed_lines
@@ -180,16 +162,42 @@ impl ChromeApplier {
         )
     }
 
-    /// The offset of the content area: the top and left chrome.
+    /// The offset of the content area in a box of `columns` columns: the
+    /// top and left chrome.
     #[must_use]
-    pub fn compute_chrome_offset(&self, style: &Style) -> (i64, i64) {
+    pub fn compute_chrome_offset(&self, style: &Style, columns: i64) -> (i64, i64) {
         let border = style.get_border();
         let padding = style.get_padding();
 
-        (
-            border.map_or(0, |b| b.top) + padding.map_or(0, |p| p.top),
-            border.map_or(0, |b| b.left) + padding.map_or(0, |p| p.left),
-        )
+        let top = border.map_or(0, |b| b.top) + padding.map_or(0, |p| p.top);
+        let (border_left, _, padding_left, _) = clamp_horizontal_chrome(
+            border.map_or(0, |b| b.left),
+            border.map_or(0, |b| b.right),
+            padding.map_or(0, |p| p.left),
+            padding.map_or(0, |p| p.right),
+            columns,
+        );
+
+        (top, border_left + padding_left)
+    }
+
+    /// The left offset that the text alignment adds to the lines. It comes
+    /// from the widest line, so that all lines shift alike and multi-line
+    /// content (as a figlet) stays aligned within itself.
+    #[must_use]
+    pub fn compute_text_align_offset(
+        &self,
+        text_align: TextAlign,
+        max_line_width: i64,
+        content_width: i64,
+    ) -> i64 {
+        let available_space = (content_width - max_line_width).max(0);
+
+        match text_align {
+            TextAlign::Left => 0,
+            TextAlign::Center => available_space >> 1,
+            TextAlign::Right => available_space,
+        }
     }
 
     /// The context a widget renders its content in: the inner dimensions,
@@ -234,6 +242,32 @@ impl ChromeApplier {
             resolved_styles.iter().map(|style| &**style),
         )))
     }
+}
+
+/// `clampHorizontalChrome()`: clamp the border, then the padding, so that at
+/// least 1 column is left for the content. A border alone can be wider than
+/// the box (1 column each side in a 2-column container), and so can the
+/// padding. Left border, right border, left padding, right padding.
+fn clamp_horizontal_chrome(
+    border_left: i64,
+    border_right: i64,
+    padding_left: i64,
+    padding_right: i64,
+    width: i64,
+) -> (i64, i64, i64, i64) {
+    let mut available = (width - 1).max(0);
+    let mut clamp = |size: i64| {
+        let size = size.min(available);
+        available -= size;
+        size
+    };
+
+    (
+        clamp(border_left),
+        clamp(border_right),
+        clamp(padding_left),
+        clamp(padding_right),
+    )
 }
 
 /// `isIdentity()`: whether the style leaves the lines as they are.

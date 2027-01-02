@@ -16,7 +16,7 @@
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 
-use php2rs_compatibility_tools::value::{Value, clock};
+use php2rs_compatibility_tools::value::Value;
 use revolt_event_loop::{EventLoop, Suspension};
 
 use crate::event::{EventClass, EventDispatcher, InputEvent, TickEvent};
@@ -28,7 +28,7 @@ use crate::style::StyleSheet;
 use crate::terminal::{InputCallback, SharedTerminal, TerminalInterface};
 use crate::widget::figlet::FontRegistry;
 use crate::widget::{ContainerWidget, Widget, WidgetRef, WidgetTree};
-use crate::{Exception, Result};
+use crate::{Exception, Result, php};
 
 /// The `onTick()` callback: a `bool` is the busy hint.
 pub type TickCallback = Box<dyn Fn(&mut TickEvent) -> Option<bool>>;
@@ -156,6 +156,7 @@ impl Tui {
                 this.clone(),
                 Some(&keybindings),
                 Some(Rc::clone(&event_dispatcher)),
+                Some(renderer.clone()),
             ));
             let widget_tree = WidgetTree::new(
                 this.clone(),
@@ -229,6 +230,8 @@ impl Tui {
     /// Add a style sheet: its rules override the current ones.
     pub fn add_style_sheet(&self, style_sheet: &StyleSheet) -> &Self {
         self.renderer.add_style_sheet(style_sheet);
+        self.widget_tree.refresh_styles();
+        self.request_render(false);
         self
     }
 
@@ -310,7 +313,7 @@ impl Tui {
 
         self.ticking.set(true);
 
-        let now = clock::microtime();
+        let now = php::hrtime();
         let delta_time = self
             .last_tick_at
             .get()
@@ -519,6 +522,13 @@ impl Tui {
         let columns = self.terminal.borrow().get_columns();
         let rows = self.terminal.borrow().get_rows();
         let frame = self.renderer.render_frame(&self.root_ref, columns, rows)?;
+        let frame = if self.focus_manager.refresh_focus() {
+            // Render again at once, so that no frame shows the previous focus
+            self.render_requested.set(false);
+            self.renderer.render_frame(&self.root_ref, columns, rows)?
+        } else {
+            frame
+        };
 
         // A widget can call stop() while it renders.
         if !self.stopped.get() {
