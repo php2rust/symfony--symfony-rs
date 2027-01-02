@@ -19,11 +19,12 @@ use php2rs_compatibility_tools::value::{PhpString, Value};
 use symfony_http_foundation::exception::Error as HttpError;
 use symfony_http_foundation::uri_signer::{Expiration, UriSigner};
 use symfony_http_foundation::url_helper::UrlHelper;
-use twig::TwigCallable;
 use twig::error::Error;
 use twig::extension::Extension;
 use twig::extension::attribute::ClassMetadata;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
+use twig::{TwigCallable, named_functions};
 
 use super::attribute_declarations::{Declaration, class_metadata};
 use crate::php;
@@ -156,6 +157,14 @@ impl HttpFoundationExtension {
 impl Extension for HttpFoundationExtension {
     fn name(&self) -> &str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::http_foundation_extension",
+            crate::extension::http_foundation_extension,
+            [sign_url, absolute_url, relative_path]
+        )
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

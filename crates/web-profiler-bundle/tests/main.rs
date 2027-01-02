@@ -17,6 +17,7 @@ mod icon_test;
 mod mailer_panel_test;
 mod messenger_panel_test;
 mod minify_test;
+mod named_functions_test;
 mod panel_macro_calls_test;
 mod profiler_controller_kernel_test;
 mod profiler_controller_test;

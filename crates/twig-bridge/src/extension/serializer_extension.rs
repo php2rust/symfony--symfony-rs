@@ -17,10 +17,11 @@ use std::fmt;
 
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_serializer::Component;
-use twig::TwigCallable;
 use twig::error::Error;
 use twig::extension::Extension;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
+use twig::{TwigCallable, named_functions};
 
 use crate::php;
 
@@ -40,6 +41,14 @@ impl SerializerExtension {
 impl Extension for SerializerExtension {
     fn name(&self) -> &str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::serializer_extension",
+            crate::extension::serializer_extension,
+            [normalize, serialize]
+        )
     }
 
     fn filters(&self) -> Vec<TwigCallable> {

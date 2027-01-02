@@ -10,13 +10,14 @@ use std::fmt;
 
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_routing::url_generator::{ReferenceType, UrlGeneratorInterface};
-use twig::TwigCallable;
 use twig::error::Error;
 use twig::extension::Extension;
 use twig::extension::attribute::ClassMetadata;
+use twig::interpreter::functions::NamedFunction;
 use twig::node::{Node, NodeClass};
 use twig::runtime::{Call, R};
 use twig::util::callable_arguments::Parameter;
+use twig::{TwigCallable, named_functions};
 
 use super::attribute_declarations::{Declaration, class_metadata};
 use crate::php;
@@ -180,6 +181,14 @@ fn functions() -> Vec<TwigCallable> {
 impl Extension for RoutingExtension {
     fn name(&self) -> &str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::routing_extension",
+            crate::extension::routing_extension,
+            [path, url]
+        )
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

@@ -30,12 +30,13 @@ use symfony_var_dumper::var_dumper;
 use twig::compiler::Compiler;
 use twig::error::Error;
 use twig::extension::Extension;
+use twig::interpreter::functions::NamedFunction;
 use twig::interpreter::{Interpreter, Statement};
 use twig::runtime::{Call, Environment, R};
 use twig::template::{Context, TemplateWrapper};
 use twig::token_parser::TokenParser;
 use twig::util::callable_arguments::Parameter;
-use twig::{Node, TwigCallable};
+use twig::{Node, TwigCallable, named_functions};
 
 pub struct DumpExtension {
     cloner: RefCell<Box<dyn ClonerInterface>>,
@@ -100,6 +101,14 @@ impl DumpExtension {
 impl Extension for DumpExtension {
     fn name(&self) -> &str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::dump_extension",
+            crate::extension::dump_extension,
+            [dump]
+        )
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

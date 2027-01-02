@@ -9,10 +9,11 @@ pub mod definition;
 
 use php2rs_compatibility_tools::value::Value;
 use symfony_expression_language::expression::Expression;
-use twig::TwigCallable;
 use twig::extension::Extension;
 use twig::extension::attribute::ClassMetadata;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
+use twig::{TwigCallable, named_functions};
 
 use self::definition::CREATE_EXPRESSION;
 use super::attribute_declarations::{Declaration, class_metadata};
@@ -46,6 +47,14 @@ impl ExpressionExtension {
 impl Extension for ExpressionExtension {
     fn name(&self) -> &str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::expression_extension",
+            crate::extension::expression_extension,
+            [expression]
+        )
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

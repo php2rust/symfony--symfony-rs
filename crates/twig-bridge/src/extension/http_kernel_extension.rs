@@ -20,12 +20,13 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_http_kernel::controller_reference::ControllerReference;
 use symfony_http_kernel::exception::{Throwable, to_thrown};
 use symfony_http_kernel::fragment::{FragmentHandler, FragmentUri, FragmentUriGeneratorInterface};
-use twig::TwigCallable;
 use twig::callable::DeprecatedCallableInfo;
 use twig::error::Error;
 use twig::extension::Extension;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
 use twig::util::callable_arguments::Parameter;
+use twig::{TwigCallable, named_functions};
 
 use crate::php;
 
@@ -61,6 +62,20 @@ impl HttpKernelExtension {
 impl Extension for HttpKernelExtension {
     fn name(&self) -> &str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::http_kernel_extension",
+            crate::extension::http_kernel_extension,
+            [
+                render_fragment,
+                render_hinclude_fragment,
+                render_fragment_strategy,
+                generate_fragment_uri,
+                controller
+            ]
+        )
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

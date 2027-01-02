@@ -24,10 +24,11 @@ use symfony_error_handler::FileLinkFormatter;
 use symfony_error_handler::php::{escape, str_replace, strip_tags, trim, var_export_scalar};
 use symfony_error_handler::php_highlight::highlight_string;
 use symfony_twig_bridge::php;
-use twig::TwigCallable;
 use twig::error::Error;
 use twig::extension::Extension;
+use twig::interpreter::functions::NamedFunction;
 use twig::runtime::{Call, R};
+use twig::{TwigCallable, named_functions};
 
 /// `string|FileLinkFormatter|false $fileLinkFormat`.
 #[derive(Debug)]
@@ -508,6 +509,25 @@ fn fix_code_markup(line: &[u8]) -> Vec<u8> {
 impl Extension for CodeExtension {
     fn name(&self) -> &str {
         Self::CLASS
+    }
+
+    fn named_functions(&self) -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_web_profiler_bundle::profiler::code_extension",
+            crate::profiler::code_extension,
+            [
+                abbr_class,
+                abbr_method,
+                format_args,
+                format_args_as_text,
+                file_excerpt,
+                format_file,
+                format_file_from_text,
+                format_log_message,
+                file_link,
+                file_relative
+            ]
+        )
     }
 
     fn filters(&self) -> Vec<TwigCallable> {
