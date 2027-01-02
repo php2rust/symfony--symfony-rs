@@ -31,7 +31,7 @@ use std::os::fd::AsFd;
 use std::process::Stdio;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
 use std::thread;
 use std::time::Duration;
 
@@ -182,18 +182,26 @@ pub(crate) struct Descriptors {
     pub master: Option<File>,
 }
 
+/// The input pipe and what is written to it. It has its own locks, so that
+/// an input callback can check the status of the process, which writes the
+/// input too, and close the pipe if the child exited.
+pub(crate) struct InputPipe {
+    stdin: Mutex<Option<Sender<WriteMessage>>>,
+    /// Values sent to the writer and not written yet.
+    pending: Arc<AtomicUsize>,
+    /// Locked while [`InputPipe::write()`] runs (`$writing`).
+    input: Mutex<InputState>,
+}
+
 /// `UnixPipes`, or `WindowsPipes` when it has output files.
 #[expect(clippy::struct_excessive_bools, reason = "UnixPipes' own flags")]
 pub(crate) struct Pipes {
     /// `WindowsPipes`' output files.
     files: Option<OutputFiles>,
-    stdin: Option<Sender<WriteMessage>>,
-    /// Values sent to the writer and not written yet.
-    pending: Arc<AtomicUsize>,
+    input: Arc<InputPipe>,
     events: Option<Receiver<Event>>,
     /// Whether descriptors 1 and 2 are open.
     open: [bool; 3],
-    input: InputState,
     have_read_support: bool,
     tty_mode: bool,
     pty_mode: bool,
@@ -225,6 +233,135 @@ fn open_pty() -> std::io::Result<(File, std::path::PathBuf)> {
 #[cfg(not(unix))]
 fn open_pty() -> std::io::Result<(File, std::path::PathBuf)> {
     Err(std::io::Error::from(std::io::ErrorKind::Unsupported))
+}
+
+impl InputPipe {
+    fn stdin(&self) -> MutexGuard<'_, Option<Sender<WriteMessage>>> {
+        self.stdin.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn is_open(&self) -> bool {
+        self.stdin().is_some()
+    }
+
+    /// Whether the writer still has something to write.
+    fn is_busy(&self) -> bool {
+        self.pending.load(Ordering::SeqCst) > 0
+    }
+
+    /// The writer closes the pipe once it wrote what it was given.
+    fn close(&self) {
+        *self.stdin() = None;
+    }
+
+    fn send(&self, message: WriteMessage) {
+        let mut stdin = self.stdin();
+        if let Some(sender) = stdin.as_ref() {
+            self.pending.fetch_add(1, Ordering::SeqCst);
+            if sender.send(message).is_err() {
+                self.pending.fetch_sub(1, Ordering::SeqCst);
+                *stdin = None;
+            }
+        }
+    }
+
+    /// Reads what a stream has now; `true` once it reached its end.
+    fn read_stream(&self, resource: &Resource) -> Result<bool> {
+        loop {
+            match fread(resource, CHUNK_SIZE_I64) {
+                Ok(Some(data)) if !data.as_bytes().is_empty() => {
+                    self.send(WriteMessage::Bytes(data.as_bytes().to_vec()));
+                }
+                // a stream that isn't readable at all, eg STDIN under nohup, doesn't reach its end: the process may not need its input
+                Ok(None) if feof(resource).unwrap_or(true) => {
+                    return Err(Error::runtime("Failed to read the process input stream."));
+                }
+                Ok(_) => break,
+                Err(_) => return Ok(true),
+            }
+        }
+        Ok(feof(resource).unwrap_or(true))
+    }
+
+    /// `AbstractPipes::write()`: gives the writer the next part of the
+    /// input, and closes the input once it is used up. A call from an input
+    /// callback of this method does nothing.
+    pub fn write(&self) -> Result<()> {
+        if !self.is_open() || self.is_busy() {
+            return Ok(());
+        }
+        let mut input = match self.input.try_lock() {
+            Ok(input) => input,
+            Err(TryLockError::Poisoned(input)) => input.into_inner(),
+            Err(TryLockError::WouldBlock) => return Ok(()),
+        };
+        let keep = match &mut *input {
+            InputState::None => Ok(false),
+            InputState::Text(text) => {
+                if !text.is_empty() {
+                    self.send(WriteMessage::Bytes(std::mem::take(text)));
+                }
+                Ok(false)
+            }
+            InputState::Stream(resource) => self.read_stream(resource).map(|ended| !ended),
+            InputState::Reader(reader) => {
+                let reader = reader.lock().unwrap_or_else(PoisonError::into_inner).take();
+                if let Some(reader) = reader {
+                    self.send(WriteMessage::Reader(reader));
+                }
+                Ok(false)
+            }
+            InputState::Iterator {
+                iterator,
+                debug_type,
+                current,
+            } => {
+                if current.is_none() {
+                    let next = iterator
+                        .lock()
+                        .unwrap_or_else(PoisonError::into_inner)
+                        .next();
+                    match next.transpose()? {
+                        None => {
+                            *input = InputState::None;
+                            self.close();
+                            return Ok(());
+                        }
+                        Some(Value::Resource(resource)) => *current = Some(resource),
+                        Some(value) if value.is_scalar() => {
+                            let bytes = value
+                                .to_php_string()
+                                .map_or_default(|s| s.as_bytes().to_vec());
+                            if !bytes.is_empty() {
+                                self.send(WriteMessage::Bytes(bytes));
+                            }
+                        }
+                        Some(other) => {
+                            return Err(Error::invalid_argument(format!(
+                                "\"{debug_type}\" yielded a value of type \"{}\", but only scalars and stream resources are supported.",
+                                other.debug_type()
+                            )));
+                        }
+                    }
+                }
+                match current {
+                    Some(resource) => self.read_stream(resource).map(|ended| {
+                        if ended {
+                            *current = None;
+                        }
+                        true
+                    }),
+                    None => Ok(true),
+                }
+            }
+        };
+        if !matches!(keep, Ok(true)) {
+            // no input to read on resource, buffer is empty
+            *input = InputState::None;
+            self.close();
+        }
+        keep.map(drop)
+    }
 }
 
 impl Pipes {
@@ -263,11 +400,13 @@ impl Pipes {
         };
         Ok(Self {
             files,
-            stdin: None,
-            pending: Arc::new(AtomicUsize::new(0)),
+            input: Arc::new(InputPipe {
+                stdin: Mutex::new(None),
+                pending: Arc::new(AtomicUsize::new(0)),
+                input: Mutex::new(input),
+            }),
             events: None,
             open: [false; 3],
-            input,
             have_read_support,
             tty_mode,
             pty_mode,
@@ -367,7 +506,7 @@ impl Pipes {
         }
         if let Some(mut writer) = stdin {
             let (tx, rx) = mpsc::channel::<WriteMessage>();
-            let pending = Arc::clone(&self.pending);
+            let pending = Arc::clone(&self.input.pending);
             let events = events_tx;
             thread::spawn(move || {
                 let mut broken = false;
@@ -393,135 +532,29 @@ impl Pipes {
                     let _ = events.send(Event::Written);
                 }
             });
-            self.stdin = Some(tx);
+            *self.input.stdin() = Some(tx);
         }
         self.events = Some(events_rx);
     }
 
-    fn send(&mut self, message: WriteMessage) {
-        if let Some(stdin) = &self.stdin {
-            self.pending.fetch_add(1, Ordering::SeqCst);
-            if stdin.send(message).is_err() {
-                self.pending.fetch_sub(1, Ordering::SeqCst);
-                self.stdin = None;
-            }
-        }
+    /// The input pipe, to write to without a lock on the process.
+    pub fn input(&self) -> Arc<InputPipe> {
+        Arc::clone(&self.input)
     }
 
-    /// Reads what a stream has now; `true` once it reached its end.
-    fn read_stream(&mut self, resource: &Resource) -> bool {
-        loop {
-            match fread(resource, CHUNK_SIZE_I64) {
-                Ok(Some(data)) if !data.as_bytes().is_empty() => {
-                    self.send(WriteMessage::Bytes(data.as_bytes().to_vec()));
-                }
-                Ok(_) => break,
-                Err(_) => return true,
-            }
-        }
-        feof(resource).unwrap_or(true)
-    }
-
-    /// `AbstractPipes::write()`: gives the writer the next part of the
-    /// input, and closes the input once it is used up.
-    fn write(&mut self) -> Result<()> {
-        if self.stdin.is_none() || self.pending.load(Ordering::SeqCst) > 0 {
-            return Ok(());
-        }
-        let mut input = std::mem::replace(&mut self.input, InputState::None);
-        let keep = match &mut input {
-            InputState::None => false,
-            InputState::Text(text) => {
-                if !text.is_empty() {
-                    let text = std::mem::take(text);
-                    self.send(WriteMessage::Bytes(text));
-                }
-                false
-            }
-            InputState::Stream(resource) => {
-                let resource = resource.clone();
-                !self.read_stream(&resource)
-            }
-            InputState::Reader(reader) => {
-                let reader = reader.lock().unwrap_or_else(PoisonError::into_inner).take();
-                if let Some(reader) = reader {
-                    self.send(WriteMessage::Reader(reader));
-                }
-                false
-            }
-            InputState::Iterator {
-                iterator,
-                debug_type,
-                current,
-            } => {
-                if let Some(resource) = current.clone() {
-                    if self.read_stream(&resource) {
-                        *current = None;
-                    }
-                    true
-                } else {
-                    let next = iterator
-                        .lock()
-                        .unwrap_or_else(PoisonError::into_inner)
-                        .next();
-                    match next {
-                        None => false,
-                        Some(Err(error)) => {
-                            self.input = input;
-                            return Err(error);
-                        }
-                        Some(Ok(Value::Resource(resource))) => {
-                            if !self.read_stream(&resource) {
-                                *current = Some(resource);
-                            }
-                            true
-                        }
-                        Some(Ok(value)) => match value {
-                            Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::String(_) => {
-                                let bytes = value
-                                    .to_php_string()
-                                    .map_or_default(|s| s.as_bytes().to_vec());
-                                if !bytes.is_empty() {
-                                    self.send(WriteMessage::Bytes(bytes));
-                                }
-                                true
-                            }
-                            other => {
-                                let error = Error::invalid_argument(format!(
-                                    "\"{debug_type}\" yielded a value of type \"{}\", but only scalars and stream resources are supported.",
-                                    other.debug_type()
-                                ));
-                                self.input = input;
-                                return Err(error);
-                            }
-                        },
-                    }
-                }
-            }
-        };
-        if keep {
-            self.input = input;
-        } else {
-            // no input to read on resource, buffer is empty: the writer
-            // closes the pipe once it wrote what it was given
-            self.stdin = None;
-        }
-        Ok(())
-    }
-
-    /// `readAndWrite($blocking, $close)`: writes input, then reads what the
-    /// outputs have, waiting up to 0.2 seconds for something when
-    /// `blocking`. The result is keyed by descriptor (1, then 2).
-    pub fn read_and_write(&mut self, blocking: bool) -> Result<Vec<(usize, Vec<u8>)>> {
-        self.write()?;
+    /// `readAndWrite($blocking, $close)` after the input was written
+    /// ([`InputPipe::write()`]): reads what the outputs have, waiting up to
+    /// 0.2 seconds for something when `blocking`. The result is keyed by
+    /// descriptor (1, then 2).
+    pub fn read(&mut self, blocking: bool) -> Vec<(usize, Vec<u8>)> {
         if self.files.is_some() {
-            return Ok(self.read_files(blocking));
+            return self.read_files(blocking);
         }
         let Some(events) = &self.events else {
-            return Ok(Vec::new());
+            return Vec::new();
         };
         let reading = self.open[1] || self.open[2];
-        let writing = self.pending.load(Ordering::SeqCst) > 0;
+        let writing = self.input.is_busy();
         let first = if blocking && (reading || writing) {
             events.recv_timeout(TIMEOUT_PRECISION).ok()
         } else {
@@ -536,17 +569,16 @@ impl Pipes {
                 _ => None,
             };
         }
-        Ok(read
-            .into_iter()
+        read.into_iter()
             .filter(|(_, data)| !data.is_empty())
-            .collect())
+            .collect()
     }
 
     /// `WindowsPipes::readAndWrite()` after `write()`: waits up to 0.2
     /// seconds when `blocking` (for the input to be written, if there is
     /// some to write), then reads what the output files got.
     fn read_files(&mut self, blocking: bool) -> Vec<(usize, Vec<u8>)> {
-        let writing = self.pending.load(Ordering::SeqCst) > 0;
+        let writing = self.input.is_busy();
         if blocking {
             if writing {
                 if let Some(events) = &self.events {
@@ -605,14 +637,14 @@ impl Pipes {
     /// `areOpen()`.
     pub fn are_open(&self) -> bool {
         if let Some(files) = &self.files {
-            return self.stdin.is_some() && files.is_open();
+            return self.input.is_open() && files.is_open();
         }
-        self.stdin.is_some() || self.open[1] || self.open[2]
+        self.input.is_open() || self.open[1] || self.open[2]
     }
 
     /// `close()`.
     pub fn close(&mut self) {
-        self.stdin = None;
+        self.input.close();
         self.events = None;
         self.open = [false; 3];
         if let Some(files) = self.files.as_mut() {
@@ -647,7 +679,7 @@ mod unix_pipes_test {
 
         let mut pieces = Vec::new();
         while pipes.are_open() {
-            for (_, data) in pipes.read_and_write(false).unwrap() {
+            for (_, data) in pipes.read(false) {
                 pieces.push(data.len());
             }
         }

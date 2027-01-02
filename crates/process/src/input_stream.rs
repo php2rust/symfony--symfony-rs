@@ -24,6 +24,8 @@ struct State {
     on_empty: Option<OnEmpty>,
     input: VecDeque<Input>,
     open: bool,
+    /// Whether an iterator was started on the stream.
+    read: bool,
 }
 
 /// `Symfony\Component\Process\InputStream`.
@@ -55,6 +57,7 @@ impl InputStream {
             on_empty: None,
             input: VecDeque::new(),
             open: true,
+            read: false,
         })))
     }
 
@@ -156,7 +159,10 @@ impl Iterator for InputStreamIterator {
     fn next(&mut self) -> Option<Self::Item> {
         if !self.started {
             self.started = true;
-            self.stream.lock().open = true;
+            let mut state = self.stream.lock();
+            // a stream that was already read is reopened, so that it can feed another process
+            state.open = state.open || state.read;
+            state.read = true;
         }
         loop {
             if let Some(inner) = &self.inner {
