@@ -392,6 +392,22 @@ fn the_form_error_uid_property_and_mime_message_normalizers_have_constructors() 
 }
 
 #[test]
+fn the_normalizer_of_getters_has_a_constructor() {
+    use php2rs_rustfony_serializer::dependency_injection::service_objects::GET_SET_METHOD_NORMALIZER;
+
+    let service = construct(&registry(), GET_SET_METHOD_NORMALIZER, &PhpArray::new()).unwrap();
+    let component = ComponentObject::of(&service).unwrap();
+    assert_eq!(GET_SET_METHOD_NORMALIZER, component.debug_type());
+    let object = StdClass::object(php_array!["a" => 1]);
+    let supports =
+        component
+            .as_normalizer()
+            .unwrap()
+            .supports_normalization(&object, None, &PhpArray::new());
+    assert!(!supports.unwrap(), "stdClass has no getter");
+}
+
+#[test]
 fn the_data_uri_normalizer_has_a_constructor() {
     use php2rs_rustfony_serializer::dependency_injection::service_objects::DATA_URI_NORMALIZER;
 
