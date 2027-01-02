@@ -25,8 +25,8 @@ use symfony_translation_contracts::TranslatorInterface;
 use symfony_translation_contracts::translator_object::TranslatorObject;
 use symfony_twig_bridge::service::{
     CHAIN_LOADER, CONTAINER_RUNTIME_LOADER, ChainLoaderObject, ContainerRuntimeLoader, ENVIRONMENT,
-    EnvironmentObject, ExtensionObject, FILESYSTEM_LOADER, LazyObjects, RuntimeObject,
-    new_filesystem_loader,
+    EnvironmentObject, ExtensionObject, FILESYSTEM_LOADER, LazyObjects, RuntimeObject, SOURCE,
+    SourceObject, new_filesystem_loader,
 };
 use twig::extension::Extension;
 use twig::extension::debug::DebugExtension;
@@ -202,6 +202,14 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             },
             settings,
         ))
+    });
+    add(registry, SOURCE, |arguments| {
+        let parameters = ["code", "name", "path"];
+        let given = (0..).zip(parameters).map(|(index, name)| {
+            let given = argument(arguments, index, name).cloned();
+            given.unwrap_or_default()
+        });
+        Ok(SourceObject::construct(&given.collect::<Vec<_>>()))
     });
     add(registry, CHAIN_LOADER, |arguments| {
         let loaders = argument(arguments, 0, "loaders").and_then(Value::as_array);

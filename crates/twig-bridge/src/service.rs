@@ -31,9 +31,11 @@ mod environment_object;
 mod extension_object;
 mod filesystem_loader_object;
 mod lexer_object;
+mod loader;
 mod php_callable;
 mod php_extension;
 mod runtime_object;
+mod source_object;
 mod template_wrapper_object;
 
 pub use array_loader_object::{ArrayLoaderObject, CLASS as ARRAY_LOADER};
@@ -46,11 +48,13 @@ pub use filesystem_loader_object::{
     construct as new_filesystem_loader, register_templates,
 };
 pub use lexer_object::LexerObject;
+pub use loader::{LOADER_INTERFACE, loader_of};
 use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 pub use runtime_object::{
     CONTAINER_RUNTIME_LOADER, ContainerRuntimeLoader, RuntimeLoaderObject, RuntimeObject,
     extension_of,
 };
+pub use source_object::{CLASS as SOURCE, SourceObject};
 pub use template_wrapper_object::{CLASS as TEMPLATE_WRAPPER, TemplateWrapperObject};
 
 /// A Twig error as PHP throws it: its class, its message and its object,
@@ -58,19 +62,6 @@ pub use template_wrapper_object::{CLASS as TEMPLATE_WRAPPER, TemplateWrapperObje
 #[must_use]
 pub fn thrown(error: &twig::Error) -> Thrown {
     error.to_thrown()
-}
-
-/// The `LoaderError` for a template that no loader has, with what each
-/// loader said.
-fn not_defined(name: &[u8], exceptions: &[Vec<u8>]) -> twig::Error {
-    let mut message = [b"Template \"", name, b"\" is not defined"].concat();
-    if !exceptions.is_empty() {
-        message.extend_from_slice(b" (");
-        message.extend(exceptions.join(&b", "[..]));
-        message.push(b')');
-    }
-    message.push(b'.');
-    twig::Error::loader(message, -1, None)
 }
 
 /// The object of a value, as `T`.

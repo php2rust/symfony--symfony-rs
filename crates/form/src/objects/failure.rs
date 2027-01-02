@@ -83,7 +83,8 @@ impl PhpObject for Failure {
 }
 
 /// `new TransformationFailedException(...$arguments)`.
-pub(crate) fn failure_value(arguments: &[Value]) -> Value {
+#[must_use]
+pub fn failure_value(arguments: &[Value]) -> Value {
     let arguments = Arguments(arguments);
     Value::new_object(Failure {
         message: arguments.text(0),

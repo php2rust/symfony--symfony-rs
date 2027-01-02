@@ -56,7 +56,7 @@ symfony-asset-mapper = { package = "php2rs-rustfony-asset-mapper", version = "0.
 symfony-http-foundation = { package = "php2rs-rustfony-http-foundation", version = "0.1.0", path = "../http-foundation" }
 symfony-routing = { package = "php2rs-rustfony-routing", version = "0.1.0", path = "../routing" }
 # The serializer the `twig.runtime.serialize` service takes.
-symfony-serializer = { package = "php2rs-rustfony-serializer", version = "0.1.0", path = "../serializer" }
+symfony-serializer = { package = "php2rs-rustfony-serializer", version = "0.1.0", path = "../serializer", features = ["dependency-injection"] }
 # The translator the `twig.extension.trans` service takes.
 symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", version = "0.1.0", path = "../translation-contracts" }
 # The locale switcher and the converter the `twig.mime_body_renderer`

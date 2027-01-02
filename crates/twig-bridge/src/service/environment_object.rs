@@ -18,10 +18,11 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thr
 use twig::runtime::escaper::EscaperRuntime;
 use twig::{Autoescape, Environment, EnvironmentOptions};
 
+use super::filesystem_loader_object::compiled;
+use super::loader::{array_templates, loader_of};
 use super::template_wrapper_object::StringTemplate;
 use super::{
-    ArrayLoaderObject, ExtensionObject, FilesystemLoaderObject, LexerObject, RuntimeLoaderObject,
-    TemplateWrapperObject,
+    ArrayLoaderObject, ExtensionObject, LexerObject, RuntimeLoaderObject, TemplateWrapperObject,
 };
 
 /// `Twig\Environment`.
@@ -389,13 +390,13 @@ impl EnvironmentObject {
             environment.set_lexer(lexer);
         }
         let loader = self.loader();
-        if let Some(loader) = FilesystemLoaderObject::of(&loader) {
-            environment.set_loader(loader.template_loader()?);
-        } else if let Some(loader) = ArrayLoaderObject::of(&loader) {
+        if let Some(loader) = ArrayLoaderObject::of(&loader) {
             environment.set_loader(Rc::new(loader.template_loader()));
+        } else if let Some(files) = loader_of(&loader)? {
+            environment.set_loader(compiled(files, array_templates(&loader)));
         } else {
             return Err(twig::Error::logic(format!(
-                "The Twig loader \"{}\" has no Rust loader.",
+                "\"{}\" is no Twig loader.",
                 loader.debug_type()
             )));
         }

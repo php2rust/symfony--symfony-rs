@@ -8,11 +8,13 @@
     reason = "twig shares its loaders (Rc); the service is shared (Arc)"
 )]
 
+use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
-use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 use symfony_finder::{embedded, fs};
 use twig::Source;
 use twig::loader::{
@@ -21,8 +23,13 @@ use twig::loader::{
 };
 use twig::template::CompiledTemplate;
 
+use super::loader;
+
 /// `Twig\Loader\FilesystemLoader`.
 pub const CLASS: &str = "Twig\\Loader\\FilesystemLoader";
+
+/// The id of the next service.
+static LAST_ID: AtomicU64 = AtomicU64::new(0);
 
 /// What gives a set of compiled templates (a build script's generated
 /// `TEMPLATES`): a function, because the templates are not `Sync`.
@@ -57,6 +64,8 @@ type Paths = Vec<(String, Vec<String>)>;
 
 #[derive(Debug, Default)]
 struct State {
+    /// How often the paths changed.
+    version: u64,
     root: Option<String>,
     paths: Paths,
     /// The paths of each namespace that are directories of the files
@@ -67,6 +76,33 @@ struct State {
     /// from them (the source a crate embedded, such as the bridge's form
     /// themes), and must have been compiled into the program too.
     embedded: Paths,
+}
+
+/// The id of a service and the number of its changes.
+type FilesKey = (u64, u64);
+
+thread_local! {
+    /// The files of the service that the thread used last.
+    static LAST_FILES: RefCell<Option<(FilesKey, Rc<dyn Loader>)>> = const { RefCell::new(None) };
+}
+
+/// The compiled templates of the files that `loader` gives: the registered
+/// templates and those of `others`.
+pub(super) fn compiled(
+    loader: Rc<dyn Loader>,
+    others: Vec<CompiledEntry>,
+) -> Rc<dyn TemplateLoader> {
+    let mut entries = templates();
+    let strings = entries
+        .iter()
+        .copied()
+        .filter(|(name, ..)| name.starts_with(b"__string_template__"))
+        .collect();
+    entries.extend(others);
+    Rc::new(ServiceTemplates {
+        strings,
+        files: CompiledLoader::new(loader, entries),
+    })
 }
 
 /// Whether `path` is under `vendor://` (the files compiled into the
@@ -101,6 +137,7 @@ fn add_embedded(
     if check && !fs::is_dir(path.as_bytes()) {
         return Err(not_a_directory(path));
     }
+    state.version += 1;
     let position = state.embedded.iter().position(|(n, _)| n == namespace);
     let index = position.unwrap_or_else(|| {
         state.embedded.push((namespace.to_owned(), Vec::new()));
@@ -121,6 +158,7 @@ fn add_embedded(
 /// the files, and a [`CompiledLoader`] over the registered templates.
 #[derive(Debug)]
 pub struct FilesystemLoaderObject {
+    id: u64,
     state: Mutex<State>,
 }
 
@@ -169,11 +207,13 @@ impl FilesystemLoaderObject {
             paths: snapshot(&loader),
             root,
             embedded: Vec::new(),
+            version: 0,
         };
         for path in &embedded {
             add_embedded(&mut state, path, MAIN_NAMESPACE, false, true)?;
         }
         Ok(Self {
+            id: LAST_ID.fetch_add(1, Ordering::Relaxed),
             state: Mutex::new(state),
         })
     }
@@ -220,20 +260,27 @@ impl FilesystemLoaderObject {
     ///
     /// When a path is no longer a directory.
     pub fn template_loader(&self) -> Result<Rc<dyn TemplateLoader>, twig::Error> {
-        let entries = templates();
-        let strings = entries
-            .iter()
-            .copied()
-            .filter(|(name, ..)| name.starts_with(b"__string_template__"))
-            .collect();
-        Ok(Rc::new(ServiceTemplates {
-            strings,
-            files: CompiledLoader::new(self.files()?, entries),
-        }))
+        Ok(compiled(self.files()?, Vec::new()))
     }
 
     /// The loader of the files, on disk and embedded.
+    /// Each thread keeps the loader that it used last, because a loader
+    /// remembers the files that it found.
     fn files(&self) -> Result<Rc<dyn Loader>, twig::Error> {
+        let key = (self.id, self.lock().version);
+        let known = LAST_FILES.with_borrow(|last| {
+            let last = last.as_ref().filter(|(last, _)| *last == key);
+            last.map(|(_, files)| Rc::clone(files))
+        });
+        if let Some(files) = known {
+            return Ok(files);
+        }
+        let files = self.new_files()?;
+        LAST_FILES.set(Some((key, Rc::clone(&files))));
+        Ok(files)
+    }
+
+    fn new_files(&self) -> Result<Rc<dyn Loader>, twig::Error> {
         let disk = self.filesystem_loader()?;
         let state = self.lock();
         Ok(if state.embedded.is_empty() {
@@ -261,6 +308,7 @@ impl FilesystemLoaderObject {
         let loader = build(&state)?;
         change(&loader)?;
         state.paths = snapshot(&loader);
+        state.version += 1;
         Ok(())
     }
 }
@@ -385,6 +433,32 @@ impl Loader for DiskThenEmbedded {
     }
 }
 
+/// The files of a service at each moment: a path that somebody adds later
+/// counts too.
+pub(super) struct ServiceFiles(pub Arc<FilesystemLoaderObject>);
+
+impl Loader for ServiceFiles {
+    fn class(&self) -> &str {
+        CLASS
+    }
+
+    fn get_source_context(&self, name: &[u8]) -> Result<Source, twig::Error> {
+        self.0.files()?.get_source_context(name)
+    }
+
+    fn get_cache_key(&self, name: &[u8]) -> Result<Vec<u8>, twig::Error> {
+        self.0.files()?.get_cache_key(name)
+    }
+
+    fn is_fresh(&self, name: &[u8], time: i64) -> Result<bool, twig::Error> {
+        self.0.files()?.is_fresh(name, time)
+    }
+
+    fn exists(&self, name: &[u8]) -> bool {
+        self.0.files().is_ok_and(|files| files.exists(name))
+    }
+}
+
 /// The compiled templates of an environment built from the container.
 struct ServiceTemplates {
     strings: Vec<CompiledEntry>,
@@ -448,11 +522,11 @@ impl PhpObject for FilesystemLoaderObject {
             "setPaths",
             "addPath",
             "prependPath",
-            "getCacheKey",
-            "exists",
         ]
-        .map(str::to_owned)
-        .to_vec()
+        .iter()
+        .chain(&loader::METHODS)
+        .map(|&name| name.to_owned())
+        .collect()
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
@@ -509,24 +583,10 @@ impl PhpObject for FilesystemLoaderObject {
                 }
                 .map(|()| Value::Null)
             }
-            "getcachekey" => {
-                let name = arguments
-                    .first()
-                    .and_then(Value::to_php_string)
-                    .unwrap_or_default();
-                self.files()
-                    .and_then(|loader| loader.get_cache_key(name.as_bytes()))
-                    .map(|key| Value::from(PhpString::from(key)))
-            }
-            "exists" => {
-                let name = arguments
-                    .first()
-                    .and_then(Value::to_php_string)
-                    .unwrap_or_default();
-                self.files()
-                    .map(|loader| Value::Bool(loader.exists(name.as_bytes())))
-            }
-            _ => return None,
+            _ => match self.files() {
+                Ok(files) => loader::call(files.as_ref(), name, arguments)?,
+                Err(error) => Err(error),
+            },
         };
         Some(result.map_err(|e| super::thrown(&e)))
     }

@@ -31,6 +31,7 @@ mod html_sanitizer_extension_test;
 mod http_foundation_extension_test;
 mod http_kernel_extension_test;
 mod import_map_extension_test;
+mod loader_objects_recorded;
 mod logout_url_extension_test;
 mod mime;
 mod node;
