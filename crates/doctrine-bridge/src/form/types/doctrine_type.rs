@@ -541,9 +541,16 @@ impl<L: DoctrineTypeLoader> DoctrineType<L> {
     }
 }
 
-/// `$em->getRepository($class)` as a PHP object: the ORM's, or the one the
-/// type's loader makes.
+/// `$em->getRepository($class)` as a PHP object: the application's own
+/// repository when its entity manager has the method by name, else the ORM's
+/// or the one the type's loader makes.
 fn repository_of(loader: &dyn DoctrineTypeLoader, em: &Value, class: &str) -> Result<Value, Error> {
+    let by_name = em
+        .as_object()
+        .and_then(|em| em.call_method("getRepository", &[class.into()]));
+    if let Some(repository) = by_name {
+        return repository.map_err(Error::php);
+    }
     if let Some(em) = ObjectManagerObject::entity_manager_of(em) {
         return Ok(EntityRepositoryObject::value(em, class));
     }

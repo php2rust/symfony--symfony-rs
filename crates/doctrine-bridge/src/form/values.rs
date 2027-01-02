@@ -10,7 +10,7 @@
 //! Upstream: none
 
 use std::fmt;
-use std::sync::{Arc, Mutex, Weak};
+use std::sync::{Arc, Mutex, PoisonError, RwLock, Weak};
 
 use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 use php2rust_doctrine_orm::entity_manager_interface::{EntityManagerInterface, entity_manager_of};
@@ -186,6 +186,24 @@ impl fmt::Debug for QueryBuilderObject {
     }
 }
 
+/// Gives what makes the builder of an application's own PHP object of a
+/// `QueryBuilder`; `None` for each other value.
+pub type ReadQueryBuilder = fn(&Value) -> Option<MakeQueryBuilder>;
+
+static QUERY_BUILDERS: RwLock<Vec<ReadQueryBuilder>> = RwLock::new(Vec::new());
+
+/// Lets [`QueryBuilderObject::make_of`] read one more kind of object, such
+/// as the builder that the repository of an application makes, whose methods
+/// its code calls by name.
+pub fn register_query_builder(read: ReadQueryBuilder) {
+    let mut readers = QUERY_BUILDERS
+        .write()
+        .unwrap_or_else(PoisonError::into_inner);
+    if !readers.iter().any(|r| std::ptr::fn_addr_eq(*r, read)) {
+        readers.push(read);
+    }
+}
+
 impl QueryBuilderObject {
     /// The builder `make` makes, as a PHP object.
     #[must_use]
@@ -196,10 +214,13 @@ impl QueryBuilderObject {
     /// What makes the builder of a `QueryBuilder` object.
     #[must_use]
     pub fn make_of(value: &Value) -> Option<MakeQueryBuilder> {
-        value
-            .as_object()?
-            .downcast_ref::<Self>()
-            .map(|object| Arc::clone(&object.make))
+        if let Some(object) = value.as_object()?.downcast_ref::<Self>() {
+            return Some(Arc::clone(&object.make));
+        }
+        let readers = QUERY_BUILDERS
+            .read()
+            .unwrap_or_else(PoisonError::into_inner);
+        readers.iter().find_map(|read| read(value))
     }
 
     /// A new builder.
