@@ -12,7 +12,6 @@
 //!
 //! Upstream: symfony/security-http Authentication/AuthenticatorManager.php Authentication/AuthenticatorManagerInterface.php Authentication/UserAuthenticatorInterface.php Authenticator/AuthenticatorInterface.php Authenticator/InteractiveAuthenticatorInterface.php
 
-use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
@@ -32,6 +31,7 @@ use symfony_security_core::event::AuthenticationSuccessEvent;
 use symfony_security_core::exception::Class;
 use symfony_security_core::user::UserRef;
 
+use crate::application_objects::ApplicationObject;
 use crate::authentication::expose_security_level::ExposeSecurityLevel;
 use crate::authenticator::passport::Passport;
 use crate::authenticator::passport::badge::{BadgeRef, UserBadge};
@@ -124,6 +124,12 @@ pub trait AuthenticatorInterface: Send + Sync {
     /// $authenticator->isInteractive()`.
     fn is_interactive(&self) -> bool {
         false
+    }
+
+    /// The application's object that the authenticator is, when PHP code
+    /// made it.
+    fn php_object(&self) -> Option<&Object> {
+        None
     }
 
     /// The authenticator a decorator (`TraceableAuthenticator`) wraps.
@@ -222,6 +228,9 @@ impl PhpObject for AuthenticatorObject {
 impl AuthenticatorObject {
     /// The authenticator as a PHP value.
     pub fn value(authenticator: &Arc<dyn AuthenticatorInterface>) -> Value {
+        if let Some(object) = authenticator.php_object() {
+            return Value::Object(Arc::clone(object));
+        }
         Value::Object(Arc::new(Self(Arc::clone(authenticator), None)))
     }
 
@@ -233,16 +242,17 @@ impl AuthenticatorObject {
         Value::Object(Arc::new(Self(Arc::clone(authenticator), Some(methods))))
     }
 
-    /// The authenticator a PHP value holds, when it is one.
+    /// The authenticator a PHP value holds, when it is one: an object of
+    /// the port, or of an application's class that implements the
+    /// interface.
     pub fn of(value: &Value) -> Option<Arc<dyn AuthenticatorInterface>> {
         let Value::Object(object) = value else {
             return None;
         };
-        let object: Object = Arc::clone(object);
-        let any: Arc<dyn Any + Send + Sync> = object;
-        any.downcast::<Self>()
-            .ok()
-            .map(|object| Arc::clone(&object.0))
+        if let Some(object) = object.downcast_ref::<Self>() {
+            return Some(Arc::clone(&object.0));
+        }
+        ApplicationObject::of(value, AUTHENTICATOR_INTERFACE).map(|object| object as Arc<_>)
     }
 }
 
@@ -700,6 +710,11 @@ fn authentication_exception_in(
 ) -> Option<Error> {
     if let Some(error) = e.downcast_ref::<Error>() {
         return error.is_authentication_exception().then(|| error.clone());
+    }
+    // PHP code of an application threw it.
+    if let Some(thrown) = e.downcast_ref::<Thrown>() {
+        let error = Error::thrown(thrown.clone());
+        return error.is_authentication_exception().then_some(error);
     }
     e.downcast_ref::<Throwable>()
         .and_then(|inner| authentication_exception_in(&**inner))
