@@ -329,7 +329,7 @@
         "outcome": [
             "throws",
             "TypeError",
-            "Symfony\\Component\\Messenger\\MessageBus::dispatch(): Argument #1 ($message) must be of type object, string given, called in /work/oracle/recorders/objects_by_name.php on line 221"
+            "Symfony\\Component\\Messenger\\MessageBus::dispatch(): Argument #1 ($message) must be of type object, string given, called in /work/oracle/recorders/objects_by_name.php on line 287"
         ]
     },
     {
@@ -337,7 +337,7 @@
         "outcome": [
             "throws",
             "TypeError",
-            "Symfony\\Component\\Messenger\\Envelope::with(): Argument #1 must be of type Symfony\\Component\\Messenger\\Stamp\\StampInterface, stdClass given, called in /demo/vendor/symfony/messenger/Envelope.php on line 58"
+            "Symfony\\Component\\Messenger\\Envelope::with(): Argument #1 must be of type Symfony\\Component\\Messenger\\Stamp\\StampInterface, stdClass given, called in /work/upstream/symfony/messenger/Envelope.php on line 58"
         ]
     }
 ]

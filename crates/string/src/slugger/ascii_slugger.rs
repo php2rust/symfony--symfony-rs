@@ -270,12 +270,13 @@ impl SluggerInterface for AsciiSlugger {
             string = Cow::Owned(symbols_map(&string, locale));
         }
 
-        let mut map = None;
-        if let SymbolsMap::Map(maps) = &self.symbols_map {
+        let map = if let SymbolsMap::Map(maps) = &self.symbols_map {
             let find = |key: &str| maps.iter().find(|(l, _)| l == key).map(|(_, map)| map);
-            map = find(locale.unwrap_or_default())
-                .or_else(|| parent_locale(locale).and_then(|parent| find(&parent)));
-        }
+            find(locale.unwrap_or_default())
+                .or_else(|| parent_locale(locale).and_then(|parent| find(&parent)))
+        } else {
+            None
+        };
 
         let mut unicode_string = UnicodeString::new(&string);
 

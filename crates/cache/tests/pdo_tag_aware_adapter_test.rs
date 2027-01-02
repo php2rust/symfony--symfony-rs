@@ -143,6 +143,11 @@ fn testNamespaces() {
 }
 
 #[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    cases::test_delete_items_keeps_deferred_items_when_a_key_is_invalid::<Case>();
+}
+
+#[test]
 fn testDefaultLifeTime() {
     cases::test_default_life_time::<Case>();
 }
@@ -205,6 +210,11 @@ fn testRefreshAfterExpires() {
 #[test]
 fn testNamespacesAndTags() {
     tag_cases::test_namespaces_and_tags::<Case>();
+}
+
+#[test]
+fn testKeysCannotOverwriteTags() {
+    tag_cases::test_keys_cannot_overwrite_tags::<Case>();
 }
 
 #[test]
@@ -351,4 +361,75 @@ fn testInvalidateTagsWithoutTables() {
 
     assert!(pool.invalidate_tags(&[b"foo"]).unwrap());
     assert!(pool.invalidate_tags(&[b"foo"]).unwrap());
+}
+
+#[test]
+fn testClearedItemIsNotInvalidatedByItsFormerTags() {
+    let created =
+        cases::create_cache_pool::<Case>("testClearedItemIsNotInvalidatedByItsFormerTags");
+    save(&created, b"cleared_item", "foo", &["former_tag"]);
+    let other_pool = pool(ConnOrDsn::Dsn(pdo_cases::dsn(&created.dir())), b"other", 0);
+    save(&other_pool, b"kept_item", "foo", &["kept_tag"]);
+    created.clear();
+
+    save(&created, b"cleared_item", "bar", &[]);
+    created.cache.invalidate_tags(&[b"former_tag"]).unwrap();
+
+    assert!(created.get_item(b"cleared_item").unwrap().is_hit());
+
+    other_pool.invalidate_tags(&[b"kept_tag"]).unwrap();
+
+    assert!(!other_pool.get_item(b"kept_item").unwrap().is_hit());
+}
+
+#[test]
+fn testInvalidatedTagDoesNotDeleteItemSavedAgainWithoutIt() {
+    let pool =
+        cases::create_cache_pool::<Case>("testInvalidatedTagDoesNotDeleteItemSavedAgainWithoutIt");
+    save(&pool, b"invalidated_item", "foo", &["invalidated_tag"]);
+    pool.cache.invalidate_tags(&[b"invalidated_tag"]).unwrap();
+
+    save(&pool, b"invalidated_item", "bar", &[]);
+    pool.cache.invalidate_tags(&[b"invalidated_tag"]).unwrap();
+
+    assert!(pool.get_item(b"invalidated_item").unwrap().is_hit());
+}
+
+#[test]
+fn testItemSavedDuringInvalidationKeepsItsTags() {
+    let created = cases::create_cache_pool::<Case>("testItemSavedDuringInvalidationKeepsItsTags");
+    let dsn = pdo_cases::dsn(&created.dir());
+    let pdo = RecordingPdo::new(dsn.strip_prefix("sqlite:"));
+    let connection = PdoConnection::from_connection(pdo.clone(), "sqlite");
+    let racing_pool = pool(ConnOrDsn::Pdo(connection), b"race", 0);
+    let other_pool = pool(ConnOrDsn::Dsn(dsn), b"race", 0);
+
+    save(&racing_pool, b"k", "foo", &["t"]);
+    let before_tags_delete = Box::new(move || save(&other_pool, b"k", "bar", &["t"]));
+    *pdo.before.lock().unwrap() = Some(("DELETE FROM cache_tags", before_tags_delete));
+    racing_pool.invalidate_tags(&[b"t"]).unwrap();
+    assert!(pdo.before.lock().unwrap().is_none());
+    assert!(racing_pool.get_item(b"k").unwrap().is_hit());
+
+    racing_pool.invalidate_tags(&[b"t"]).unwrap();
+    assert!(!racing_pool.get_item(b"k").unwrap().is_hit());
+}
+
+#[test]
+fn testKeysEncodedForPostgreSQLAreFound() {
+    let created = cases::create_cache_pool::<Case>("testKeysEncodedForPostgreSQLAreFound");
+    save(&created, b"create_tables", "foo", &["create_tables"]);
+
+    let dsn = pdo_cases::dsn(&created.dir());
+    let pdo = RecordingPdo::new(dsn.strip_prefix("sqlite:"));
+    *pdo.server_version.lock().unwrap() = Some("16.0");
+    let connection = PdoConnection::from_connection(pdo, "pgsql");
+    let cache = pool(ConnOrDsn::Pdo(connection), b"pgsql", 0);
+
+    for key in [&b"john%40example.com"[..], b"a\0b", b"\xe9"] {
+        save(&cache, key, "value", &["100%"]);
+        assert!(cache.get_item(key).unwrap().is_hit());
+        assert!(cache.invalidate_tags(&[b"100%"]).unwrap());
+        assert!(!cache.get_item(key).unwrap().is_hit());
+    }
 }

@@ -876,7 +876,7 @@ struct Block<'a> {
     locally_skipped_line_numbers: Vec<i64>,
     refs_being_parsed: Vec<Vec<u8>>,
     /// The anchor of the block, when it is on its first line.
-    block_anchor: Option<Vec<u8>>,
+    anchor: Option<Vec<u8>>,
 }
 
 /// doParse's `$value`: the text of the block or of another one, then the
@@ -935,7 +935,7 @@ impl<'a> Block<'a> {
             skipped_line_numbers: Vec::new(),
             locally_skipped_line_numbers: Vec::new(),
             refs_being_parsed: Vec::new(),
-            block_anchor: None,
+            anchor: None,
         }
     }
 
@@ -994,7 +994,7 @@ impl<'a> Block<'a> {
         self.skip_lines(number);
 
         let first = self.lines.line(self.text, 0);
-        let Some(line) = self.extract_block_anchor(&first) else {
+        let Some(line) = self.extract_anchor(&first) else {
             return;
         };
         self.lines.replaced.insert(0, line);
@@ -1022,7 +1022,7 @@ impl<'a> Block<'a> {
     ///
     /// `None` when there is none, or when it belongs to the first key of a
     /// mapping.
-    fn extract_block_anchor(&mut self, line: &[u8]) -> Option<Vec<u8>> {
+    fn extract_anchor(&mut self, line: &[u8]) -> Option<Vec<u8>> {
         if !line.contains(&b'&') {
             return None;
         }
@@ -1036,7 +1036,7 @@ impl<'a> Block<'a> {
 
         let name = captures["ref"].to_vec();
         self.refs_being_parsed.push(name.clone());
-        self.block_anchor = Some(name);
+        self.anchor = Some(name);
 
         let tag = &captures["tag"];
         Some(if value.is_empty() {
@@ -1128,7 +1128,7 @@ impl<'a> Block<'a> {
 
         // the root collection can be indented, and a collection can be more indented than the anchor on the line before it
         if self.current_line.first() == Some(&b' ')
-            && (self.block_anchor.is_some()
+            && (self.anchor.is_some()
                 || self.is_root && starts_block_collection(ltrim_chars(&self.current_line, b" ")))
         {
             self.current_line_nb = -1;
@@ -1800,7 +1800,7 @@ impl<'a> Block<'a> {
             skipped_line_numbers,
             locally_skipped_line_numbers: Vec::new(),
             refs_being_parsed: self.refs_being_parsed.clone(),
-            block_anchor: None,
+            anchor: None,
         };
 
         sh.state.enter_nesting_level(
@@ -1814,7 +1814,7 @@ impl<'a> Block<'a> {
         sh.state.leave_nesting_level();
         let data = result?;
 
-        if let Some(name) = parser.block_anchor {
+        if let Some(name) = parser.anchor {
             let name = Key::from_bytes(&name);
             sh.refs.insert(name.clone(), data.clone());
             sh.state.set_anchor_node_count(name, node_count);
@@ -2147,96 +2147,90 @@ impl<'a> Block<'a> {
             tag = b"";
         }
 
-        match value.get(tag.len()) {
-            Some(b'"' | b'\'') => {
-                let mut cursor = start(self) + tag.len();
-                let quoted = self.lex_inline_quoted_string(&mut cursor)?;
-                let lexed = [tag, &quoted].concat();
-                let parsed_value = sh
-                    .inline
-                    .parse(&lexed, flags, sh.refs, Some(&mut *sh.state))?;
-                self.expect_no_more_characters(cursor)?;
+        if let Some(b'"' | b'\'') = value.get(tag.len()) {
+            let mut cursor = start(self) + tag.len();
+            let quoted = self.lex_inline_quoted_string(&mut cursor)?;
+            let lexed = [tag, &quoted].concat();
+            let parsed_value = sh
+                .inline
+                .parse(&lexed, flags, sh.refs, Some(&mut *sh.state))?;
+            self.expect_no_more_characters(cursor)?;
 
-                Ok(parsed_value)
-            }
-            _ => {
-                let mut lines: Vec<Vec<u8>> = Vec::new();
-                let mut empty_lines = 0;
+            Ok(parsed_value)
+        } else {
+            let mut lines: Vec<Vec<u8>> = Vec::new();
+            let mut empty_lines = 0;
 
-                while self.move_to_next_line() {
-                    // empty lines only belong to the string when it continues on a following indented line
-                    if self.current_line.is_empty() {
-                        empty_lines += 1;
-                        continue;
-                    }
-
-                    // unquoted strings end before the first unindented line
-                    if self.get_current_line_indentation() == 0 {
-                        self.move_to_previous_line();
-                        break;
-                    }
-
-                    if self.is_current_line_comment() {
-                        if empty_lines > 0 {
-                            self.move_to_previous_line();
-                        }
-                        break;
-                    }
-
-                    if context == Context::Mapping && contains_mapping_indicator(&self.current_line)
-                    {
-                        return Err(
-                            self.here("A colon cannot be used in an unquoted mapping value.")
-                        );
-                    }
-
-                    lines.resize(lines.len() + empty_lines, Vec::new());
-                    empty_lines = 0;
-                    lines.push(trim(&self.current_line).to_vec());
+            while self.move_to_next_line() {
+                // empty lines only belong to the string when it continues on a following indented line
+                if self.current_line.is_empty() {
+                    empty_lines += 1;
+                    continue;
                 }
 
-                // trailing empty lines are not part of the string
-                for _ in 0..empty_lines {
+                // unquoted strings end before the first unindented line
+                if self.get_current_line_indentation() == 0 {
                     self.move_to_previous_line();
+                    break;
                 }
 
-                let mut value = value.to_vec();
-                let mut previous_line_blank = false;
-                for line in &lines {
-                    if line.is_empty() {
-                        value.push(b'\n');
-                        previous_line_blank = true;
-                    } else if previous_line_blank {
-                        value.extend_from_slice(line);
-                        previous_line_blank = false;
-                    } else {
-                        value.push(b' ');
-                        value.extend_from_slice(line);
-                        previous_line_blank = false;
+                if self.is_current_line_comment() {
+                    if empty_lines > 0 {
+                        self.move_to_previous_line();
                     }
+                    break;
                 }
 
-                sh.inline.parsed_line_number = self.get_real_current_line_nb();
-
-                let parsed_value = sh
-                    .inline
-                    .parse(&value, flags, sh.refs, Some(&mut *sh.state))?;
-
-                if context == Context::Mapping
-                    && let Value::String(parsed) = &parsed_value
-                    && !matches!(value.first(), Some(b'"' | b'\'' | b'[' | b'{' | b'!'))
-                    && contains(parsed, b": ")
-                {
-                    return Err(self.error(
-                        "A colon cannot be used in an unquoted mapping value.",
-                        self.get_real_current_line_nb() + 1,
-                        &value,
-                        true,
-                    ));
+                if context == Context::Mapping && contains_mapping_indicator(&self.current_line) {
+                    return Err(self.here("A colon cannot be used in an unquoted mapping value."));
                 }
 
-                Ok(parsed_value)
+                lines.resize(lines.len() + empty_lines, Vec::new());
+                empty_lines = 0;
+                lines.push(trim(&self.current_line).to_vec());
             }
+
+            // trailing empty lines are not part of the string
+            for _ in 0..empty_lines {
+                self.move_to_previous_line();
+            }
+
+            let mut value = value.to_vec();
+            let mut previous_line_blank = false;
+            for line in &lines {
+                if line.is_empty() {
+                    value.push(b'\n');
+                    previous_line_blank = true;
+                } else if previous_line_blank {
+                    value.extend_from_slice(line);
+                    previous_line_blank = false;
+                } else {
+                    value.push(b' ');
+                    value.extend_from_slice(line);
+                    previous_line_blank = false;
+                }
+            }
+
+            sh.inline.parsed_line_number = self.get_real_current_line_nb();
+
+            let parsed_value = sh
+                .inline
+                .parse(&value, flags, sh.refs, Some(&mut *sh.state))?;
+
+            if context == Context::Mapping
+                && let Value::String(parsed) = &parsed_value
+                && !matches!(value.first(), Some(b'"' | b'\'' | b'[' | b'{' | b'!'))
+                && contains(parsed, b": ")
+            {
+                return Err(self.error(
+                    "A colon cannot be used in an unquoted mapping value.",
+                    self.get_real_current_line_nb() + 1,
+                    &value,
+                    true,
+                ));
+            }
+
+            Ok(parsed_value)
         }
     }
 

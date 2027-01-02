@@ -371,9 +371,9 @@ fn testNormalizeWithMetadataAwareNameConverterAndIndexedPath() {
         of("too short", DUMMY_CLASS_TWO, "child[fooBar][0]"),
     ]);
 
-    let normalized = normalize(&normalizer, &list);
+    let result = normalize(&normalizer, &list);
 
-    let paths: Vec<&Value> = normalized
+    let paths: Vec<&Value> = result
         .as_array()
         .and_then(|data| data.get(&"violations".into()))
         .and_then(Value::as_array)

@@ -1551,6 +1551,10 @@ fn append_segment(value: &mut Vec<u8>, segment: &[u8]) {
             .windows(2)
             .position(|w| w == [b'$', open])
             .is_some_and(|pos| {
+                #[expect(
+                    clippy::naive_bytecount,
+                    reason = "short slices; no bytecount dependency"
+                )]
                 let count = |byte: u8| value[pos..].iter().filter(|&&b| b == byte).count();
                 count(open) > count(close)
             })

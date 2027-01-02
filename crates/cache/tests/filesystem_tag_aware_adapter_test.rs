@@ -9,19 +9,21 @@
 //! Upstream: symfony/cache Tests/Adapter/FilesystemTagAwareAdapterTest.php Tests/Adapter/FilesystemAdapterTest.php Tests/Adapter/AdapterTestCase.php Tests/Adapter/TagAwareTestTrait.php Tests/Fixtures/FailingTagFilesystemAdapter.php
 
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use php2rs_compatibility_tools::value::Value;
-use php2rs_rustfony_cache::FilesystemTagAwareAdapter;
 use php2rs_rustfony_cache::abstract_adapter::{AbstractAdapter, Backend};
 use php2rs_rustfony_cache::abstract_tag_aware_adapter::{DeletedTags, TagData, TagStorage};
 use php2rs_rustfony_cache::exception::{Exception, Kind};
+use php2rs_rustfony_cache::filesystem_adapter::Unlink;
 use php2rs_rustfony_cache::filesystem_tag_aware_adapter::FilesystemTagAware;
 use php2rs_rustfony_cache::value_wrapper::Packed;
+use php2rs_rustfony_cache::{FilesystemTagAwareAdapter, TagAwareAdapterInterface as _};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
 use symfony_cache_contracts::ItemInterface;
 
 use crate::adapter_test_case::{self as cases, time_sensitive};
-use crate::tag_aware_test_trait as tag_cases;
+use crate::{filesystem_adapter_test as filesystem_cases, tag_aware_test_trait as tag_cases};
 
 /// `createCachePool($defaultLifetime)`.
 struct Case;
@@ -257,6 +259,11 @@ fn testNamespaces() {
 }
 
 #[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    cases::test_delete_items_keeps_deferred_items_when_a_key_is_invalid::<Case>();
+}
+
+#[test]
 fn testDefaultLifeTime() {
     cases::test_default_life_time::<Case>();
 }
@@ -338,6 +345,14 @@ fn testNamespacesAndTags() {
 }
 
 #[test]
+fn testKeysCannotOverwriteTags() {
+    if !can_symlink() {
+        return;
+    }
+    tag_cases::test_keys_cannot_overwrite_tags::<Case>();
+}
+
+#[test]
 fn testDeleteItemsWhenUnlinkFails() {
     if can_symlink() {
         cases::test_delete_items_when_unlink_fails::<Case>();
@@ -371,4 +386,81 @@ fn testDeleteItemsWhenFetchingTagsFails() {
 
     assert!(pool.delete_item(b"foo").unwrap());
     assert!(!pool.has_item(b"foo").unwrap());
+}
+
+/// A pool whose `doUnlink()` gives `false` while `fail` is set.
+fn with_failing_unlink(dir: &[u8]) -> (FilesystemTagAwareAdapter, Arc<AtomicBool>) {
+    let fail = Arc::new(AtomicBool::new(true));
+    let fails = Arc::clone(&fail);
+    let unlink = Unlink(Arc::new(move |file| {
+        !fails.load(Ordering::Relaxed)
+            && php2rs_compatibility_tools::value::path::to_path(file)
+                .is_some_and(|file| std::fs::remove_file(file).is_ok())
+    }));
+    let backend = FilesystemTagAware::new(FAILING_CLASS, b"", Some(dir), None).unwrap();
+    let pool = AbstractAdapter::new(backend.with_unlink(unlink), b"", 0).unwrap();
+    (pool, fail)
+}
+
+fn save_tagged(pool: &FilesystemTagAwareAdapter, key: &[u8], tag: &str) -> bool {
+    let mut item = pool.get_item(key).unwrap();
+    item.set(Value::from("old"));
+    pool.save(item.tag(&Value::from(tag)).unwrap())
+}
+
+#[test]
+fn testFailedInvalidationCanBeRetried() {
+    let directory = cases::create_cache_pool::<Case>("testFailedInvalidationCanBeRetried");
+    let (pool, fail) = with_failing_unlink(&directory.dir());
+    assert!(save_tagged(&pool, b"product", "catalog"));
+    assert!(!pool.invalidate_tags(&[b"catalog"]).unwrap());
+    assert!(pool.has_item(b"product").unwrap());
+
+    fail.store(false, Ordering::Relaxed);
+    assert!(pool.invalidate_tags(&[b"catalog"]).unwrap());
+    assert!(!pool.has_item(b"product").unwrap());
+}
+
+#[test]
+fn testFailedRemovalOfExpiredItemFailsCommitTagAware() {
+    let pool =
+        cases::create_cache_pool::<Case>("testFailedRemovalOfExpiredItemFailsCommitTagAware");
+    cases::failed_removal_of_expired_item_fails_commit(pool.backend().duplicate());
+}
+
+#[test]
+fn testFailedPoolClearKeepsTagInvalidationWorking() {
+    let directory =
+        cases::create_cache_pool::<Case>("testFailedPoolClearKeepsTagInvalidationWorking");
+    let (pool, fail) = with_failing_unlink(&directory.dir());
+    assert!(save_tagged(&pool, b"order", "orders"));
+    assert!(!pool.clear());
+    fail.store(false, Ordering::Relaxed);
+
+    assert!(pool.invalidate_tags(&[b"orders"]).unwrap());
+    assert!(!pool.has_item(b"order").unwrap());
+}
+
+#[test]
+fn testClearPrefixKeepsUnrelatedDeferredUpdates() {
+    filesystem_cases::clear_prefix_keeps_unrelated_deferred_updates::<Case>();
+}
+
+#[cfg(unix)]
+#[test]
+fn testFailedWriteRemovesPartialFile() {
+    if cases::with_limited_file_size(
+        "filesystem_tag_aware_adapter_test::testFailedWriteRemovesPartialFile",
+    ) {
+        filesystem_cases::failed_write_removes_partial_file(
+            "testFailedWriteRemovesPartialFile-tag-aware",
+        );
+    }
+}
+
+#[test]
+fn testFailedRemovalOfExpiredItemFailsCommit() {
+    filesystem_cases::failed_removal_of_expired_item(
+        "testFailedRemovalOfExpiredItemFailsCommit-tag-aware",
+    );
 }

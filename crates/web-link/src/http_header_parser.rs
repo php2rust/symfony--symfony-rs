@@ -19,14 +19,14 @@ use crate::link::Link;
 
 /// Each link entry: `<...>; param1=...; param2=...`.
 static LINK_PATTERN: LazyLock<Option<Pcre>> = LazyLock::new(|| {
-    Pcre::new(br##"/<([^>]*)>\s*((?:\s*;\s*[a-zA-Z0-9!#$%&'*+\-.^_`|~]+(?:\s*=\s*(?:"(?:[^"\\]|\\.)*"|[^";,\s]+))?)*)/"##)
+    Pcre::new(br#"/<([^>]*)>\s*((?:\s*;\s*[a-zA-Z0-9!#$%&'*+\-.^_`|~]+(?:\s*=\s*(?:"(?:[^"\\]|\\.)*"|[^";,\s]+))?)*)/"#)
         .ok()
 });
 
 /// The parameters: `; key[=value]`.
 static PARAM_PATTERN: LazyLock<Option<Pcre>> = LazyLock::new(|| {
     Pcre::new(
-        br##"/;\s*([a-zA-Z0-9!#$%&'*+\-.^_`|~]+)(?:\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([^";,\s]+)))?/"##,
+        br#"/;\s*([a-zA-Z0-9!#$%&'*+\-.^_`|~]+)(?:\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([^";,\s]+)))?/"#,
     )
     .ok()
 });

@@ -2227,7 +2227,7 @@ fn testReadingBothOutputsDoesNotConsumeTheIterator() {
         vec![(OUT, b"result".to_vec()), (ERR, b"warning".to_vec())],
         items()
     );
-    assert!(items().is_empty());
+    assert_eq!(items(), []);
 }
 
 #[test]

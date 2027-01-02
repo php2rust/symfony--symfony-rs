@@ -34,6 +34,7 @@ const ADAPTER_INTERFACE: &str = "Symfony\\Component\\Cache\\Adapter\\AdapterInte
 const ARRAY_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\ArrayAdapter";
 const CACHE_DATA_COLLECTOR: &str = "Symfony\\Component\\Cache\\DataCollector\\CacheDataCollector";
 const FILESYSTEM_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\FilesystemAdapter";
+const NULL_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\NullAdapter";
 const PDO_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\PdoAdapter";
 const POOL_HOLDER: &str = "Symfony\\Component\\Cache\\Tests\\SelfReferencingPoolHolder";
 const PSR6_CACHE_CLEARER: &str = "Symfony\\Component\\HttpKernel\\CacheClearer\\Psr6CacheClearer";
@@ -169,6 +170,47 @@ fn testAConfiguredPoolReplacesThePoolRegisteredByAnotherBundle() {
 
     assert_instance_of(ARRAY_ADAPTER, &get(&kernel, "cache.acme"));
     assert_instance_of(TAG_AWARE_ADAPTER, &get(&kernel, "cache.acme_taggable"));
+}
+
+/// `AppServicesCacheKernel`.
+#[test]
+fn testAServiceOfTheAppReplacesTheConfiguredPool() {
+    let kernel = TestKernel::new(
+        "Symfony\\Component\\Cache\\Tests\\AppServicesCacheKernel",
+        &bundle_registry(register_classes),
+        || {
+            let default_pools = AbstractBundle::new(
+                "Symfony\\Component\\Cache\\Tests\\DefaultPoolsBundle",
+                DefaultPoolsBundle,
+            );
+            let bundles: Vec<Arc<dyn BundleInterface>> =
+                vec![Arc::new(CacheBundle::bundle()), Arc::new(default_pools)];
+            bundles
+        },
+    )
+    .without_debug()
+    .with_configuration(|container| {
+        let pools = php_array![
+            "cache.acme" => php_array!["adapters" => "cache.adapter.array", "public" => true],
+            "cache.acme_taggable" => php_array![
+                "adapters" => "cache.adapter.array",
+                "tags" => true,
+                "public" => true,
+            ],
+        ];
+        container.extension("cache", php_array!["pools" => pools], false)?;
+        let services = container.services()?;
+        services
+            .set(Some("cache.acme"), Some(NULL_ADAPTER))?
+            .public()?;
+        let alias = services.alias("cache.acme_taggable", "cache.acme")?;
+        let _ = alias.public();
+        Ok(())
+    })
+    .boot();
+
+    assert_instance_of(NULL_ADAPTER, &get(&kernel, "cache.acme"));
+    assert_instance_of(NULL_ADAPTER, &get(&kernel, "cache.acme_taggable"));
 }
 
 #[test]

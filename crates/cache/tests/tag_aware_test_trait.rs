@@ -4,10 +4,15 @@
 //!
 //! Upstream: symfony/cache Tests/Adapter/TagAwareTestTrait.php
 
+use std::sync::Arc;
+
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use php2rs_rustfony_cache::TagAwareAdapterInterface;
 use php2rs_rustfony_cache::exception::{Exception, Kind};
+use php2rs_rustfony_cache::psr16_cache::Psr16Cache;
+use php2rs_rustfony_cache::tag_aware_adapter::TAGS_PREFIX;
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Ttl};
+use psr_simple_cache::CacheInterface as _;
 use symfony_cache_contracts::{
     ItemInterface, METADATA_EXPIRY, METADATA_TAGS, NamespacedPoolInterface,
 };
@@ -271,4 +276,36 @@ where
 
     assert!(!hit(&*pool, b"foo"));
     assert!(!hit(&derived, b"bar"));
+}
+
+/// The PSR-6 trait of the port has no error for `save()`: a reserved key
+/// gives `false`.
+pub fn test_keys_cannot_overwrite_tags<C: Case>()
+where
+    C::Pool: TagAwareAdapterInterface + 'static,
+{
+    let _clock = clock::<C>();
+    let pool = create_cache_pool::<C>("testKeysCannotOverwriteTags");
+    let mut item = pool.get_item(b"foo").unwrap();
+    item.set(Value::from("Foo"));
+    pool.save(item.tag(&tag("bar")).unwrap());
+    let psr16 = Psr16Cache::new(Arc::new(another::<C>(&pool)));
+    psr16.get(b"baz", Value::Null).unwrap();
+
+    for key in [
+        [b"bar", TAGS_PREFIX].concat(),
+        [TAGS_PREFIX, b"bar"].concat(),
+        b"\0tags\0foo".to_vec(),
+    ] {
+        let key = &*key;
+        // InvalidArgumentException is caught
+        if let Ok(mut item) = pool.get_item(key) {
+            item.set(Value::Array(PhpArray::new()));
+            pool.save(&item);
+        }
+        let _ = psr16.set(key, Value::Array(PhpArray::new()), None);
+    }
+
+    pool.invalidate_tags(&[b"bar"]).unwrap();
+    assert!(!hit(&*pool, b"foo"));
 }

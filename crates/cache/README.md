@@ -71,5 +71,12 @@ which php-value has not. PhpArrayAdapterWithFallbackTest
 
 `reset_with(true)` is PHP's `reset(true)` of 8.2 (`kernel.reset` at shutdown): a pool closes the connection that it opened from a DSN.
 
+Differences that 8.2.3 adds: `TagAwareAdapter::save()` and
+`save_deferred()` give `false` for a key that starts with the prefix of
+the tags, where PHP throws an `InvalidArgumentException`, because the
+trait's methods have no error; the APCu store is always enabled; and
+`PdoConnection::in_transaction()` knows the transactions begun through
+its own methods, not one begun with a statement.
+
 Not ported: the Relay connections (the relay extension of PHP). Use a Redis
 connection.

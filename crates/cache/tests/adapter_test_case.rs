@@ -20,10 +20,14 @@ use php2rs_compatibility_tools::value::clock::{mock, sleep};
 use php2rs_compatibility_tools::value::date_interval::DateInterval;
 use php2rs_compatibility_tools::value::object::Closure;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
+use php2rs_rustfony_cache::abstract_adapter::{AbstractAdapter, Backend};
+use php2rs_rustfony_cache::abstract_tag_aware_adapter::TagStorage;
+use php2rs_rustfony_cache::exception::{Exception, Kind};
+use php2rs_rustfony_cache::value_wrapper::Packed;
 use php2rs_rustfony_cache::{
     AdapterInterface, CacheItem, FilesystemAdapter, PhpFilesAdapter, PruneableInterface,
 };
-use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Ttl};
+use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
 use symfony_cache_contracts::{
     CacheInterface, ItemInterface, METADATA_CTIME, METADATA_EXPIRY, METADATA_SAVE_FAILED,
     NamespacedPoolInterface,
@@ -627,6 +631,39 @@ where
 
     let derived = cache.with_sub_namespace(b"derived").unwrap();
     assert!(derived.get_item(b"foo").unwrap().is_hit());
+
+    let mut item = cache.get_item(b"baz").unwrap();
+    item.set(Value::from("Baz"));
+    cache.save_deferred(&item);
+    let derived: C::Pool = cache.with_sub_namespace(b"derived").unwrap();
+
+    assert!(!derived.get_item(b"baz").unwrap().is_hit());
+    assert!(cache.get_item(b"baz").unwrap().is_hit());
+}
+
+pub fn test_delete_items_keeps_deferred_items_when_a_key_is_invalid<C: Case>() {
+    let _clock = clock::<C>();
+    let cache = create_cache_pool::<C>("testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid");
+    // markTestSkipped('The pool does not store cache items.')
+    if !save(&*cache, b"key0", Value::from("value")) || !cache.has_item(b"key0").unwrap() {
+        return;
+    }
+
+    let mut item = cache.get_item(b"key1").unwrap();
+    item.set(Value::from("value"));
+    cache.save_deferred(&item);
+
+    let error = cache
+        .delete_items(&[b"key1", b"invalid{key"])
+        .expect_err("InvalidArgumentException expected.");
+    assert_eq!(
+        Kind::InvalidArgument,
+        Exception::of(&*error).expect("a cache exception").kind
+    );
+
+    cache.commit();
+
+    assert!(cache.has_item(b"key1").unwrap());
 }
 
 pub fn test_default_life_time<C: Case>() {
@@ -762,4 +799,77 @@ pub fn test_delete_items_when_file_is_not_readable<C: FileCase>() {
 
     assert!(cache.delete_items(&[b"foo"]).unwrap());
     assert!(!cache.has_item(b"foo").unwrap());
+}
+
+/// Whether this is the separate process (`#[RunInSeparateProcess]`) of
+/// `test`, in which no file can be longer than 64 KiB (128 KiB where `sh`
+/// is bash) and the signal of a longer write is ignored. Else the test
+/// runs again in such a process, and has to pass there.
+#[cfg(unix)]
+pub fn with_limited_file_size(test: &str) -> bool {
+    const VARIABLE: &str = "SYMFONY_CACHE_LIMITED_FILE_SIZE";
+    if std::env::var_os(VARIABLE).is_some() {
+        return true;
+    }
+    let output = std::process::Command::new("sh")
+        .args(["-c", "trap '' XFSZ; ulimit -f 128; exec \"$@\"", "sh"])
+        .arg(std::env::current_exe().unwrap())
+        .args(["--exact", test])
+        .env(VARIABLE, "1")
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        output.status.success() && stdout.contains("1 passed"),
+        "{stdout}{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    false
+}
+
+/// A pool whose `doDelete()` gives `false`.
+pub struct NoDelete<B>(pub B);
+
+impl<B: Backend> Backend for NoDelete<B> {
+    const CLASS: &'static str = B::CLASS;
+
+    fn do_fetch(&self, ids: &[Vec<u8>]) -> Result<Vec<(Vec<u8>, Packed)>, Throwable> {
+        self.0.do_fetch(ids)
+    }
+
+    fn do_have(&self, id: &[u8]) -> Result<bool, Throwable> {
+        self.0.do_have(id)
+    }
+
+    fn do_clear(&self, namespace: &[u8]) -> Result<bool, Throwable> {
+        self.0.do_clear(namespace)
+    }
+
+    fn do_delete(&self, _: &[Vec<u8>]) -> Result<bool, Throwable> {
+        Ok(false)
+    }
+
+    fn do_save(&self, values: &[(Vec<u8>, Packed)], lifetime: i64) -> Result<bool, Throwable> {
+        self.0.do_save(values, lifetime)
+    }
+
+    fn tag_storage(&self) -> Option<&dyn TagStorage> {
+        self.0.tag_storage()
+    }
+
+    fn duplicate(&self) -> Self {
+        Self(self.0.duplicate())
+    }
+}
+
+/// `testFailedRemovalOfExpiredItemFailsCommit`.
+pub fn failed_removal_of_expired_item_fails_commit<B: Backend>(backend: B) {
+    let pool = AbstractAdapter::new(NoDelete(backend), b"", 0).unwrap();
+    save(&pool, b"expired", Value::from("old"));
+    let mut item = pool.get_item(b"expired").unwrap();
+    item.expires_after(Some(Ttl::Seconds(-1)));
+    pool.save_deferred(&item);
+
+    assert!(!pool.commit());
+    assert!(pool.has_item(b"expired").unwrap());
 }

@@ -5,6 +5,8 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_cache::ArrayAdapter;
+use php2rs_rustfony_cache::array_adapter::ArrayAdapterObject;
 use php2rs_rustfony_cache::command::cache_pool_prune_command::CachePoolPruneCommand;
 use symfony_console::application::Application;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
@@ -101,4 +103,17 @@ fn testCommandContinuesOnFailure() {
     assert!(display.contains("Pruning cache pool: success_pool"));
     assert_eq!(1, failed_pool.calls("prune").len());
     assert_eq!(1, success_pool.calls("prune").len());
+}
+
+#[test]
+fn testCommandSkipsPoolsThatCannotBePruned() {
+    let pool = Value::new_object(ArrayAdapterObject(ArrayAdapter::new()));
+    let pools = RewindableGenerator::from_pairs(vec![(Value::from("array_pool"), pool)]);
+    let mut tester = get_command_tester(Value::new_object(pools));
+    tester
+        .execute(PhpArray::new(), ExecuteOptions::default())
+        .unwrap();
+
+    assert_eq!(0, tester.get_status_code().unwrap());
+    assert!(!tester.get_display(false).unwrap().contains("array_pool"));
 }

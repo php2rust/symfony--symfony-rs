@@ -77,9 +77,13 @@ pub struct CacheItem {
     /// `innerItem`: the item of the pool a `ProxyAdapter` wraps, which
     /// the proxy saves again when this item comes back to it.
     pub(crate) inner_item: Option<Arc<dyn InnerItem>>,
-    /// `poolHash`: the id of the pool `inner_item` comes from.
-    pub(crate) pool_hash: Option<usize>,
+    /// `poolHash`: the id of the pool `inner_item` comes from, and the
+    /// namespace there.
+    pub(crate) pool_hash: Option<PoolHash>,
 }
+
+/// `spl_object_id($pool).':'.$namespace`.
+pub(crate) type PoolHash = (usize, Arc<[u8]>);
 
 impl CacheItem {
     /// `expiresAfter(mixed $time)` with a PHP value: `null`, an int of

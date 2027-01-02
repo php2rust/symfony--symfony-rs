@@ -268,7 +268,7 @@
         "outcome": [
             "throws",
             "TypeError",
-            "Symfony\\Component\\EventDispatcher\\EventDispatcher::dispatch(): Argument #1 ($event) must be of type object, string given, called in /work/oracle/recorders/objects_by_name.php on line 166"
+            "Symfony\\Component\\EventDispatcher\\EventDispatcher::dispatch(): Argument #1 ($event) must be of type object, string given, called in /work/oracle/recorders/objects_by_name.php on line 232"
         ]
     }
 ]

@@ -40,7 +40,7 @@
         "outcome": [
             "throws",
             "TypeError",
-            "Symfony\\Component\\Translation\\Translator::addLoader(): Argument #2 ($loader) must be of type Symfony\\Component\\Translation\\Loader\\LoaderInterface, Message given, called in /work/oracle/recorders/objects_by_name.php on line 480"
+            "Symfony\\Component\\Translation\\Translator::addLoader(): Argument #2 ($loader) must be of type Symfony\\Component\\Translation\\Loader\\LoaderInterface, Message given, called in /work/oracle/recorders/objects_by_name.php on line 530"
         ]
     },
     {

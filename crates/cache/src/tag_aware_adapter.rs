@@ -68,6 +68,18 @@ fn concat(a: &[u8], b: &[u8]) -> Vec<u8> {
 
 /// A metadata tag list (`$tag => $version`) as [`Versions`]; anything
 /// else is no tags.
+/// `validateItemKey($key)`: errs for a key that is the key of a tag's
+/// version.
+fn validate_item_key(key: &[u8]) -> Result<(), Throwable> {
+    if key.ends_with(TAGS_PREFIX) || key.starts_with(LEGACY_TAGS_PREFIX) {
+        return Err(Exception::invalid_argument(format!(
+            "Cache key \"{}\" is reserved to store tags.",
+            String::from_utf8_lossy(key)
+        )));
+    }
+    Ok(())
+}
+
 fn versions_of(value: &Value) -> Versions {
     match value {
         Value::Array(tags) => tags
@@ -298,6 +310,9 @@ impl CacheItemPoolInterface for TagAwareAdapter {
     /// `getItems($keys)`: the items pool's items; those whose tags have
     /// another version now are misses.
     fn get_items(&self, keys: &[&[u8]]) -> Result<Vec<CacheItem>, Throwable> {
+        for key in keys {
+            validate_item_key(key)?;
+        }
         let commit = {
             let deferred = lock(&self.deferred);
             keys.iter()
@@ -392,6 +407,9 @@ impl CacheItemPoolInterface for TagAwareAdapter {
     /// `deleteItems($keys)`: also deletes the tags items had before
     /// Symfony 6.1.
     fn delete_items(&self, keys: &[&[u8]]) -> Result<bool, Throwable> {
+        for key in keys {
+            validate_item_key(key)?;
+        }
         let legacy: Vec<Vec<u8>> = keys
             .iter()
             .filter(|key| !key.is_empty())
@@ -399,15 +417,23 @@ impl CacheItemPoolInterface for TagAwareAdapter {
             .collect();
         let mut all: Vec<&[u8]> = keys.to_vec();
         all.extend(legacy.iter().map(Vec::as_slice));
-        self.pool.delete_items(&all)
+        let result = self.pool.delete_items(&all)?;
+        lock(&self.deferred).retain(|key, _| !keys.contains(&key.as_slice()));
+        Ok(result)
     }
 
     fn save(&self, item: &CacheItem) -> bool {
+        if validate_item_key(item.get_key()).is_err() {
+            return false;
+        }
         lock(&self.deferred).insert(item.get_key().to_vec(), item.clone());
         self.commit()
     }
 
     fn save_deferred(&self, item: &CacheItem) -> bool {
+        if validate_item_key(item.get_key()).is_err() {
+            return false;
+        }
         lock(&self.deferred).insert(item.get_key().to_vec(), item.clone());
         true
     }
@@ -493,6 +519,10 @@ impl AdapterInterface for TagAwareAdapter {
 
     fn reset_pool_with(&self, shutdown: bool) {
         self.reset_with(shutdown);
+    }
+
+    fn is_namespaced_pool(&self) -> bool {
+        true
     }
 
     fn with_sub_namespace_pool(

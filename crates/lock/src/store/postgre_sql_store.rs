@@ -163,11 +163,7 @@ impl PostgreSqlStore {
 
     /// `close()`: closes the connection created from a DSN, unless a lock
     /// is acquired on it.
-    ///
-    /// # Errors
-    ///
-    /// None in practice: the store is connected when its locks are read.
-    pub fn close(&self) -> Result<()> {
+    pub fn close(&self) {
         if self.dsn.is_some()
             && let mut slot = self.conn_slot()
             && slot
@@ -177,7 +173,6 @@ impl PostgreSqlStore {
         {
             REGISTRY.release(&conn);
         }
-        Ok(())
     }
 
     /// Whether the store has its connection yet.
@@ -243,7 +238,8 @@ impl Drop for PostgreSqlStore {
 
 impl crate::CloseableStore for PostgreSqlStore {
     fn close(&self) -> Result<()> {
-        Self::close(self)
+        Self::close(self);
+        Ok(())
     }
 }
 

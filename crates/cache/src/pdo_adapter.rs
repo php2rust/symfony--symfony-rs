@@ -21,6 +21,7 @@
 //! Upstream: symfony/cache Adapter/PdoAdapter.php Traits/PdoTrait.php
 
 use std::future::Future;
+use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
@@ -109,6 +110,8 @@ pub(crate) fn is_pdo_exception(e: &Throwable) -> bool {
 pub struct PdoConnection {
     connection: Arc<dyn DriverConnection>,
     driver: &'static str,
+    /// Whether `begin_transaction()` was called, for every clone.
+    in_transaction: Arc<AtomicBool>,
 }
 
 impl std::fmt::Debug for PdoConnection {
@@ -199,13 +202,18 @@ impl PdoConnection {
         Ok(Self {
             connection: Arc::clone(pdo.connection()),
             driver: pdo.driver(),
+            in_transaction: Arc::default(),
         })
     }
 
     /// A `\PDO` over an open connection, with the driver name that its
     /// `getAttribute(PDO::ATTR_DRIVER_NAME)` gives.
     pub fn from_connection(connection: Arc<dyn DriverConnection>, driver: &'static str) -> Self {
-        Self { connection, driver }
+        Self {
+            connection,
+            driver,
+            in_transaction: Arc::default(),
+        }
     }
 
     /// `\WeakReference::create($pdo)`: gives the connection until its last
@@ -252,6 +260,53 @@ impl PdoConnection {
     }
 
     /// `getAttribute(PDO::ATTR_SERVER_VERSION)`.
+    /// `inTransaction()`: whether a transaction that
+    /// [`begin_transaction()`](Self::begin_transaction) opened is active.
+    pub fn in_transaction(&self) -> bool {
+        self.in_transaction.load(Ordering::SeqCst)
+    }
+
+    /// `beginTransaction()`.
+    ///
+    /// # Errors
+    ///
+    /// PHP's `PDOException` when a transaction is active already, or the one
+    /// of the database.
+    pub fn begin_transaction(&self) -> Result<(), Throwable> {
+        if self.in_transaction() {
+            return Err(pdo_error("There is already an active transaction"));
+        }
+        now(self.connection.begin_transaction())?.map_err(|e| pdo_exception(&e))?;
+        self.in_transaction.store(true, Ordering::SeqCst);
+        Ok(())
+    }
+
+    /// `commit()`.
+    ///
+    /// # Errors
+    ///
+    /// PHP's `PDOException` when no transaction is active, or the one of the
+    /// database.
+    pub fn commit(&self) -> Result<(), Throwable> {
+        if !self.in_transaction.swap(false, Ordering::SeqCst) {
+            return Err(pdo_error("There is no active transaction"));
+        }
+        now(self.connection.commit())?.map_err(|e| pdo_exception(&e))
+    }
+
+    /// `rollBack()`.
+    ///
+    /// # Errors
+    ///
+    /// PHP's `PDOException` when no transaction is active, or the one of the
+    /// database.
+    pub fn roll_back(&self) -> Result<(), Throwable> {
+        if !self.in_transaction.swap(false, Ordering::SeqCst) {
+            return Err(pdo_error("There is no active transaction"));
+        }
+        now(self.connection.roll_back())?.map_err(|e| pdo_exception(&e))
+    }
+
     fn server_version(&self) -> Result<String, Throwable> {
         now(self.connection.get_server_version())?.map_err(|e| pdo_exception(&e))
     }
@@ -344,6 +399,8 @@ pub struct Pdo {
     dsn: Option<String>,
     /// `$this->conn`.
     conn: Mutex<Option<PdoConnection>>,
+    /// `$this->connCheckedAt`.
+    conn_checked_at: AtomicI64,
     options: Options,
     /// `$this->namespace`.
     namespace: Vec<u8>,
@@ -457,6 +514,7 @@ impl Pdo {
             class,
             dsn,
             conn: Mutex::new(conn),
+            conn_checked_at: AtomicI64::new(0),
             options,
             namespace: namespace.to_vec(),
             marshaller: marshaller.unwrap_or_else(|| Arc::new(DefaultMarshaller::default())),
@@ -470,12 +528,34 @@ impl Pdo {
     /// The `PDOException` of connecting.
     pub fn get_connection(&self) -> Result<PdoConnection, Throwable> {
         let mut conn = lock(&self.conn);
+        let time = php2rs_compatibility_tools::value::clock::time();
+        // The server can end the connection of a long-running process, so check the one that was opened here at most once per second
+        if self.dsn.is_some()
+            && let Some(opened) = conn.as_ref()
+            && self.conn_checked_at.load(Ordering::SeqCst) < time
+        {
+            self.conn_checked_at.store(time, Ordering::SeqCst);
+
+            let sql = if opened.driver_name() == "oci" {
+                "SELECT 1 FROM DUAL"
+            } else {
+                "SELECT 1"
+            };
+            if opened.execute(sql, &[]).is_err() {
+                *conn = None;
+            }
+        }
+
         if let Some(conn) = conn.as_ref() {
             return Ok(conn.clone());
         }
         let new =
             PdoConnection::with_options(self.dsn.as_deref().unwrap_or_default(), &self.options)?;
         *conn = Some(new.clone());
+        self.conn_checked_at.store(
+            php2rs_compatibility_tools::value::clock::time(),
+            Ordering::SeqCst,
+        );
         Ok(new)
     }
 
@@ -564,7 +644,7 @@ impl Pdo {
             Ok("pgsql") => e.sql_state.as_deref() == Some("42P01"),
             Ok("sqlite") => e.message.contains("no such table:"),
             Ok("oci") => e.code == 942,
-            Ok("sqlsrv") => e.code == 208,
+            Ok("sqlsrv") => matches!(e.code, 208 | 4701),
             Ok("mysql") => e.code == 1146,
             _ => false,
         }
@@ -578,7 +658,7 @@ impl Pdo {
     ) -> Result<PdoStatement, Throwable> {
         let conn = self.get_connection()?;
         conn.prepare(query).or_else(|e| {
-            if self.is_table_missing(&e) {
+            if self.can_create_table(&conn, &e)? {
                 create_table()?;
             }
             conn.prepare(query)
@@ -592,13 +672,72 @@ impl Pdo {
         statement: &mut PdoStatement,
         create_table: &dyn Fn() -> Result<(), Throwable>,
     ) -> Result<i64, Throwable> {
-        let executed = statement.execute().or_else(|e| {
-            if self.is_table_missing(&e) {
-                create_table()?;
-            }
-            statement.execute()
-        })?;
+        let conn = self.get_connection()?;
+        let executed = self
+            .execute_in_savepoint(|| statement.execute())
+            .or_else(|e| {
+                if self.can_create_table(&conn, &e)? {
+                    create_table()?;
+                }
+                self.execute_in_savepoint(|| statement.execute())
+            })?;
         Ok(executed.row_count)
+    }
+
+    /// Whether the error is that of a missing table, which can be created
+    /// now: a transaction of MySQL or Oracle would be committed.
+    fn can_create_table(&self, conn: &PdoConnection, e: &Throwable) -> Result<bool, Throwable> {
+        Ok(self.is_table_missing(e)
+            && (!conn.in_transaction()
+                || matches!(self.get_driver()?, "pgsql" | "sqlite" | "sqlsrv")))
+    }
+
+    /// `executeInSavepoint($execute)`: runs the callback in a savepoint when
+    /// a transaction is active, since a failed statement aborts the whole
+    /// transaction on PostgreSQL.
+    pub(crate) fn execute_in_savepoint<T>(
+        &self,
+        execute: impl FnOnce() -> Result<T, Throwable>,
+    ) -> Result<T, Throwable> {
+        let conn = self.get_connection()?;
+
+        if self.get_driver()? != "pgsql" || !conn.in_transaction() {
+            return execute();
+        }
+
+        conn.exec("SAVEPOINT cache_save")?;
+
+        let result = match execute() {
+            Ok(result) => result,
+            Err(e) => {
+                conn.exec("ROLLBACK TO SAVEPOINT cache_save")?;
+
+                return Err(e);
+            }
+        };
+
+        conn.exec("RELEASE SAVEPOINT cache_save")?;
+
+        Ok(result)
+    }
+
+    /// `prepare($sql)`, then `execute($params)` in a savepoint.
+    pub(crate) fn execute(
+        &self,
+        sql: &str,
+        params: &[(Key, Value, ParameterType)],
+    ) -> Result<Vec<Row>, Throwable> {
+        let mut statement = self.get_connection()?.prepare(sql)?;
+        statement.bind(params)?;
+        self.execute_in_savepoint(|| Ok(statement.execute()?.rows))
+    }
+
+    /// The result of a call whose error for a missing table is caught.
+    pub(crate) fn without_table<T>(&self, result: Result<T, Throwable>) -> Result<(), Throwable> {
+        match result {
+            Err(e) if !self.is_table_missing(&e) => Err(e),
+            _ => Ok(()),
+        }
     }
 
     /// `?,?,...` for `count` values.
@@ -768,7 +907,6 @@ impl Backend for Pdo {
     }
 
     fn do_fetch(&self, ids: &[Vec<u8>]) -> Result<Vec<(Vec<u8>, Packed)>, Throwable> {
-        let connection = self.get_connection()?;
         let Options {
             table,
             id_col,
@@ -786,7 +924,7 @@ impl Backend for Pdo {
         );
         let mut params = vec![(Key::Int(1), Value::Int(now), ParameterType::Integer)];
         params.extend(Self::positional(ids.iter().map(|id| Self::id_value(id)), 2));
-        let rows = connection.execute(&sql, &params)?;
+        let rows = self.execute(&sql, &params)?;
 
         let mut values = Vec::new();
         for row in rows {
@@ -820,7 +958,7 @@ impl Backend for Pdo {
                 expired.iter().map(|id| Self::id_value(id)),
                 2,
             ));
-            connection.execute(&sql, &params)?;
+            self.execute(&sql, &params)?;
         }
         Ok(values)
     }
@@ -836,7 +974,7 @@ impl Backend for Pdo {
             "SELECT 1 FROM {table} WHERE {id_col} = :id AND ({lifetime_col} IS NULL OR {})",
             self.compare_lifetime(">", ":time")?
         );
-        let rows = self.get_connection()?.execute(
+        let rows = self.execute(
             &sql,
             &[
                 (Key::from(":id"), Self::id_value(id), ParameterType::String),
@@ -857,12 +995,18 @@ impl Backend for Pdo {
         let conn = self.get_connection()?;
         let Options { table, id_col, .. } = &self.options;
         if namespace.is_empty() {
-            let sql = if conn.driver_name() == "sqlite" {
+            // In a transaction, TRUNCATE would commit it on MySQL, or lock the table until its end on PostgreSQL
+            let sql = if conn.driver_name() == "sqlite" || conn.in_transaction() {
                 format!("DELETE FROM {table}")
             } else {
                 format!("TRUNCATE TABLE {table}")
             };
-            let _ = conn.exec(&sql);
+            self.without_table(self.execute_in_savepoint(|| conn.exec(&sql)))?;
+        } else if conn.driver_name() == "sqlite" {
+            let sql = format!("DELETE FROM {table} WHERE instr({id_col}, ?) = 1");
+            self.without_table(
+                self.execute(&sql, &Self::positional([Self::id_value(namespace)], 1)),
+            )?;
         } else {
             // SQL Server also treats [ as a wildcard, while Oracle rejects
             // an escape character followed by it
@@ -880,7 +1024,9 @@ impl Backend for Pdo {
             }
             escaped.push(b'%');
             let sql = format!("DELETE FROM {table} WHERE {id_col} LIKE ? ESCAPE '!'");
-            let _ = conn.execute(&sql, &Self::positional([Self::id_value(&escaped)], 1));
+            self.without_table(
+                self.execute(&sql, &Self::positional([Self::id_value(&escaped)], 1)),
+            )?;
         }
         Ok(true)
     }
@@ -891,12 +1037,10 @@ impl Backend for Pdo {
             "DELETE FROM {table} WHERE {id_col} IN ({})",
             Self::placeholders(ids.len())
         );
-        if let Ok(conn) = self.get_connection() {
-            let _ = conn.execute(
-                &sql,
-                &Self::positional(ids.iter().map(|id| Self::id_value(id)), 1),
-            );
-        }
+        self.without_table(self.execute(
+            &sql,
+            &Self::positional(ids.iter().map(|id| Self::id_value(id)), 1),
+        ))?;
         Ok(true)
     }
 
@@ -917,6 +1061,7 @@ impl Backend for Pdo {
             class: self.class,
             dsn: self.dsn.clone(),
             conn: Mutex::new(lock(&self.conn).clone()),
+            conn_checked_at: AtomicI64::new(self.conn_checked_at.load(Ordering::SeqCst)),
             options: self.options.clone(),
             namespace: self.namespace.clone(),
             marshaller: Arc::clone(&self.marshaller),
@@ -928,8 +1073,9 @@ impl PruneableInterface for Pdo {
     /// `prune()`: deletes the expired rows of the namespace.
     fn prune(&self) -> bool {
         let Options { table, id_col, .. } = &self.options;
+        // upstream lets the error of a failed connection through, which prune() cannot give
         let Ok(expired) = self.compare_lifetime("<=", ":time") else {
-            return true;
+            return false;
         };
         let mut delete_sql = format!("DELETE FROM {table} WHERE {expired}");
         if !self.namespace.is_empty() {
@@ -937,9 +1083,6 @@ impl PruneableInterface for Pdo {
             delete_sql.push_str(id_col);
             delete_sql.push_str(" LIKE :namespace");
         }
-        let Ok(connection) = self.get_connection() else {
-            return true;
-        };
         let mut params = vec![(
             Key::from(":time"),
             Value::Int(php2rs_compatibility_tools::value::clock::time()),
@@ -954,8 +1097,7 @@ impl PruneableInterface for Pdo {
                 ParameterType::String,
             ));
         }
-        // execute() is true when it runs; a PDOException is caught
-        let _ = connection.execute(&delete_sql, &params);
-        true
+        self.without_table(self.execute(&delete_sql, &params))
+            .is_ok()
     }
 }

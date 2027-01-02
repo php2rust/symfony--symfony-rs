@@ -484,7 +484,7 @@ fn testCloseClosesTheConnection() {
     assert!(!store.exists(&key).unwrap());
     assert!(store.is_connected());
 
-    store.close().unwrap();
+    store.close();
     assert!(!store.is_connected());
 
     store.save(&key).unwrap();
@@ -501,12 +501,12 @@ fn testCloseKeepsTheConnectionWhileALockIsHeld() {
     let key = Key::new(test_method("testCloseKeepsTheConnectionWhileALockIsHeld"));
     store.save(&key).unwrap();
 
-    store.close().unwrap();
+    store.close();
     assert!(store.is_connected());
     assert!(store.exists(&key).unwrap());
 
     store.delete(&key).unwrap();
-    store.close().unwrap();
+    store.close();
     assert!(!store.is_connected());
 }
 
@@ -517,7 +517,7 @@ fn testCloseKeepsAnInjectedConnection() {
     };
     let store = store_on(&pdo(&host));
 
-    store.close().unwrap();
+    store.close();
 
     assert!(store.is_connected());
 }
@@ -582,7 +582,7 @@ fn testCloseAfterTheServerEndedTheConnection() {
     terminate_backend(&host, "sf_postgresql_store_close");
     php::sleep(1);
 
-    store.close().unwrap();
+    store.close();
 
     store.save(&key).unwrap();
     assert!(store.exists(&key).unwrap());

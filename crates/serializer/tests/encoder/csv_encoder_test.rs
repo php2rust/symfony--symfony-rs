@@ -1082,7 +1082,7 @@ fn testDecodeLongNestedHeadersOnManyRows() {
 }
 
 /// The pairs of `yield from $rows` for lists of rows.
-fn yield_from(lists: [PhpArray; 2]) -> Vec<(Value, Value)> {
+fn yield_from(lists: &[PhpArray; 2]) -> Vec<(Value, Value)> {
     lists
         .iter()
         .flat_map(|list| {
@@ -1095,7 +1095,7 @@ fn yield_from(lists: [PhpArray; 2]) -> Vec<(Value, Value)> {
 
 #[test]
 fn testEncodeRowsWithRepeatedIteratorKeys() {
-    let rows = generator(yield_from([
+    let rows = generator(yield_from(&[
         php_array![php_array!["id" => 1], php_array!["id" => 2]],
         php_array![php_array!["id" => 3], php_array!["id" => 4]],
     ]));

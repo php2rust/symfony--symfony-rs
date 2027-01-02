@@ -229,11 +229,11 @@ impl PdoTagAware {
     /// `pruneOrphanedTags()`: removes the ids that no item has any more.
     fn prune_orphaned_tags(&self) -> bool {
         let Options { table, id_col, .. } = self.items.options();
+        let tags_table = &self.tags.table;
         // a PDOException is caught; prune() cannot give another error
         let _ = self.run(
             &format!(
-                "DELETE FROM {} WHERE {id_col} NOT IN (SELECT {id_col} FROM {table})",
-                self.tags.table
+                "DELETE FROM {tags_table} WHERE NOT EXISTS (SELECT 1 FROM {table} WHERE {table}.{id_col} = {tags_table}.{id_col})"
             ),
             &[],
         );
@@ -269,7 +269,8 @@ impl Backend for PdoTagAware {
     }
 
     fn do_clear(&self, namespace: &[u8]) -> Result<bool, Throwable> {
-        self.items.do_clear(namespace)
+        // otherwise the tags would delete the items that are saved again under the same keys
+        Ok(self.items.do_clear(namespace)? && self.prune_orphaned_tags())
     }
 
     fn do_delete(&self, ids: &[Vec<u8>]) -> Result<bool, Throwable> {
@@ -373,26 +374,35 @@ impl TagStorage for PdoTagAware {
                     .map(|value| Pdo::id_value(value)),
                 1,
             ))?;
-            statement.run()?;
+            self.items.execute_in_savepoint(|| statement.run())?;
         }
         Ok(true)
     }
 
     fn do_invalidate(&self, tag_ids: &[Vec<u8>]) -> Result<bool, Throwable> {
         let Options { table, id_col, .. } = self.items.options();
-        let result = self.get_connection()?.execute(
-            &format!(
-                "DELETE FROM {table} WHERE {id_col} IN (SELECT {id_col} FROM {} WHERE {} IN ({}))",
-                self.tags.table,
-                self.tags.col,
-                Pdo::placeholders(tag_ids.len())
+        let TagOptions {
+            table: tags_table,
+            col,
+            ..
+        } = &self.tags;
+        let placeholders = Pdo::placeholders(tag_ids.len());
+        let statements = [
+            format!(
+                "DELETE FROM {table} WHERE {id_col} IN (SELECT {id_col} FROM {tags_table} WHERE {col} IN ({placeholders}))"
             ),
-            &Pdo::positional(tag_ids.iter().map(|id| Pdo::id_value(id)), 1),
-        );
-        match result {
-            Err(e) if !self.items.is_table_missing(&e) => Err(e),
-            _ => Ok(true),
-        }
+            // otherwise the tags would delete the items that are saved again under the same keys,
+            // except the ones saved meanwhile, as an item is written before its tags
+            format!(
+                "DELETE FROM {tags_table} WHERE {col} IN ({placeholders}) AND NOT EXISTS (SELECT 1 FROM {table} WHERE {table}.{id_col} = {tags_table}.{id_col})"
+            ),
+        ];
+        let params = Pdo::positional(tag_ids.iter().map(|id| Pdo::id_value(id)), 1);
+        let result = statements
+            .iter()
+            .try_for_each(|sql| self.items.execute(sql, &params).map(|_| ()));
+        self.items.without_table(result)?;
+        Ok(true)
     }
 }
 

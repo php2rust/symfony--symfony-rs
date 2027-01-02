@@ -119,3 +119,8 @@ fn testResetForwardsTheShutdownFlagToShutdownAwarePoolsOnly() {
         move |shutdown| pool.reset_pool_with(shutdown)
     });
 }
+
+#[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    cases::test_delete_items_keeps_deferred_items_when_a_key_is_invalid::<Case>();
+}

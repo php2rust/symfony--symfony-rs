@@ -3,19 +3,24 @@
 //!
 //! Upstream: symfony/cache Tests/Fixtures/ExternalAdapter.php
 
+use std::sync::Arc;
+
 use php2rs_rustfony_cache::{ArrayAdapter, CacheItem};
 use psr_cache::{CacheItemPoolInterface, Throwable};
 
 /// `class ExternalAdapter implements CacheItemPoolInterface`.
+#[derive(Clone)]
 pub struct ExternalAdapter {
-    cache: ArrayAdapter,
+    cache: Arc<ArrayAdapter>,
 }
 
 impl ExternalAdapter {
     /// `new ExternalAdapter($defaultLifetime)`.
     pub fn new(default_lifetime: i64) -> Self {
         Self {
-            cache: ArrayAdapter::with_options(default_lifetime, true, 0.0, 0, None).unwrap(),
+            cache: Arc::new(
+                ArrayAdapter::with_options(default_lifetime, true, 0.0, 0, None).unwrap(),
+            ),
         }
     }
 }

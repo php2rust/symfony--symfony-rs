@@ -968,8 +968,8 @@ fn denormalized(
 }
 
 /// `->format($format)` of a denormalized `\DateTimeImmutable`.
-fn formatted(data: &str, context: &PhpArray, format: &str) -> String {
-    let date = denormalized(data, "DateTimeImmutable", context).unwrap();
+fn formatted(text: &str, context: &PhpArray, format: &str) -> String {
+    let date = denormalized(text, "DateTimeImmutable", context).unwrap();
     date_of(&date).unwrap().format(format)
 }
 
@@ -1082,11 +1082,11 @@ fn testDenormalizeNonexistentDateMessageContainsTheWarning() {
 
 #[test]
 fn testDenormalizeTrailingDataWithThePlusModifierIsAccepted() {
-    let data = "2020-01-01 trailing";
+    let text = "2020-01-01 trailing";
     let context = php_array![FORMAT_KEY => "Y-m-d+"];
-    assert_eq!("2020-01-01", formatted(data, &context, "Y-m-d"));
+    assert_eq!("2020-01-01", formatted(text, &context, "Y-m-d"));
     let date = DateTimeNormalizer::new(&context)
-        .denormalize(Value::from(data), "DateTime", None, &PhpArray::new())
+        .denormalize(Value::from(text), "DateTime", None, &PhpArray::new())
         .unwrap();
     assert_eq!("2020-01-01", date_of(&date).unwrap().format("Y-m-d"));
 }

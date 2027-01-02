@@ -437,6 +437,17 @@ fn host_entry(host: &str, tcp_scheme: &str) -> Result<PhpArray, Throwable> {
     Ok(entry)
 }
 
+/// The host of `tls://host:port` or `ssl://host:port`, a key of the query
+/// parameter `host`.
+fn without_tls_scheme(host: &Key) -> Option<Key> {
+    let Key::Str(host) = host else {
+        return None;
+    };
+    let (scheme, rest) = host.as_bytes().split_at_checked(6)?;
+    (scheme.eq_ignore_ascii_case(b"tls://") || scheme.eq_ignore_ascii_case(b"ssl://"))
+        .then(|| Key::from_bytes(rest))
+}
+
 /// The DSN's credentials: the regex of `createConnection()` that takes
 /// `[user:]password@` after the scheme, and the DSN left for
 /// `parse_url()` (`file:` in place of the scheme).
@@ -508,6 +519,11 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
         })?;
 
     let (auth, rest) = take_auth(dsn, scheme);
+    // parse_url() rejects "//" when no host nor path follows
+    let rest = match rest.strip_prefix("file://?") {
+        Some(query) => format!("file:?{query}"),
+        None => rest,
+    };
     let url = php2rs_compatibility_tools::value::url::parse_url(rest.as_bytes())
         .ok_or_else(|| invalid("Invalid Redis DSN."))?;
     let mut params = url.to_array();
@@ -515,18 +531,33 @@ pub fn create_connection(dsn: &str, options: &PhpArray) -> Result<RedisConnectio
     let mut query = PhpArray::new();
     let mut hosts: Vec<PhpArray> = Vec::new();
 
-    let tls = scheme == "rediss" || scheme == "valkeys";
-    let tcp_scheme = if tls { "tls" } else { "tcp" };
+    let mut tls = scheme == "rediss" || scheme == "valkeys";
+    let mut tcp_scheme = if tls { "tls" } else { "tcp" };
 
     if let Some(q) = &url.query {
         query = php2rs_compatibility_tools::value::vars::parse_str(q);
 
         if let Some(host_param) = get(&query, "host") {
-            let Value::Array(host_param) = host_param else {
+            let Value::Array(mut host_param) = host_param.clone() else {
                 return Err(invalid(
                     "Invalid Redis DSN: query parameter \"host\" must be an array.",
                 ));
             };
+            if host_param
+                .iter()
+                .any(|(host, _)| without_tls_scheme(host).is_some())
+            {
+                // a host written as "tls://host:port" asks for TLS on all connections, like "rediss:"
+                tls = true;
+                tcp_scheme = "tls";
+                host_param = host_param
+                    .iter()
+                    .map(|(host, parameters)| {
+                        let host = without_tls_scheme(host).unwrap_or_else(|| host.clone());
+                        (host, parameters.clone())
+                    })
+                    .collect();
+            }
             for (host, parameters) in host_param.iter() {
                 let host = match host {
                     Key::Int(_) => {
@@ -1346,7 +1377,8 @@ impl RedisStorage {
         }
         let mut cleared = true;
         for host in self.hosts()? {
-            if namespace.is_empty() {
+            let host_prefix = host.prefix();
+            if namespace.is_empty() && host_prefix.is_empty() {
                 cleared = host.flush_db()? && cleared;
                 continue;
             }
@@ -1359,7 +1391,6 @@ impl RedisStorage {
                 &host.get_option(php_redis::OPT_SCAN),
             ) & php_redis::SCAN_PREFIX
                 != 0;
-            let host_prefix = host.prefix();
             let prefix = if scan_prefix {
                 Vec::new()
             } else {
@@ -1395,7 +1426,7 @@ impl RedisStorage {
                         .into_iter()
                         .map(|k| k.get(prefix_len..).map_or_else(Vec::new, <[u8]>::to_vec))
                         .collect();
-                    Self::delete_with(|| host.unlink(&keys), || host.del(&keys))?;
+                    cleared = self.do_delete(&keys)? && cleared;
                 }
                 if cursor == 0 {
                     break;
@@ -1464,6 +1495,7 @@ impl RedisStorage {
             .is_truthy());
         }
 
+        let mut cleared = true;
         let mut cursor = Value::Int(0);
         loop {
             let reply = predis_call(
@@ -1494,13 +1526,13 @@ impl RedisStorage {
                             .map_or_else(Vec::new, <[u8]>::to_vec)
                     })
                     .collect();
-                self.do_delete(&keys)?;
+                cleared = self.do_delete(&keys)? && cleared;
             }
             if !cursor.is_truthy() {
                 break;
             }
         }
-        Ok(true)
+        Ok(cleared)
     }
 
     /// `unlink()`, or `del()` once `UNLINK` failed, on a `\Predis\Client`:

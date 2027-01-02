@@ -1139,6 +1139,10 @@ impl<C: class::Marker, P: Clone> Definition<C, P> {
     /// `$this->normalization()->before($closure)`, which upstream's own
     /// definition classes can call: the closure gets each value, whatever
     /// its type.
+    #[expect(
+        clippy::return_self_not_must_use,
+        reason = "the builder changes the shared definition"
+    )]
     pub fn before_normalization_closure(&self, closure: Closure) -> Self {
         self.def.write(|s| {
             s.normalization

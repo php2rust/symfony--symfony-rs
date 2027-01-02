@@ -23,6 +23,7 @@ use php2rs_rustfony_cache::{
     ResettableInterface as _, TagAwareAdapter,
 };
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
+use rstest::rstest;
 use symfony_cache_contracts::{
     CacheInterface, Callback, ItemInterface, METADATA_CTIME, METADATA_EXPIRY, METADATA_SAVE_FAILED,
     METADATA_TAGS,
@@ -173,6 +174,11 @@ fn testErrorsDontInvalidate() {
 #[test]
 fn testNamespaces() {
     cases::test_namespaces::<Case>();
+}
+
+#[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    cases::test_delete_items_keeps_deferred_items_when_a_key_is_invalid::<Case>();
 }
 
 #[test]
@@ -548,6 +554,37 @@ fn save_expiring(cache: &dyn AdapterInterface, key: &[u8], ttl: i64) -> CacheIte
     item.set(Value::from("value"));
     cache.save(&item);
     item
+}
+
+/// `provideDefaultLifetimes()`.
+#[rstest]
+#[case::without_default_lifetime(0)]
+#[case::with_default_lifetime(100)]
+fn testItemExpiredByCallbackIsNotKeptInPreviousAdapters(#[case] default_lifetime: i64) {
+    let dir = create_cache_pool::<Case>(&format!("expired-by-callback-{default_lifetime}"));
+    let adapters = [array(0), filesystem(b"", &dir.dir(), 0), array(0)];
+    let cache = ChainAdapter::new(adapters.to_vec(), default_lifetime).unwrap();
+    cache.clear();
+    let get = |value: &'static str, beta: Option<f64>| {
+        let mut callback = |item: &mut CacheItem, _: &mut bool| {
+            if beta.is_some() {
+                item.expires_after(Some(Ttl::Seconds(0)));
+            }
+            Ok(Value::from(value))
+        };
+        cache
+            .get(b"key", &mut callback, beta, &mut PhpArray::new())
+            .unwrap()
+    };
+    get("old", None);
+
+    let value = get("new", Some(f64::INFINITY));
+
+    assert_eq!(Value::from("new"), value);
+    for adapter in &adapters {
+        assert!(!adapter.has_item(b"key").unwrap());
+    }
+    assert_eq!(Value::from("newer"), get("newer", None));
 }
 
 #[test]

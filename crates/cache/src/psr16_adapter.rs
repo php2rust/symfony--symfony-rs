@@ -127,6 +127,18 @@ impl Backend for Psr16 {
         self.pool.set_multiple(&values, ttl)
     }
 
+    /// `getId($key)`: a key that starts like a sub-namespace gets one more
+    /// dot.
+    fn encode_key(&self, key: &[u8]) -> Result<Option<Vec<u8>>, Throwable> {
+        Ok(crate::proxy_adapter::looks_like_sub_namespace(key).then(|| [b".", key].concat()))
+    }
+
+    /// `withSubNamespace($namespace)`: keys can contain the separator, so
+    /// sub-namespaces are prefixed with a dot and their length.
+    fn encode_sub_namespace(&self, namespace: &[u8]) -> Option<Vec<u8>> {
+        Some([format!(".{}.", namespace.len()).as_bytes(), namespace].concat())
+    }
+
     /// `reset($shutdown)` (`ProxyTrait`), which replaces the one of
     /// `AbstractAdapter`: resets the cache when it can be.
     fn reset_instead(&self, shutdown: bool) -> bool {

@@ -414,6 +414,12 @@ fn testNamespaces() {
 }
 
 #[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    let Some(_guard) = setup() else { return };
+    cases::test_delete_items_keeps_deferred_items_when_a_key_is_invalid::<Case>();
+}
+
+#[test]
 fn testDefaultLifeTime() {
     let Some(_guard) = setup() else { return };
     cases::test_default_life_time::<Case>();

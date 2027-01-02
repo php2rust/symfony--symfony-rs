@@ -8,6 +8,7 @@
 //   php objects_by_name.php cache|event-dispatcher|filesystem|mailer|messenger|mime|password-hasher|security-bundle|string|translation|twig-bridge|validator|workflow
 
 require '/demo/vendor/autoload.php';
+require __DIR__.'/lib/extra_packages.php';
 require __DIR__.'/lib/typed.php';
 require '/work/upstream/symfony/workflow/Tests/Subject.php';
 

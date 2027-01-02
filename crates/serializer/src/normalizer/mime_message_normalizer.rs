@@ -465,12 +465,12 @@ impl DenormalizerInterface for MimeMessageNormalizer {
         if let Value::Array(array) = &mut data {
             for attribute in CONTENT_ATTRIBUTES {
                 let encoded = match array.get_str(attribute) {
-                    Some(Value::Array(content)) => content.get_str("base64").cloned(),
+                    Some(Value::Array(body)) => body.get_str("base64").cloned(),
                     _ => None,
                 };
                 if let Some(Value::String(encoded)) = encoded {
-                    let content = base64_decode(encoded.as_bytes());
-                    array.insert(attribute, Value::String(content.into()));
+                    let decoded = base64_decode(encoded.as_bytes());
+                    array.insert(attribute, Value::String(decoded.into()));
                 }
             }
         }

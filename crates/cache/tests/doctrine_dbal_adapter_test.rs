@@ -223,6 +223,11 @@ fn testNamespaces() {
 }
 
 #[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    cases::test_delete_items_keeps_deferred_items_when_a_key_is_invalid::<Case>();
+}
+
+#[test]
 fn testDefaultLifeTime() {
     cases::test_default_life_time::<Case>();
 }
@@ -382,10 +387,11 @@ fn testSaveWithinActiveTransactionUsesSavepoint() {
     );
 }
 
-/// The mock of `Connection`: `isTransactionActive()` gives `true`, and the
-/// statements it runs are recorded.
-#[derive(Default)]
+/// The mock of `Connection` with a `PostgreSQLPlatform`:
+/// `isTransactionActive()` gives `true`, and the statements it runs are
+/// recorded.
 struct RecordingConnection {
+    platform: SharedPlatform,
     statements: Mutex<Vec<String>>,
 }
 
@@ -403,6 +409,22 @@ impl ConnectionOverrides for RecordingConnection {
 
     fn is_transaction_active(&self, _connection: &Connection) -> Option<bool> {
         Some(true)
+    }
+
+    fn get_database_platform<'a>(
+        &'a self,
+        _connection: &'a Connection,
+    ) -> Option<
+        BoxFuture<'a, Result<&'a (dyn AbstractPlatform + Send + Sync + 'static), DbalException>>,
+    > {
+        Some(Box::pin(async { Ok(&*self.platform) }))
+    }
+
+    fn get_shared_database_platform<'a>(
+        &'a self,
+        _connection: &'a Connection,
+    ) -> Option<BoxFuture<'a, Result<SharedPlatform, DbalException>>> {
+        Some(Box::pin(async { Ok(self.platform.clone()) }))
     }
 }
 
@@ -425,7 +447,7 @@ impl ConnectionOverrides for PostgreSqlStub {
         'c: 'a,
     {
         self.queries.lock().unwrap().push(sql.to_owned());
-        // fetchOne() of the stub gives null, iterateNumeric() a row
+        // fetchOne() of the stub gives null, fetchAllNumeric() a row
         let rows = if sql.starts_with("SELECT 1 ") {
             Vec::new()
         } else {
@@ -495,7 +517,10 @@ fn testLifetimeIsNotAddedToTimeOnPostgreSQL() {
 fn testSavepointIsRolledBackOnFailure() {
     let db_file = format!("{}/db", test_dir("rollback"));
     let sqlite = sqlite_connection(&db_file);
-    let recorder = Arc::new(RecordingConnection::default());
+    let recorder = Arc::new(RecordingConnection {
+        platform: Arc::new(PostgreSQLPlatform::new()),
+        statements: Mutex::default(),
+    });
     let conn = Arc::new(Connection::with_overrides(
         sqlite_params(&db_file),
         Arc::clone(sqlite.get_driver()),
@@ -513,17 +538,19 @@ fn testSavepointIsRolledBackOnFailure() {
 
     let mut item = adapter.get_item(b"key").unwrap();
     item.set(Value::from("value"));
+    // the statements of getItem()
+    recorder.statements.lock().unwrap().clear();
     // doSave() throws; save() gives false
     assert!(!adapter.save(&item));
 
     let statements = recorder.statements.lock().unwrap().clone();
     let created = statements
         .iter()
-        .filter(|s| s.starts_with("SAVEPOINT cache_save_"))
+        .filter(|s| *s == "SAVEPOINT cache_save")
         .count();
     let rolled_back = statements
         .iter()
-        .filter(|s| s.starts_with("ROLLBACK TO SAVEPOINT cache_save_"))
+        .filter(|s| *s == "ROLLBACK TO SAVEPOINT cache_save")
         .count();
     assert_eq!(1, created, "{statements:?}");
     assert_eq!(1, rolled_back, "{statements:?}");
@@ -567,4 +594,9 @@ fn testShutdownResetKeepsAConnectionPassedToTheConstructor() {
     cache.reset_with(true);
 
     assert!(connection.is_connected());
+}
+
+#[test]
+fn testClearPreservesPrefixesWithDifferentCase() {
+    crate::abstract_pdo_adapter_test_case::clear_preserves_prefixes_with_different_case::<Case>();
 }

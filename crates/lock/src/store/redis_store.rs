@@ -131,15 +131,17 @@ impl RedisStore {
             }
             RedisConnection::Cluster(cluster) => {
                 cluster.clear_last_error();
-                let mut result = cluster
+                let cached = cluster
                     .command(&eval_sha(&sha, resource, &args))
                     .map_err(|e| thrown(&e))?;
-                if is_no_script(cluster.get_last_error()) {
+                let result = if is_no_script(cluster.get_last_error()) {
                     cluster.clear_last_error();
-                    result = cluster
+                    cluster
                         .command(&eval(script, resource, &args))
-                        .map_err(|e| thrown(&e))?;
-                }
+                        .map_err(|e| thrown(&e))?
+                } else {
+                    cached
+                };
                 if let Some(err) = cluster.get_last_error() {
                     return Err(storage(err));
                 }
@@ -296,15 +298,17 @@ fn evaluate_redis(
     args: &[Vec<u8>],
 ) -> Result<Value> {
     redis.clear_last_error();
-    let mut result = redis
+    let cached = redis
         .command(&eval_sha(sha, resource, args))
         .map_err(|e| thrown(&e))?;
-    if is_no_script(redis.get_last_error()) {
+    let result = if is_no_script(redis.get_last_error()) {
         redis.clear_last_error();
-        result = redis
+        redis
             .command(&eval(script, resource, args))
-            .map_err(|e| thrown(&e))?;
-    }
+            .map_err(|e| thrown(&e))?
+    } else {
+        cached
+    };
     if let Some(err) = redis.get_last_error() {
         return Err(storage(err));
     }

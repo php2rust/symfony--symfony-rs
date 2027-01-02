@@ -35,6 +35,22 @@ pub struct Filesystem {
     common: FilesystemCommon,
     /// `$this->marshaller`.
     marshaller: Arc<dyn MarshallerInterface>,
+    /// The `doUnlink()` of a class that overrides it.
+    unlink: Option<Unlink>,
+}
+
+/// `doUnlink($file)` of a class that overrides it: whether the file is
+/// removed.
+#[derive(Clone)]
+pub struct Unlink(pub Arc<UnlinkFunction>);
+
+/// `unlink($file)`.
+pub type UnlinkFunction = dyn Fn(&[u8]) -> bool + Send + Sync;
+
+impl std::fmt::Debug for Unlink {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Unlink")
+    }
 }
 
 impl AbstractAdapter<Filesystem> {
@@ -98,7 +114,11 @@ impl Filesystem {
         marshaller: Arc<dyn MarshallerInterface>,
     ) -> Result<Self, Throwable> {
         let common = FilesystemCommon::init(class, namespace, directory.unwrap_or_default())?;
-        Ok(Self { common, marshaller })
+        Ok(Self {
+            common,
+            marshaller,
+            unlink: None,
+        })
     }
 
     /// `FilesystemCommonTrait`'s state.
@@ -167,8 +187,15 @@ impl Filesystem {
     }
 
     /// `doUnlink($file)`.
-    fn do_unlink(file: &[u8]) -> bool {
-        fs::unlink(file)
+    pub(crate) fn do_unlink(&self, file: &[u8]) -> bool {
+        self.unlink
+            .as_ref()
+            .map_or_else(|| fs::unlink(file), |unlink| (unlink.0)(file))
+    }
+
+    /// The `doUnlink()` of a class that overrides it.
+    pub(crate) fn set_unlink(&mut self, unlink: Unlink) {
+        self.unlink = Some(unlink);
     }
 }
 
@@ -219,11 +246,11 @@ impl Backend for Filesystem {
     fn do_clear(&self, namespace: &[u8]) -> Result<bool, Throwable> {
         Ok(self
             .common
-            .do_clear(namespace, Self::get_file_key, Self::do_unlink))
+            .do_clear(namespace, Self::get_file_key, |file| self.do_unlink(file)))
     }
 
     fn do_delete(&self, ids: &[Vec<u8>]) -> Result<bool, Throwable> {
-        Ok(self.common.do_delete(ids, Self::do_unlink))
+        Ok(self.common.do_delete(ids, |file| self.do_unlink(file)))
     }
 
     fn do_save(&self, values: &[(Vec<u8>, Packed)], lifetime: i64) -> Result<bool, Throwable> {
@@ -242,6 +269,7 @@ impl Backend for Filesystem {
         Self {
             common: self.common.duplicate(),
             marshaller: Arc::clone(&self.marshaller),
+            unlink: self.unlink.clone(),
         }
     }
 }

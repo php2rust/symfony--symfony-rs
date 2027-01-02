@@ -155,6 +155,14 @@ fn testNamespaces() {
 }
 
 #[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_delete_items_keeps_deferred_items_when_a_key_is_invalid::<Case>();
+}
+
+#[test]
 fn testInvalidTag() {
     if !redis_available() {
         return;
@@ -232,6 +240,14 @@ fn testNamespacesAndTags() {
         return;
     }
     tag_cases::test_namespaces_and_tags::<Case>();
+}
+
+#[test]
+fn testKeysCannotOverwriteTags() {
+    if !redis_available() {
+        return;
+    }
+    tag_cases::test_keys_cannot_overwrite_tags::<Case>();
 }
 
 /// `AbstractRedisAdapterTestCase::testClearWithPrefix`: the pool of this

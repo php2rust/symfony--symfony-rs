@@ -300,6 +300,10 @@ impl AdapterInterface for TraceableAdapter {
         self.reset_with(shutdown);
     }
 
+    fn is_namespaced_pool(&self) -> bool {
+        true
+    }
+
     fn with_sub_namespace_pool(
         &self,
         namespace: &[u8],
@@ -513,6 +517,10 @@ impl AdapterInterface for TraceableTagAwareAdapter {
 
     fn reset_pool_with(&self, shutdown: bool) {
         self.inner.reset_pool_with(shutdown);
+    }
+
+    fn is_namespaced_pool(&self) -> bool {
+        true
     }
 
     fn with_sub_namespace_pool(

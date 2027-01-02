@@ -614,6 +614,10 @@ impl AdapterInterface for ArrayAdapter {
         ResettableInterface::reset(self);
     }
 
+    fn is_namespaced_pool(&self) -> bool {
+        true
+    }
+
     fn with_sub_namespace_pool(
         &self,
         namespace: &[u8],

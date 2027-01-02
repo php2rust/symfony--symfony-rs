@@ -169,14 +169,13 @@ pub fn date_time_to_hex(time: &DateTimeImmutable) -> Result<String> {
         microseconds = format!("{:06}", 1_000_000 - us);
     }
 
-    let time: i64 = format!("{seconds}{microseconds}0")
-        .parse()
-        // `(int)` of a number out of range gives the nearest limit
-        .unwrap_or(if seconds.starts_with('-') {
-            i64::MIN
-        } else {
-            i64::MAX
-        });
+    // `(int)` of a number out of range gives the nearest limit
+    let limit = if seconds.starts_with('-') {
+        i64::MIN
+    } else {
+        i64::MAX
+    };
+    let time: i64 = format!("{seconds}{microseconds}0").parse().unwrap_or(limit);
     if -TIME_OFFSET_INT > time {
         return Err(Error::invalid_argument(
             "The given UUID date cannot be earlier than 1582-10-15.",

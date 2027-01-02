@@ -92,6 +92,10 @@ impl AdapterInterface for NullAdapter {
         Self::CLASS.to_owned()
     }
 
+    fn is_namespaced_pool(&self) -> bool {
+        true
+    }
+
     fn with_sub_namespace_pool(
         &self,
         _: &[u8],

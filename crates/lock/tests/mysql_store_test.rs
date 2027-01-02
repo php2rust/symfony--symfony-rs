@@ -419,7 +419,7 @@ fn testCloseClosesTheConnection() {
     assert!(!store.exists(&key).unwrap());
     assert!(store.is_connected());
 
-    store.close().unwrap();
+    store.close();
     assert!(!store.is_connected());
 
     store.save(&key).unwrap();
@@ -436,12 +436,12 @@ fn testCloseKeepsTheConnectionWhileALockIsHeld() {
     let key = Key::new(test_method("testCloseKeepsTheConnectionWhileALockIsHeld"));
     store.save(&key).unwrap();
 
-    store.close().unwrap();
+    store.close();
     assert!(store.is_connected());
     assert!(store.exists(&key).unwrap());
 
     store.delete(&key).unwrap();
-    store.close().unwrap();
+    store.close();
     assert!(!store.is_connected());
 }
 
@@ -452,7 +452,7 @@ fn testCloseKeepsAnInjectedConnection() {
     };
     let store = store_on(&connection());
 
-    store.close().unwrap();
+    store.close();
 
     assert!(store.is_connected());
 }
@@ -529,11 +529,11 @@ fn testCloseAfterTheServerEndedTheConnection() {
     kill_connection_holding(&key);
     php::sleep(1);
 
-    store.close().unwrap();
+    store.close();
 
     assert_pdo_exception(store.exists(&key));
 
-    store.close().unwrap();
+    store.close();
     let key = Key::new(&resource);
     store.save(&key).unwrap();
     assert!(store.exists(&key).unwrap());

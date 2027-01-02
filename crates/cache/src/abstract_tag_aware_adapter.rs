@@ -165,6 +165,15 @@ fn pack_meta(expiry: i64, ctime: i64) -> Vec<u8> {
 }
 
 impl<B: Backend> AbstractAdapter<B> {
+    /// Whether the overridden `getId()` of an `AbstractTagAwareAdapter`
+    /// refuses the key: an item there would take the place of a tag.
+    pub(crate) fn is_reserved(&self, key: &[u8]) -> bool {
+        self.backend().tag_storage().is_some_and(|storage| {
+            let prefix = storage.tags_prefix();
+            !prefix.is_empty() && key.starts_with(prefix)
+        })
+    }
+
     /// `$this->getId(static::TAGS_PREFIX.$tag, $this->rootNamespace)`.
     fn tag_id(&self, state: &mut State, tag: &[u8]) -> Result<Vec<u8>, Throwable> {
         let root = state.root_namespace.clone();
@@ -307,8 +316,10 @@ impl<B: Backend> AbstractAdapter<B> {
 
     /// `commit()` of `AbstractTagAwareAdapter`.
     pub(crate) fn commit_tagged(&self, state: &mut State, storage: &dyn TagStorage) -> bool {
-        let mut ok = true;
-        let deferred = std::mem::take(&mut state.deferred);
+        let mut deferred = std::mem::take(&mut state.deferred);
+        let count = deferred.len();
+        deferred.retain(|key, _| !self.is_reserved(key));
+        let mut ok = deferred.len() == count;
         let Ok((by_lifetime, expired_ids)) = self.merge_by_lifetime_tagged(state, deferred) else {
             return false;
         };
@@ -316,14 +327,7 @@ impl<B: Backend> AbstractAdapter<B> {
         if !expired_ids.is_empty() {
             // Tags are not cleaned up in this case, however that is done
             // on invalidateTags().
-            if let Err(e) = self.backend().do_delete(&expired_ids) {
-                ok = false;
-                self.log(
-                    &format!("Failed to delete expired items: {e}"),
-                    Vec::new(),
-                    Some(&e),
-                );
-            }
+            ok = self.delete_expired(&expired_ids) && ok;
         }
         let mut retry: Vec<(i64, Vec<u8>)> = Vec::new();
         for (lifetime, values) in &by_lifetime {

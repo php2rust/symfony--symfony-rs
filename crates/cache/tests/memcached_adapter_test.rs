@@ -190,6 +190,13 @@ fn testNamespaces() {
 }
 
 #[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    if available() {
+        cases::test_delete_items_keeps_deferred_items_when_a_key_is_invalid::<Case>();
+    }
+}
+
+#[test]
 fn testOptions() {
     let client = memcached_adapter::create_connection(
         &Value::Array(PhpArray::new()),
@@ -572,4 +579,66 @@ fn testShutdownResetClosesTheConnections() {
     assert!(!client.is_connected());
 
     assert_eq!(Value::from("bar"), cache.get_item(b"foo").unwrap().get());
+}
+
+#[test]
+fn testClearWithClientPrefixPreservesUnrelatedKeys() {
+    let Some(shared) = shared_client() else {
+        return;
+    };
+    let client = memcached_adapter::create_connection(
+        &Value::from(format!("memcached://{}", memcached_host())),
+        &options(&[("binary_protocol", Value::Bool(false))]),
+    )
+    .unwrap();
+    let id = std::process::id();
+    let prefix = Value::from(format!("pool{id}"));
+    client
+        .set_option(memcached::OPT_PREFIX_KEY, &prefix)
+        .unwrap();
+    let pool = MemcachedAdapter::create(Arc::new(client), b"", 0, None).unwrap();
+    let key = format!("unrelated{id}");
+    assert!(shared.set(key.as_bytes(), &Value::from("saved"), 60));
+
+    assert!(pool.clear());
+    let kept = shared.get(key.as_bytes());
+    shared.delete(key.as_bytes());
+    assert_eq!(Some(Value::from("saved")), kept);
+}
+
+#[test]
+fn testMultiServerDsnWithOptions() {
+    let dsn = "memcached:?host[localhost]&host[localhost:12345]&retry_timeout=10&prefix_key=app_";
+    let mut options = PhpArray::new();
+    options.insert(memcached::OPT_RETRY_TIMEOUT, Value::Int(8));
+    options.insert(memcached::OPT_CONNECT_TIMEOUT, Value::Int(500));
+    let client = memcached_adapter::create_connection(&Value::from(dsn), &options).unwrap();
+
+    assert_eq!(2, client.get_server_list().len());
+    for (option, expected) in [
+        (memcached::OPT_RETRY_TIMEOUT, Value::Int(10)),
+        (memcached::OPT_PREFIX_KEY, Value::from("app_")),
+        (memcached::OPT_CONNECT_TIMEOUT, Value::Int(500)),
+    ] {
+        assert_eq!(expected, client.get_option(option), "{option}");
+    }
+}
+
+#[test]
+fn testMultiServerDsnFollowedByAnotherDsn() {
+    let servers = PhpArray::list([
+        Value::from("memcached:?host[localhost]&host[localhost:12345]"),
+        Value::from("memcached://127.0.0.1"),
+    ]);
+    let client =
+        memcached_adapter::create_connection(&Value::Array(servers), &PhpArray::new()).unwrap();
+
+    let servers: Vec<_> = server_list(&client)
+        .into_iter()
+        .map(|(host, port, _)| format!("{}:{port}", String::from_utf8_lossy(&host)))
+        .collect();
+    assert_eq!(
+        ["127.0.0.1:11211", "localhost:11211", "localhost:12345"],
+        servers[..]
+    );
 }
