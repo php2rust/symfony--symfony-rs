@@ -9,8 +9,7 @@ use php2rs_compatibility_tools::value::PhpString;
 use symfony_http_foundation::request_stack::RequestHandle;
 
 use super::abstract_surrogate::{
-    AbstractSurrogate, foundation, mask_cdata_sections, pcre, runtime, split_capture, tag_options,
-    unmask,
+    AbstractSurrogate, foundation, mask_cdata_sections, pcre, split_capture, tag_options, unmask,
 };
 use super::esi::content_type;
 use super::response_cache_strategy::ResponseCacheStrategy;
@@ -103,23 +102,21 @@ impl SurrogateInterface for Ssi {
         let content = response.with(|r| r.get_content().cloned().unwrap_or_default());
         let (content, sections) = mask_cdata_sections(content.as_bytes(), false)?;
         let boundary = AbstractSurrogate::generate_body_eval_boundary()?;
-        let mut chunks = split_capture(&pcre(r"#<!--\#include\s+(.*?)\s*-->#")?, &content)?;
+        let mut chunks = split_capture(&pcre(r"#(<!--\#include\s+(.*?)\s*-->)#")?, &content)?;
 
         let options_pattern = pcre(r#"/(virtual)="([^"]*?)"/"#)?;
         let mut i = 1;
-        while i < chunks.len() {
-            let options = tag_options(&options_pattern, &chunks[i])?;
-            let Some((_, virtual_uri)) = options.into_iter().find(|(n, _)| n == b"virtual") else {
-                return Err(runtime(
-                    "Unable to process an SSI tag without a \"virtual\" attribute.",
-                ));
-            };
-
-            let mut chunk = boundary.as_bytes().to_vec();
-            chunk.extend_from_slice(&virtual_uri);
-            chunk.extend_from_slice(b"\n\n\n");
-            chunks[i] = chunk;
-            i += 2;
+        while i + 1 < chunks.len() {
+            let options = tag_options(&options_pattern, &chunks[i + 1])?;
+            // a tag without a readable "virtual" attribute, like one printed in a JSON string, is left as is
+            if let Some((_, virtual_uri)) = options.into_iter().find(|(n, _)| n == b"virtual") {
+                let mut chunk = boundary.as_bytes().to_vec();
+                chunk.extend_from_slice(&virtual_uri);
+                chunk.extend_from_slice(b"\n\n\n");
+                chunks[i] = chunk;
+            }
+            chunks[i + 1].clear();
+            i += 3;
         }
         let mut content = boundary.as_bytes().to_vec();
         content.extend_from_slice(&unmask(&chunks.concat(), &sections));

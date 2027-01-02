@@ -335,16 +335,28 @@ impl<P: AdapterInterface> PhpArrayAdapter<P> {
         dump.extend_from_slice(b"\n]];\n");
 
         let directory = php2rs_compatibility_tools::value::path::dirname(&self.file);
-        if let Some(tmp_file) = fs::tempnam(
+        // the warnings are silenced with @
+        let Some(tmp_file) = fs::tempnam(
             &directory,
             php2rs_compatibility_tools::value::path::basename(&self.file),
         )
         .value
-        {
-            // the warnings are silenced with @ or ignored upstream
-            let _ = fs::file_put_contents(&tmp_file, &dump);
-            let _ = fs::chmod(&tmp_file, 0o666 & !fs::umask());
-            let _ = fs::rename(&tmp_file, &self.file);
+        else {
+            return Err(Exception::cache(format!(
+                "Failed to create a temporary file for \"{}\".",
+                String::from_utf8_lossy(&self.file)
+            )));
+        };
+
+        let written = fs::file_put_contents(&tmp_file, &dump);
+        let _ = fs::chmod(&tmp_file, 0o666 & !fs::umask());
+        if written.value != Some(dump.len()) || !fs::rename(&tmp_file, &self.file).value {
+            let _ = fs::unlink(&tmp_file);
+
+            return Err(Exception::cache(format!(
+                "Failed to write cache file \"{}\".",
+                String::from_utf8_lossy(&self.file)
+            )));
         }
         values_cache().remove(&self.file);
 

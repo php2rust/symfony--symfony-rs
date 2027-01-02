@@ -351,12 +351,64 @@ impl EmojiTransliterator {
         if string.iter().all(|b| !quick_check.contains(b)) {
             return string.to_vec();
         }
+        // most maps leave out the variation selector (U+FE0F) that emoji
+        // often contain
+        if !self.map.first_key_is_short_code()
+            && let Ok(string) = std::str::from_utf8(string)
+            && string.contains('\u{FE0F}')
+        {
+            return self.map.strtr(self.unqualify(string).as_bytes());
+        }
         self.map.strtr(string)
+    }
+
+    /// Removes the variation selectors of the emoji that the map knows
+    /// without them only (upstream's `preg_replace_callback()`).
+    fn unqualify(&self, string: &str) -> String {
+        let mut out = String::with_capacity(string.len());
+        let mut rest = string;
+        while let Some(first) = rest.chars().next() {
+            let length = if matches!(first, '\u{200D}' | '\u{FE0F}') {
+                first.len_utf8()
+            } else {
+                sequence_length(rest, first)
+            };
+            let (sequence, tail) = rest.split_at(length);
+            let emoji = sequence.replace('\u{FE0F}', "");
+            if self.map.contains(&emoji) && !self.map.contains(sequence) {
+                out.push_str(&emoji);
+            } else {
+                out.push_str(sequence);
+            }
+            rest = tail;
+        }
+        out
     }
 
     fn state(&self) -> std::sync::MutexGuard<'_, Option<(i64, String)>> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
+}
+
+/// The length of the emoji sequence at the start of `string`: its first
+/// character, then up to 20 joined characters, variation selectors, keycaps
+/// and skin tones.
+fn sequence_length(string: &str, first: char) -> usize {
+    let mut length = first.len_utf8();
+    for _ in 0..20 {
+        let mut next = string[length..].chars();
+        length += match next.next() {
+            Some(c @ ('\u{FE0F}' | '\u{20E3}' | '\u{1F3FB}'..='\u{1F3FF}')) => c.len_utf8(),
+            Some(joiner @ '\u{200D}') => match next.next() {
+                Some(c) if !matches!(c, '\u{200D}' | '\u{FE0F}') => {
+                    joiner.len_utf8() + c.len_utf8()
+                }
+                _ => break,
+            },
+            _ => break,
+        };
+    }
+    length
 }
 
 fn reverse_of(id: &str) -> Option<&'static str> {

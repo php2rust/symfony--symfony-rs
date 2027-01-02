@@ -9,6 +9,7 @@ use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 use php2rs_rustfony_validator::constraints::bic::{Bic, BicOptions, BicValidator};
 use php2rs_rustfony_validator::exception::{Class, Error};
 use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
+use rstest::rstest;
 
 use crate::class_def::{ClassDef, first, getter};
 
@@ -158,6 +159,40 @@ fn testInvalidComparisonToValue() -> Result<(), Error> {
     Ok(())
 }
 
+/// Over `getIbanSpellings()`.
+#[rstest]
+#[case::lowercase("fr1420041010050500013m02606")]
+#[case::mixed_case_with_spaces("Fr14 2004 1010 0505 0001 3m02 606")]
+#[case::leading_space(" FR1420041010050500013M02606")]
+#[case::leading_non_breaking_space("\u{a0}FR14 2004 1010 0505 0001 3M02 606")]
+#[case::leading_narrow_non_breaking_space("\u{202f}FR14 2004 1010 0505 0001 3M02 606")]
+fn testValidComparisonToValueWithOtherIbanSpellings(#[case] spelling: &str) -> Result<(), Error> {
+    let mut test = test_case();
+    test.validate(&Value::from("SOGEFRPP"), &bic(iban(spelling)))?;
+    test.assert_no_violation();
+    Ok(())
+}
+
+/// Over `getIbanSpellings()`.
+#[rstest]
+#[case::lowercase("fr1420041010050500013m02606")]
+#[case::mixed_case_with_spaces("Fr14 2004 1010 0505 0001 3m02 606")]
+#[case::leading_space(" FR1420041010050500013M02606")]
+#[case::leading_non_breaking_space("\u{a0}FR14 2004 1010 0505 0001 3M02 606")]
+#[case::leading_narrow_non_breaking_space("\u{202f}FR14 2004 1010 0505 0001 3M02 606")]
+fn testInvalidComparisonToValueWithOtherIbanSpellings(#[case] spelling: &str) -> Result<(), Error> {
+    let mut constraint = bic(iban(spelling));
+    constraint.iban_message = "Constraint Message".to_owned();
+    let mut test = test_case();
+    test.validate(&Value::from("UNCRIT2B912"), &constraint)?;
+    test.build_violation("Constraint Message")
+        .set_parameter("{{ value }}", "\"UNCRIT2B912\"")
+        .set_parameter("{{ iban }}", spelling)
+        .set_code(Bic::INVALID_IBAN_COUNTRY_CODE_ERROR)
+        .assert_raised();
+    Ok(())
+}
+
 #[test]
 fn testNoViolationOnNullObjectWithPropertyPath() -> Result<(), Error> {
     let constraint = bic(path("propertyPath"));
@@ -175,7 +210,7 @@ fn both_value_and_property_path() {
             iban_property_path: Some("propertyPath".to_owned()),
             ..BicOptions::default()
         }),
-        "The \"iban\" and \"ibanPropertyPath\" options of the Iban constraint cannot be used at the same time",
+        "The \"iban\" and \"ibanPropertyPath\" options of the Bic constraint cannot be used at the same time",
     );
 }
 

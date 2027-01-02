@@ -104,9 +104,7 @@ pub fn sha1_hex(data: &[u8]) -> String {
 
 /// `time()`: the Unix time in seconds.
 pub fn time() -> i64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(i64::MAX))
+    clock::time()
 }
 
 /// A float as PHP's string conversion writes it (`10`, `0.1`).

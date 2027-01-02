@@ -10,9 +10,7 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{ChatMessage, MessageInterface, SentMessage, SharedMessage};
-use symfony_notifier::transport::http_support::{
-    array, array_filter, request, status_code, to_array,
-};
+use symfony_notifier::transport::http_support::{array, request, status_code, to_array};
 use symfony_notifier::transport::{AbstractTransport, SharedHttpClient, http_client};
 use symfony_notifier::{Error, Result};
 
@@ -111,7 +109,7 @@ impl DiscordBotTransport {
             &endpoint,
             array([
                 ("headers", Value::Array(headers)),
-                ("json", Value::Array(array_filter(&options))),
+                ("json", Value::Array(crate::errors::non_empty(&options))),
             ]),
         )?;
 

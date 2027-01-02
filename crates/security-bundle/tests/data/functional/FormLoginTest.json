@@ -2,11 +2,11 @@
     "versions": {
         "symfony/security-bundle": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/framework-bundle": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/form": {
             "dev_requirement": true,
@@ -22,35 +22,35 @@
         },
         "symfony/asset": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/browser-kit": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/yaml": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/twig-bundle": {
             "dev_requirement": true,
-            "version": "8.2.1.0"
+            "version": "8.2.3.0"
         },
         "symfony/expression-language": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/rate-limiter": {
             "dev_requirement": true,
-            "version": "8.2.1.0"
+            "version": "8.2.3.0"
         },
         "symfony/lock": {
             "dev_requirement": true,
-            "version": "8.2.1.0"
+            "version": "8.2.3.0"
         },
         "symfony/clock": {
             "dev_requirement": false,
-            "version": "8.2.0.0"
+            "version": "8.2.3.0"
         },
         "psr/clock-implementation": {
             "dev_requirement": false,
@@ -58,11 +58,11 @@
         },
         "symfony/config": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/dependency-injection": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "psr/container-implementation": {
             "dev_requirement": false,
@@ -90,7 +90,7 @@
         },
         "symfony/http-kernel": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "psr/log-implementation": {
             "dev_requirement": false,
@@ -98,7 +98,7 @@
         },
         "symfony/http-foundation": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/password-hasher": {
             "dev_requirement": false,
@@ -106,11 +106,11 @@
         },
         "symfony/security-core": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/security-http": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/service-contracts": {
             "dev_requirement": false,
@@ -118,7 +118,7 @@
         },
         "symfony/cache": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "psr/cache-implementation": {
             "dev_requirement": true,
@@ -134,15 +134,15 @@
         },
         "symfony/error-handler": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/filesystem": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/finder": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/polyfill-mbstring": {
             "dev_requirement": false,
@@ -158,7 +158,7 @@
         },
         "symfony/routing": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/var-exporter": {
             "dev_requirement": false,
@@ -170,15 +170,15 @@
         },
         "symfony/property-access": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/property-info": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/type-info": {
             "dev_requirement": false,
-            "version": "8.2.1.0"
+            "version": "8.2.3.0"
         },
         "symfony/translation-contracts": {
             "dev_requirement": true,
@@ -186,11 +186,11 @@
         },
         "symfony/dom-crawler": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/twig-bridge": {
             "dev_requirement": true,
-            "version": "8.2.1.0"
+            "version": "8.2.3.0"
         },
         "psr/log": {
             "dev_requirement": false,
@@ -226,11 +226,11 @@
         },
         "symfony/var-dumper": {
             "dev_requirement": false,
-            "version": "8.2.1.0"
+            "version": "8.2.3.0"
         },
         "symfony/string": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "twig/twig": {
             "dev_requirement": true,
@@ -25965,6 +25965,48 @@
                     "attributes": []
                 },
                 {
+                    "name": "isBridgeExtension",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "r",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "declaresAttributeCallables",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "r",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "supportsRuntimeExtensions",
                     "returns": null,
                     "visibility": "private",
@@ -29370,6 +29412,30 @@
                 },
                 {
                     "name": "isCrossOriginRedirect",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        false
+                    ]
+                },
+                {
+                    "name": "isMetaRefresh",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        false
+                    ]
+                },
+                {
+                    "name": "isRefererSetByUser",
                     "visibility": "private",
                     "static": false,
                     "readonly": false,
@@ -35770,6 +35836,36 @@
                     "attributes": []
                 },
                 {
+                    "name": "prependExtension",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "configurator",
+                            "type": "Symfony\\Component\\DependencyInjection\\Loader\\Configurator\\ContainerConfigurator",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "loadExtension",
                     "returns": null,
                     "visibility": "public",
@@ -36993,6 +37089,36 @@
                     ],
                     "return": "string|int|null",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "unwrapTagAwarePools",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "tagAwarePools",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Pools that support tags natively must not be wrapped in a TagAwareAdapter: they'd read the tag versions it generates as tags.\n     *\n     * @param array<string, true> $tagAwarePools\n     */",
                     "attributes": []
                 }
             ],
@@ -53901,6 +54027,36 @@
                     "attributes": []
                 },
                 {
+                    "name": "matchesCombinedType",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "type",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "resolveAlias",
                     "returns": null,
                     "visibility": "private",
@@ -57178,7 +57334,7 @@
                             "attributes": []
                         },
                         {
-                            "name": "classById",
+                            "name": "classesById",
                             "type": "array",
                             "default": null,
                             "optional": false,
@@ -57206,7 +57362,7 @@
                         }
                     ],
                     "return": "array",
-                    "doc": "/**\n     * @param array<array{0: int, 1: int, 2: string|null, 3: string, 4: string|null, 5: array, 6: int|null}> $services\n     * @param array<string, string|null>                                                                     $classById\n     *\n     * @return list<array{0: int, 1: int, 2: string|null, 3: string, 4: string|null, 5: array, 6: int|null}>\n     */",
+                    "doc": "/**\n     * @param array<array{0: int, 1: int, 2: string|null, 3: string, 4: string|null, 5: array, 6: int|null}> $services\n     * @param array<string, string|list<string|null>|null>                                                   $classesById The class of each service, followed by the ones it decorates\n     *\n     * @return list<array{0: int, 1: int, 2: string|null, 3: string, 4: string|null, 5: array, 6: int|null}>\n     */",
                     "attributes": []
                 },
                 {
@@ -72833,7 +72989,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * This class provides array-shapes for configuring the services and bundles of an application.\n *\n * Services declared with the config() method below are autowired and autoconfigured by default.\n *\n * This is for apps only. Bundles SHOULD NOT use it.\n *\n * Example:\n *\n *     ```php\n *     // config/services.php\n *     namespace Symfony\\Component\\DependencyInjection\\Loader\\Configurator;\n *\n *     return App::config([\n *         'services' => [\n *             'App\\\\' => [\n *                 'resource' => '../src/',\n *             ],\n *         ],\n *     ]);\n *     ```\n *\n * @psalm-type ImportsConfig = list<string|array{\n *     resource: string,\n *     type?: string|null,\n *     ignore_errors?: bool|'not_found',\n * }>\n * @psalm-type ParametersConfig = array<string, scalar|\\UnitEnum|array<scalar|\\UnitEnum|array<mixed>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>\n * @psalm-type ArgumentsType = list<mixed>|array<string, mixed>\n * @psalm-type CallType = array<string, ArgumentsType>|array{0:string, 1?:ArgumentsType, 2?:bool}|array{method:string, arguments?:ArgumentsType, returns_clone?:bool}\n * @psalm-type TagsType = list<string|array<string, array<string, mixed>>> // arrays inside the list must have only one element, with the tag name as the key\n * @psalm-type CallbackType = string|array{0:string|ReferenceConfigurator,1:string}|\\Closure|ReferenceConfigurator|ExpressionConfigurator\n * @psalm-type DeprecationType = array{package: string, version: string, message?: string}\n * @psalm-type DefaultsType = array{\n *     public?: bool,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n * }\n * @psalm-type InstanceofType = array{\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     factory?: CallbackType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type DefinitionType = array{\n *     class?: string,\n *     file?: string,\n *     parent?: string,\n *     shared?: bool,\n *     synthetic?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     configurator?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n *     from_callable?: CallbackType,\n * }\n * @psalm-type AliasType = string|array{\n *     alias: string,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n * }\n * @psalm-type PrototypeType = array{\n *     resource: string,\n *     namespace?: string,\n *     exclude?: string|list<string>,\n *     parent?: string,\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type StackType = array{\n *     stack: list<DefinitionType|AliasType|PrototypeType|array<class-string, ArgumentsType|null>>,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n * }\n * @psalm-type ServicesConfig = array{\n *     _defaults?: DefaultsType,\n *     _instanceof?: array<class-string, InstanceofType>,\n *     ...<string, DefinitionType|AliasType|PrototypeType|StackType|ArgumentsType|null>\n * }\n * @psalm-type ExtensionType = array<mixed>|scalar|\\UnitEnum|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null\n * @psalm-type ConfigType = array{\n *     imports?: ImportsConfig,\n *     parameters?: ParametersConfig,\n *     services?: ServicesConfig,\n *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias\n *         imports?: ImportsConfig,\n *         parameters?: ParametersConfig,\n *         services?: ServicesConfig,\n *         ...<string, ExtensionType>,\n *     }>\n * }\n */",
+            "doc": "/**\n * This class provides array-shapes for configuring the services and bundles of an application.\n *\n * Services declared with the config() method below are autowired and autoconfigured by default.\n *\n * This is for apps only. Bundles SHOULD NOT use it.\n *\n * Example:\n *\n *     ```php\n *     // config/services.php\n *     namespace Symfony\\Component\\DependencyInjection\\Loader\\Configurator;\n *\n *     return App::config([\n *         'services' => [\n *             'App\\\\' => [\n *                 'resource' => '../src/',\n *             ],\n *         ],\n *     ]);\n *     ```\n *\n * @psalm-type ImportsConfig = list<string|array{\n *     resource: string,\n *     type?: string|null,\n *     ignore_errors?: bool|'not_found',\n * }>\n * @psalm-type ParametersConfig = array<string, scalar|\\UnitEnum|array<scalar|\\UnitEnum|array<mixed>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>\n * @psalm-type ArgumentsType = list<mixed>|array<string, mixed>\n * @psalm-type CallType = array<string, ArgumentsType>|array{0:string, 1?:ArgumentsType, 2?:bool}|array{method:string, arguments?:ArgumentsType, returns_clone?:bool}\n * @psalm-type TagsType = list<string|array<string, array<string, mixed>>> // arrays inside the list must have only one element, with the tag name as the key\n * @psalm-type CallbackType = string|array{0:string|ReferenceConfigurator,1:string}|\\Closure|ReferenceConfigurator|ExpressionConfigurator\n * @psalm-type DeprecationType = array{package: string, version: string, message?: string}\n * @psalm-type DefaultsType = array{\n *     public?: bool,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n * }\n * @psalm-type InstanceofType = array{\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     factory?: CallbackType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type DefinitionType = array{\n *     class?: string,\n *     file?: string,\n *     parent?: string,\n *     shared?: bool,\n *     synthetic?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     configurator?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n *     from_callable?: CallbackType,\n * }\n * @psalm-type AliasType = string|ReferenceConfigurator|array{\n *     alias: string,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n * }\n * @psalm-type PrototypeType = array{\n *     resource: string,\n *     namespace?: string,\n *     exclude?: string|list<string>,\n *     parent?: string,\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type StackType = array{\n *     stack: list<DefinitionType|AliasType|PrototypeType|array<class-string, ArgumentsType|null>>,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n * }\n * @psalm-type ServicesConfig = array{\n *     _defaults?: DefaultsType,\n *     _instanceof?: array<class-string, InstanceofType>,\n *     ...<string, DefinitionType|AliasType|PrototypeType|StackType|ArgumentsType|null>\n * }\n * @psalm-type ExtensionType = array<mixed>|scalar|\\UnitEnum|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null\n * @psalm-type ConfigType = array{\n *     imports?: ImportsConfig,\n *     parameters?: ParametersConfig,\n *     services?: ServicesConfig,\n *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias\n *         imports?: ImportsConfig,\n *         parameters?: ParametersConfig,\n *         services?: ServicesConfig,\n *         ...<string, ExtensionType>,\n *     }>\n * }\n */",
             "attributes": [],
             "methods": [
                 {
@@ -72871,7 +73027,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * This class provides array-shapes for configuring the services and bundles of an application.\n *\n * Services declared with the config() method below are autowired and autoconfigured by default.\n *\n * This is for apps only. Bundles SHOULD NOT use it.\n *\n * Example:\n *\n *     ```php\n *     // config/services.php\n *     namespace Symfony\\Component\\DependencyInjection\\Loader\\Configurator;\n *\n *     return App::config([\n *         'services' => [\n *             'App\\\\' => [\n *                 'resource' => '../src/',\n *             ],\n *         ],\n *     ]);\n *     ```\n *\n * @psalm-type ImportsConfig = list<string|array{\n *     resource: string,\n *     type?: string|null,\n *     ignore_errors?: bool|'not_found',\n * }>\n * @psalm-type ParametersConfig = array<string, scalar|\\UnitEnum|array<scalar|\\UnitEnum|array<mixed>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>\n * @psalm-type ArgumentsType = list<mixed>|array<string, mixed>\n * @psalm-type CallType = array<string, ArgumentsType>|array{0:string, 1?:ArgumentsType, 2?:bool}|array{method:string, arguments?:ArgumentsType, returns_clone?:bool}\n * @psalm-type TagsType = list<string|array<string, array<string, mixed>>> // arrays inside the list must have only one element, with the tag name as the key\n * @psalm-type CallbackType = string|array{0:string|ReferenceConfigurator,1:string}|\\Closure|ReferenceConfigurator|ExpressionConfigurator\n * @psalm-type DeprecationType = array{package: string, version: string, message?: string}\n * @psalm-type DefaultsType = array{\n *     public?: bool,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n * }\n * @psalm-type InstanceofType = array{\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     factory?: CallbackType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type DefinitionType = array{\n *     class?: string,\n *     file?: string,\n *     parent?: string,\n *     shared?: bool,\n *     synthetic?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     configurator?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n *     from_callable?: CallbackType,\n * }\n * @psalm-type AliasType = string|array{\n *     alias: string,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n * }\n * @psalm-type PrototypeType = array{\n *     resource: string,\n *     namespace?: string,\n *     exclude?: string|list<string>,\n *     parent?: string,\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type StackType = array{\n *     stack: list<DefinitionType|AliasType|PrototypeType|array<class-string, ArgumentsType|null>>,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n * }\n * @psalm-type ServicesConfig = array{\n *     _defaults?: DefaultsType,\n *     _instanceof?: array<class-string, InstanceofType>,\n *     ...<string, DefinitionType|AliasType|PrototypeType|StackType|ArgumentsType|null>\n * }\n * @psalm-type ExtensionType = array<mixed>|scalar|\\UnitEnum|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null\n * @psalm-type ConfigType = array{\n *     imports?: ImportsConfig,\n *     parameters?: ParametersConfig,\n *     services?: ServicesConfig,\n *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias\n *         imports?: ImportsConfig,\n *         parameters?: ParametersConfig,\n *         services?: ServicesConfig,\n *         ...<string, ExtensionType>,\n *     }>\n * }\n */",
+            "doc": "/**\n * This class provides array-shapes for configuring the services and bundles of an application.\n *\n * Services declared with the config() method below are autowired and autoconfigured by default.\n *\n * This is for apps only. Bundles SHOULD NOT use it.\n *\n * Example:\n *\n *     ```php\n *     // config/services.php\n *     namespace Symfony\\Component\\DependencyInjection\\Loader\\Configurator;\n *\n *     return App::config([\n *         'services' => [\n *             'App\\\\' => [\n *                 'resource' => '../src/',\n *             ],\n *         ],\n *     ]);\n *     ```\n *\n * @psalm-type ImportsConfig = list<string|array{\n *     resource: string,\n *     type?: string|null,\n *     ignore_errors?: bool|'not_found',\n * }>\n * @psalm-type ParametersConfig = array<string, scalar|\\UnitEnum|array<scalar|\\UnitEnum|array<mixed>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>\n * @psalm-type ArgumentsType = list<mixed>|array<string, mixed>\n * @psalm-type CallType = array<string, ArgumentsType>|array{0:string, 1?:ArgumentsType, 2?:bool}|array{method:string, arguments?:ArgumentsType, returns_clone?:bool}\n * @psalm-type TagsType = list<string|array<string, array<string, mixed>>> // arrays inside the list must have only one element, with the tag name as the key\n * @psalm-type CallbackType = string|array{0:string|ReferenceConfigurator,1:string}|\\Closure|ReferenceConfigurator|ExpressionConfigurator\n * @psalm-type DeprecationType = array{package: string, version: string, message?: string}\n * @psalm-type DefaultsType = array{\n *     public?: bool,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n * }\n * @psalm-type InstanceofType = array{\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     factory?: CallbackType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type DefinitionType = array{\n *     class?: string,\n *     file?: string,\n *     parent?: string,\n *     shared?: bool,\n *     synthetic?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     configurator?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n *     from_callable?: CallbackType,\n * }\n * @psalm-type AliasType = string|ReferenceConfigurator|array{\n *     alias: string,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n * }\n * @psalm-type PrototypeType = array{\n *     resource: string,\n *     namespace?: string,\n *     exclude?: string|list<string>,\n *     parent?: string,\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type StackType = array{\n *     stack: list<DefinitionType|AliasType|PrototypeType|array<class-string, ArgumentsType|null>>,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n * }\n * @psalm-type ServicesConfig = array{\n *     _defaults?: DefaultsType,\n *     _instanceof?: array<class-string, InstanceofType>,\n *     ...<string, DefinitionType|AliasType|PrototypeType|StackType|ArgumentsType|null>\n * }\n * @psalm-type ExtensionType = array<mixed>|scalar|\\UnitEnum|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null\n * @psalm-type ConfigType = array{\n *     imports?: ImportsConfig,\n *     parameters?: ParametersConfig,\n *     services?: ServicesConfig,\n *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias\n *         imports?: ImportsConfig,\n *         parameters?: ParametersConfig,\n *         services?: ServicesConfig,\n *         ...<string, ExtensionType>,\n *     }>\n * }\n */",
             "attributes": [],
             "methods": [
                 {
@@ -77099,6 +77255,18 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "when",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                ""
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "void",
@@ -77246,7 +77414,7 @@
                         },
                         {
                             "name": "service",
-                            "type": "array|string|null",
+                            "type": "Symfony\\Component\\DependencyInjection\\Reference|array|string|null",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -79199,6 +79367,18 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "when",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                ""
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "void",
@@ -79346,7 +79526,7 @@
                         },
                         {
                             "name": "service",
-                            "type": "array|string|null",
+                            "type": "Symfony\\Component\\DependencyInjection\\Reference|array|string|null",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -80806,6 +80986,18 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "when",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                ""
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "void",
@@ -80953,7 +81145,7 @@
                         },
                         {
                             "name": "service",
-                            "type": "array|string|null",
+                            "type": "Symfony\\Component\\DependencyInjection\\Reference|array|string|null",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -86171,6 +86363,15 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "alias",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "void",
@@ -87047,6 +87248,27 @@
                     "return": "void",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "setField",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "field",
+                            "type": "Symfony\\Component\\DomCrawler\\Field\\FormField",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -87065,6 +87287,15 @@
                     "static": false,
                     "readonly": false,
                     "type": "Symfony\\Component\\DomCrawler\\FormFieldRegistry",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "previousFields",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "WeakMap",
                     "attributes": [],
                     "default": null
                 },
@@ -89477,6 +89708,27 @@
                     "attributes": []
                 },
                 {
+                    "name": "shortenTrace",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "trace",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Drops the middle of a long trace (e.g. an infinite recursion), keeping the original keys.\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "showExceptionProperties",
                     "returns": null,
                     "visibility": "private",
@@ -90199,6 +90451,20 @@
                     [
                         "string",
                         "TTExMS4zNjgyNDIyNjM3OTM5NSw4Ljk2OTEwODU4MTU0Mjk2OSBMMTE4LjY5MTc1MTQ4MDEwMjU0LDguOTY5MTA4NTgxNTQyOTY5IEwxMTguNjkxNzUxNDgwMTAyNTQsMS42NDU1NzkzMzgwNzM3MzA1IEwxMjYuMjA0Mjk0MjA0NzExOTEsMS42NDU1NzkzMzgwNzM3MzA1IEwxMjYuMjA0Mjk0MjA0NzExOTEsOC45NjkxMDg1ODE1NDI5NjkgTDEzMy41Mjc4MTEwNTA0MTUwNCw4Ljk2OTEwODU4MTU0Mjk2OSBMMTMzLjUyNzgxMTA1MDQxNTA0LDE2LjQ4MTYzMDMyNTMxNzM4MyBMMTI2LjIwNDI5NDIwNDcxMTkxLDE2LjQ4MTYzMDMyNTMxNzM4MyBMMTI2LjIwNDI5NDIwNDcxMTkxLDIzLjgwNTE1ODYxNTExMjMwNSBMMTE4LjY5MTc1MTQ4MDEwMjU0LDIzLjgwNTE1ODYxNTExMjMwNSBMMTE4LjY5MTc1MTQ4MDEwMjU0LDE2LjQ4MTYzMDMyNTMxNzM4MyBMMTExLjM2ODI0MjI2Mzc5Mzk1LDE2LjQ4MTYzMDMyNTMxNzM4MyB6"
+                    ]
+                ],
+                [
+                    "MAX_FRAMES",
+                    [
+                        "int",
+                        1000
+                    ]
+                ],
+                [
+                    "MAX_EDGE_FRAMES",
+                    [
+                        "int",
+                        100
                     ]
                 ]
             ]
@@ -92081,6 +92347,19 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "visited",
+                            "type": "SplObjectStorage",
+                            "default": [
+                                "object",
+                                "SplObjectStorage",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "void",
@@ -92099,6 +92378,19 @@
                             "type": "Symfony\\Component\\ExpressionLanguage\\Node\\Node",
                             "default": null,
                             "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "visited",
+                            "type": "SplObjectStorage",
+                            "default": [
+                                "object",
+                                "SplObjectStorage",
+                                []
+                            ],
+                            "optional": true,
                             "variadic": false,
                             "reference": false,
                             "attributes": []
@@ -92171,7 +92463,116 @@
                     "default": null
                 }
             ],
-            "constants": []
+            "constants": [
+                [
+                    "RESERVED_VARIABLES",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "string",
+                                    "dGhpcw=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    1
+                                ],
+                                [
+                                    "string",
+                                    "R0xPQkFMUw=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    2
+                                ],
+                                [
+                                    "string",
+                                    "X0dFVA=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    3
+                                ],
+                                [
+                                    "string",
+                                    "X1BPU1Q="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    4
+                                ],
+                                [
+                                    "string",
+                                    "X1NFUlZFUg=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    5
+                                ],
+                                [
+                                    "string",
+                                    "X0NPT0tJRQ=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    6
+                                ],
+                                [
+                                    "string",
+                                    "X0VOVg=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    7
+                                ],
+                                [
+                                    "string",
+                                    "X0ZJTEVT"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    8
+                                ],
+                                [
+                                    "string",
+                                    "X1JFUVVFU1Q="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    9
+                                ],
+                                [
+                                    "string",
+                                    "X1NFU1NJT04="
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
         },
         {
             "name": "Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider",
@@ -93384,27 +93785,6 @@
                     "attributes": []
                 },
                 {
-                    "name": "isReadable",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "filename",
-                            "type": "string",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "bool",
-                    "doc": "/**\n     * Tells whether a file exists and is readable.\n     *\n     * @throws IOException When windows path is longer than 258 characters\n     */",
-                    "attributes": []
-                },
-                {
                     "name": "symlink",
                     "returns": null,
                     "visibility": "public",
@@ -93827,6 +94207,57 @@
                     ],
                     "return": "array",
                     "doc": "/**\n     * Gets a 2-tuple of scheme (may be null) and hierarchical part of a filename (e.g. file:///tmp -> [file, tmp]).\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isSameFile",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "file1",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "file2",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "isFullyRead",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "content",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * @param string|resource $content\n     */",
                     "attributes": []
                 },
                 {
@@ -108441,6 +108872,29 @@
                     ]
                 },
                 {
+                    "name": "indexedFormats",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "?array",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "formatsByMimeType",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
                     "name": "isIisRewrite",
                     "visibility": "private",
                     "static": false,
@@ -110201,7 +110655,7 @@
                         }
                     ],
                     "return": "void",
-                    "doc": "/**\n     * Checks if we need to remove Cache-Control for SSL encrypted downloads when using IE < 9.\n     *\n     * @see http://support.microsoft.com/kb/323308\n     *\n     * @final\n     */",
+                    "doc": "/**\n     * Checks if we need to replace Cache-Control for SSL encrypted downloads when using IE < 9.\n     *\n     * @see http://support.microsoft.com/kb/323308\n     *\n     * @final\n     */",
                     "attributes": []
                 }
             ],
@@ -119114,6 +119568,27 @@
                     ],
                     "return": "array",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "isStaged",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "argument",
+                            "type": "Symfony\\Component\\HttpKernel\\ControllerMetadata\\ArgumentMetadata",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Tells whether the value of the argument is left to the resolvers that follow.\n     */",
                     "attributes": []
                 }
             ],
@@ -130603,6 +131078,57 @@
                     "return": "mixed",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "getRealMethod",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "objectOrClass",
+                            "type": "object|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "method",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "ReflectionMethod",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getRealClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "objectOrClass",
+                            "type": "object|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -134414,14 +134940,14 @@
                     "VERSION",
                     [
                         "string",
-                        "OC4yLjI="
+                        "OC4yLjM="
                     ]
                 ],
                 [
                     "VERSION_ID",
                     [
                         "int",
-                        80202
+                        80203
                     ]
                 ],
                 [
@@ -134442,7 +134968,7 @@
                     "RELEASE_VERSION",
                     [
                         "int",
-                        2
+                        3
                     ]
                 ],
                 [
@@ -137237,6 +137763,38 @@
                     "attributes": []
                 },
                 {
+                    "name": "getExpiringTime",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "?float",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "restoreExpiringTime",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "expiresAt",
+                            "type": "?float",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Stores set the lifetime of the key before they know whether it gets the lock. After a failure,\n     * the key still has the lock that it had before, if any, and that one expires when it did before.\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "setLogger",
                     "returns": null,
                     "visibility": "public",
@@ -138184,6 +138742,15 @@
             "properties": [
                 {
                     "name": "lockPath",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": true,
+                    "type": "string",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "stateKey",
                     "visibility": "private",
                     "static": false,
                     "readonly": true,
@@ -141478,6 +142045,36 @@
                     "attributes": []
                 },
                 {
+                    "name": "isReferenceable",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "object",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns whether an array held by a property can be modified through a reference from outside the class.\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "readProperty",
                     "returns": null,
                     "visibility": "private",
@@ -143504,6 +144101,36 @@
                     ],
                     "return": "bool",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getNonCollectionWriteType",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "class",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "property",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?Symfony\\Component\\TypeInfo\\Type",
+                    "doc": "/**\n     * Returns the type of the setter or of the property that is used to write the value, when this type cannot hold a collection.\n     */",
                     "attributes": []
                 },
                 {
@@ -149091,6 +149718,36 @@
                     "attributes": []
                 },
                 {
+                    "name": "generateUrl",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "route",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "attributes",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "getHostParameters",
                     "returns": null,
                     "visibility": "private",
@@ -149244,6 +149901,27 @@
                     ],
                     "return": "Symfony\\Component\\HttpFoundation\\Response",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getUrlHost",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "url",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Returns the host of a generated URL, byte for byte.\n     *\n     * parse_url() is not used because it replaces control characters, and more bytes depending on the locale.\n     */",
                     "attributes": []
                 }
             ],
@@ -149415,6 +150093,36 @@
                     "attributes": []
                 },
                 {
+                    "name": "generateUrl",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "route",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "attributes",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "getHostParameters",
                     "returns": null,
                     "visibility": "private",
@@ -149568,6 +150276,27 @@
                     ],
                     "return": "Symfony\\Component\\HttpFoundation\\Response",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getUrlHost",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "url",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Returns the host of a generated URL, byte for byte.\n     *\n     * parse_url() is not used because it replaces control characters, and more bytes depending on the locale.\n     */",
                     "attributes": []
                 }
             ],
@@ -151195,6 +151924,36 @@
                     ],
                     "return": "string",
                     "doc": "/**\n     * Returns the target path as relative reference from the base path.\n     *\n     * Only the URIs path component (no schema, host etc.) is relevant and must be given, starting with a slash.\n     * Both paths must be absolute and not contain relative parts.\n     * Relative URLs from one resource to another are useful when generating self-contained downloadable document archives.\n     * Furthermore, they can be used to reduce the link size in documents.\n     *\n     * Example target paths, given a base path of \"/a/b/c/d\":\n     * - \"/a/b/c/d\"     -> \"\"\n     * - \"/a/b/c/\"      -> \"./\"\n     * - \"/a/b/\"        -> \"../\"\n     * - \"/a/b/c/other\" -> \"other\"\n     * - \"/a/x/y\"       -> \"../../x/y\"\n     *\n     * @param string $basePath   The base path\n     * @param string $targetPath The target path\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isSameValue",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "a",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "b",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
                     "attributes": []
                 }
             ],
@@ -167428,6 +168187,17 @@
                     "attributes": []
                 },
                 {
+                    "name": "getReachableRolesOfHierarchy",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": "/**\n     * Returns the roles that each role named in the hierarchy reaches, placeholders included.\n     *\n     * The placeholders themselves are left out: they are patterns, not roles anyone can hold.\n     *\n     * @return array<string, array<string, true>>\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "addRolesMatchingPlaceholders",
                     "returns": null,
                     "visibility": "private",
@@ -167779,10 +168549,27 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "secret",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": [
+                                [
+                                    "SensitiveParameter",
+                                    [
+                                        "array",
+                                        []
+                                    ]
+                                ]
+                            ]
                         }
                     ],
                     "return": "string",
-                    "doc": "/**\n     * Hashes the signature properties and the extra parameters, the part of the hash that does not depend on the secret.\n     */",
+                    "doc": "/**\n     * Hashes the signature properties and the extra parameters, the second half of the hash.\n     *\n     * Without a secret, it computes the unkeyed hash of older versions.\n     */",
                     "attributes": []
                 },
                 {
@@ -175827,6 +176614,30 @@
             "attributes": [],
             "methods": [
                 {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "invalidate",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                true
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param bool $invalidate Set to false to keep the attributes of the session and only change its id\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "onLogout",
                     "returns": null,
                     "visibility": "public",
@@ -175873,7 +176684,17 @@
                     "attributes": []
                 }
             ],
-            "properties": [],
+            "properties": [
+                {
+                    "name": "invalidate",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
             "constants": []
         },
         {
@@ -178496,6 +179317,28 @@
                     "default": null
                 },
                 {
+                    "name": "tokenFromSession",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\Security\\Core\\Authentication\\Token\\TokenInterface",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "tokenSessionId",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?string",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
                     "name": "tokenStorage",
                     "visibility": "private",
                     "static": false,
@@ -178907,6 +179750,27 @@
                         }
                     ],
                     "return": "never",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "makePrivate",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "response",
+                            "type": "Symfony\\Component\\HttpFoundation\\Response",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\HttpFoundation\\Response",
                     "doc": null,
                     "attributes": []
                 },
@@ -180724,6 +181588,36 @@
                     ],
                     "return": "mixed",
                     "doc": "/**\n     * Returns a request \"parameter\" value.\n     *\n     * Paths like foo[bar] will be evaluated to find deeper items in nested data structures.\n     *\n     * @throws InvalidArgumentException when the given path is malformed\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "readPath",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": null,
                     "attributes": []
                 }
             ],
@@ -206111,17 +207005,6 @@
                     ]
                 },
                 {
-                    "name": "prevErrorHandler",
-                    "visibility": "private",
-                    "static": false,
-                    "readonly": false,
-                    "type": null,
-                    "attributes": [],
-                    "default": [
-                        "null"
-                    ]
-                },
-                {
                     "name": "classInfo",
                     "visibility": "private",
                     "static": false,
@@ -210561,6 +211444,36 @@
                     "return": "Symfony\\Component\\Yaml\\Exception\\ParseException",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "shouldEvaluateTaggedScalar",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "tag",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firstChar",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -210649,6 +211562,44 @@
                     [
                         "int",
                         131072
+                    ]
+                ],
+                [
+                    "POSITIVE_INFINITY_WITH_SIGN",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "string",
+                                    "Ky5pbmY="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    1
+                                ],
+                                [
+                                    "string",
+                                    "Ky5JbmY="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    2
+                                ],
+                                [
+                                    "string",
+                                    "Ky5JTkY="
+                                ]
+                            ]
+                        ]
                     ]
                 ]
             ]
@@ -211106,7 +212057,7 @@
                         }
                     ],
                     "return": "string",
-                    "doc": "/**\n     * Returns the text of a nested block, or only its first line that is neither empty nor a comment.\n     */",
+                    "doc": "/**\n     * Returns the text of a nested block, or only its first line that is neither empty, nor a comment, nor an anchor.\n     */",
                     "attributes": []
                 },
                 {
@@ -211243,6 +212194,27 @@
                     ],
                     "return": "mixed",
                     "doc": "/**\n     * Parses a YAML value.\n     *\n     * @param string $value   A YAML value\n     * @param int    $flags   A bit field of Yaml::PARSE_* constants to customize the YAML parser behavior\n     * @param string $context The parser context (either sequence or mapping)\n     *\n     * @throws ParseException When reference does not exist\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "containsMappingIndicator",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "line",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns whether a line of a multi-line unquoted scalar contains a colon followed by a space, outside of its comment.\n     */",
                     "attributes": []
                 },
                 {
@@ -211521,6 +212493,69 @@
                     ],
                     "return": "string",
                     "doc": "/**\n     * Turns \"!tag &anchor value\" into \"&anchor !tag value\", as both orders are allowed.\n     *\n     * Built-in tags are left alone: \"!!str &foo\" is the \"&foo\" string, as in flow collections.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "extractBlockAnchor",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "line",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Removes the anchor of a nested block from its first line, and remembers it.\n     *\n     * The line is left alone when the anchor belongs to the first key of a mapping.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "startsBlockCollection",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "line",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Tells whether a line starts with a sequence item or a mapping key.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "unindentScalar",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "line",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Removes the indentation of a line that follows the anchor of a nested block, unless it starts a collection.\n     */",
                     "attributes": []
                 },
                 {
@@ -212100,6 +213135,17 @@
                     ]
                 },
                 {
+                    "name": "blockAnchor",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?string",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
                     "name": "state",
                     "visibility": "private",
                     "static": false,
@@ -212550,7 +213596,16 @@
                     "parameters": [
                         {
                             "name": "c",
-                            "type": "int",
+                            "type": "int|float",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "value",
+                            "type": "string",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -212559,7 +213614,7 @@
                         }
                     ],
                     "return": "string",
-                    "doc": "/**\n     * Get the UTF-8 character for the given code point.\n     */",
+                    "doc": "/**\n     * Get the UTF-8 character for the given code point.\n     *\n     * hexdec() returns a float for \\U values above PHP_INT_MAX on 32-bit platforms.\n     */",
                     "attributes": []
                 }
             ],
@@ -212569,7 +213624,7 @@
                     "REGEX_ESCAPED_CHARACTER",
                     [
                         "string",
-                        "XFwoeFswLTlhLWZBLUZdezJ9fHVbMC05YS1mQS1GXXs0fXxVWzAtOWEtZkEtRl17OH18Lik="
+                        "XFwoeFswLTlhLWZBLUZdezJ9fHVbZERdWzg5YWJBQl1bMC05YS1mQS1GXXsyfVxcdVtkRF1bYy1mQy1GXVswLTlhLWZBLUZdezJ9fHVbMC05YS1mQS1GXXs0fXxVWzAtOWEtZkEtRl17OH18Lik="
                     ]
                 ]
             ]
@@ -224393,7 +225448,7 @@
             "constants": []
         },
         {
-            "name": "Twig\\Extension\\AbstractExtension@anonymous\u0000/work/upstream/symfony/twig-bundle/DependencyInjection/Compiler/LazyExtensionPass.php:151$b4",
+            "name": "Twig\\Extension\\AbstractExtension@anonymous\u0000/work/upstream/symfony/twig-bundle/DependencyInjection/Compiler/LazyExtensionPass.php:178$b4",
             "kind": "class",
             "internal": false,
             "file": "ROOT/vendor/symfony/twig-bundle/DependencyInjection/Compiler/LazyExtensionPass.php",
@@ -243523,7 +244578,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "fcbc649c0657e2715455b477798200b2",
+                        "b7a8a83419cce0a18036a37f5125053c",
                         "/",
                         "",
                         false,
@@ -243532,7 +244587,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"43b81a\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"1869ff\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -243573,7 +244628,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "28d9ecbbadef8ef246e0d14198846829",
+                        "6ed5da22186c1f48f41b05c580fd28bd",
                         "/",
                         "",
                         false,
@@ -243582,7 +244637,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"f1af1c\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"dbee42\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -243631,7 +244686,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "1d53589168d731ed5a4d60cd86bdaba8",
+                        "b244c5bcafa8484e7b95286695fd90ed",
                         "/",
                         "",
                         false,
@@ -243640,7 +244695,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"a402a1\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"8512c6\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -243675,7 +244730,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "918a0ed5f01072dda4498d3693908581",
+                        "09ac06a349a442253da750a0aad6f400",
                         "/",
                         "",
                         false,
@@ -243684,7 +244739,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"afdfee\",\"route\":\"form_login_redirect_to_protected_resource_after_login\",\"method\":\"GET\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"afterLoginAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":49},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"2cd372\",\"route\":\"form_login_redirect_to_protected_resource_after_login\",\"method\":\"GET\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"afterLoginAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":49},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -243716,7 +244771,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "2642db6ac3b1c1184020c6785f04a6e0",
+                        "feec5f23290b3cb64e4ec70c9a612e40",
                         "/",
                         "",
                         false,
@@ -243725,7 +244780,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"c46f31\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"6faed4\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -243766,7 +244821,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "5aa3f047d730843d9a12840ca9b64fcb",
+                        "30e77a2e638ee374a1243ae982d39ddd",
                         "/",
                         "",
                         false,
@@ -243775,7 +244830,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"44fe27\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"b52e45\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -243816,7 +244871,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "010d06ade6f86077017ba457f8227859",
+                        "0d46de13aefcccff65c07088a72fb605",
                         "/",
                         "",
                         false,
@@ -243825,7 +244880,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"49b519\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"711019\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -243874,7 +244929,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "3c840ddfe6ce39604504acfac4b5cb1b",
+                        "2605542436ce6288c0d0e23ee2e439a7",
                         "/",
                         "",
                         false,
@@ -243883,7 +244938,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"70b8f7\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"701e28\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -243918,7 +244973,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "4d49fc96cf881ee4c4e9b0cf734e69b2",
+                        "917f8283dc0445023681862bb33a2bf4",
                         "/",
                         "",
                         false,
@@ -243927,7 +244982,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"b99ea7\",\"route\":\"form_login_redirect_to_protected_resource_after_login\",\"method\":\"GET\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"afterLoginAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":49},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"781ac6\",\"route\":\"form_login_redirect_to_protected_resource_after_login\",\"method\":\"GET\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"afterLoginAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":49},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -243959,7 +245014,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "d49b8ef96ada931d121b7557a47d41f4",
+                        "72181765984102330a1c36ff0d790409",
                         "/",
                         "",
                         false,
@@ -243968,7 +245023,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"29162b\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"0cb55f\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -244009,7 +245064,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "c6929be0bad6c6163b440e49c666f597",
+                        "7993f9f3801e7753408009906467dfd4",
                         "/",
                         "",
                         false,
@@ -244018,7 +245073,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"c644e6\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"9fb2a8\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -244057,7 +245112,7 @@
                 [
                     [
                         "sf_redirect",
-                        "{\"token\":\"0fc7e2\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"6597b5\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -244096,7 +245151,7 @@
                 [
                     [
                         "sf_redirect",
-                        "{\"token\":\"cb7ece\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"9834c4\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -244135,7 +245190,7 @@
                 [
                     [
                         "sf_redirect",
-                        "{\"token\":\"2611ec\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"bab32f\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -244176,7 +245231,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "f66f49dd46082b5bf636e9546906ac50",
+                        "a78aff6478ee64a1bf4141fb1fe57feb",
                         "/",
                         "",
                         false,
@@ -244185,7 +245240,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"beced0\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"66aaf2\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -244231,7 +245286,7 @@
                 [
                     [
                         "sf_redirect",
-                        "{\"token\":\"cb6b8a\",\"route\":\"form_login_redirect_to_protected_resource_after_login\",\"method\":\"GET\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"afterLoginAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":49},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"93add7\",\"route\":\"form_login_redirect_to_protected_resource_after_login\",\"method\":\"GET\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"afterLoginAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":49},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -244269,7 +245324,7 @@
                 [
                     [
                         "sf_redirect",
-                        "{\"token\":\"d1a9f1\",\"route\":\"form_login_redirect_to_protected_resource_after_login\",\"method\":\"GET\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"afterLoginAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":49},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"12c0ba\",\"route\":\"form_login_redirect_to_protected_resource_after_login\",\"method\":\"GET\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"afterLoginAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":49},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -244301,7 +245356,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "ff2455dc396a1e7176bdeaec7a74f70a",
+                        "8d79e80d197b168751656a44476b0faf",
                         "/",
                         "",
                         false,
@@ -244310,7 +245365,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"383ade\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"a09b10\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -244346,7 +245401,7 @@
                 [
                     [
                         "sf_redirect",
-                        "{\"token\":\"728515\",\"route\":\"form_login_redirect_to_protected_resource_after_login\",\"method\":\"GET\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"afterLoginAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":49},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"8b39ab\",\"route\":\"form_login_redirect_to_protected_resource_after_login\",\"method\":\"GET\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"afterLoginAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":49},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -244378,7 +245433,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "10811c52f06d0a1e16b91788c97860cb",
+                        "6298b287efdfe51299a28e9ec80c3647",
                         "/",
                         "",
                         false,
@@ -244387,7 +245442,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"3a7686\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"7cad96\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -244411,7 +245466,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953495:hP2yzSz3MSK8AeGTHbQBp-NIsmLq-z6d43bg-qzbUhQ~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830412871:hT9U030BKcnRm7nHTgtaUODtvRLbsLyHNhR5sGitNMo~UjxhT4g_Ngk890WlEVlMKvmGqGnoff3Y2HpvLj5fwNY~",
                         "/",
                         null,
                         false,
@@ -244420,7 +245475,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "a6f4d8c48f51e0183fa18a0f25fbc0dd",
+                        "54038dd4a706d5a7dd9dc85f43556241",
                         "/",
                         "",
                         false,
@@ -244429,7 +245484,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"bd2209\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"133f1a\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -244446,7 +245501,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953495:hP2yzSz3MSK8AeGTHbQBp-NIsmLq-z6d43bg-qzbUhQ~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830412871:hT9U030BKcnRm7nHTgtaUODtvRLbsLyHNhR5sGitNMo~UjxhT4g_Ngk890WlEVlMKvmGqGnoff3Y2HpvLj5fwNY~",
                         "/",
                         null,
                         false,
@@ -244455,7 +245510,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "0170068488d2bdab10ccbb8d9483a47d",
+                        "9f6c24ed0a29a5459bb3bb26c0c69439",
                         "/",
                         "",
                         false,
@@ -244464,7 +245519,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"1b2bb8\",\"route\":\"form_login_default_target_path\",\"method\":\"GET\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"afterLoginAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":49},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"0a7246\",\"route\":\"form_login_default_target_path\",\"method\":\"GET\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"afterLoginAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":49},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -244499,7 +245554,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953495:hP2yzSz3MSK8AeGTHbQBp-NIsmLq-z6d43bg-qzbUhQ~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830412871:hT9U030BKcnRm7nHTgtaUODtvRLbsLyHNhR5sGitNMo~UjxhT4g_Ngk890WlEVlMKvmGqGnoff3Y2HpvLj5fwNY~",
                         "/",
                         null,
                         false,
@@ -244508,7 +245563,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "1af666f325b57304b5ee7014c6e2e6c6",
+                        "211721324e6d67a90bfc3a39604f3ccc",
                         "/",
                         "",
                         false,
@@ -244517,7 +245572,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"7eeb45\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"e72995\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -244558,7 +245613,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953495:hP2yzSz3MSK8AeGTHbQBp-NIsmLq-z6d43bg-qzbUhQ~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830412871:hT9U030BKcnRm7nHTgtaUODtvRLbsLyHNhR5sGitNMo~UjxhT4g_Ngk890WlEVlMKvmGqGnoff3Y2HpvLj5fwNY~",
                         "/",
                         null,
                         false,
@@ -244567,7 +245622,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "397ee0f2e7906794191a63394b4c9228",
+                        "58c462e3366d86cc6b17c196ff9af8bb",
                         "/",
                         "",
                         false,
@@ -244576,7 +245631,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"911f6c\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"4103f6\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -244593,7 +245648,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953495:hP2yzSz3MSK8AeGTHbQBp-NIsmLq-z6d43bg-qzbUhQ~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830412871:hT9U030BKcnRm7nHTgtaUODtvRLbsLyHNhR5sGitNMo~UjxhT4g_Ngk890WlEVlMKvmGqGnoff3Y2HpvLj5fwNY~",
                         "/",
                         null,
                         false,
@@ -244602,7 +245657,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "4fdea46d0bf030f36e24a80dfb4ac657",
+                        "f1c72bd4cb20e9620eea19533fb9382e",
                         "/",
                         "",
                         false,
@@ -244611,7 +245666,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"d48b76\",\"route\":\"form_login_redirect_to_protected_resource_after_login\",\"method\":\"GET\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"afterLoginAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":49},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"e964aa\",\"route\":\"form_login_redirect_to_protected_resource_after_login\",\"method\":\"GET\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"afterLoginAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":49},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -244646,7 +245701,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953495:hP2yzSz3MSK8AeGTHbQBp-NIsmLq-z6d43bg-qzbUhQ~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830412871:hT9U030BKcnRm7nHTgtaUODtvRLbsLyHNhR5sGitNMo~UjxhT4g_Ngk890WlEVlMKvmGqGnoff3Y2HpvLj5fwNY~",
                         "/",
                         null,
                         false,
@@ -244655,7 +245710,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "cbc85add5fdb61eb818e71e4f71453e8",
+                        "df85fc4a28cf419e4fef0d7dffb81007",
                         "/",
                         "",
                         false,
@@ -244664,7 +245719,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"a03024\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"132ef5\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -244705,7 +245760,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "c5aa45a3eac8d8297a3f0cc5c6afca54",
+                        "1b19880bc94c83e522178ebbbe015188",
                         "/",
                         "",
                         false,
@@ -244714,7 +245769,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"8a7e6c\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"05afc6\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -244746,7 +245801,7 @@
                 [
                     [
                         "sf_redirect",
-                        "{\"token\":\"f2c5db\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"799f08\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,

@@ -15,13 +15,15 @@ use symfony_mailer::exception::{Error, Result};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::{AbstractHttpTransport, SharedHttpClient};
 use symfony_mailer::transport::abstract_transport::stringify_addresses;
-use symfony_mailer::transport::api_support::{ResponseError, at, status_and_array, string, text};
+use symfony_mailer::transport::api_support::{
+    ResponseError, at, message_or_content, status_and_array, string, text,
+};
 use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
 use symfony_mime::part::multipart::form_data_part::{FormKey, FormValue};
 use symfony_mime::part::{DataPart, MultipartPart};
 
-use super::add_mailgun_headers;
 use super::mailgun_api_transport::endpoint;
+use super::{add_mailgun_headers, add_tracking_headers};
 
 /// `MailgunHttpTransport::class`.
 const CLASS: &str = "Symfony\\Component\\Mailer\\Bridge\\Mailgun\\Transport\\MailgunHttpTransport";
@@ -60,7 +62,9 @@ impl MailgunHttpTransport {
         logger: Option<Arc<dyn LoggerInterface>>,
     ) -> Result<Self> {
         Ok(Self {
-            http: AbstractHttpTransport::new(client, dispatcher, logger)?.with_class(CLASS),
+            http: AbstractHttpTransport::new(client, dispatcher, logger)?
+                .with_class(CLASS)
+                .with_tracking_headers(add_tracking_headers),
             key: key.into(),
             domain: domain.into(),
             region: region.map(ToOwned::to_owned),
@@ -135,11 +139,9 @@ impl MailgunHttpTransport {
         };
 
         if 200 != status_code {
+            let message = message_or_content(at(&result, "message"), &response)?;
             return Err(Error::http_transport(
-                format!(
-                    "Unable to send an email: {} (code {status_code}).",
-                    text(at(&result, "message"))
-                ),
+                format!("Unable to send an email: {message} (code {status_code})."),
                 response,
             ));
         }

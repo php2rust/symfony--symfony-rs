@@ -25,7 +25,7 @@ impl PayloadConverterInterface for SweegoPayloadConverter {
         let event_type = text(at(payload, "event_type"));
         let id = text(get(at(payload, "headers"), "x-transaction-id"));
         let mut event: Event = match event_type.as_str() {
-            "email_sent" | "delivered" | "soft-bounce" | "hard_bounce" => {
+            "email_sent" | "delivered" | "soft-bounce" | "soft_bounce" | "hard_bounce" => {
                 let name = match event_type.as_str() {
                     "email_sent" => MailerDeliveryEvent::RECEIVED,
                     "delivered" => MailerDeliveryEvent::DELIVERED,

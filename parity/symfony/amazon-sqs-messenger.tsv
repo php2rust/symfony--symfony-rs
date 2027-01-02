@@ -1,4 +1,4 @@
-# symfony/amazon-sqs-messenger at ed11ecfd10948ceb7e0b1828cb3fddd6b018b687: upstream test	method	status	rust test
+# symfony/amazon-sqs-messenger at baffee338db50708838b00611d9355536b007941: upstream test	method	status	rust test
 Tests/Middleware/AddFifoStampTest.php	AddFifoStampTest::testAddStampWithGroupIdOnly	ported	crates/amazon-sqs-messenger/tests/middleware/add_fifo_stamp_test.rs::testAddStampWithGroupIdOnly
 Tests/Middleware/AddFifoStampTest.php	AddFifoStampTest::testHandleWithDeduplicationIdOnly	ported	crates/amazon-sqs-messenger/tests/middleware/add_fifo_stamp_test.rs::testHandleWithDeduplicationIdOnly
 Tests/Middleware/AddFifoStampTest.php	AddFifoStampTest::testHandleWithGroupIdAndDeduplicationId	ported	crates/amazon-sqs-messenger/tests/middleware/add_fifo_stamp_test.rs::testHandleWithGroupIdAndDeduplicationId
@@ -20,6 +20,7 @@ Tests/Transport/AmazonSqsReceiverTest.php	AmazonSqsReceiverTest::testItReturnsSe
 Tests/Transport/AmazonSqsReceiverTest.php	AmazonSqsReceiverTest::testItReturnsTheDecodedMessageToTheHandler	ported	crates/amazon-sqs-messenger/tests/transport/amazon_sqs_receiver_test.rs::testItReturnsTheDecodedMessageToTheHandler
 Tests/Transport/AmazonSqsReceiverTest.php	AmazonSqsReceiverTest::testKeepalive	ported	crates/amazon-sqs-messenger/tests/transport/amazon_sqs_receiver_test.rs::testKeepalive
 Tests/Transport/AmazonSqsReceiverTest.php	AmazonSqsReceiverTest::testReject	ported	crates/amazon-sqs-messenger/tests/transport/amazon_sqs_receiver_test.rs::testReject
+Tests/Transport/AmazonSqsSenderTest.php	AmazonSqsSenderTest::testFifoRetriesHaveDistinctDeduplicationIds	ported	crates/amazon-sqs-messenger/tests/transport/amazon_sqs_sender_test.rs::testFifoRetriesHaveDistinctDeduplicationIds
 Tests/Transport/AmazonSqsSenderTest.php	AmazonSqsSenderTest::testItConvertsNetworkExceptionDuringSendBatchIntoTransportException	ported	crates/amazon-sqs-messenger/tests/transport/amazon_sqs_sender_test.rs::testItConvertsNetworkExceptionDuringSendBatchIntoTransportException
 Tests/Transport/AmazonSqsSenderTest.php	AmazonSqsSenderTest::testItConvertsNetworkExceptionDuringSendIntoTransportException	ported	crates/amazon-sqs-messenger/tests/transport/amazon_sqs_sender_test.rs::testItConvertsNetworkExceptionDuringSendIntoTransportException
 Tests/Transport/AmazonSqsSenderTest.php	AmazonSqsSenderTest::testSend	ported	crates/amazon-sqs-messenger/tests/transport/amazon_sqs_sender_test.rs::testSend
@@ -32,6 +33,7 @@ Tests/Transport/AmazonSqsSenderTest.php	AmazonSqsSenderTest::testSendWithAmazonS
 Tests/Transport/AmazonSqsSenderTest.php	AmazonSqsSenderTest::testSendWithAmazonSqsXrayTraceHeaderStamp	ported	crates/amazon-sqs-messenger/tests/transport/amazon_sqs_sender_test.rs::testSendWithAmazonSqsXrayTraceHeaderStamp
 Tests/Transport/AmazonSqsTransportFactoryTest.php	AmazonSqsTransportFactoryTest::testCustomHttpClient	ported	crates/amazon-sqs-messenger/tests/transport/amazon_sqs_transport_factory_test.rs::testCustomHttpClient
 Tests/Transport/AmazonSqsTransportFactoryTest.php	AmazonSqsTransportFactoryTest::testOptionsAreNotExposedInTrace	n/a: checks that PHP exception traces hide call arguments (#[\SensitiveParameter]); Rust errors keep no call arguments or traces	
+Tests/Transport/AmazonSqsTransportFactoryTest.php	AmazonSqsTransportFactoryTest::testRetryUsesTheRejectionPolicy	ported	crates/amazon-sqs-messenger/tests/transport/amazon_sqs_transport_factory_test.rs::testRetryUsesTheRejectionPolicy
 Tests/Transport/AmazonSqsTransportFactoryTest.php	AmazonSqsTransportFactoryTest::testSupportsOnlySqsTransports	ported	crates/amazon-sqs-messenger/tests/transport/amazon_sqs_transport_factory_test.rs::testSupportsOnlySqsTransports
 Tests/Transport/AmazonSqsTransportTest.php	AmazonSqsTransportTest::testItCanAcknowledgeAMessageViaTheReceiver	ported	crates/amazon-sqs-messenger/tests/transport/amazon_sqs_transport_test.rs::testItCanAcknowledgeAMessageViaTheReceiver
 Tests/Transport/AmazonSqsTransportTest.php	AmazonSqsTransportTest::testItCanGetMessageCountViaTheReceiver	ported	crates/amazon-sqs-messenger/tests/transport/amazon_sqs_transport_test.rs::testItCanGetMessageCountViaTheReceiver
@@ -54,6 +56,7 @@ Tests/Transport/AmazonSqsTransportTest.php	AmazonSqsTransportTest::testKeepalive
 Tests/Transport/AmazonSqsTransportTest.php	AmazonSqsTransportTest::testKeepaliveWhenASqsExceptionOccurs	ported	crates/amazon-sqs-messenger/tests/transport/amazon_sqs_transport_test.rs::testKeepaliveWhenASqsExceptionOccurs
 Tests/Transport/AmazonSqsTransportTest.php	AmazonSqsTransportTest::testReceivesMessages	ported	crates/amazon-sqs-messenger/tests/transport/amazon_sqs_transport_test.rs::testReceivesMessages
 Tests/Transport/AmazonSqsTransportTest.php	AmazonSqsTransportTest::testTransportIsAMessageCountAware	ported	crates/amazon-sqs-messenger/tests/transport/amazon_sqs_transport_test.rs::testTransportIsAMessageCountAware
+Tests/Transport/AmazonSqsTransportTest.php	AmazonSqsTransportTest::testWorkerAcknowledgementKeepsTheOriginalWhenSqsHandlesRetries	ported	crates/amazon-sqs-messenger/tests/transport/amazon_sqs_transport_test.rs::testWorkerAcknowledgementKeepsTheOriginalWhenSqsHandlesRetries
 Tests/Transport/ConnectionTest.php	ConnectionTest::testConfigureWithCredentials	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testConfigureWithCredentials
 Tests/Transport/ConnectionTest.php	ConnectionTest::testConfigureWithTemporaryCredentials	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testConfigureWithTemporaryCredentials
 Tests/Transport/ConnectionTest.php	ConnectionTest::testDeleteOnReject	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testDeleteOnReject
@@ -62,6 +65,7 @@ Tests/Transport/ConnectionTest.php	ConnectionTest::testDestructDoesNotThrowWhenT
 Tests/Transport/ConnectionTest.php	ConnectionTest::testDoNotDeleteOnRejection	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testDoNotDeleteOnRejection
 Tests/Transport/ConnectionTest.php	ConnectionTest::testDoNotDeleteOnRejectionWithRetryDelay	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testDoNotDeleteOnRejectionWithRetryDelay
 Tests/Transport/ConnectionTest.php	ConnectionTest::testDsnPrecedence	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testDsnPrecedence
+Tests/Transport/ConnectionTest.php	ConnectionTest::testExpiredReceiptsAreDroppedPerBatch	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testExpiredReceiptsAreDroppedPerBatch
 Tests/Transport/ConnectionTest.php	ConnectionTest::testExtraOptions	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testExtraOptions
 Tests/Transport/ConnectionTest.php	ConnectionTest::testExtraParamsInQuery	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testExtraParamsInQuery
 Tests/Transport/ConnectionTest.php	ConnectionTest::testFromDsn	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testFromDsn
@@ -86,13 +90,17 @@ Tests/Transport/ConnectionTest.php	ConnectionTest::testFromDsnWithSslMode	ported
 Tests/Transport/ConnectionTest.php	ConnectionTest::testFromDsnWithSslModeOnDefault	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testFromDsnWithSslModeOnDefault
 Tests/Transport/ConnectionTest.php	ConnectionTest::testFromDsnWithSslTakingPrecedenceOverSslMode	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testFromDsnWithSslTakingPrecedenceOverSslMode
 Tests/Transport/ConnectionTest.php	ConnectionTest::testFromInvalidDsn	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testFromInvalidDsn
+Tests/Transport/ConnectionTest.php	ConnectionTest::testGetDoesNotHandOutExpiredBufferedReceipts	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testGetDoesNotHandOutExpiredBufferedReceipts
 Tests/Transport/ConnectionTest.php	ConnectionTest::testGetIgnoresMessengerHeadersThatAreNotAJsonObject	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testGetIgnoresMessengerHeadersThatAreNotAJsonObject
 Tests/Transport/ConnectionTest.php	ConnectionTest::testGetKeepsBufferedMessagesWhenTheReceiveFails	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testGetKeepsBufferedMessagesWhenTheReceiveFails
 Tests/Transport/ConnectionTest.php	ConnectionTest::testGetQueueUrlNotCalled	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testGetQueueUrlNotCalled
+Tests/Transport/ConnectionTest.php	ConnectionTest::testGetReadsALongPollAnsweredWhileTheWorkerWasBusy	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testGetReadsALongPollAnsweredWhileTheWorkerWasBusy
 Tests/Transport/ConnectionTest.php	ConnectionTest::testGetReturnsSystemAttributes	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testGetReturnsSystemAttributes
 Tests/Transport/ConnectionTest.php	ConnectionTest::testGetSendsANewRequestAfterANetworkFailure	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testGetSendsANewRequestAfterANetworkFailure
+Tests/Transport/ConnectionTest.php	ConnectionTest::testGetSendsANewRequestWhenTheLongPollIsNeverAnswered	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testGetSendsANewRequestWhenTheLongPollIsNeverAnswered
 Tests/Transport/ConnectionTest.php	ConnectionTest::testGetUsesMaxOfFetchSizeAndConfiguredBufferSize	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testGetUsesMaxOfFetchSizeAndConfiguredBufferSize
 Tests/Transport/ConnectionTest.php	ConnectionTest::testInjectQueueUrl	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testInjectQueueUrl
+Tests/Transport/ConnectionTest.php	ConnectionTest::testInvalidPackedHeaderStopsTheSend	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testInvalidPackedHeaderStopsTheSend
 Tests/Transport/ConnectionTest.php	ConnectionTest::testItDispatchesTheSignalsRaisedWhileTalkingToSqs	n/a: needs PHP pcntl async signal handlers (pcntl_signal, posix_kill); Rust code has no PHP signal dispatch to hold or restore	
 Tests/Transport/ConnectionTest.php	ConnectionTest::testItHoldsTheSignalsUntilTheRequestIsSent	n/a: needs PHP pcntl async signal handlers (pcntl_signal, posix_kill); Rust code has no PHP signal dispatch to hold or restore	
 Tests/Transport/ConnectionTest.php	ConnectionTest::testItRestoresSignalDispatchingWhenTalkingToSqsThrows	n/a: needs PHP pcntl async signal handlers (pcntl_signal, posix_kill); Rust code has no PHP signal dispatch to hold or restore	
@@ -115,7 +123,11 @@ Tests/Transport/ConnectionTest.php	ConnectionTest::testSendBatchSendsUpToTenMess
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSendBatchSplitsTheMessagesThatExceedThePayloadLimit	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testSendBatchSplitsTheMessagesThatExceedThePayloadLimit
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSendBatchStopsAtTheFirstFailedRequest	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testSendBatchStopsAtTheFirstFailedRequest
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSendOnFifoQueueUsesAUniqueDeduplicationIdByDefault	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testSendOnFifoQueueUsesAUniqueDeduplicationIdByDefault
+Tests/Transport/ConnectionTest.php	ConnectionTest::testSendPacksExcessHeadersIntoTheMessengerAttribute	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testSendPacksExcessHeadersIntoTheMessengerAttribute
+Tests/Transport/ConnectionTest.php	ConnectionTest::testSendPacksReservedAttributeNamesRegardlessOfCase	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testSendPacksReservedAttributeNamesRegardlessOfCase
+Tests/Transport/ConnectionTest.php	ConnectionTest::testSendPreservesEmptyHeadersWithoutCreatingEmptyAttributes	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testSendPreservesEmptyHeadersWithoutCreatingEmptyAttributes
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSetupCreatesTheQueueWhenTheConfiguredAccountIsTheCallerOne	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testSetupCreatesTheQueueWhenTheConfiguredAccountIsTheCallerOne
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSetupDoesNotAskStsWhenNoAccountIsConfigured	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testSetupDoesNotAskStsWhenNoAccountIsConfigured
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSetupThrowsWhenTheConfiguredAccountIsAnotherOne	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testSetupThrowsWhenTheConfiguredAccountIsAnotherOne
 Tests/Transport/ConnectionTest.php	ConnectionTest::testUnexpectedSqsError	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testUnexpectedSqsError
+Tests/Transport/ConnectionTest.php	ConnectionTest::testZeroQueueNameInDsn	ported	crates/amazon-sqs-messenger/tests/transport/connection_test.rs::testZeroQueueNameInDsn

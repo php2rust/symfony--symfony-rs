@@ -14,14 +14,18 @@ use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_form::callable::Callable;
 use php2rs_rustfony_form::exception::Error;
 use php2rs_rustfony_form::extension::core::types::{
-    checkbox_type, form_type, integer_type, text_type,
+    checkbox_type, collection_type, form_type, integer_type, text_type,
 };
-use php2rs_rustfony_form::form_builder_interface::BuilderChild;
+use php2rs_rustfony_form::form_builder_interface::{BuilderChild, FormBuilderInterface};
+use php2rs_rustfony_form::form_event::listener;
 use php2rs_rustfony_form::form_factory_interface::FormFactoryRef;
+use php2rs_rustfony_form::form_registry::register_type;
 use php2rs_rustfony_form::form_type_guesser_interface::FormTypeGuesserInterface;
+use php2rs_rustfony_form::form_type_interface::FormTypeInterface;
 use php2rs_rustfony_form::guess::{HIGH_CONFIDENCE, TypeGuess, ValueGuess};
-use php2rs_rustfony_form::{FormRef, forms};
+use php2rs_rustfony_form::{FormRef, form_events, forms};
 use rstest::rstest;
+use symfony_options_resolver::OptionsResolver;
 use symfony_property_access::PropertyPath;
 
 use crate::common::assert_exception;
@@ -546,4 +550,177 @@ fn testTheAbsenceOfAGuessInOneClassIsNotReusedForAnother() -> Result {
 
     assert_not_guessed(&not_guessed, "name")?;
     assert_guessed(&empty(), &guessed, "name")
+}
+
+#[rstest]
+#[case::empty_fields(arr!["name" => "", "age" => ""], Value::Null)]
+#[case::missing_fields(PhpArray::new(), Value::Null)]
+#[case::zero(arr!["name" => "", "age" => "0"], Value::Int(0))]
+#[case::another_field(arr!["name" => "foo", "age" => ""], Value::Int(0))]
+fn testOptionalFormLeftEmptyHasNoData(
+    #[case] submitted_data: PhpArray,
+    #[case] expected_age: Value,
+) -> Result {
+    classes::load();
+    let test = set_up();
+    test.guess("age", integer_type::CLASS)?;
+
+    let builder = test
+        .factory
+        .create_builder(form_type::CLASS, Value::Null, PhpArray::new())?;
+    let person = builder.create(
+        "person",
+        Some(form_type::CLASS),
+        arr!["data_class" => TYPED_PROPERTIES, "required" => false],
+    )?;
+    person.add(BuilderChild::from("name"), None, PhpArray::new())?;
+    person.add(BuilderChild::from("age"), None, PhpArray::new())?;
+    builder.add(BuilderChild::Builder(person), None, PhpArray::new())?;
+    let form = builder.get_form()?;
+
+    submit(&form, arr!["person" => submitted_data])?;
+
+    let data = form.get("person")?.get_data()?;
+    let age = if data.is_null() {
+        Value::Null
+    } else {
+        classes::get(&data, "age")
+    };
+    assert_eq!(expected_age, age);
+    Ok(())
+}
+
+/// `TypedPropertiesType`.
+struct TypedPropertiesType;
+
+impl TypedPropertiesType {
+    const CLASS: &'static str = "Symfony\\Component\\Form\\Tests\\TypedPropertiesType";
+}
+
+impl FormTypeInterface for TypedPropertiesType {
+    fn class(&self) -> &'static str {
+        Self::CLASS
+    }
+
+    fn build_form(
+        &self,
+        builder: &dyn FormBuilderInterface,
+        _options: &PhpArray,
+    ) -> Result<(), Error> {
+        builder.add(BuilderChild::from("name"), None, PhpArray::new())?;
+        builder.add(BuilderChild::from("age"), None, PhpArray::new())?;
+        Ok(())
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        resolver
+            .set_defaults([("data_class", Value::from(TYPED_PROPERTIES))])
+            .expect("a default");
+        Ok(())
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+#[test]
+fn testCollectionEntriesLeftEmptyAreDeleted() -> Result {
+    classes::load();
+    register_type(TypedPropertiesType::CLASS, || Arc::new(TypedPropertiesType));
+    let test = set_up();
+    test.guess("age", integer_type::CLASS)?;
+
+    let form = test.factory.create(
+        collection_type::CLASS,
+        Value::Null,
+        arr![
+            "entry_type" => TypedPropertiesType::CLASS,
+            "entry_options" => arr!["required" => false],
+            "allow_add" => true,
+            "delete_empty" => true,
+        ],
+    )?;
+
+    submit(
+        &form,
+        list![
+            arr!["name" => "foo", "age" => "1"],
+            arr!["name" => "", "age" => ""],
+        ],
+    )?;
+
+    assert_eq!(Some(1), form.get_data()?.as_array().map(PhpArray::len));
+    Ok(())
+}
+
+#[test]
+fn testDataSetByAListenerIsNotEmpty() -> Result {
+    classes::load();
+    let builder = set_up().factory.create_builder(
+        form_type::CLASS,
+        Value::Null,
+        arr!["data_class" => TYPED_PROPERTIES],
+    )?;
+    builder.add(BuilderChild::from("age"), None, PhpArray::new())?;
+    builder.get("age")?.add_event_listener(
+        form_events::SUBMIT,
+        listener(|event| event.set_data(Value::Int(18))),
+        0,
+    )?;
+
+    let form = builder.get_form()?;
+    submit(&form, arr!["age" => ""])?;
+
+    assert!(!form.get("age")?.is_empty()?);
+    Ok(())
+}
+
+#[test]
+fn testEmptyNumberKeepsTheNullOfANullableProperty() -> Result {
+    let test = set_up();
+    test.guess("stock", integer_type::CLASS)?;
+
+    let data = write_targets();
+    let form = test.create(&data, "stock")?;
+
+    submit(&form, arr!["stock" => ""])?;
+
+    assert!(form.is_synchronized());
+    assert!(form.get("stock")?.get_data()?.is_null());
+    assert!(classes::call(&data, "getStock").is_null());
+    Ok(())
+}
+
+#[test]
+fn testEmptyNumberKeepsTheNullOfANullablePropertyOfANewObject() -> Result {
+    let test = set_up();
+    test.guess("stock", integer_type::CLASS)?;
+
+    let form = test.create_empty(WRITE_TARGET_TYPED_PROPERTIES, "stock")?;
+
+    submit(&form, arr!["stock" => ""])?;
+
+    assert!(form.is_synchronized());
+    assert!(classes::call(&form.get_data()?, "getStock").is_null());
+    Ok(())
+}
+
+#[test]
+fn testEmptyNumberReplacesTheValueOfANullablePropertyWithZero() -> Result {
+    let test = set_up();
+    test.guess("stock", integer_type::CLASS)?;
+
+    let data = write_targets();
+    data.as_object()
+        .and_then(|object| object.call_method("setStock", &[Value::Int(5)]))
+        .expect("setStock()")
+        .map_err(Error::php)?;
+    let form = test.create(&data, "stock")?;
+
+    submit(&form, arr!["stock" => ""])?;
+
+    assert!(form.is_synchronized());
+    assert_eq!(Value::Int(0), classes::call(&data, "getStock"));
+    Ok(())
 }

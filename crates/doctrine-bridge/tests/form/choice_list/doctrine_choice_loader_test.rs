@@ -46,7 +46,7 @@ fn case() -> Case {
         ..MockRepository::default()
     });
     let om = Arc::new(StubObjectManager {
-        repository: Arc::clone(&repository),
+        repository: repository.clone(),
         metadata: Arc::new(ClassMetadata::new(CLASS, None, None)),
     });
     Case {

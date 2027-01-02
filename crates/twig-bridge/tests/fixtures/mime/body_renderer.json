@@ -24,6 +24,10 @@
     [
       "html",
       "{{ email.image(\"image.jpg\") }}"
+    ],
+    [
+      "html",
+      "<img src=\"{{ email.image(\"image.jpg\") }}\"><img src=\"{{ email.image(\"image.jpg\") }}\">"
     ]
   ]
 }

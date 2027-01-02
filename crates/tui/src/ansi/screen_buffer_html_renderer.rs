@@ -5,10 +5,11 @@
 
 use indexmap::IndexMap;
 
+use super::AnsiCodeTracker;
 use crate::php;
 use crate::style::Color;
 use crate::terminal::ScreenBuffer;
-use crate::terminal::screen_buffer::{Cell, Row, php_rtrim, render_cells};
+use crate::terminal::screen_buffer::{Cell, Row};
 
 /// `ScreenBufferHtmlRenderer`.
 #[derive(Clone, Debug)]
@@ -49,7 +50,7 @@ impl ScreenBufferHtmlRenderer {
             }
             let cells = cells.get(&row).unwrap_or(&empty);
             result.extend_from_slice(&self.convert_line(cells));
-            if !php_rtrim(&render_cells(cells)).is_empty() {
+            if cells.values().any(shows) {
                 last_non_empty_end = result.len();
             }
         }
@@ -122,10 +123,12 @@ impl ScreenBufferHtmlRenderer {
             matched.split(|&b| b == b';').collect()
         };
         for param in parts {
-            // A styled underline, like 4:3 (curly), is drawn as a plain one, other colon forms are skipped
+            // A styled underline, like 4:3 (curly), is drawn as a plain one, colors are read like the ones with semicolons, other colon forms are skipped
             if param.contains(&b':') {
                 if param.starts_with(b"4:") && param != b"4:0" {
                     params.push(4);
+                } else {
+                    params.extend(colon_color_parameters(param));
                 }
                 continue;
             }
@@ -144,7 +147,7 @@ impl ScreenBufferHtmlRenderer {
                 1 => _ = css.insert("font-weight", "bold".to_owned()),
                 2 => _ = css.insert("opacity", "0.7".to_owned()), // Dim
                 3 => _ = css.insert("font-style", "italic".to_owned()),
-                4 => _ = css.insert("--underline", String::new()),
+                4 | 21 => _ = css.insert("--underline", String::new()),
                 7 => _ = css.insert("--reverse", String::new()), // Mark for fg/bg swap
                 27 => _ = css.shift_remove("--reverse"),         // Reverse off
                 9 => _ = css.insert("--strikethrough", String::new()),
@@ -224,6 +227,42 @@ impl ScreenBufferHtmlRenderer {
         }
 
         css_str.trim_end().to_owned()
+    }
+}
+
+/// Whether a cell shows something: a character, or a space whose style
+/// shows.
+pub(crate) fn shows(cell: &Cell) -> bool {
+    (cell.char != b" " && !cell.char.is_empty()) || AnsiCodeTracker::shows_spaces(&cell.style)
+}
+
+/// The parameters of a color written with colons (`38:5:N`, `38:2:R:G:B` or
+/// `38:2:ID:R:G:B`; 48 and 58 too) as the form with semicolons has them:
+/// `/^([345]8):(?|(5):(\d*)|(2):(?:\d*:)?(\d*):(\d*):(\d*))/`.
+fn colon_color_parameters(param: &[u8]) -> Vec<i64> {
+    let [b'3'..=b'5', b'8', b':', rest @ ..] = param else {
+        return Vec::new();
+    };
+    let code = php::php_int(param);
+    if let Some(index) = rest.strip_prefix(b"5:") {
+        return vec![code, 5, php::php_int(index)];
+    }
+    let Some(components) = rest.strip_prefix(b"2:") else {
+        return Vec::new();
+    };
+
+    // The fields of digits; one followed by another byte than a colon is
+    // the last
+    let mut fields = Vec::new();
+    for field in components.split(|&b| b == b':').take(4) {
+        fields.push(php::php_int(field));
+        if !field.iter().all(u8::is_ascii_digit) {
+            break;
+        }
+    }
+    match fields[..] {
+        [_, r, g, b] | [r, g, b] => vec![code, 2, r, g, b],
+        _ => Vec::new(),
     }
 }
 

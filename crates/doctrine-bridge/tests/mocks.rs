@@ -9,6 +9,8 @@ use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 use php2rs_rustfony_doctrine_bridge::form::choice_list::{
     EntityLoaderInterface, IdReaderInterface,
 };
+use php2rust_doctrine_dbal::Exception;
+use php2rust_doctrine_orm::exception::from_dbal;
 use php2rust_doctrine_persistence::mapping::{ClassMetadata, ClassMetadataFactory};
 use php2rust_doctrine_persistence::{ObjectManager, ObjectRepository};
 use symfony_form::exception::Error;
@@ -56,10 +58,26 @@ impl ObjectRepository for MockRepository {
     }
 }
 
+/// `createDriverException($sqlState)`: `new DriverException(new class('The
+/// query failed.', $sqlState) extends AbstractException {}, null)`.
+pub fn driver_exception(sql_state: &str) -> Thrown {
+    let driver = Exception::driver(
+        Exception::ABSTRACT_DRIVER_EXCEPTION,
+        "The query failed.",
+        Some(sql_state.to_owned()),
+        0,
+    );
+    from_dbal(&Exception::driver_exception(
+        Exception::DRIVER_EXCEPTION,
+        driver,
+        None,
+    ))
+}
+
 /// `createStub(ObjectManager::class)`: `getRepository()` returns
 /// `repository`, `getClassMetadata()` returns `metadata`.
 pub struct StubObjectManager {
-    pub repository: Arc<MockRepository>,
+    pub repository: Arc<dyn ObjectRepository>,
     pub metadata: Arc<dyn ClassMetadata>,
 }
 
@@ -93,7 +111,7 @@ impl ObjectManager for StubObjectManager {
     }
 
     fn get_repository(&self, _: &str) -> Result<Arc<dyn ObjectRepository>, Thrown> {
-        Ok(Arc::clone(&self.repository) as Arc<dyn ObjectRepository>)
+        Ok(Arc::clone(&self.repository))
     }
 
     fn get_class_metadata(&self, _: &str) -> Result<Arc<dyn ClassMetadata>, Thrown> {

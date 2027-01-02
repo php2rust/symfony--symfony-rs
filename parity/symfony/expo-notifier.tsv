@@ -1,10 +1,13 @@
-# symfony/expo-notifier at 705c9e775e711f07f8cede90119172af3e46796e: upstream test	method	status	rust test
+# symfony/expo-notifier at 5baacb6edef176296b069556cfab298c48cc485a: upstream test	method	status	rust test
 Tests/ExpoTransportFactoryTest.php	ExpoTransportFactoryTest::testCreate	ported	crates/expo-notifier/tests/expo_transport_factory_test.rs::testCreate
 Tests/ExpoTransportFactoryTest.php	ExpoTransportFactoryTest::testSupports	ported	crates/expo-notifier/tests/expo_transport_factory_test.rs::testSupports
 Tests/ExpoTransportFactoryTest.php	ExpoTransportFactoryTest::testUnsupportedSchemeException	ported	crates/expo-notifier/tests/expo_transport_factory_test.rs::testUnsupportedSchemeException
 Tests/ExpoTransportTest.php	ExpoTransportTest::testCanSetCustomHost	ported	crates/expo-notifier/tests/expo_transport_test.rs::testCanSetCustomHost
 Tests/ExpoTransportTest.php	ExpoTransportTest::testCanSetCustomHostAndPort	ported	crates/expo-notifier/tests/expo_transport_test.rs::testCanSetCustomHostAndPort
 Tests/ExpoTransportTest.php	ExpoTransportTest::testCanSetCustomPort	ported	crates/expo-notifier/tests/expo_transport_test.rs::testCanSetCustomPort
+Tests/ExpoTransportTest.php	ExpoTransportTest::testMessageWithForeignOptionsIsNotSupported	ported	crates/expo-notifier/tests/expo_transport_test.rs::testMessageWithForeignOptionsIsNotSupported
+Tests/ExpoTransportTest.php	ExpoTransportTest::testSendKeepsTitleAndBodyOptions	ported	crates/expo-notifier/tests/expo_transport_test.rs::testSendKeepsTitleAndBodyOptions
+Tests/ExpoTransportTest.php	ExpoTransportTest::testSendKeepsZeroValuedOptions	ported	crates/expo-notifier/tests/expo_transport_test.rs::testSendKeepsZeroValuedOptions
 Tests/ExpoTransportTest.php	ExpoTransportTest::testSupportedMessages	ported	crates/expo-notifier/tests/expo_transport_test.rs::testSupportedMessages
 Tests/ExpoTransportTest.php	ExpoTransportTest::testToString	ported	crates/expo-notifier/tests/expo_transport_test.rs::testToString
 Tests/ExpoTransportTest.php	ExpoTransportTest::testUnsupportedMessages	ported	crates/expo-notifier/tests/expo_transport_test.rs::testUnsupportedMessages

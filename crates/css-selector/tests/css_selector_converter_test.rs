@@ -7,8 +7,8 @@
 
 #![allow(non_snake_case)]
 
-use common::{provider, show};
-use php2rs_rustfony_css_selector::CssSelectorConverter;
+use common::{V, provider, show};
+use php2rs_rustfony_css_selector::{CssSelectorConverter, Kind};
 
 use crate::common;
 
@@ -39,10 +39,33 @@ fn testCssToXPath() {
 }
 
 #[test]
+fn testRejectsExtraFunctionArguments() {
+    for (name, args) in provider(
+        "CssSelectorConverterTest",
+        "testRejectsExtraFunctionArguments",
+    ) {
+        let html = matches!(args[1], V::Bool(true));
+        let error = CssSelectorConverter::new(html)
+            .to_xpath(&args[0].bytes())
+            .unwrap_err();
+        assert_eq!(Kind::ExpressionError, error.kind(), "row {name}");
+    }
+}
+
+#[test]
 fn testCssToXPathXml() {
     let converter = CssSelectorConverter::new(false);
 
     assert_eq!("descendant-or-self::H1", xpath(&converter, b"H1"));
+    assert_eq!("descendant-or-self::ns:*", xpath(&converter, b"ns|*"));
+    assert_eq!(
+        "descendant-or-self::ns:*[@class and contains(concat(' ', normalize-space(@class), ' '), ' foo ')]",
+        xpath(&converter, b"ns|*.foo")
+    );
+    assert_eq!(
+        "descendant-or-self::ns:*[@id = 'bar']",
+        xpath(&converter, b"ns|*#bar")
+    );
 
     let converter = CssSelectorConverter::new(false);
     // Test the cache layer

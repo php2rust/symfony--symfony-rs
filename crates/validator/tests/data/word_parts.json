@@ -12,6 +12,13 @@
                 "YXNjaWk=",
                 "IA==",
                 "c3RyaW5n"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -24,6 +31,14 @@
                 "YQ==",
                 "Cg==",
                 "bmV3bGluZQ=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -34,6 +49,12 @@
                 "44CB",
                 "44GT44KT44Gr44Gh44Gv",
                 "44CC"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -49,6 +70,123 @@
                 "5LiA5Liq",
                 "5rWL6K+V",
                 "44CC"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                true,
+                true,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": null,
+            "string": "SGVsbG8sIHdvcmxkIQ==",
+            "parts": [
+                "SGVsbG8=",
+                "LA==",
+                "IA==",
+                "d29ybGQ=",
+                "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": null,
+            "string": "Qm9uam91csKgIQ==",
+            "parts": [
+                "Qm9uam91cg==",
+                "wqA=",
+                "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": null,
+            "string": "YSB3ZWxsLWtub3duICJxdW90ZSI=",
+            "parts": [
+                "YQ==",
+                "IA==",
+                "d2VsbA==",
+                "LQ==",
+                "a25vd24=",
+                "IA==",
+                "Ig==",
+                "cXVvdGU=",
+                "Ig=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": null,
+            "string": "SSBkb24ndCBoYXZlIDEsMDAwLjUw",
+            "parts": [
+                "SQ==",
+                "IA==",
+                "ZG9uJ3Q=",
+                "IA==",
+                "aGF2ZQ==",
+                "IA==",
+                "MSwwMDAuNTA="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": null,
+            "string": "4Liq4Lin4Lix4Liq4LiU4Li14LiE4Lij4Lix4Lia",
+            "parts": [
+                "4Liq4Lin4Lix4Liq4LiU4Li1",
+                "4LiE4Lij4Lix4Lia"
+            ],
+            "words": [
+                true,
+                true
+            ]
+        },
+        {
+            "locale": null,
+            "string": "Li4u",
+            "parts": [
+                "Lg==",
+                "Lg==",
+                "Lg=="
+            ],
+            "words": [
+                false,
+                false,
+                false
             ]
         },
         {
@@ -60,6 +198,13 @@
                 "w7t0Zg==",
                 "IA==",
                 "OA=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -71,6 +216,13 @@
                 "U3RyaW5n",
                 "IA==",
                 "MA=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -84,6 +236,15 @@
                 "YXNjaWk=",
                 "IA==",
                 "c3RyaW5n"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -93,6 +254,11 @@
                 "ZG9uJ3Q=",
                 "IA==",
                 "c3RvcA=="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -112,6 +278,21 @@
                 "ZXhhbXBsZQ==",
                 "Lg==",
                 "Y29t"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -127,6 +308,17 @@
                 "MSwwMDA=",
                 "IA==",
                 "aXRlbXM="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -143,6 +335,18 @@
                 "aXM=",
                 "IA==",
                 "Ymln"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -154,6 +358,13 @@
                 "Lg==",
                 "Lg==",
                 "d29ybGQ="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -171,6 +382,19 @@
                 "Ww==",
                 "aGVyZQ==",
                 "XQ=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -182,6 +406,13 @@
                 "YW5k",
                 "DQo=",
                 "bGluZXM="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -193,6 +424,13 @@
                 "YW5k",
                 "IA==",
                 "Y2FtZWxDYXNl"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -204,6 +442,13 @@
                 "IA==",
                 "QA==",
                 "dXNlcg=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -215,6 +460,13 @@
                 "bmHDr3Zl",
                 "IA==",
                 "ZmHDp2FkZQ=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -224,6 +476,11 @@
                 "U3RyYcOfZQ==",
                 "IA==",
                 "w7xiZXI="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -231,6 +488,9 @@
             "string": "76yBbmFuY2lhbA==",
             "parts": [
                 "76yBbmFuY2lhbA=="
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -243,6 +503,14 @@
                 "IA==",
                 "Mw==",
                 "wrI="
+            ],
+            "words": [
+                false,
+                false,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -250,6 +518,9 @@
             "string": "ICA=",
             "parts": [
                 "ICA="
+            ],
+            "words": [
+                false
             ]
         },
         {
@@ -259,6 +530,11 @@
                 "wqA=",
                 "bmJzcA==",
                 "wqA="
+            ],
+            "words": [
+                false,
+                true,
+                false
             ]
         },
         {
@@ -270,6 +546,13 @@
                 "Yg==",
                 "XA==",
                 "Yw=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -289,6 +572,21 @@
                 "eA==",
                 "PQ==",
                 "MQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -303,6 +601,16 @@
                 "IA==",
                 "wqU=",
                 "MjA="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                true,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -318,6 +626,17 @@
                 "MDQ=",
                 "Og==",
                 "MDU="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -328,6 +647,12 @@
                 "44Gu",
                 "44OG44Kt44K544OI",
                 "44Gn44GZ"
+            ],
+            "words": [
+                true,
+                true,
+                true,
+                true
             ]
         },
         {
@@ -339,6 +664,13 @@
                 "IA==",
                 "4Lii4Li04LiZ4LiU4Li1",
                 "4LiV4LmJ4Lit4LiZ4Lij4Lix4Lia"
+            ],
+            "words": [
+                true,
+                true,
+                false,
+                true,
+                true
             ]
         },
         {
@@ -347,6 +679,10 @@
             "parts": [
                 "4Lqe4Lqy4Lqq4Lqy",
                 "4Lql4Lqy4Lqn"
+            ],
+            "words": [
+                true,
+                true
             ]
         },
         {
@@ -354,6 +690,9 @@
             "string": "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a",
             "parts": [
                 "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a"
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -361,6 +700,9 @@
             "string": "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs",
             "parts": [
                 "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs"
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -370,6 +712,11 @@
                 "7JWI64WV7ZWY7IS47JqU",
                 "IA==",
                 "7IS46rOE"
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -381,6 +728,13 @@
                 "IA==",
                 "0LzQuNGA",
                 "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -390,6 +744,11 @@
                 "2YXYsdit2KjYpw==",
                 "IA==",
                 "2KjYp9mE2LnYp9mE2YU="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -399,6 +758,11 @@
                 "16nXnNeV150=",
                 "IA==",
                 "16LXldec150="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -410,6 +774,13 @@
                 "z4POv8+F",
                 "IA==",
                 "zprPjM+DzrzOtQ=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -419,6 +790,11 @@
                 "4KSo4KSu4KS44KWN4KSk4KWH",
                 "IA==",
                 "4KSm4KWB4KSo4KS/4KSv4KS+"
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -433,6 +809,16 @@
                 "44Gq",
                 "IA==",
                 "5ryi5a2X"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                true,
+                true,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -444,6 +830,13 @@
                 "RW5nbGlzaA==",
                 "5re35ZCI",
                 "MTIz"
+            ],
+            "words": [
+                true,
+                true,
+                true,
+                true,
+                true
             ]
         },
         {
@@ -457,6 +850,15 @@
                 "8J+RjfCfj70=",
                 "IA==",
                 "dGVzdA=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -464,6 +866,9 @@
             "string": "ZcyBY29sZQ==",
             "parts": [
                 "ZcyBY29sZQ=="
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -473,6 +878,179 @@
                 "77yh77yi77yj",
                 "44CA",
                 "5YWo6KeS"
+            ],
+            "words": [
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": null,
+            "string": "XyBfXyBfYSBhXw==",
+            "parts": [
+                "Xw==",
+                "IA==",
+                "X18=",
+                "IA==",
+                "X2E=",
+                "IA==",
+                "YV8="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": null,
+            "string": "44O8IOOAhSDjgIcg4pGgINmjIMKqIOOEsSDvvJHvvJIg4LmGIOC4vyDguL81IO++niDji5Ag442/",
+            "parts": [
+                "44O8",
+                "IA==",
+                "44CF",
+                "IA==",
+                "44CH",
+                "IA==",
+                "4pGg",
+                "IA==",
+                "2aM=",
+                "IA==",
+                "wqo=",
+                "IA==",
+                "44Sx",
+                "IA==",
+                "77yR77yS",
+                "IA==",
+                "4LmG",
+                "IA==",
+                "4Li/",
+                "IA==",
+                "4Li/",
+                "NQ==",
+                "IO++ng==",
+                "IA==",
+                "44uQ",
+                "IA==",
+                "442/"
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                true,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": null,
+            "string": "zIEgYcyBIDXMgSDigI0=",
+            "parts": [
+                "zIE=",
+                "IA==",
+                "YcyB",
+                "IA==",
+                "NcyB",
+                "IOKAjQ=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": null,
+            "string": "4piO77iPIDHvuI/ig6Mg4oSiIMKpIOKEgyDihacg4oG1IOKAsiDigJkgwrcgOg==",
+            "parts": [
+                "4piO77iP",
+                "IA==",
+                "Me+4j+KDow==",
+                "IA==",
+                "4oSi",
+                "IA==",
+                "wqk=",
+                "IA==",
+                "4oSD",
+                "IA==",
+                "4oWn",
+                "IA==",
+                "4oG1",
+                "IA==",
+                "4oCy",
+                "IA==",
+                "4oCZ",
+                "IA==",
+                "wrc=",
+                "IA==",
+                "Og=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": null,
+            "string": "8J+Hq/Cfh7cg8J+Hqw==",
+            "parts": [
+                "8J+Hq/Cfh7c=",
+                "IA==",
+                "8J+Hqw=="
+            ],
+            "words": [
+                false,
+                false,
+                false
             ]
         },
         {
@@ -484,6 +1062,13 @@
                 "Y2Q=",
                 "IA==",
                 "ZWY="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -495,6 +1080,13 @@
                 "IA==",
                 "eQ==",
                 "4oI="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -506,6 +1098,13 @@
                 "YXNjaWk=",
                 "IA==",
                 "c3RyaW5n"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -518,6 +1117,14 @@
                 "YQ==",
                 "Cg==",
                 "bmV3bGluZQ=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -528,6 +1135,12 @@
                 "44CB",
                 "44GT44KT44Gr44Gh44Gv",
                 "44CC"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -543,6 +1156,123 @@
                 "5LiA5Liq",
                 "5rWL6K+V",
                 "44CC"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                true,
+                true,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "SGVsbG8sIHdvcmxkIQ==",
+            "parts": [
+                "SGVsbG8=",
+                "LA==",
+                "IA==",
+                "d29ybGQ=",
+                "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "Qm9uam91csKgIQ==",
+            "parts": [
+                "Qm9uam91cg==",
+                "wqA=",
+                "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "YSB3ZWxsLWtub3duICJxdW90ZSI=",
+            "parts": [
+                "YQ==",
+                "IA==",
+                "d2VsbA==",
+                "LQ==",
+                "a25vd24=",
+                "IA==",
+                "Ig==",
+                "cXVvdGU=",
+                "Ig=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "SSBkb24ndCBoYXZlIDEsMDAwLjUw",
+            "parts": [
+                "SQ==",
+                "IA==",
+                "ZG9uJ3Q=",
+                "IA==",
+                "aGF2ZQ==",
+                "IA==",
+                "MSwwMDAuNTA="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "4Liq4Lin4Lix4Liq4LiU4Li14LiE4Lij4Lix4Lia",
+            "parts": [
+                "4Liq4Lin4Lix4Liq4LiU4Li1",
+                "4LiE4Lij4Lix4Lia"
+            ],
+            "words": [
+                true,
+                true
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "Li4u",
+            "parts": [
+                "Lg==",
+                "Lg==",
+                "Lg=="
+            ],
+            "words": [
+                false,
+                false,
+                false
             ]
         },
         {
@@ -554,6 +1284,13 @@
                 "w7t0Zg==",
                 "IA==",
                 "OA=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -565,6 +1302,13 @@
                 "U3RyaW5n",
                 "IA==",
                 "MA=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -578,6 +1322,15 @@
                 "YXNjaWk=",
                 "IA==",
                 "c3RyaW5n"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -587,6 +1340,11 @@
                 "ZG9uJ3Q=",
                 "IA==",
                 "c3RvcA=="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -604,6 +1362,19 @@
                 "Zm9v",
                 "QA==",
                 "ZXhhbXBsZS5jb20="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -619,6 +1390,17 @@
                 "MSwwMDA=",
                 "IA==",
                 "aXRlbXM="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -631,6 +1413,14 @@
                 "aXM=",
                 "IA==",
                 "Ymln"
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -642,6 +1432,13 @@
                 "Lg==",
                 "Lg==",
                 "d29ybGQ="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -659,6 +1456,19 @@
                 "Ww==",
                 "aGVyZQ==",
                 "XQ=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -670,6 +1480,13 @@
                 "YW5k",
                 "DQo=",
                 "bGluZXM="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -681,6 +1498,13 @@
                 "YW5k",
                 "IA==",
                 "Y2FtZWxDYXNl"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -692,6 +1516,13 @@
                 "IA==",
                 "QA==",
                 "dXNlcg=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -703,6 +1534,13 @@
                 "bmHDr3Zl",
                 "IA==",
                 "ZmHDp2FkZQ=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -712,6 +1550,11 @@
                 "U3RyYcOfZQ==",
                 "IA==",
                 "w7xiZXI="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -719,6 +1562,9 @@
             "string": "76yBbmFuY2lhbA==",
             "parts": [
                 "76yBbmFuY2lhbA=="
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -731,6 +1577,14 @@
                 "IA==",
                 "Mw==",
                 "wrI="
+            ],
+            "words": [
+                false,
+                false,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -738,6 +1592,9 @@
             "string": "ICA=",
             "parts": [
                 "ICA="
+            ],
+            "words": [
+                false
             ]
         },
         {
@@ -747,6 +1604,11 @@
                 "wqA=",
                 "bmJzcA==",
                 "wqA="
+            ],
+            "words": [
+                false,
+                true,
+                false
             ]
         },
         {
@@ -758,6 +1620,13 @@
                 "Yg==",
                 "XA==",
                 "Yw=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -775,6 +1644,19 @@
                 "eA==",
                 "PQ==",
                 "MQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -789,6 +1671,16 @@
                 "IA==",
                 "wqU=",
                 "MjA="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                true,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -804,6 +1696,17 @@
                 "MDQ=",
                 "Og==",
                 "MDU="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -814,6 +1717,12 @@
                 "44Gu",
                 "44OG44Kt44K544OI",
                 "44Gn44GZ"
+            ],
+            "words": [
+                true,
+                true,
+                true,
+                true
             ]
         },
         {
@@ -825,6 +1734,13 @@
                 "IA==",
                 "4Lii4Li04LiZ4LiU4Li1",
                 "4LiV4LmJ4Lit4LiZ4Lij4Lix4Lia"
+            ],
+            "words": [
+                true,
+                true,
+                false,
+                true,
+                true
             ]
         },
         {
@@ -833,6 +1749,10 @@
             "parts": [
                 "4Lqe4Lqy4Lqq4Lqy",
                 "4Lql4Lqy4Lqn"
+            ],
+            "words": [
+                true,
+                true
             ]
         },
         {
@@ -840,6 +1760,9 @@
             "string": "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a",
             "parts": [
                 "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a"
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -847,6 +1770,9 @@
             "string": "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs",
             "parts": [
                 "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs"
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -856,6 +1782,11 @@
                 "7JWI64WV7ZWY7IS47JqU",
                 "IA==",
                 "7IS46rOE"
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -867,6 +1798,13 @@
                 "IA==",
                 "0LzQuNGA",
                 "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -876,6 +1814,11 @@
                 "2YXYsdit2KjYpw==",
                 "IA==",
                 "2KjYp9mE2LnYp9mE2YU="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -885,6 +1828,11 @@
                 "16nXnNeV150=",
                 "IA==",
                 "16LXldec150="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -896,6 +1844,13 @@
                 "z4POv8+F",
                 "IA==",
                 "zprPjM+DzrzOtQ=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -905,6 +1860,11 @@
                 "4KSo4KSu4KS44KWN4KSk4KWH",
                 "IA==",
                 "4KSm4KWB4KSo4KS/4KSv4KS+"
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -919,6 +1879,16 @@
                 "44Gq",
                 "IA==",
                 "5ryi5a2X"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                true,
+                true,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -930,6 +1900,13 @@
                 "RW5nbGlzaA==",
                 "5re35ZCI",
                 "MTIz"
+            ],
+            "words": [
+                true,
+                true,
+                true,
+                true,
+                true
             ]
         },
         {
@@ -943,6 +1920,15 @@
                 "8J+RjfCfj70=",
                 "IA==",
                 "dGVzdA=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -950,6 +1936,9 @@
             "string": "ZcyBY29sZQ==",
             "parts": [
                 "ZcyBY29sZQ=="
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -959,6 +1948,179 @@
                 "77yh77yi77yj",
                 "44CA",
                 "5YWo6KeS"
+            ],
+            "words": [
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "XyBfXyBfYSBhXw==",
+            "parts": [
+                "Xw==",
+                "IA==",
+                "X18=",
+                "IA==",
+                "X2E=",
+                "IA==",
+                "YV8="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "44O8IOOAhSDjgIcg4pGgINmjIMKqIOOEsSDvvJHvvJIg4LmGIOC4vyDguL81IO++niDji5Ag442/",
+            "parts": [
+                "44O8",
+                "IA==",
+                "44CF",
+                "IA==",
+                "44CH",
+                "IA==",
+                "4pGg",
+                "IA==",
+                "2aM=",
+                "IA==",
+                "wqo=",
+                "IA==",
+                "44Sx",
+                "IA==",
+                "77yR77yS",
+                "IA==",
+                "4LmG",
+                "IA==",
+                "4Li/",
+                "IA==",
+                "4Li/",
+                "NQ==",
+                "IO++ng==",
+                "IA==",
+                "44uQ",
+                "IA==",
+                "442/"
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                true,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "zIEgYcyBIDXMgSDigI0=",
+            "parts": [
+                "zIE=",
+                "IA==",
+                "YcyB",
+                "IA==",
+                "NcyB",
+                "IOKAjQ=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "4piO77iPIDHvuI/ig6Mg4oSiIMKpIOKEgyDihacg4oG1IOKAsiDigJkgwrcgOg==",
+            "parts": [
+                "4piO77iP",
+                "IA==",
+                "Me+4j+KDow==",
+                "IA==",
+                "4oSi",
+                "IA==",
+                "wqk=",
+                "IA==",
+                "4oSD",
+                "IA==",
+                "4oWn",
+                "IA==",
+                "4oG1",
+                "IA==",
+                "4oCy",
+                "IA==",
+                "4oCZ",
+                "IA==",
+                "wrc=",
+                "IA==",
+                "Og=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "en",
+            "string": "8J+Hq/Cfh7cg8J+Hqw==",
+            "parts": [
+                "8J+Hq/Cfh7c=",
+                "IA==",
+                "8J+Hqw=="
+            ],
+            "words": [
+                false,
+                false,
+                false
             ]
         },
         {
@@ -970,6 +2132,13 @@
                 "Y2Q=",
                 "IA==",
                 "ZWY="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -981,6 +2150,13 @@
                 "IA==",
                 "eQ==",
                 "4oI="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -992,6 +2168,13 @@
                 "YXNjaWk=",
                 "IA==",
                 "c3RyaW5n"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1004,6 +2187,14 @@
                 "YQ==",
                 "Cg==",
                 "bmV3bGluZQ=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1014,6 +2205,12 @@
                 "44CB",
                 "44GT44KT44Gr44Gh44Gv",
                 "44CC"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -1029,6 +2226,123 @@
                 "5LiA5Liq",
                 "5rWL6K+V",
                 "44CC"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                true,
+                true,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "SGVsbG8sIHdvcmxkIQ==",
+            "parts": [
+                "SGVsbG8=",
+                "LA==",
+                "IA==",
+                "d29ybGQ=",
+                "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "Qm9uam91csKgIQ==",
+            "parts": [
+                "Qm9uam91cg==",
+                "wqA=",
+                "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "YSB3ZWxsLWtub3duICJxdW90ZSI=",
+            "parts": [
+                "YQ==",
+                "IA==",
+                "d2VsbA==",
+                "LQ==",
+                "a25vd24=",
+                "IA==",
+                "Ig==",
+                "cXVvdGU=",
+                "Ig=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "SSBkb24ndCBoYXZlIDEsMDAwLjUw",
+            "parts": [
+                "SQ==",
+                "IA==",
+                "ZG9uJ3Q=",
+                "IA==",
+                "aGF2ZQ==",
+                "IA==",
+                "MSwwMDAuNTA="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "4Liq4Lin4Lix4Liq4LiU4Li14LiE4Lij4Lix4Lia",
+            "parts": [
+                "4Liq4Lin4Lix4Liq4LiU4Li1",
+                "4LiE4Lij4Lix4Lia"
+            ],
+            "words": [
+                true,
+                true
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "Li4u",
+            "parts": [
+                "Lg==",
+                "Lg==",
+                "Lg=="
+            ],
+            "words": [
+                false,
+                false,
+                false
             ]
         },
         {
@@ -1040,6 +2354,13 @@
                 "w7t0Zg==",
                 "IA==",
                 "OA=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1051,6 +2372,13 @@
                 "U3RyaW5n",
                 "IA==",
                 "MA=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1064,6 +2392,15 @@
                 "YXNjaWk=",
                 "IA==",
                 "c3RyaW5n"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1073,6 +2410,11 @@
                 "ZG9uJ3Q=",
                 "IA==",
                 "c3RvcA=="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1090,6 +2432,19 @@
                 "Zm9v",
                 "QA==",
                 "ZXhhbXBsZS5jb20="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1105,6 +2460,17 @@
                 "MSwwMDA=",
                 "IA==",
                 "aXRlbXM="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1117,6 +2483,14 @@
                 "aXM=",
                 "IA==",
                 "Ymln"
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1128,6 +2502,13 @@
                 "Lg==",
                 "Lg==",
                 "d29ybGQ="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -1145,6 +2526,19 @@
                 "Ww==",
                 "aGVyZQ==",
                 "XQ=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -1156,6 +2550,13 @@
                 "YW5k",
                 "DQo=",
                 "bGluZXM="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1167,6 +2568,13 @@
                 "YW5k",
                 "IA==",
                 "Y2FtZWxDYXNl"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1178,6 +2586,13 @@
                 "IA==",
                 "QA==",
                 "dXNlcg=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -1189,6 +2604,13 @@
                 "bmHDr3Zl",
                 "IA==",
                 "ZmHDp2FkZQ=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1198,6 +2620,11 @@
                 "U3RyYcOfZQ==",
                 "IA==",
                 "w7xiZXI="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1205,6 +2632,9 @@
             "string": "76yBbmFuY2lhbA==",
             "parts": [
                 "76yBbmFuY2lhbA=="
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -1217,6 +2647,14 @@
                 "IA==",
                 "Mw==",
                 "wrI="
+            ],
+            "words": [
+                false,
+                false,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -1224,6 +2662,9 @@
             "string": "ICA=",
             "parts": [
                 "ICA="
+            ],
+            "words": [
+                false
             ]
         },
         {
@@ -1233,6 +2674,11 @@
                 "wqA=",
                 "bmJzcA==",
                 "wqA="
+            ],
+            "words": [
+                false,
+                true,
+                false
             ]
         },
         {
@@ -1244,6 +2690,13 @@
                 "Yg==",
                 "XA==",
                 "Yw=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1261,6 +2714,19 @@
                 "eA==",
                 "PQ==",
                 "MQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1275,6 +2741,16 @@
                 "IA==",
                 "wqU=",
                 "MjA="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                true,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -1290,6 +2766,17 @@
                 "MDQ=",
                 "Og==",
                 "MDU="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1300,6 +2787,12 @@
                 "44Gu",
                 "44OG44Kt44K544OI",
                 "44Gn44GZ"
+            ],
+            "words": [
+                true,
+                true,
+                true,
+                true
             ]
         },
         {
@@ -1311,6 +2804,13 @@
                 "IA==",
                 "4Lii4Li04LiZ4LiU4Li1",
                 "4LiV4LmJ4Lit4LiZ4Lij4Lix4Lia"
+            ],
+            "words": [
+                true,
+                true,
+                false,
+                true,
+                true
             ]
         },
         {
@@ -1319,6 +2819,10 @@
             "parts": [
                 "4Lqe4Lqy4Lqq4Lqy",
                 "4Lql4Lqy4Lqn"
+            ],
+            "words": [
+                true,
+                true
             ]
         },
         {
@@ -1326,6 +2830,9 @@
             "string": "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a",
             "parts": [
                 "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a"
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -1333,6 +2840,9 @@
             "string": "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs",
             "parts": [
                 "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs"
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -1342,6 +2852,11 @@
                 "7JWI64WV7ZWY7IS47JqU",
                 "IA==",
                 "7IS46rOE"
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1353,6 +2868,13 @@
                 "IA==",
                 "0LzQuNGA",
                 "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -1362,6 +2884,11 @@
                 "2YXYsdit2KjYpw==",
                 "IA==",
                 "2KjYp9mE2LnYp9mE2YU="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1371,6 +2898,11 @@
                 "16nXnNeV150=",
                 "IA==",
                 "16LXldec150="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1382,6 +2914,13 @@
                 "z4POv8+F",
                 "IA==",
                 "zprPjM+DzrzOtQ=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1391,6 +2930,11 @@
                 "4KSo4KSu4KS44KWN4KSk4KWH",
                 "IA==",
                 "4KSm4KWB4KSo4KS/4KSv4KS+"
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1405,6 +2949,16 @@
                 "44Gq",
                 "IA==",
                 "5ryi5a2X"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                true,
+                true,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1416,6 +2970,13 @@
                 "RW5nbGlzaA==",
                 "5re35ZCI",
                 "MTIz"
+            ],
+            "words": [
+                true,
+                true,
+                true,
+                true,
+                true
             ]
         },
         {
@@ -1429,6 +2990,15 @@
                 "8J+RjfCfj70=",
                 "IA==",
                 "dGVzdA=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -1436,6 +3006,9 @@
             "string": "ZcyBY29sZQ==",
             "parts": [
                 "ZcyBY29sZQ=="
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -1445,6 +3018,179 @@
                 "77yh77yi77yj",
                 "44CA",
                 "5YWo6KeS"
+            ],
+            "words": [
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "XyBfXyBfYSBhXw==",
+            "parts": [
+                "Xw==",
+                "IA==",
+                "X18=",
+                "IA==",
+                "X2E=",
+                "IA==",
+                "YV8="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "44O8IOOAhSDjgIcg4pGgINmjIMKqIOOEsSDvvJHvvJIg4LmGIOC4vyDguL81IO++niDji5Ag442/",
+            "parts": [
+                "44O8",
+                "IA==",
+                "44CF",
+                "IA==",
+                "44CH",
+                "IA==",
+                "4pGg",
+                "IA==",
+                "2aM=",
+                "IA==",
+                "wqo=",
+                "IA==",
+                "44Sx",
+                "IA==",
+                "77yR77yS",
+                "IA==",
+                "4LmG",
+                "IA==",
+                "4Li/",
+                "IA==",
+                "4Li/",
+                "NQ==",
+                "IO++ng==",
+                "IA==",
+                "44uQ",
+                "IA==",
+                "442/"
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                true,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "zIEgYcyBIDXMgSDigI0=",
+            "parts": [
+                "zIE=",
+                "IA==",
+                "YcyB",
+                "IA==",
+                "NcyB",
+                "IOKAjQ=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "4piO77iPIDHvuI/ig6Mg4oSiIMKpIOKEgyDihacg4oG1IOKAsiDigJkgwrcgOg==",
+            "parts": [
+                "4piO77iP",
+                "IA==",
+                "Me+4j+KDow==",
+                "IA==",
+                "4oSi",
+                "IA==",
+                "wqk=",
+                "IA==",
+                "4oSD",
+                "IA==",
+                "4oWn",
+                "IA==",
+                "4oG1",
+                "IA==",
+                "4oCy",
+                "IA==",
+                "4oCZ",
+                "IA==",
+                "wrc=",
+                "IA==",
+                "Og=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "ja",
+            "string": "8J+Hq/Cfh7cg8J+Hqw==",
+            "parts": [
+                "8J+Hq/Cfh7c=",
+                "IA==",
+                "8J+Hqw=="
+            ],
+            "words": [
+                false,
+                false,
+                false
             ]
         },
         {
@@ -1456,6 +3202,13 @@
                 "Y2Q=",
                 "IA==",
                 "ZWY="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1467,6 +3220,13 @@
                 "IA==",
                 "eQ==",
                 "4oI="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -1478,6 +3238,13 @@
                 "YXNjaWk=",
                 "IA==",
                 "c3RyaW5n"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1490,6 +3257,14 @@
                 "YQ==",
                 "Cg==",
                 "bmV3bGluZQ=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1500,6 +3275,12 @@
                 "44CB",
                 "44GT44KT44Gr44Gh44Gv",
                 "44CC"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -1515,6 +3296,123 @@
                 "5LiA5Liq",
                 "5rWL6K+V",
                 "44CC"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                true,
+                true,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "SGVsbG8sIHdvcmxkIQ==",
+            "parts": [
+                "SGVsbG8=",
+                "LA==",
+                "IA==",
+                "d29ybGQ=",
+                "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "Qm9uam91csKgIQ==",
+            "parts": [
+                "Qm9uam91cg==",
+                "wqA=",
+                "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "YSB3ZWxsLWtub3duICJxdW90ZSI=",
+            "parts": [
+                "YQ==",
+                "IA==",
+                "d2VsbA==",
+                "LQ==",
+                "a25vd24=",
+                "IA==",
+                "Ig==",
+                "cXVvdGU=",
+                "Ig=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "SSBkb24ndCBoYXZlIDEsMDAwLjUw",
+            "parts": [
+                "SQ==",
+                "IA==",
+                "ZG9uJ3Q=",
+                "IA==",
+                "aGF2ZQ==",
+                "IA==",
+                "MSwwMDAuNTA="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "4Liq4Lin4Lix4Liq4LiU4Li14LiE4Lij4Lix4Lia",
+            "parts": [
+                "4Liq4Lin4Lix4Liq4LiU4Li1",
+                "4LiE4Lij4Lix4Lia"
+            ],
+            "words": [
+                true,
+                true
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "Li4u",
+            "parts": [
+                "Lg==",
+                "Lg==",
+                "Lg=="
+            ],
+            "words": [
+                false,
+                false,
+                false
             ]
         },
         {
@@ -1526,6 +3424,13 @@
                 "w7t0Zg==",
                 "IA==",
                 "OA=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1537,6 +3442,13 @@
                 "U3RyaW5n",
                 "IA==",
                 "MA=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1550,6 +3462,15 @@
                 "YXNjaWk=",
                 "IA==",
                 "c3RyaW5n"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1559,6 +3480,11 @@
                 "ZG9uJ3Q=",
                 "IA==",
                 "c3RvcA=="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1576,6 +3502,19 @@
                 "Zm9v",
                 "QA==",
                 "ZXhhbXBsZS5jb20="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1591,6 +3530,17 @@
                 "MSwwMDA=",
                 "IA==",
                 "aXRlbXM="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1603,6 +3553,14 @@
                 "aXM=",
                 "IA==",
                 "Ymln"
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1614,6 +3572,13 @@
                 "Lg==",
                 "Lg==",
                 "d29ybGQ="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -1631,6 +3596,19 @@
                 "Ww==",
                 "aGVyZQ==",
                 "XQ=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -1642,6 +3620,13 @@
                 "YW5k",
                 "DQo=",
                 "bGluZXM="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1653,6 +3638,13 @@
                 "YW5k",
                 "IA==",
                 "Y2FtZWxDYXNl"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1664,6 +3656,13 @@
                 "IA==",
                 "QA==",
                 "dXNlcg=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -1675,6 +3674,13 @@
                 "bmHDr3Zl",
                 "IA==",
                 "ZmHDp2FkZQ=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1684,6 +3690,11 @@
                 "U3RyYcOfZQ==",
                 "IA==",
                 "w7xiZXI="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1691,6 +3702,9 @@
             "string": "76yBbmFuY2lhbA==",
             "parts": [
                 "76yBbmFuY2lhbA=="
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -1703,6 +3717,14 @@
                 "IA==",
                 "Mw==",
                 "wrI="
+            ],
+            "words": [
+                false,
+                false,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -1710,6 +3732,9 @@
             "string": "ICA=",
             "parts": [
                 "ICA="
+            ],
+            "words": [
+                false
             ]
         },
         {
@@ -1719,6 +3744,11 @@
                 "wqA=",
                 "bmJzcA==",
                 "wqA="
+            ],
+            "words": [
+                false,
+                true,
+                false
             ]
         },
         {
@@ -1730,6 +3760,13 @@
                 "Yg==",
                 "XA==",
                 "Yw=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1747,6 +3784,19 @@
                 "eA==",
                 "PQ==",
                 "MQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1761,6 +3811,16 @@
                 "IA==",
                 "wqU=",
                 "MjA="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                true,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -1776,6 +3836,17 @@
                 "MDQ=",
                 "Og==",
                 "MDU="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1786,6 +3857,12 @@
                 "44Gu",
                 "44OG44Kt44K544OI",
                 "44Gn44GZ"
+            ],
+            "words": [
+                true,
+                true,
+                true,
+                true
             ]
         },
         {
@@ -1797,6 +3874,13 @@
                 "IA==",
                 "4Lii4Li04LiZ4LiU4Li1",
                 "4LiV4LmJ4Lit4LiZ4Lij4Lix4Lia"
+            ],
+            "words": [
+                true,
+                true,
+                false,
+                true,
+                true
             ]
         },
         {
@@ -1805,6 +3889,10 @@
             "parts": [
                 "4Lqe4Lqy4Lqq4Lqy",
                 "4Lql4Lqy4Lqn"
+            ],
+            "words": [
+                true,
+                true
             ]
         },
         {
@@ -1812,6 +3900,9 @@
             "string": "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a",
             "parts": [
                 "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a"
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -1819,6 +3910,9 @@
             "string": "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs",
             "parts": [
                 "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs"
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -1828,6 +3922,11 @@
                 "7JWI64WV7ZWY7IS47JqU",
                 "IA==",
                 "7IS46rOE"
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1839,6 +3938,13 @@
                 "IA==",
                 "0LzQuNGA",
                 "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -1848,6 +3954,11 @@
                 "2YXYsdit2KjYpw==",
                 "IA==",
                 "2KjYp9mE2LnYp9mE2YU="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1857,6 +3968,11 @@
                 "16nXnNeV150=",
                 "IA==",
                 "16LXldec150="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1868,6 +3984,13 @@
                 "z4POv8+F",
                 "IA==",
                 "zprPjM+DzrzOtQ=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1877,6 +4000,11 @@
                 "4KSo4KSu4KS44KWN4KSk4KWH",
                 "IA==",
                 "4KSm4KWB4KSo4KS/4KSv4KS+"
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1891,6 +4019,16 @@
                 "44Gq",
                 "IA==",
                 "5ryi5a2X"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                true,
+                true,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1902,6 +4040,13 @@
                 "RW5nbGlzaA==",
                 "5re35ZCI",
                 "MTIz"
+            ],
+            "words": [
+                true,
+                true,
+                true,
+                true,
+                true
             ]
         },
         {
@@ -1915,6 +4060,15 @@
                 "8J+RjfCfj70=",
                 "IA==",
                 "dGVzdA=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -1922,6 +4076,9 @@
             "string": "ZcyBY29sZQ==",
             "parts": [
                 "ZcyBY29sZQ=="
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -1931,6 +4088,179 @@
                 "77yh77yi77yj",
                 "44CA",
                 "5YWo6KeS"
+            ],
+            "words": [
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "XyBfXyBfYSBhXw==",
+            "parts": [
+                "Xw==",
+                "IA==",
+                "X18=",
+                "IA==",
+                "X2E=",
+                "IA==",
+                "YV8="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "44O8IOOAhSDjgIcg4pGgINmjIMKqIOOEsSDvvJHvvJIg4LmGIOC4vyDguL81IO++niDji5Ag442/",
+            "parts": [
+                "44O8",
+                "IA==",
+                "44CF",
+                "IA==",
+                "44CH",
+                "IA==",
+                "4pGg",
+                "IA==",
+                "2aM=",
+                "IA==",
+                "wqo=",
+                "IA==",
+                "44Sx",
+                "IA==",
+                "77yR77yS",
+                "IA==",
+                "4LmG",
+                "IA==",
+                "4Li/",
+                "IA==",
+                "4Li/",
+                "NQ==",
+                "IO++ng==",
+                "IA==",
+                "44uQ",
+                "IA==",
+                "442/"
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                true,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "zIEgYcyBIDXMgSDigI0=",
+            "parts": [
+                "zIE=",
+                "IA==",
+                "YcyB",
+                "IA==",
+                "NcyB",
+                "IOKAjQ=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "4piO77iPIDHvuI/ig6Mg4oSiIMKpIOKEgyDihacg4oG1IOKAsiDigJkgwrcgOg==",
+            "parts": [
+                "4piO77iP",
+                "IA==",
+                "Me+4j+KDow==",
+                "IA==",
+                "4oSi",
+                "IA==",
+                "wqk=",
+                "IA==",
+                "4oSD",
+                "IA==",
+                "4oWn",
+                "IA==",
+                "4oG1",
+                "IA==",
+                "4oCy",
+                "IA==",
+                "4oCZ",
+                "IA==",
+                "wrc=",
+                "IA==",
+                "Og=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "zh",
+            "string": "8J+Hq/Cfh7cg8J+Hqw==",
+            "parts": [
+                "8J+Hq/Cfh7c=",
+                "IA==",
+                "8J+Hqw=="
+            ],
+            "words": [
+                false,
+                false,
+                false
             ]
         },
         {
@@ -1942,6 +4272,13 @@
                 "Y2Q=",
                 "IA==",
                 "ZWY="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1953,6 +4290,13 @@
                 "IA==",
                 "eQ==",
                 "4oI="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -1964,6 +4308,13 @@
                 "YXNjaWk=",
                 "IA==",
                 "c3RyaW5n"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1976,6 +4327,14 @@
                 "YQ==",
                 "Cg==",
                 "bmV3bGluZQ=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -1986,6 +4345,12 @@
                 "44CB",
                 "44GT44KT44Gr44Gh44Gv",
                 "44CC"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -2001,6 +4366,123 @@
                 "5LiA5Liq",
                 "5rWL6K+V",
                 "44CC"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                true,
+                true,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "SGVsbG8sIHdvcmxkIQ==",
+            "parts": [
+                "SGVsbG8=",
+                "LA==",
+                "IA==",
+                "d29ybGQ=",
+                "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "Qm9uam91csKgIQ==",
+            "parts": [
+                "Qm9uam91cg==",
+                "wqA=",
+                "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "YSB3ZWxsLWtub3duICJxdW90ZSI=",
+            "parts": [
+                "YQ==",
+                "IA==",
+                "d2VsbA==",
+                "LQ==",
+                "a25vd24=",
+                "IA==",
+                "Ig==",
+                "cXVvdGU=",
+                "Ig=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "SSBkb24ndCBoYXZlIDEsMDAwLjUw",
+            "parts": [
+                "SQ==",
+                "IA==",
+                "ZG9uJ3Q=",
+                "IA==",
+                "aGF2ZQ==",
+                "IA==",
+                "MSwwMDAuNTA="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "4Liq4Lin4Lix4Liq4LiU4Li14LiE4Lij4Lix4Lia",
+            "parts": [
+                "4Liq4Lin4Lix4Liq4LiU4Li1",
+                "4LiE4Lij4Lix4Lia"
+            ],
+            "words": [
+                true,
+                true
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "Li4u",
+            "parts": [
+                "Lg==",
+                "Lg==",
+                "Lg=="
+            ],
+            "words": [
+                false,
+                false,
+                false
             ]
         },
         {
@@ -2012,6 +4494,13 @@
                 "w7t0Zg==",
                 "IA==",
                 "OA=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2023,6 +4512,13 @@
                 "U3RyaW5n",
                 "IA==",
                 "MA=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2036,6 +4532,15 @@
                 "YXNjaWk=",
                 "IA==",
                 "c3RyaW5n"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2045,6 +4550,11 @@
                 "ZG9uJ3Q=",
                 "IA==",
                 "c3RvcA=="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2062,6 +4572,19 @@
                 "Zm9v",
                 "QA==",
                 "ZXhhbXBsZS5jb20="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2077,6 +4600,17 @@
                 "MSwwMDA=",
                 "IA==",
                 "aXRlbXM="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2089,6 +4623,14 @@
                 "aXM=",
                 "IA==",
                 "Ymln"
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2100,6 +4642,13 @@
                 "Lg==",
                 "Lg==",
                 "d29ybGQ="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -2117,6 +4666,19 @@
                 "Ww==",
                 "aGVyZQ==",
                 "XQ=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -2128,6 +4690,13 @@
                 "YW5k",
                 "DQo=",
                 "bGluZXM="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2139,6 +4708,13 @@
                 "YW5k",
                 "IA==",
                 "Y2FtZWxDYXNl"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2150,6 +4726,13 @@
                 "IA==",
                 "QA==",
                 "dXNlcg=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -2161,6 +4744,13 @@
                 "bmHDr3Zl",
                 "IA==",
                 "ZmHDp2FkZQ=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2170,6 +4760,11 @@
                 "U3RyYcOfZQ==",
                 "IA==",
                 "w7xiZXI="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2177,6 +4772,9 @@
             "string": "76yBbmFuY2lhbA==",
             "parts": [
                 "76yBbmFuY2lhbA=="
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -2189,6 +4787,14 @@
                 "IA==",
                 "Mw==",
                 "wrI="
+            ],
+            "words": [
+                false,
+                false,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -2196,6 +4802,9 @@
             "string": "ICA=",
             "parts": [
                 "ICA="
+            ],
+            "words": [
+                false
             ]
         },
         {
@@ -2205,6 +4814,11 @@
                 "wqA=",
                 "bmJzcA==",
                 "wqA="
+            ],
+            "words": [
+                false,
+                true,
+                false
             ]
         },
         {
@@ -2216,6 +4830,13 @@
                 "Yg==",
                 "XA==",
                 "Yw=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2233,6 +4854,19 @@
                 "eA==",
                 "PQ==",
                 "MQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2247,6 +4881,16 @@
                 "IA==",
                 "wqU=",
                 "MjA="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                true,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -2262,6 +4906,17 @@
                 "MDQ=",
                 "Og==",
                 "MDU="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2272,6 +4927,12 @@
                 "44Gu",
                 "44OG44Kt44K544OI",
                 "44Gn44GZ"
+            ],
+            "words": [
+                true,
+                true,
+                true,
+                true
             ]
         },
         {
@@ -2283,6 +4944,13 @@
                 "IA==",
                 "4Lii4Li04LiZ4LiU4Li1",
                 "4LiV4LmJ4Lit4LiZ4Lij4Lix4Lia"
+            ],
+            "words": [
+                true,
+                true,
+                false,
+                true,
+                true
             ]
         },
         {
@@ -2291,6 +4959,10 @@
             "parts": [
                 "4Lqe4Lqy4Lqq4Lqy",
                 "4Lql4Lqy4Lqn"
+            ],
+            "words": [
+                true,
+                true
             ]
         },
         {
@@ -2298,6 +4970,9 @@
             "string": "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a",
             "parts": [
                 "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a"
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -2305,6 +4980,9 @@
             "string": "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs",
             "parts": [
                 "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs"
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -2314,6 +4992,11 @@
                 "7JWI64WV7ZWY7IS47JqU",
                 "IA==",
                 "7IS46rOE"
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2325,6 +5008,13 @@
                 "IA==",
                 "0LzQuNGA",
                 "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -2334,6 +5024,11 @@
                 "2YXYsdit2KjYpw==",
                 "IA==",
                 "2KjYp9mE2LnYp9mE2YU="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2343,6 +5038,11 @@
                 "16nXnNeV150=",
                 "IA==",
                 "16LXldec150="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2354,6 +5054,13 @@
                 "z4POv8+F",
                 "IA==",
                 "zprPjM+DzrzOtQ=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2363,6 +5070,11 @@
                 "4KSo4KSu4KS44KWN4KSk4KWH",
                 "IA==",
                 "4KSm4KWB4KSo4KS/4KSv4KS+"
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2377,6 +5089,16 @@
                 "44Gq",
                 "IA==",
                 "5ryi5a2X"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                true,
+                true,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2388,6 +5110,13 @@
                 "RW5nbGlzaA==",
                 "5re35ZCI",
                 "MTIz"
+            ],
+            "words": [
+                true,
+                true,
+                true,
+                true,
+                true
             ]
         },
         {
@@ -2401,6 +5130,15 @@
                 "8J+RjfCfj70=",
                 "IA==",
                 "dGVzdA=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -2408,6 +5146,9 @@
             "string": "ZcyBY29sZQ==",
             "parts": [
                 "ZcyBY29sZQ=="
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -2417,6 +5158,179 @@
                 "77yh77yi77yj",
                 "44CA",
                 "5YWo6KeS"
+            ],
+            "words": [
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "XyBfXyBfYSBhXw==",
+            "parts": [
+                "Xw==",
+                "IA==",
+                "X18=",
+                "IA==",
+                "X2E=",
+                "IA==",
+                "YV8="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "44O8IOOAhSDjgIcg4pGgINmjIMKqIOOEsSDvvJHvvJIg4LmGIOC4vyDguL81IO++niDji5Ag442/",
+            "parts": [
+                "44O8",
+                "IA==",
+                "44CF",
+                "IA==",
+                "44CH",
+                "IA==",
+                "4pGg",
+                "IA==",
+                "2aM=",
+                "IA==",
+                "wqo=",
+                "IA==",
+                "44Sx",
+                "IA==",
+                "77yR77yS",
+                "IA==",
+                "4LmG",
+                "IA==",
+                "4Li/",
+                "IA==",
+                "4Li/",
+                "NQ==",
+                "IO++ng==",
+                "IA==",
+                "44uQ",
+                "IA==",
+                "442/"
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                true,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "zIEgYcyBIDXMgSDigI0=",
+            "parts": [
+                "zIE=",
+                "IA==",
+                "YcyB",
+                "IA==",
+                "NcyB",
+                "IOKAjQ=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "4piO77iPIDHvuI/ig6Mg4oSiIMKpIOKEgyDihacg4oG1IOKAsiDigJkgwrcgOg==",
+            "parts": [
+                "4piO77iP",
+                "IA==",
+                "Me+4j+KDow==",
+                "IA==",
+                "4oSi",
+                "IA==",
+                "wqk=",
+                "IA==",
+                "4oSD",
+                "IA==",
+                "4oWn",
+                "IA==",
+                "4oG1",
+                "IA==",
+                "4oCy",
+                "IA==",
+                "4oCZ",
+                "IA==",
+                "wrc=",
+                "IA==",
+                "Og=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "th",
+            "string": "8J+Hq/Cfh7cg8J+Hqw==",
+            "parts": [
+                "8J+Hq/Cfh7c=",
+                "IA==",
+                "8J+Hqw=="
+            ],
+            "words": [
+                false,
+                false,
+                false
             ]
         },
         {
@@ -2428,6 +5342,13 @@
                 "Y2Q=",
                 "IA==",
                 "ZWY="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2439,6 +5360,13 @@
                 "IA==",
                 "eQ==",
                 "4oI="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -2450,6 +5378,13 @@
                 "YXNjaWk=",
                 "IA==",
                 "c3RyaW5n"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2462,6 +5397,14 @@
                 "YQ==",
                 "Cg==",
                 "bmV3bGluZQ=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2472,6 +5415,12 @@
                 "44CB",
                 "44GT44KT44Gr44Gh44Gv",
                 "44CC"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -2487,6 +5436,123 @@
                 "5LiA5Liq",
                 "5rWL6K+V",
                 "44CC"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                true,
+                true,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "SGVsbG8sIHdvcmxkIQ==",
+            "parts": [
+                "SGVsbG8=",
+                "LA==",
+                "IA==",
+                "d29ybGQ=",
+                "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "Qm9uam91csKgIQ==",
+            "parts": [
+                "Qm9uam91cg==",
+                "wqA=",
+                "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "YSB3ZWxsLWtub3duICJxdW90ZSI=",
+            "parts": [
+                "YQ==",
+                "IA==",
+                "d2VsbA==",
+                "LQ==",
+                "a25vd24=",
+                "IA==",
+                "Ig==",
+                "cXVvdGU=",
+                "Ig=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "SSBkb24ndCBoYXZlIDEsMDAwLjUw",
+            "parts": [
+                "SQ==",
+                "IA==",
+                "ZG9uJ3Q=",
+                "IA==",
+                "aGF2ZQ==",
+                "IA==",
+                "MSwwMDAuNTA="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "4Liq4Lin4Lix4Liq4LiU4Li14LiE4Lij4Lix4Lia",
+            "parts": [
+                "4Liq4Lin4Lix4Liq4LiU4Li1",
+                "4LiE4Lij4Lix4Lia"
+            ],
+            "words": [
+                true,
+                true
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "Li4u",
+            "parts": [
+                "Lg==",
+                "Lg==",
+                "Lg=="
+            ],
+            "words": [
+                false,
+                false,
+                false
             ]
         },
         {
@@ -2498,6 +5564,13 @@
                 "w7t0Zg==",
                 "IA==",
                 "OA=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2509,6 +5582,13 @@
                 "U3RyaW5n",
                 "IA==",
                 "MA=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2522,6 +5602,15 @@
                 "YXNjaWk=",
                 "IA==",
                 "c3RyaW5n"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2531,6 +5620,11 @@
                 "ZG9uJ3Q=",
                 "IA==",
                 "c3RvcA=="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2548,6 +5642,19 @@
                 "Zm9v",
                 "QA==",
                 "ZXhhbXBsZS5jb20="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2563,6 +5670,17 @@
                 "MSwwMDA=",
                 "IA==",
                 "aXRlbXM="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2575,6 +5693,14 @@
                 "aXM=",
                 "IA==",
                 "Ymln"
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2586,6 +5712,13 @@
                 "Lg==",
                 "Lg==",
                 "d29ybGQ="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -2603,6 +5736,19 @@
                 "Ww==",
                 "aGVyZQ==",
                 "XQ=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -2614,6 +5760,13 @@
                 "YW5k",
                 "DQo=",
                 "bGluZXM="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2625,6 +5778,13 @@
                 "YW5k",
                 "IA==",
                 "Y2FtZWxDYXNl"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2636,6 +5796,13 @@
                 "IA==",
                 "QA==",
                 "dXNlcg=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -2647,6 +5814,13 @@
                 "bmHDr3Zl",
                 "IA==",
                 "ZmHDp2FkZQ=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2656,6 +5830,11 @@
                 "U3RyYcOfZQ==",
                 "IA==",
                 "w7xiZXI="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2663,6 +5842,9 @@
             "string": "76yBbmFuY2lhbA==",
             "parts": [
                 "76yBbmFuY2lhbA=="
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -2675,6 +5857,14 @@
                 "IA==",
                 "Mw==",
                 "wrI="
+            ],
+            "words": [
+                false,
+                false,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -2682,6 +5872,9 @@
             "string": "ICA=",
             "parts": [
                 "ICA="
+            ],
+            "words": [
+                false
             ]
         },
         {
@@ -2691,6 +5884,11 @@
                 "wqA=",
                 "bmJzcA==",
                 "wqA="
+            ],
+            "words": [
+                false,
+                true,
+                false
             ]
         },
         {
@@ -2702,6 +5900,13 @@
                 "Yg==",
                 "XA==",
                 "Yw=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2719,6 +5924,19 @@
                 "eA==",
                 "PQ==",
                 "MQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2733,6 +5951,16 @@
                 "IA==",
                 "wqU=",
                 "MjA="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                true,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -2748,6 +5976,17 @@
                 "MDQ=",
                 "Og==",
                 "MDU="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2758,6 +5997,12 @@
                 "44Gu",
                 "44OG44Kt44K544OI",
                 "44Gn44GZ"
+            ],
+            "words": [
+                true,
+                true,
+                true,
+                true
             ]
         },
         {
@@ -2769,6 +6014,13 @@
                 "IA==",
                 "4Lii4Li04LiZ4LiU4Li1",
                 "4LiV4LmJ4Lit4LiZ4Lij4Lix4Lia"
+            ],
+            "words": [
+                true,
+                true,
+                false,
+                true,
+                true
             ]
         },
         {
@@ -2777,6 +6029,10 @@
             "parts": [
                 "4Lqe4Lqy4Lqq4Lqy",
                 "4Lql4Lqy4Lqn"
+            ],
+            "words": [
+                true,
+                true
             ]
         },
         {
@@ -2784,6 +6040,9 @@
             "string": "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a",
             "parts": [
                 "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a"
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -2791,6 +6050,9 @@
             "string": "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs",
             "parts": [
                 "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs"
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -2800,6 +6062,11 @@
                 "7JWI64WV7ZWY7IS47JqU",
                 "IA==",
                 "7IS46rOE"
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2811,6 +6078,13 @@
                 "IA==",
                 "0LzQuNGA",
                 "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -2820,6 +6094,11 @@
                 "2YXYsdit2KjYpw==",
                 "IA==",
                 "2KjYp9mE2LnYp9mE2YU="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2829,6 +6108,11 @@
                 "16nXnNeV150=",
                 "IA==",
                 "16LXldec150="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2840,6 +6124,13 @@
                 "z4POv8+F",
                 "IA==",
                 "zprPjM+DzrzOtQ=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2849,6 +6140,11 @@
                 "4KSo4KSu4KS44KWN4KSk4KWH",
                 "IA==",
                 "4KSm4KWB4KSo4KS/4KSv4KS+"
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2863,6 +6159,16 @@
                 "44Gq",
                 "IA==",
                 "5ryi5a2X"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                true,
+                true,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2874,6 +6180,13 @@
                 "RW5nbGlzaA==",
                 "5re35ZCI",
                 "MTIz"
+            ],
+            "words": [
+                true,
+                true,
+                true,
+                true,
+                true
             ]
         },
         {
@@ -2887,6 +6200,15 @@
                 "8J+RjfCfj70=",
                 "IA==",
                 "dGVzdA=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -2894,6 +6216,9 @@
             "string": "ZcyBY29sZQ==",
             "parts": [
                 "ZcyBY29sZQ=="
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -2903,6 +6228,179 @@
                 "77yh77yi77yj",
                 "44CA",
                 "5YWo6KeS"
+            ],
+            "words": [
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "XyBfXyBfYSBhXw==",
+            "parts": [
+                "Xw==",
+                "IA==",
+                "X18=",
+                "IA==",
+                "X2E=",
+                "IA==",
+                "YV8="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "44O8IOOAhSDjgIcg4pGgINmjIMKqIOOEsSDvvJHvvJIg4LmGIOC4vyDguL81IO++niDji5Ag442/",
+            "parts": [
+                "44O8",
+                "IA==",
+                "44CF",
+                "IA==",
+                "44CH",
+                "IA==",
+                "4pGg",
+                "IA==",
+                "2aM=",
+                "IA==",
+                "wqo=",
+                "IA==",
+                "44Sx",
+                "IA==",
+                "77yR77yS",
+                "IA==",
+                "4LmG",
+                "IA==",
+                "4Li/",
+                "IA==",
+                "4Li/",
+                "NQ==",
+                "IO++ng==",
+                "IA==",
+                "44uQ",
+                "IA==",
+                "442/"
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                true,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "zIEgYcyBIDXMgSDigI0=",
+            "parts": [
+                "zIE=",
+                "IA==",
+                "YcyB",
+                "IA==",
+                "NcyB",
+                "IOKAjQ=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "4piO77iPIDHvuI/ig6Mg4oSiIMKpIOKEgyDihacg4oG1IOKAsiDigJkgwrcgOg==",
+            "parts": [
+                "4piO77iP",
+                "IA==",
+                "Me+4j+KDow==",
+                "IA==",
+                "4oSi",
+                "IA==",
+                "wqk=",
+                "IA==",
+                "4oSD",
+                "IA==",
+                "4oWn",
+                "IA==",
+                "4oG1",
+                "IA==",
+                "4oCy",
+                "IA==",
+                "4oCZ",
+                "IA==",
+                "wrc=",
+                "IA==",
+                "Og=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "fi",
+            "string": "8J+Hq/Cfh7cg8J+Hqw==",
+            "parts": [
+                "8J+Hq/Cfh7c=",
+                "IA==",
+                "8J+Hqw=="
+            ],
+            "words": [
+                false,
+                false,
+                false
             ]
         },
         {
@@ -2914,6 +6412,13 @@
                 "Y2Q=",
                 "IA==",
                 "ZWY="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2925,6 +6430,13 @@
                 "IA==",
                 "eQ==",
                 "4oI="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -2936,6 +6448,13 @@
                 "YXNjaWk=",
                 "IA==",
                 "c3RyaW5n"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2948,6 +6467,14 @@
                 "YQ==",
                 "Cg==",
                 "bmV3bGluZQ=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2958,6 +6485,12 @@
                 "44CB",
                 "44GT44KT44Gr44Gh44Gv",
                 "44CC"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -2973,6 +6506,123 @@
                 "5LiA5Liq",
                 "5rWL6K+V",
                 "44CC"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                true,
+                true,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "SGVsbG8sIHdvcmxkIQ==",
+            "parts": [
+                "SGVsbG8=",
+                "LA==",
+                "IA==",
+                "d29ybGQ=",
+                "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "Qm9uam91csKgIQ==",
+            "parts": [
+                "Qm9uam91cg==",
+                "wqA=",
+                "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "YSB3ZWxsLWtub3duICJxdW90ZSI=",
+            "parts": [
+                "YQ==",
+                "IA==",
+                "d2VsbA==",
+                "LQ==",
+                "a25vd24=",
+                "IA==",
+                "Ig==",
+                "cXVvdGU=",
+                "Ig=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "SSBkb24ndCBoYXZlIDEsMDAwLjUw",
+            "parts": [
+                "SQ==",
+                "IA==",
+                "ZG9uJ3Q=",
+                "IA==",
+                "aGF2ZQ==",
+                "IA==",
+                "MSwwMDAuNTA="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "4Liq4Lin4Lix4Liq4LiU4Li14LiE4Lij4Lix4Lia",
+            "parts": [
+                "4Liq4Lin4Lix4Liq4LiU4Li1",
+                "4LiE4Lij4Lix4Lia"
+            ],
+            "words": [
+                true,
+                true
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "Li4u",
+            "parts": [
+                "Lg==",
+                "Lg==",
+                "Lg=="
+            ],
+            "words": [
+                false,
+                false,
+                false
             ]
         },
         {
@@ -2984,6 +6634,13 @@
                 "w7t0Zg==",
                 "IA==",
                 "OA=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -2995,6 +6652,13 @@
                 "U3RyaW5n",
                 "IA==",
                 "MA=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3008,6 +6672,15 @@
                 "YXNjaWk=",
                 "IA==",
                 "c3RyaW5n"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3017,6 +6690,11 @@
                 "ZG9uJ3Q=",
                 "IA==",
                 "c3RvcA=="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3034,6 +6712,19 @@
                 "Zm9v",
                 "QA==",
                 "ZXhhbXBsZS5jb20="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3049,6 +6740,17 @@
                 "MSwwMDA=",
                 "IA==",
                 "aXRlbXM="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3061,6 +6763,14 @@
                 "aXM=",
                 "IA==",
                 "Ymln"
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3072,6 +6782,13 @@
                 "Lg==",
                 "Lg==",
                 "d29ybGQ="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -3089,6 +6806,19 @@
                 "Ww==",
                 "aGVyZQ==",
                 "XQ=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -3100,6 +6830,13 @@
                 "YW5k",
                 "DQo=",
                 "bGluZXM="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3111,6 +6848,13 @@
                 "YW5k",
                 "IA==",
                 "Y2FtZWxDYXNl"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3122,6 +6866,13 @@
                 "IA==",
                 "QA==",
                 "dXNlcg=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -3133,6 +6884,13 @@
                 "bmHDr3Zl",
                 "IA==",
                 "ZmHDp2FkZQ=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3142,6 +6900,11 @@
                 "U3RyYcOfZQ==",
                 "IA==",
                 "w7xiZXI="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3149,6 +6912,9 @@
             "string": "76yBbmFuY2lhbA==",
             "parts": [
                 "76yBbmFuY2lhbA=="
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -3161,6 +6927,14 @@
                 "IA==",
                 "Mw==",
                 "wrI="
+            ],
+            "words": [
+                false,
+                false,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -3168,6 +6942,9 @@
             "string": "ICA=",
             "parts": [
                 "ICA="
+            ],
+            "words": [
+                false
             ]
         },
         {
@@ -3177,6 +6954,11 @@
                 "wqA=",
                 "bmJzcA==",
                 "wqA="
+            ],
+            "words": [
+                false,
+                true,
+                false
             ]
         },
         {
@@ -3188,6 +6970,13 @@
                 "Yg==",
                 "XA==",
                 "Yw=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3205,6 +6994,19 @@
                 "eA==",
                 "PQ==",
                 "MQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3219,6 +7021,16 @@
                 "IA==",
                 "wqU=",
                 "MjA="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                true,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -3234,6 +7046,17 @@
                 "MDQ=",
                 "Og==",
                 "MDU="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3244,6 +7067,12 @@
                 "44Gu",
                 "44OG44Kt44K544OI",
                 "44Gn44GZ"
+            ],
+            "words": [
+                true,
+                true,
+                true,
+                true
             ]
         },
         {
@@ -3255,6 +7084,13 @@
                 "IA==",
                 "4Lii4Li04LiZ4LiU4Li1",
                 "4LiV4LmJ4Lit4LiZ4Lij4Lix4Lia"
+            ],
+            "words": [
+                true,
+                true,
+                false,
+                true,
+                true
             ]
         },
         {
@@ -3263,6 +7099,10 @@
             "parts": [
                 "4Lqe4Lqy4Lqq4Lqy",
                 "4Lql4Lqy4Lqn"
+            ],
+            "words": [
+                true,
+                true
             ]
         },
         {
@@ -3270,6 +7110,9 @@
             "string": "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a",
             "parts": [
                 "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a"
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -3277,6 +7120,9 @@
             "string": "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs",
             "parts": [
                 "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs"
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -3286,6 +7132,11 @@
                 "7JWI64WV7ZWY7IS47JqU",
                 "IA==",
                 "7IS46rOE"
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3297,6 +7148,13 @@
                 "IA==",
                 "0LzQuNGA",
                 "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -3306,6 +7164,11 @@
                 "2YXYsdit2KjYpw==",
                 "IA==",
                 "2KjYp9mE2LnYp9mE2YU="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3315,6 +7178,11 @@
                 "16nXnNeV150=",
                 "IA==",
                 "16LXldec150="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3326,6 +7194,13 @@
                 "z4POv8+F",
                 "IA==",
                 "zprPjM+DzrzOtQ=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3335,6 +7210,11 @@
                 "4KSo4KSu4KS44KWN4KSk4KWH",
                 "IA==",
                 "4KSm4KWB4KSo4KS/4KSv4KS+"
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3349,6 +7229,16 @@
                 "44Gq",
                 "IA==",
                 "5ryi5a2X"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                true,
+                true,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3360,6 +7250,13 @@
                 "RW5nbGlzaA==",
                 "5re35ZCI",
                 "MTIz"
+            ],
+            "words": [
+                true,
+                true,
+                true,
+                true,
+                true
             ]
         },
         {
@@ -3373,6 +7270,15 @@
                 "8J+RjfCfj70=",
                 "IA==",
                 "dGVzdA=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -3380,6 +7286,9 @@
             "string": "ZcyBY29sZQ==",
             "parts": [
                 "ZcyBY29sZQ=="
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -3389,6 +7298,179 @@
                 "77yh77yi77yj",
                 "44CA",
                 "5YWo6KeS"
+            ],
+            "words": [
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "XyBfXyBfYSBhXw==",
+            "parts": [
+                "Xw==",
+                "IA==",
+                "X18=",
+                "IA==",
+                "X2E=",
+                "IA==",
+                "YV8="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "44O8IOOAhSDjgIcg4pGgINmjIMKqIOOEsSDvvJHvvJIg4LmGIOC4vyDguL81IO++niDji5Ag442/",
+            "parts": [
+                "44O8",
+                "IA==",
+                "44CF",
+                "IA==",
+                "44CH",
+                "IA==",
+                "4pGg",
+                "IA==",
+                "2aM=",
+                "IA==",
+                "wqo=",
+                "IA==",
+                "44Sx",
+                "IA==",
+                "77yR77yS",
+                "IA==",
+                "4LmG",
+                "IA==",
+                "4Li/",
+                "IA==",
+                "4Li/",
+                "NQ==",
+                "IO++ng==",
+                "IA==",
+                "44uQ",
+                "IA==",
+                "442/"
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                true,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "zIEgYcyBIDXMgSDigI0=",
+            "parts": [
+                "zIE=",
+                "IA==",
+                "YcyB",
+                "IA==",
+                "NcyB",
+                "IOKAjQ=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "4piO77iPIDHvuI/ig6Mg4oSiIMKpIOKEgyDihacg4oG1IOKAsiDigJkgwrcgOg==",
+            "parts": [
+                "4piO77iP",
+                "IA==",
+                "Me+4j+KDow==",
+                "IA==",
+                "4oSi",
+                "IA==",
+                "wqk=",
+                "IA==",
+                "4oSD",
+                "IA==",
+                "4oWn",
+                "IA==",
+                "4oG1",
+                "IA==",
+                "4oCy",
+                "IA==",
+                "4oCZ",
+                "IA==",
+                "wrc=",
+                "IA==",
+                "Og=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "sv",
+            "string": "8J+Hq/Cfh7cg8J+Hqw==",
+            "parts": [
+                "8J+Hq/Cfh7c=",
+                "IA==",
+                "8J+Hqw=="
+            ],
+            "words": [
+                false,
+                false,
+                false
             ]
         },
         {
@@ -3400,6 +7482,13 @@
                 "Y2Q=",
                 "IA==",
                 "ZWY="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3411,6 +7500,13 @@
                 "IA==",
                 "eQ==",
                 "4oI="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -3422,6 +7518,13 @@
                 "YXNjaWk=",
                 "IA==",
                 "c3RyaW5n"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3434,6 +7537,14 @@
                 "YQ==",
                 "Cg==",
                 "bmV3bGluZQ=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3444,6 +7555,12 @@
                 "44CB",
                 "44GT44KT44Gr44Gh44Gv",
                 "44CC"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -3459,6 +7576,123 @@
                 "5LiA5Liq",
                 "5rWL6K+V",
                 "44CC"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                true,
+                true,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "SGVsbG8sIHdvcmxkIQ==",
+            "parts": [
+                "SGVsbG8=",
+                "LA==",
+                "IA==",
+                "d29ybGQ=",
+                "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "Qm9uam91csKgIQ==",
+            "parts": [
+                "Qm9uam91cg==",
+                "wqA=",
+                "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "YSB3ZWxsLWtub3duICJxdW90ZSI=",
+            "parts": [
+                "YQ==",
+                "IA==",
+                "d2VsbA==",
+                "LQ==",
+                "a25vd24=",
+                "IA==",
+                "Ig==",
+                "cXVvdGU=",
+                "Ig=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "SSBkb24ndCBoYXZlIDEsMDAwLjUw",
+            "parts": [
+                "SQ==",
+                "IA==",
+                "ZG9uJ3Q=",
+                "IA==",
+                "aGF2ZQ==",
+                "IA==",
+                "MSwwMDAuNTA="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "4Liq4Lin4Lix4Liq4LiU4Li14LiE4Lij4Lix4Lia",
+            "parts": [
+                "4Liq4Lin4Lix4Liq4LiU4Li1",
+                "4LiE4Lij4Lix4Lia"
+            ],
+            "words": [
+                true,
+                true
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "Li4u",
+            "parts": [
+                "Lg==",
+                "Lg==",
+                "Lg=="
+            ],
+            "words": [
+                false,
+                false,
+                false
             ]
         },
         {
@@ -3470,6 +7704,13 @@
                 "w7t0Zg==",
                 "IA==",
                 "OA=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3481,6 +7722,13 @@
                 "U3RyaW5n",
                 "IA==",
                 "MA=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3494,6 +7742,15 @@
                 "YXNjaWk=",
                 "IA==",
                 "c3RyaW5n"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3503,6 +7760,11 @@
                 "ZG9uJ3Q=",
                 "IA==",
                 "c3RvcA=="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3520,6 +7782,19 @@
                 "Zm9v",
                 "QA==",
                 "ZXhhbXBsZS5jb20="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3535,6 +7810,17 @@
                 "MSwwMDA=",
                 "IA==",
                 "aXRlbXM="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3547,6 +7833,14 @@
                 "aXM=",
                 "IA==",
                 "Ymln"
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3558,6 +7852,13 @@
                 "Lg==",
                 "Lg==",
                 "d29ybGQ="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -3575,6 +7876,19 @@
                 "Ww==",
                 "aGVyZQ==",
                 "XQ=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -3586,6 +7900,13 @@
                 "YW5k",
                 "DQo=",
                 "bGluZXM="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3597,6 +7918,13 @@
                 "YW5k",
                 "IA==",
                 "Y2FtZWxDYXNl"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3608,6 +7936,13 @@
                 "IA==",
                 "QA==",
                 "dXNlcg=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -3619,6 +7954,13 @@
                 "bmHDr3Zl",
                 "IA==",
                 "ZmHDp2FkZQ=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3628,6 +7970,11 @@
                 "U3RyYcOfZQ==",
                 "IA==",
                 "w7xiZXI="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3635,6 +7982,9 @@
             "string": "76yBbmFuY2lhbA==",
             "parts": [
                 "76yBbmFuY2lhbA=="
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -3647,6 +7997,14 @@
                 "IA==",
                 "Mw==",
                 "wrI="
+            ],
+            "words": [
+                false,
+                false,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -3654,6 +8012,9 @@
             "string": "ICA=",
             "parts": [
                 "ICA="
+            ],
+            "words": [
+                false
             ]
         },
         {
@@ -3663,6 +8024,11 @@
                 "wqA=",
                 "bmJzcA==",
                 "wqA="
+            ],
+            "words": [
+                false,
+                true,
+                false
             ]
         },
         {
@@ -3674,6 +8040,13 @@
                 "Yg==",
                 "XA==",
                 "Yw=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3691,6 +8064,19 @@
                 "eA==",
                 "PQ==",
                 "MQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3705,6 +8091,16 @@
                 "IA==",
                 "wqU=",
                 "MjA="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                true,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -3720,6 +8116,17 @@
                 "MDQ=",
                 "Og==",
                 "MDU="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3730,6 +8137,12 @@
                 "44Gu",
                 "44OG44Kt44K544OI",
                 "44Gn44GZ"
+            ],
+            "words": [
+                true,
+                true,
+                true,
+                true
             ]
         },
         {
@@ -3741,6 +8154,13 @@
                 "IA==",
                 "4Lii4Li04LiZ4LiU4Li1",
                 "4LiV4LmJ4Lit4LiZ4Lij4Lix4Lia"
+            ],
+            "words": [
+                true,
+                true,
+                false,
+                true,
+                true
             ]
         },
         {
@@ -3749,6 +8169,10 @@
             "parts": [
                 "4Lqe4Lqy4Lqq4Lqy",
                 "4Lql4Lqy4Lqn"
+            ],
+            "words": [
+                true,
+                true
             ]
         },
         {
@@ -3756,6 +8180,9 @@
             "string": "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a",
             "parts": [
                 "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a"
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -3763,6 +8190,9 @@
             "string": "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs",
             "parts": [
                 "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs"
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -3772,6 +8202,11 @@
                 "7JWI64WV7ZWY7IS47JqU",
                 "IA==",
                 "7IS46rOE"
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3783,6 +8218,13 @@
                 "IA==",
                 "0LzQuNGA",
                 "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -3792,6 +8234,11 @@
                 "2YXYsdit2KjYpw==",
                 "IA==",
                 "2KjYp9mE2LnYp9mE2YU="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3801,6 +8248,11 @@
                 "16nXnNeV150=",
                 "IA==",
                 "16LXldec150="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3812,6 +8264,13 @@
                 "z4POv8+F",
                 "IA==",
                 "zprPjM+DzrzOtQ=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3821,6 +8280,11 @@
                 "4KSo4KSu4KS44KWN4KSk4KWH",
                 "IA==",
                 "4KSm4KWB4KSo4KS/4KSv4KS+"
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3835,6 +8299,16 @@
                 "44Gq",
                 "IA==",
                 "5ryi5a2X"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                true,
+                true,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3846,6 +8320,13 @@
                 "RW5nbGlzaA==",
                 "5re35ZCI",
                 "MTIz"
+            ],
+            "words": [
+                true,
+                true,
+                true,
+                true,
+                true
             ]
         },
         {
@@ -3859,6 +8340,15 @@
                 "8J+RjfCfj70=",
                 "IA==",
                 "dGVzdA=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -3866,6 +8356,9 @@
             "string": "ZcyBY29sZQ==",
             "parts": [
                 "ZcyBY29sZQ=="
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -3875,6 +8368,179 @@
                 "77yh77yi77yj",
                 "44CA",
                 "5YWo6KeS"
+            ],
+            "words": [
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "XyBfXyBfYSBhXw==",
+            "parts": [
+                "Xw==",
+                "IA==",
+                "X18=",
+                "IA==",
+                "X2E=",
+                "IA==",
+                "YV8="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "44O8IOOAhSDjgIcg4pGgINmjIMKqIOOEsSDvvJHvvJIg4LmGIOC4vyDguL81IO++niDji5Ag442/",
+            "parts": [
+                "44O8",
+                "IA==",
+                "44CF",
+                "IA==",
+                "44CH",
+                "IA==",
+                "4pGg",
+                "IA==",
+                "2aM=",
+                "IA==",
+                "wqo=",
+                "IA==",
+                "44Sx",
+                "IA==",
+                "77yR77yS",
+                "IA==",
+                "4LmG",
+                "IA==",
+                "4Li/",
+                "IA==",
+                "4Li/",
+                "NQ==",
+                "IO++ng==",
+                "IA==",
+                "44uQ",
+                "IA==",
+                "442/"
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                true,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "zIEgYcyBIDXMgSDigI0=",
+            "parts": [
+                "zIE=",
+                "IA==",
+                "YcyB",
+                "IA==",
+                "NcyB",
+                "IOKAjQ=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "4piO77iPIDHvuI/ig6Mg4oSiIMKpIOKEgyDihacg4oG1IOKAsiDigJkgwrcgOg==",
+            "parts": [
+                "4piO77iP",
+                "IA==",
+                "Me+4j+KDow==",
+                "IA==",
+                "4oSi",
+                "IA==",
+                "wqk=",
+                "IA==",
+                "4oSD",
+                "IA==",
+                "4oWn",
+                "IA==",
+                "4oG1",
+                "IA==",
+                "4oCy",
+                "IA==",
+                "4oCZ",
+                "IA==",
+                "wrc=",
+                "IA==",
+                "Og=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "de",
+            "string": "8J+Hq/Cfh7cg8J+Hqw==",
+            "parts": [
+                "8J+Hq/Cfh7c=",
+                "IA==",
+                "8J+Hqw=="
+            ],
+            "words": [
+                false,
+                false,
+                false
             ]
         },
         {
@@ -3886,6 +8552,13 @@
                 "Y2Q=",
                 "IA==",
                 "ZWY="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3897,6 +8570,13 @@
                 "IA==",
                 "eQ==",
                 "4oI="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -3908,6 +8588,13 @@
                 "YXNjaWk=",
                 "IA==",
                 "c3RyaW5n"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3920,6 +8607,14 @@
                 "YQ==",
                 "Cg==",
                 "bmV3bGluZQ=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3930,6 +8625,12 @@
                 "44CB",
                 "44GT44KT44Gr44Gh44Gv",
                 "44CC"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -3945,6 +8646,123 @@
                 "5LiA5Liq",
                 "5rWL6K+V",
                 "44CC"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                true,
+                true,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "SGVsbG8sIHdvcmxkIQ==",
+            "parts": [
+                "SGVsbG8=",
+                "LA==",
+                "IA==",
+                "d29ybGQ=",
+                "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "Qm9uam91csKgIQ==",
+            "parts": [
+                "Qm9uam91cg==",
+                "wqA=",
+                "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "YSB3ZWxsLWtub3duICJxdW90ZSI=",
+            "parts": [
+                "YQ==",
+                "IA==",
+                "d2VsbA==",
+                "LQ==",
+                "a25vd24=",
+                "IA==",
+                "Ig==",
+                "cXVvdGU=",
+                "Ig=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "SSBkb24ndCBoYXZlIDEsMDAwLjUw",
+            "parts": [
+                "SQ==",
+                "IA==",
+                "ZG9uJ3Q=",
+                "IA==",
+                "aGF2ZQ==",
+                "IA==",
+                "MSwwMDAuNTA="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "4Liq4Lin4Lix4Liq4LiU4Li14LiE4Lij4Lix4Lia",
+            "parts": [
+                "4Liq4Lin4Lix4Liq4LiU4Li1",
+                "4LiE4Lij4Lix4Lia"
+            ],
+            "words": [
+                true,
+                true
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "Li4u",
+            "parts": [
+                "Lg==",
+                "Lg==",
+                "Lg=="
+            ],
+            "words": [
+                false,
+                false,
+                false
             ]
         },
         {
@@ -3956,6 +8774,13 @@
                 "w7t0Zg==",
                 "IA==",
                 "OA=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3967,6 +8792,13 @@
                 "U3RyaW5n",
                 "IA==",
                 "MA=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3980,6 +8812,15 @@
                 "YXNjaWk=",
                 "IA==",
                 "c3RyaW5n"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -3989,6 +8830,11 @@
                 "ZG9uJ3Q=",
                 "IA==",
                 "c3RvcA=="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -4006,6 +8852,19 @@
                 "Zm9v",
                 "QA==",
                 "ZXhhbXBsZS5jb20="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -4021,6 +8880,17 @@
                 "MSwwMDA=",
                 "IA==",
                 "aXRlbXM="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -4033,6 +8903,14 @@
                 "aXM=",
                 "IA==",
                 "Ymln"
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -4044,6 +8922,13 @@
                 "Lg==",
                 "Lg==",
                 "d29ybGQ="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -4061,6 +8946,19 @@
                 "Ww==",
                 "aGVyZQ==",
                 "XQ=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -4072,6 +8970,13 @@
                 "YW5k",
                 "DQo=",
                 "bGluZXM="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -4083,6 +8988,13 @@
                 "YW5k",
                 "IA==",
                 "Y2FtZWxDYXNl"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -4094,6 +9006,13 @@
                 "IA==",
                 "QA==",
                 "dXNlcg=="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -4105,6 +9024,13 @@
                 "bmHDr3Zl",
                 "IA==",
                 "ZmHDp2FkZQ=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -4114,6 +9040,11 @@
                 "U3RyYcOfZQ==",
                 "IA==",
                 "w7xiZXI="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -4121,6 +9052,9 @@
             "string": "76yBbmFuY2lhbA==",
             "parts": [
                 "76yBbmFuY2lhbA=="
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -4133,6 +9067,14 @@
                 "IA==",
                 "Mw==",
                 "wrI="
+            ],
+            "words": [
+                false,
+                false,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -4140,6 +9082,9 @@
             "string": "ICA=",
             "parts": [
                 "ICA="
+            ],
+            "words": [
+                false
             ]
         },
         {
@@ -4149,6 +9094,11 @@
                 "wqA=",
                 "bmJzcA==",
                 "wqA="
+            ],
+            "words": [
+                false,
+                true,
+                false
             ]
         },
         {
@@ -4160,6 +9110,13 @@
                 "Yg==",
                 "XA==",
                 "Yw=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -4177,6 +9134,19 @@
                 "eA==",
                 "PQ==",
                 "MQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -4191,6 +9161,16 @@
                 "IA==",
                 "wqU=",
                 "MjA="
+            ],
+            "words": [
+                false,
+                true,
+                false,
+                false,
+                true,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -4206,6 +9186,17 @@
                 "MDQ=",
                 "Og==",
                 "MDU="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -4216,6 +9207,12 @@
                 "44Gu",
                 "44OG44Kt44K544OI",
                 "44Gn44GZ"
+            ],
+            "words": [
+                true,
+                true,
+                true,
+                true
             ]
         },
         {
@@ -4227,6 +9224,13 @@
                 "IA==",
                 "4Lii4Li04LiZ4LiU4Li1",
                 "4LiV4LmJ4Lit4LiZ4Lij4Lix4Lia"
+            ],
+            "words": [
+                true,
+                true,
+                false,
+                true,
+                true
             ]
         },
         {
@@ -4235,6 +9239,10 @@
             "parts": [
                 "4Lqe4Lqy4Lqq4Lqy",
                 "4Lql4Lqy4Lqn"
+            ],
+            "words": [
+                true,
+                true
             ]
         },
         {
@@ -4242,6 +9250,9 @@
             "string": "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a",
             "parts": [
                 "4Z6X4Z624Z6f4Z624Z6B4Z+S4Z6Y4Z+C4Z6a"
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -4249,6 +9260,9 @@
             "string": "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs",
             "parts": [
                 "4YCZ4YC84YCU4YC64YCZ4YCs4YCY4YCs4YCe4YCs"
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -4258,6 +9272,11 @@
                 "7JWI64WV7ZWY7IS47JqU",
                 "IA==",
                 "7IS46rOE"
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -4269,6 +9288,13 @@
                 "IA==",
                 "0LzQuNGA",
                 "IQ=="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
             ]
         },
         {
@@ -4278,6 +9304,11 @@
                 "2YXYsdit2KjYpw==",
                 "IA==",
                 "2KjYp9mE2LnYp9mE2YU="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -4287,6 +9318,11 @@
                 "16nXnNeV150=",
                 "IA==",
                 "16LXldec150="
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -4298,6 +9334,13 @@
                 "z4POv8+F",
                 "IA==",
                 "zprPjM+DzrzOtQ=="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -4307,6 +9350,11 @@
                 "4KSo4KSu4KS44KWN4KSk4KWH",
                 "IA==",
                 "4KSm4KWB4KSo4KS/4KSv4KS+"
+            ],
+            "words": [
+                true,
+                false,
+                true
             ]
         },
         {
@@ -4321,6 +9369,16 @@
                 "44Gq",
                 "IA==",
                 "5ryi5a2X"
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                true,
+                true,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -4332,6 +9390,13 @@
                 "RW5nbGlzaA==",
                 "5re35ZCI",
                 "MTIz"
+            ],
+            "words": [
+                true,
+                true,
+                true,
+                true,
+                true
             ]
         },
         {
@@ -4345,6 +9410,15 @@
                 "8J+RjfCfj70=",
                 "IA==",
                 "dGVzdA=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true
             ]
         },
         {
@@ -4352,6 +9426,9 @@
             "string": "ZcyBY29sZQ==",
             "parts": [
                 "ZcyBY29sZQ=="
+            ],
+            "words": [
+                true
             ]
         },
         {
@@ -4361,6 +9438,179 @@
                 "77yh77yi77yj",
                 "44CA",
                 "5YWo6KeS"
+            ],
+            "words": [
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "XyBfXyBfYSBhXw==",
+            "parts": [
+                "Xw==",
+                "IA==",
+                "X18=",
+                "IA==",
+                "X2E=",
+                "IA==",
+                "YV8="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "44O8IOOAhSDjgIcg4pGgINmjIMKqIOOEsSDvvJHvvJIg4LmGIOC4vyDguL81IO++niDji5Ag442/",
+            "parts": [
+                "44O8",
+                "IA==",
+                "44CF",
+                "IA==",
+                "44CH",
+                "IA==",
+                "4pGg",
+                "IA==",
+                "2aM=",
+                "IA==",
+                "wqo=",
+                "IA==",
+                "44Sx",
+                "IA==",
+                "77yR77yS",
+                "IA==",
+                "4LmG",
+                "IA==",
+                "4Li/",
+                "IA==",
+                "4Li/",
+                "NQ==",
+                "IO++ng==",
+                "IA==",
+                "44uQ",
+                "IA==",
+                "442/"
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                true,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "zIEgYcyBIDXMgSDigI0=",
+            "parts": [
+                "zIE=",
+                "IA==",
+                "YcyB",
+                "IA==",
+                "NcyB",
+                "IOKAjQ=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "4piO77iPIDHvuI/ig6Mg4oSiIMKpIOKEgyDihacg4oG1IOKAsiDigJkgwrcgOg==",
+            "parts": [
+                "4piO77iP",
+                "IA==",
+                "Me+4j+KDow==",
+                "IA==",
+                "4oSi",
+                "IA==",
+                "wqk=",
+                "IA==",
+                "4oSD",
+                "IA==",
+                "4oWn",
+                "IA==",
+                "4oG1",
+                "IA==",
+                "4oCy",
+                "IA==",
+                "4oCZ",
+                "IA==",
+                "wrc=",
+                "IA==",
+                "Og=="
+            ],
+            "words": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "locale": "fr",
+            "string": "8J+Hq/Cfh7cg8J+Hqw==",
+            "parts": [
+                "8J+Hq/Cfh7c=",
+                "IA==",
+                "8J+Hqw=="
+            ],
+            "words": [
+                false,
+                false,
+                false
             ]
         },
         {
@@ -4372,6 +9622,13 @@
                 "Y2Q=",
                 "IA==",
                 "ZWY="
+            ],
+            "words": [
+                true,
+                false,
+                true,
+                false,
+                true
             ]
         },
         {
@@ -4383,6 +9640,13 @@
                 "IA==",
                 "eQ==",
                 "4oI="
+            ],
+            "words": [
+                true,
+                false,
+                false,
+                true,
+                false
             ]
         }
     ]

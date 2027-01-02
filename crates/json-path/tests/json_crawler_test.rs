@@ -1596,3 +1596,21 @@ fn test_recursive_queries_preserve_order_across_nodes_and_calls() {
         assert_eq!(crawler.find("$..missing").unwrap().len(), 0);
     }
 }
+
+#[test]
+fn test_match_and_search_functions_have_no_anchors() {
+    replay(
+        "JsonCrawlerTest",
+        "testMatchAndSearchFunctionsHaveNoAnchors",
+        &Context::default(),
+    );
+}
+
+#[test]
+fn test_wildcard_on_stream_with_literal_asterisk_key() {
+    replay(
+        "JsonCrawlerTest",
+        "testWildcardOnStreamWithLiteralAsteriskKey",
+        &Context::default(),
+    );
+}

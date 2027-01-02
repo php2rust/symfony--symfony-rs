@@ -1,4 +1,4 @@
-# symfony/fake-chat-notifier at a510dc49ade193de66382388bc2c4f3fc0fd49c2: upstream test	method	status	rust test
+# symfony/fake-chat-notifier at 55aec9613f6de5a7017964a946e008605199d9a6: upstream test	method	status	rust test
 Tests/FakeChatEmailTransportTest.php	FakeChatEmailTransportTest::testCanSetCustomHost	ported	crates/fake-chat-notifier/tests/fake_chat_email_transport_test.rs::testCanSetCustomHost
 Tests/FakeChatEmailTransportTest.php	FakeChatEmailTransportTest::testCanSetCustomHostAndPort	ported	crates/fake-chat-notifier/tests/fake_chat_email_transport_test.rs::testCanSetCustomHostAndPort
 Tests/FakeChatEmailTransportTest.php	FakeChatEmailTransportTest::testCanSetCustomPort	ported	crates/fake-chat-notifier/tests/fake_chat_email_transport_test.rs::testCanSetCustomPort

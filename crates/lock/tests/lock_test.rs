@@ -4,6 +4,7 @@
 //! returned, after its locks were destroyed: the tests here drop the lock
 //! (PHP's `__destruct()`) before they check the calls.
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use php2rs_rustfony_lock::exception::Result;
@@ -14,6 +15,7 @@ use php2rs_rustfony_lock::{
     Exception, ExceptionClass, Key, Lock, LockInterface, SharedLockInterface, Store,
 };
 use psr_log::{ContextValue, LogLevel};
+use rstest::rstest;
 
 use crate::support::{Kind, MockStore, TestLogger, method, time_sensitive};
 
@@ -36,6 +38,35 @@ fn random_conflict(_: &Key, _: f64) -> Result<bool> {
 
 fn is_releasing(e: &Exception) -> bool {
     e.is_a("Symfony\\Component\\Lock\\Exception\\LockReleasingException")
+}
+
+#[rstest]
+#[case::acquire(Lock::acquire, "save")]
+#[case::acquire_read(Lock::acquire_read, "saveRead")]
+fn testBlockingRetryStartsWithAFreshLifetime(
+    #[case] acquire: fn(&Lock, bool) -> Result<bool>,
+    #[case] save: &'static str,
+) {
+    let mut attempt = 0;
+    let store = Arc::new(mock(Kind::Shared).on(save, move |key, _| {
+        attempt += 1;
+        if attempt == 1 {
+            key.reduce_lifetime(0.0);
+            return Err(Exception::conflicted());
+        }
+
+        key.reduce_lifetime(30.0);
+        Ok(false)
+    }));
+
+    let lock = Lock::new(
+        key("testBlockingRetryStartsWithAFreshLifetime"),
+        store.shared(),
+        None,
+        true,
+    );
+    assert!(acquire(&lock, true).unwrap());
+    assert_eq!(2, store.count(save));
 }
 
 #[test]
@@ -294,6 +325,94 @@ fn testReleaseOnDestructionAfterFailedDemotion() {
 
     drop(lock);
     assert_eq!(1, store.count("delete"));
+}
+
+/// The store of `testFailedAcquireKeepsTheLifetimeOfTheLockThatIsHeld`.
+fn store_with_conflict(conflict: &Arc<AtomicBool>) -> MockStore {
+    let save = |conflict: Arc<AtomicBool>| {
+        move |key: &Key, _: f64| {
+            key.reduce_lifetime(300.0);
+
+            if conflict.load(Ordering::SeqCst) {
+                return Err(Exception::conflicted());
+            }
+            Ok(false)
+        }
+    };
+    mock(Kind::Shared)
+        .on("save", save(Arc::clone(conflict)))
+        .on("saveRead", save(Arc::clone(conflict)))
+        .on("exists", |key, _| Ok(!key.is_expired()))
+        .on("putOffExpiration", |key, ttl| {
+            key.reduce_lifetime(ttl);
+            Ok(false)
+        })
+}
+
+/// `assertEqualsWithDelta($expected, $lock->getRemainingLifetime(), 0.1)`.
+#[track_caller]
+fn assert_remaining_lifetime(expected: f64, lock: &Lock) {
+    let lifetime = lock.get_remaining_lifetime().unwrap();
+    assert!((expected - lifetime).abs() <= 0.1, "{lifetime}");
+}
+
+#[rstest]
+#[case::read_after_write(Lock::acquire, Lock::acquire_read)]
+#[case::write_after_read(Lock::acquire_read, Lock::acquire)]
+fn testFailedAcquireKeepsTheLifetimeOfTheLockThatIsHeld(
+    #[case] first: fn(&Lock, bool) -> Result<bool>,
+    #[case] second: fn(&Lock, bool) -> Result<bool>,
+) {
+    let _clock = time_sensitive();
+    let conflict = Arc::new(AtomicBool::new(false));
+    let store = Arc::new(store_with_conflict(&conflict));
+    let lock = Lock::new(
+        key("testFailedAcquireKeepsTheLifetimeOfTheLockThatIsHeld"),
+        store.shared(),
+        Some(10.0),
+        false,
+    );
+
+    assert!(first(&lock, false).unwrap());
+    php2rs_rustfony_lock::php::sleep(4);
+    conflict.store(true, Ordering::SeqCst);
+    assert!(!second(&lock, false).unwrap());
+
+    assert_remaining_lifetime(6.0, &lock);
+    php2rs_rustfony_lock::php::sleep(7);
+    assert!(lock.is_expired());
+}
+
+#[rstest]
+#[case::acquire(|lock: &Lock| lock.acquire(false).map(drop), "save")]
+#[case::acquire_read(|lock: &Lock| lock.acquire_read(false).map(drop), "saveRead")]
+#[case::refresh(|lock: &Lock| lock.refresh(None), "putOffExpiration")]
+fn testStoreFailureCannotExtendAnExistingLease(
+    #[case] operation: fn(&Lock) -> Result<()>,
+    #[case] method: &'static str,
+) {
+    let _clock = time_sensitive();
+    let key = key("testStoreFailureCannotExtendAnExistingLease");
+    key.reduce_lifetime(10.0);
+    let store = Arc::new(mock(Kind::Shared).on(method, |key, _| {
+        key.reduce_lifetime(300.0);
+
+        Err(Exception::new(
+            ExceptionClass::runtime(),
+            "Store unavailable",
+        ))
+    }));
+    let lock = Lock::new(key, store.shared(), Some(300.0), false);
+
+    php2rs_rustfony_lock::php::sleep(4);
+    let e = operation(&lock).expect_err("The store error should be reported.");
+    assert!(
+        e.is_a("Symfony\\Component\\Lock\\Exception\\LockAcquiringException"),
+        "{e:?}"
+    );
+    assert_remaining_lifetime(6.0, &lock);
+    php2rs_rustfony_lock::php::sleep(7);
+    assert!(lock.is_expired());
 }
 
 #[test]

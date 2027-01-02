@@ -138,17 +138,6 @@ crate::constraint!(WordCount {
 #[derive(Debug, Clone, Copy, Default)]
 pub struct WordCountValidator;
 
-/// `trim()`: PHP's default characters.
-fn trim(bytes: &[u8]) -> &[u8] {
-    let blank = |b: &u8| matches!(b, b' ' | b'\t' | b'\n' | b'\r' | b'\0' | 0x0b);
-    let start = bytes.iter().position(|b| !blank(b)).unwrap_or(bytes.len());
-    let end = bytes
-        .iter()
-        .rposition(|b| !blank(b))
-        .map_or(start, |i| i + 1);
-    &bytes[start..end]
-}
-
 impl ConstraintValidatorInterface for WordCountValidator {
     fn validate(
         &self,
@@ -172,8 +161,9 @@ impl ConstraintValidatorInterface for WordCountValidator {
 
         let words = word_parts(text.as_bytes(), constraint.locale.as_deref())?;
 
-        // erase "blank words" and don't count them as words
-        let words_count = words.iter().filter(|word| !trim(word).is_empty()).count();
+        // spaces, punctuation and symbols are also parts, but ICU doesn't
+        // tag them as words
+        let words_count = words.iter().filter(|part| part.is_word).count();
         let words_count = i64::try_from(words_count).unwrap_or(i64::MAX);
 
         if let Some(min) = constraint.min
@@ -185,6 +175,7 @@ impl ConstraintValidatorInterface for WordCountValidator {
                 .set_parameter("{{ min }}", Value::Int(min))
                 .set_plural(min)
                 .set_invalid_value(value.clone())
+                .set_code(WordCount::TOO_SHORT_ERROR)
                 .add_violation()?;
         } else if let Some(max) = constraint.max
             && words_count > max
@@ -195,6 +186,7 @@ impl ConstraintValidatorInterface for WordCountValidator {
                 .set_parameter("{{ max }}", Value::Int(max))
                 .set_plural(max)
                 .set_invalid_value(value.clone())
+                .set_code(WordCount::TOO_LONG_ERROR)
                 .add_violation()?;
         }
         Ok(())

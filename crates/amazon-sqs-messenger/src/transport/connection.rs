@@ -43,8 +43,9 @@ use php2rs_compatibility_tools::value::compare::loose_equals;
 use php2rs_compatibility_tools::value::filter::{
     FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT, filter_var,
 };
+use php2rs_compatibility_tools::value::json::{EncodeFailure, JsonError};
 use php2rs_compatibility_tools::value::{
-    Key, PhpArray, PhpString, Thrown, Value, json, ops, url, vars,
+    Key, PhpArray, PhpString, Thrown, Value, clock, json, ops, url, vars,
 };
 use symfony_error_handler::Throwable as FlattenThrowable;
 use symfony_messenger::exception::{
@@ -55,6 +56,9 @@ const AWS_SQS_FIFO_SUFFIX: &str = ".fifo";
 const MESSAGE_ATTRIBUTE_NAME: &str = "X-Symfony-Messenger";
 
 /// The message group of a FIFO message that names none.
+/// How long after `wait_time` SQS may still answer, in seconds.
+const RECEIVE_GRACE_PERIOD: f64 = 10.0;
+
 const DEFAULT_MESSAGE_GROUP_ID: &str =
     "Symfony\\Component\\Messenger\\Bridge\\AmazonSqs\\Transport\\Connection::send";
 const MAX_BATCH_ENTRIES: usize = 10;
@@ -495,6 +499,13 @@ fn aws_host_region(host: &str) -> Option<&str> {
     .then_some(region)
 }
 
+/// `0 === stripos($name, $prefix)`.
+fn starts_with_ignoring_case(name: &str, prefix: &str) -> bool {
+    name.as_bytes()
+        .get(..prefix.len())
+        .is_some_and(|start| start.eq_ignore_ascii_case(prefix.as_bytes()))
+}
+
 /// Whether a header must go in the `X-Symfony-Messenger` attribute: SQS
 /// refuses it as an attribute name.
 fn is_special_header(name: &str) -> bool {
@@ -502,8 +513,8 @@ fn is_special_header(name: &str) -> bool {
         || name == MESSAGE_ATTRIBUTE_NAME
         || name.len() > 256
         || name.ends_with('.')
-        || name.starts_with("AWS.")
-        || name.starts_with("Amazon.")
+        || starts_with_ignoring_case(name, "AWS.")
+        || starts_with_ignoring_case(name, "Amazon.")
         // preg_match('/([^a-zA-Z0-9_\.-]+|\.\.)/', $name)
         || name
             .bytes()
@@ -511,12 +522,17 @@ fn is_special_header(name: &str) -> bool {
         || name.contains("..")
 }
 
-/// `json_encode($value)`, `false` as an empty string.
-fn json_encode(value: &Value) -> String {
-    json::encode(value, 0, 512)
-        .ok()
-        .and_then(|encoded| encoded.json)
-        .unwrap_or_default()
+/// `json_encode($value)`; `false` is a `TransportException` with
+/// `json_last_error_msg()`.
+fn json_encode(value: &Value) -> Result<String> {
+    let encoded = json::encode(value, 0, 512).map_err(|e| match e {
+        EncodeFailure::Json { error, .. } => transport(error.message()),
+        EncodeFailure::Thrown(thrown) => Arc::new(thrown) as Throwable,
+    })?;
+    match encoded.json {
+        Some(json) => Ok(json),
+        None => Err(transport(encoded.error.map_or_default(JsonError::message))),
+    }
 }
 
 /// `bin2hex(random_bytes(16))`.
@@ -603,13 +619,37 @@ fn aws(e: AwsError) -> Throwable {
     AsyncAwsThrowable::throwable(e)
 }
 
+/// `$currentResponse` and `$currentResponseDeadline`.
+struct CurrentResponse {
+    result: ReceiveMessageResult,
+    deadline: f64,
+}
+
+/// An entry of `$buffer`: when the receipt expires, and the message.
+struct BufferedMessage {
+    expires_at: Option<f64>,
+    message: SqsEnvelope,
+}
+
+/// `dropExpiredMessages()`: another consumer may already have received
+/// these messages.
+fn drop_expired_messages(buffer: &mut VecDeque<BufferedMessage>) {
+    while buffer
+        .front()
+        .and_then(|buffered| buffered.expires_at)
+        .is_some_and(|expires_at| clock::microtime() >= expires_at)
+    {
+        buffer.pop_front();
+    }
+}
+
 /// The Amazon SQS connection of the transport.
 pub struct Connection {
     configuration: Mutex<PhpArray>,
     client: Arc<dyn SqsApi>,
     sts_client: Mutex<Option<Arc<dyn StsApi>>>,
-    current_response: Mutex<Option<ReceiveMessageResult>>,
-    buffer: Mutex<VecDeque<SqsEnvelope>>,
+    current_response: Mutex<Option<CurrentResponse>>,
+    buffer: Mutex<VecDeque<BufferedMessage>>,
     queue_url: Mutex<Option<String>>,
 }
 
@@ -860,10 +900,7 @@ impl Connection {
 
         let path_or_root = path.unwrap_or_else(|| "/".to_owned());
         let parsed_path: Vec<&str> = path_or_root.trim_start_matches('/').split('/').collect();
-        if let Some(queue_name) = parsed_path
-            .last()
-            .filter(|name| !name.is_empty() && **name != "0")
-        {
+        if let Some(queue_name) = parsed_path.last().filter(|name| !name.is_empty()) {
             configuration.insert("queue_name", Value::from(*queue_name));
         }
         let account = if parsed_path.len() == 2 {
@@ -913,6 +950,12 @@ impl Connection {
         (!value.is_null()).then(|| string_of(&value))
     }
 
+    /// `deletesOnRejection()`.
+    #[must_use]
+    pub fn deletes_on_rejection(&self) -> bool {
+        self.option("delete_on_rejection").is_truthy()
+    }
+
     fn queue_name(&self) -> String {
         self.string_option("queue_name").unwrap_or_default()
     }
@@ -920,8 +963,12 @@ impl Connection {
     /// `getPendingMessages($fetchSize)`.
     fn get_pending_messages(&self, fetch_size: usize) -> Vec<SqsEnvelope> {
         let mut buffer = lock(&self.buffer);
+        drop_expired_messages(&mut buffer);
         let count = fetch_size.min(buffer.len());
-        buffer.drain(..count).collect()
+        buffer
+            .drain(..count)
+            .map(|buffered| buffered.message)
+            .collect()
     }
 
     /// `fetchMessages($fetchSize)`.
@@ -940,16 +987,34 @@ impl Connection {
                 wait_time_seconds: self.int_option("wait_time"),
                 ..ReceiveMessageRequest::default()
             };
-            *current = Some(self.client.receive_message(&input).map_err(aws)?);
+            let result = self.client.receive_message(&input).map_err(aws)?;
+            let wait_time = ops::to_float(&self.option("wait_time"));
+            *current = Some(CurrentResponse {
+                result,
+                deadline: clock::microtime() + wait_time + RECEIVE_GRACE_PERIOD,
+            });
         }
 
         match self.fetch_pending_messages(&mut current) {
-            Ok(fetched) => Ok(fetched),
+            Ok(true) => Ok(true),
+            Ok(false) => {
+                // SQS always answers within "wait_time": the connection was silently lost, and since polling with
+                // a timeout bypasses the idle timeout of the HTTP client, nothing else would ever end this request
+                if current
+                    .as_ref()
+                    .is_some_and(|response| clock::microtime() >= response.deadline)
+                    && let Some(response) = current.take()
+                {
+                    // cancel() of a response does not throw in PHP
+                    let _cancelled = response.result.base().cancel();
+                }
+                Ok(false)
+            }
             Err(e) => {
                 // a failed response keeps throwing, discard it so that the next call sends a new request
                 if let Some(response) = current.take() {
                     // cancel() of a response does not throw in PHP
-                    let _cancelled = response.base().cancel();
+                    let _cancelled = response.result.base().cancel();
                 }
                 Err(e)
             }
@@ -957,8 +1022,11 @@ impl Connection {
     }
 
     /// `fetchPendingMessages()`.
-    fn fetch_pending_messages(&self, current: &mut Option<ReceiveMessageResult>) -> Result<bool> {
-        let Some(response) = current.as_ref() else {
+    fn fetch_pending_messages(&self, current: &mut Option<CurrentResponse>) -> Result<bool> {
+        let Some(CurrentResponse {
+            result: response, ..
+        }) = current.as_ref()
+        else {
             return Ok(false);
         };
         let poll_timeout = self.option("poll_timeout");
@@ -966,6 +1034,10 @@ impl Connection {
         if !response.base().resolve(timeout).map_err(aws)? {
             return Ok(false);
         }
+
+        let visibility_timeout = ops::to_float(&self.option("visibility_timeout"));
+        let expires_at =
+            (0.0 < visibility_timeout).then(|| clock::microtime() + visibility_timeout);
 
         let messages = response.get_messages().map_err(aws)?;
         let mut buffer = lock(&self.buffer);
@@ -994,7 +1066,7 @@ impl Connection {
                 );
             }
 
-            buffer.push_back(SqsEnvelope {
+            let message = SqsEnvelope {
                 id: message.get_receipt_handle().unwrap_or_default().to_owned(),
                 body: PhpString::from(message.get_body().unwrap_or_default()),
                 headers,
@@ -1003,6 +1075,10 @@ impl Connection {
                     .iter()
                     .map(|(name, value)| (Key::from(name.as_str()), Value::from(value.as_str())))
                     .collect(),
+            };
+            buffer.push_back(BufferedMessage {
+                expires_at,
+                message,
             });
         }
 
@@ -1046,7 +1122,10 @@ impl Connection {
         let mut special_headers = PhpArray::new();
         for (key, value) in message.headers.iter() {
             let name = key_string(key);
-            if is_special_header(&name) {
+            // SQS allows ten attributes. Reserve one for the packed headers when needed.
+            let pack_remaining = 10 < message.headers.len() && 9 == attributes.len();
+            let is_empty = matches!(value, Value::String(value) if value.as_bytes().is_empty());
+            if pack_remaining || is_empty || is_special_header(&name) {
                 special_headers.insert(key.clone(), value.clone());
 
                 continue;
@@ -1067,7 +1146,7 @@ impl Connection {
                 MESSAGE_ATTRIBUTE_NAME.to_owned(),
                 MessageAttributeValue {
                     data_type: "String".to_owned(),
-                    string_value: Some(json_encode(&Value::Array(special_headers))),
+                    string_value: Some(json_encode(&Value::Array(special_headers))?),
                     ..MessageAttributeValue::default()
                 },
             ));
@@ -1136,7 +1215,11 @@ impl ConnectionInterface for Connection {
 
         let fetch_size = fetch_size.max(1);
 
-        let buffered = lock(&self.buffer).len();
+        let buffered = {
+            let mut buffer = lock(&self.buffer);
+            drop_expired_messages(&mut buffer);
+            buffer.len()
+        };
         if i64::try_from(buffered).unwrap_or(i64::MAX) < fetch_size {
             let buffer_size = self.int_option("buffer_size").unwrap_or_default();
             self.fetch_messages(fetch_size.max(buffer_size))?;
@@ -1394,13 +1477,13 @@ impl ConnectionInterface for Connection {
                     Ok(true) => {}
                     Ok(false) => {
                         if let Some(response) = current.take() {
-                            let _cancelled = response.base().cancel();
+                            let _cancelled = response.result.base().cancel();
                         }
                     }
                     Err(_) => {
                         // discard the in-flight response that cannot be reused so the connection stays usable
                         if let Some(response) = current.take() {
-                            let _cancelled = response.base().cancel();
+                            let _cancelled = response.result.base().cancel();
                         }
                     }
                 }

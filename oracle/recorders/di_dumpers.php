@@ -80,6 +80,7 @@ function tagged_arguments(bool $legacy): ContainerBuilder
 {
     if ($legacy) {
         $taggedIterator = new TaggedIteratorArgument('foo_tag', 'barfoo', 'foobar', false, 'getPriority');
+        $taggedIterator4 = new TaggedIteratorArgument('foo_tag', null, 'foobar', false, 'getPriority');
         $taggedIterator2 = new TaggedIteratorArgument('foo_tag', null, null, false, null, ['baz']);
         $taggedIterator3 = new TaggedIteratorArgument('foo_tag', null, null, false, null, ['baz', 'qux'], false);
     } else {
@@ -95,6 +96,7 @@ function tagged_arguments(bool $legacy): ContainerBuilder
         'foo_tagged_iterator' => $taggedIterator,
         'foo2_tagged_iterator' => $taggedIterator2,
         'foo3_tagged_iterator' => $taggedIterator3,
+        ...($legacy ? ['foo4_tagged_iterator' => $taggedIterator4] : []),
         'foo_tagged_locator' => new ServiceLocatorArgument($taggedIterator),
         'foo2_tagged_locator' => new ServiceLocatorArgument($taggedIterator2),
         'foo3_tagged_locator' => new ServiceLocatorArgument($taggedIterator3),
@@ -114,6 +116,7 @@ function yaml_tagged_arguments(bool $legacy): ContainerBuilder
     if ($legacy) {
         $taggedIterator = new TaggedIteratorArgument('foo', 'barfoo', 'foobar', false, 'getPriority');
         $container->register('foo_service_tagged_iterator', 'Bar')->addArgument($taggedIterator);
+        $container->register('foo2_service_tagged_iterator', 'Bar')->addArgument(new TaggedIteratorArgument('foo', null, 'foobar', false, 'getPriority'));
         $container->register('foo_service_tagged_locator', 'Bar')->addArgument(new ServiceLocatorArgument($taggedIterator));
 
         return $container;
@@ -122,6 +125,7 @@ function yaml_tagged_arguments(bool $legacy): ContainerBuilder
     $taggedIterator2 = new TaggedIteratorArgument('foo', null, false, ['baz', 'qux'], false);
     $container->register('foo_service_tagged_iterator', 'Bar')->addArgument($taggedIterator);
     $container->register('foo2_service_tagged_iterator', 'Bar')->addArgument($taggedIterator2);
+    $container->register('foo3_service_tagged_iterator', 'Bar')->addArgument(new TaggedIteratorArgument('foo', null, false, [], false));
     $container->register('foo_service_tagged_locator', 'Bar')->addArgument(new ServiceLocatorArgument($taggedIterator));
     $container->register('foo2_service_tagged_locator', 'Bar')->addArgument(new ServiceLocatorArgument($taggedIterator2));
     $container->register('bar_service_tagged_locator', 'Bar')->addArgument(new ServiceLocatorArgument(new TaggedIteratorArgument('foo')));

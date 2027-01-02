@@ -250,7 +250,7 @@ impl SweegoApiTransport {
         let mut formatted_address = PhpArray::new();
         formatted_address.insert("email", string(address.get_encoded_address()?));
 
-        if !address.get_name().is_empty() && address.get_name() != b"0" {
+        if !address.get_name().is_empty() {
             formatted_address.insert("name", string(address.get_name()));
         }
 

@@ -646,6 +646,14 @@
                 <source>The file does not contain any audio stream.</source>
                 <target>Datne nesatur nevienu audio straumi.</target>
             </trans-unit>
+            <trans-unit id="166">
+                <source>This value is not valid YAML.</source>
+                <target state="needs-review-translation">Šī vērtība nav derīgs YAML.</target>
+            </trans-unit>
+            <trans-unit id="167">
+                <source>The video stream is a thumbnail, not a video.</source>
+                <target state="needs-review-translation">Video straume ir sīktēls, nevis video.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

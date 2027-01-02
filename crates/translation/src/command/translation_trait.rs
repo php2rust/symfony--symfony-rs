@@ -11,7 +11,7 @@ use php2rs_compatibility_tools::value::{PhpArray, Value};
 use crate::exception::Error;
 use crate::message_catalogue::{INTL_DOMAIN_SUFFIX, MessageCatalogue};
 use crate::reader::TranslationReaderInterface;
-use crate::translator_bag::{TranslatorBag, array_diff};
+use crate::translator_bag::{TranslatorBag, array_diff_key};
 
 /// `readLocalTranslations($locales, $domains, $transPaths)`.
 pub(crate) fn read_local_translations(
@@ -52,7 +52,7 @@ fn filter_catalogue(catalogue: &MessageCatalogue, domain: &str) -> MessageCatalo
     }
 
     // extract all messages and subtract intl-icu messages
-    let messages = array_diff(&catalogue.all(Some(domain.as_bytes())), &intl_messages);
+    let messages = array_diff_key(&catalogue.all(Some(domain.as_bytes())), &intl_messages);
     if !messages.is_empty() {
         filtered_catalogue.add(&messages, domain.as_bytes());
     }

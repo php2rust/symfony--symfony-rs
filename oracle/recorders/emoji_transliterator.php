@@ -36,6 +36,8 @@ foreach ($ids as $id) {
 $strings = [
     'un 😺, 🐈‍⬛, et a 🦁 vont au 🏞️', 'a 😺, 🐈‍⬛, and a 🦁 go to 🏞️... 😍 🎉 💛', '↔ - ↔️', '🤼', ':a:', ':tada: :+1: :smile:', 'plain ascii',
     '©®™ 🅰️ 🅰', '😀', '', ':tada', 'a:tada:b', "Not \xE9 UTF-8", "\xF0\x9F\x98", "😀\xFF",
+    "\u{2764}\u{FE0F}\u{2764}\u{FE0F} \u{1F3F3}\u{FE0F}\u{200D}\u{1F308} \u{1F937}\u{200D}\u{2640}\u{FE0F}", "\u{A9}\u{FE0F} 1\u{FE0F} 1\u{FE0F}\u{20E3}\u{FE0F}",
+    "\u{1F44D}".str_repeat("\u{1F3FD}\u{FE0F}", 12), "\u{2764}".str_repeat("\u{FE0F}", 21)."x", "\u{FE0F}\u{200D}\u{FE0F}\u{2764}\u{200D}\u{FE0F}\u{2764}\u{FE0F}\u{200D}",
 ];
 $trIds = ['emoji-en', 'emoji-fr', 'emoji-github', 'emoji-gitlab', 'emoji-slack', 'emoji-text', 'emoji-strip', 'github-emoji', 'gitlab-emoji', 'slack-emoji', 'text-emoji', 'emoji-en_ca'];
 foreach ($trIds as $id) {

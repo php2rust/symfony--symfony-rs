@@ -206,3 +206,22 @@ pub fn registry() -> Registry {
 pub fn language() -> ExpressionLanguage {
     ExpressionLanguage::with_constants(None, registry())
 }
+
+/// The recorder's language: the default functions, and the function
+/// `both()` of `testNotOperatorAfterPunctuation`.
+pub fn language_with_both() -> ExpressionLanguage {
+    let mut language = language();
+    let compiler = |arguments: &[PhpString]| {
+        let [a, b] = arguments else {
+            panic!("both() takes two arguments");
+        };
+        let source = [b"(", a.as_bytes(), b" && ", b.as_bytes(), b")"].concat();
+        Ok(PhpString::from(source))
+    };
+    language
+        .register("both", compiler, |_, arguments| {
+            Ok(Value::Bool(arguments.iter().all(Value::is_truthy)))
+        })
+        .unwrap();
+    language
+}

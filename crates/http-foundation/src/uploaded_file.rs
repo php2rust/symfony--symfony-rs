@@ -187,11 +187,13 @@ pub fn parse_filesize(size: &[u8]) -> Number {
     value
 }
 
-/// `$size ?: PHP_INT_MAX`.
+/// `$size > 0 ? $size : PHP_INT_MAX`: PHP does not limit the size when a
+/// setting is 0 or negative, e.g. "-1".
 fn or_max(size: Number) -> Number {
-    match size {
-        Number::Int(0) | Number::Float(0.0) => Number::Int(i64::MAX),
-        other => other,
+    if size.as_f64() > 0.0 {
+        size
+    } else {
+        Number::Int(i64::MAX)
     }
 }
 
@@ -350,7 +352,7 @@ impl UploadedFile {
                         "Could not move the file \"{}\" to \"{}\" ({}).",
                         String::from_utf8_lossy(self.file.get_pathname()),
                         String::from_utf8_lossy(target.get_pathname()),
-                        warning.unwrap_or_default()
+                        warning.as_deref().unwrap_or("unknown error")
                     ),
                 ));
             }

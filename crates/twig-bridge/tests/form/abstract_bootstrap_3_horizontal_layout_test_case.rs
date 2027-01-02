@@ -261,7 +261,7 @@ pub fn testCheckboxRowWithHelp(c: &Case) {
             php_array!["label" => "foo", "help" => "really helpful text"],
         )
         .unwrap();
-    c.assert_matches_xpath(&html, "/div\n    [@class=\"form-group\"]\n    [\n        ./div[@class=\"col-sm-2\" or @class=\"col-sm-10\"]\n        /following-sibling::div[@class=\"col-sm-2\" or @class=\"col-sm-10\"]\n        [\n            ./span[text() = \"[trans]really helpful text[/trans]\"]\n        ]\n    ]\n", 1);
+    c.assert_matches_xpath(&html, "/div\n    [@class=\"form-group\"]\n    [.//input[@aria-describedby=\"name_help\"]]\n    [\n        ./div[@class=\"col-sm-2\" or @class=\"col-sm-10\"]\n        /following-sibling::div[@class=\"col-sm-2\" or @class=\"col-sm-10\"]\n        [\n            ./span[text() = \"[trans]really helpful text[/trans]\"]\n        ]\n    ]\n", 1);
 }
 
 pub fn testLabelOnForm(c: &Case) {

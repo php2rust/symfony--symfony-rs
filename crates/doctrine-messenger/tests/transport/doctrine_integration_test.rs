@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex};
 
 use php2rs_compatibility_tools::value::date_create::date_create;
 use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone};
-use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use php2rs_rustfony_doctrine_messenger::transport::connection::NewMessage;
 use php2rs_rustfony_doctrine_messenger::transport::dbal::run;
 use php2rs_rustfony_doctrine_messenger::transport::{
@@ -20,7 +20,8 @@ use php2rust_doctrine_dbal::ParameterTypes;
 use php2rust_doctrine_dbal::schema::AbstractSchemaManager;
 
 use crate::support::{
-    count_inserts, driver_connection, dummy_headers, from_now, json_encode, list_of, map, string_of,
+    ConcurrentSetup, DUMMY_MESSAGE, count_inserts, driver_connection, dummy_headers, execute,
+    from_now, json_encode, list_of, map, string_of,
 };
 
 type DbalConn = php2rust_doctrine_dbal::Connection;
@@ -103,6 +104,74 @@ fn testConnectionSendAndGet() {
     let encoded = connection.get(1).unwrap().unwrap();
     assert_eq!(Value::from("{\"message\": \"Hi\"}"), body_of(&encoded, 0));
     assert_eq!(Some(&dummy_headers()), encoded[0].get(&"headers".into()));
+}
+
+#[test]
+fn testSendRejectsHeadersWithInvalidUtf8() {
+    let (_, connection) = set_up();
+    connection.setup().unwrap();
+
+    let e = connection
+        .send(
+            &PhpString::from("{}"),
+            &Value::Array(map(vec![
+                ("type", Value::from(DUMMY_MESSAGE)),
+                ("trace", Value::String(PhpString::from(b"\xFF".to_vec()))),
+            ])),
+            0,
+        )
+        .unwrap_err();
+
+    assert!(e.is_a("Symfony\\Component\\Messenger\\Exception\\TransportException"));
+    assert!(e.previous().unwrap().is_a("JsonException"));
+    assert_eq!(0, connection.get_message_count().unwrap());
+}
+
+/// `createConnectionWithConcurrentSetup()`: another process creates the
+/// table just before this connection does.
+fn create_connection_with_concurrent_setup() -> Connection {
+    Connection::new(
+        PhpArray::new(),
+        Arc::new(ConcurrentSetup(driver_connection(None))),
+    )
+}
+
+#[test]
+fn testSendWhenTheTableIsCreatedConcurrently() {
+    let connection = create_connection_with_concurrent_setup();
+
+    connection
+        .send(
+            &PhpString::from("the body"),
+            &Value::Array(map(vec![("my", Value::from("header"))])),
+            0,
+        )
+        .unwrap();
+
+    assert_eq!(1, connection.get_message_count().unwrap());
+}
+
+#[test]
+fn testGetWhenTheTableIsCreatedConcurrently() {
+    let connection = create_connection_with_concurrent_setup();
+
+    assert!(connection.get(1).unwrap().is_none());
+}
+
+#[test]
+fn testSendThrowsTheCreationErrorWhenTheTableCannotBeCreated() {
+    let (driver_connection, connection) = set_up();
+    execute(&driver_connection, "PRAGMA query_only = 1");
+
+    let e = connection
+        .send(&PhpString::from("the body"), &no_headers(), 0)
+        .unwrap_err();
+
+    assert!(
+        e.message().to_string().contains("readonly database"),
+        "{}",
+        e.message()
+    );
 }
 
 #[test]

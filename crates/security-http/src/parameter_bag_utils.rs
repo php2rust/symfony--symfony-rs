@@ -19,13 +19,20 @@ static PROPERTY_ACCESSOR: LazyLock<PropertyAccessor> =
     LazyLock::new(PropertyAccess::create_property_accessor);
 
 const ACCESS_EXCEPTION: &str = "Symfony\\Component\\PropertyAccess\\Exception\\AccessException";
+const UNEXPECTED_TYPE_EXCEPTION: &str =
+    "Symfony\\Component\\PropertyAccess\\Exception\\UnexpectedTypeException";
 
-/// `$propertyAccessor->getValue($value, $path)`; an `AccessException`
-/// gives `null`.
-fn get_value(value: &Value, path: &str) -> Result<Value, Throwable> {
+/// `readPath($value, $path)`: `null` for a path that leads to nothing.
+fn read_path(value: &Value, path: &str) -> Result<Value, Throwable> {
+    // a scalar sent where the path expects a nested structure, e.g. "foo=1"
+    // for "foo[bar]"
+    if !matches!(value, Value::Array(_) | Value::Object(_)) {
+        return Ok(Value::Null);
+    }
+
     match PROPERTY_ACCESSOR.get_value(value, path.into()) {
         Ok(value) => Ok(value),
-        Err(e) if e.is_a(ACCESS_EXCEPTION) => Ok(Value::Null),
+        Err(e) if e.is_a(ACCESS_EXCEPTION) || e.is_a(UNEXPECTED_TYPE_EXCEPTION) => Ok(Value::Null),
         Err(e) => Err(Arc::new(e)),
     }
 }
@@ -44,7 +51,8 @@ fn item(array: &PhpArray, path: &str) -> Value {
 ///
 /// # Errors
 ///
-/// What the property accessor throws, an `AccessException` aside.
+/// What the property accessor throws, an `AccessException` or an
+/// `UnexpectedTypeException` aside.
 pub fn get_parameter_bag_value(parameters: &PhpArray, path: &str) -> Result<Value, Throwable> {
     let Some(pos) = path.find('[') else {
         return Ok(item(parameters, path));
@@ -55,7 +63,7 @@ pub fn get_parameter_bag_value(parameters: &PhpArray, path: &str) -> Result<Valu
         return Ok(Value::Null);
     }
 
-    get_value(&value, &path[pos..])
+    read_path(&value, &path[pos..])
 }
 
 /// [`get_parameter_bag_value`] of a `ParameterBag`.
@@ -91,7 +99,8 @@ fn request_value(request: &mut Request, path: &str) -> Result<Value, Throwable> 
 ///
 /// # Errors
 ///
-/// What the property accessor throws, an `AccessException` aside.
+/// What the property accessor throws, an `AccessException` or an
+/// `UnexpectedTypeException` aside.
 pub fn get_request_parameter_value(
     request: &mut Request,
     path: &str,
@@ -117,11 +126,11 @@ pub fn get_request_parameter_value(
         return Ok(Value::Null);
     }
 
-    let mut value = get_value(&value, &path[pos..])?;
+    let mut value = read_path(&value, &path[pos..])?;
     if value.is_null() && !given.is_null() {
         let from_request = request_value(request, root)?;
         if !from_request.is_null() {
-            value = get_value(&from_request, &path[pos..])?;
+            value = read_path(&from_request, &path[pos..])?;
         }
     }
     Ok(value)

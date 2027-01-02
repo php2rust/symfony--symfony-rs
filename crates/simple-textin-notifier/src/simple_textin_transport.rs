@@ -10,7 +10,7 @@ use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
 use symfony_notifier::transport::http_support::{
-    array, array_filter, at, content, nullable, preg_match, request, status_code, text, to_array,
+    array, at, content, nullable, preg_match, request, status_code, text, to_array, without_empty,
 };
 use symfony_notifier::transport::{AbstractTransport, SharedHttpClient, http_client};
 use symfony_notifier::{Error, Result};
@@ -116,7 +116,7 @@ impl SimpleTextinTransport {
             &endpoint,
             array([
                 ("auth_bearer", Value::from(self.api_key.as_str())),
-                ("json", Value::Array(array_filter(&options))),
+                ("json", Value::Array(without_empty(&options))),
             ]),
         )?;
 

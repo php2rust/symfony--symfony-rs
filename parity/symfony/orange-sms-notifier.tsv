@@ -1,4 +1,4 @@
-# symfony/orange-sms-notifier at 852c8e52a274073e3f2289ac6411da81ea72d48e: upstream test	method	status	rust test
+# symfony/orange-sms-notifier at f883aa36a7153e43ff853475b0ec6640368546ea: upstream test	method	status	rust test
 Tests/OrangeSmsTransportFactoryTest.php	OrangeSmsTransportFactoryTest::testCreate	ported	crates/orange-sms-notifier/tests/orange_sms_transport_factory_test.rs::testCreate
 Tests/OrangeSmsTransportFactoryTest.php	OrangeSmsTransportFactoryTest::testIncompleteDsnException	ported	crates/orange-sms-notifier/tests/orange_sms_transport_factory_test.rs::testIncompleteDsnException
 Tests/OrangeSmsTransportFactoryTest.php	OrangeSmsTransportFactoryTest::testMissingRequiredOptionException	ported	crates/orange-sms-notifier/tests/orange_sms_transport_factory_test.rs::testMissingRequiredOptionException

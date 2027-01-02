@@ -1,7 +1,7 @@
 [package]
 name = "php2rs-rustfony-security-core"
 # This crate's own version, then the version of symfony/security-core it ports.
-version = "0.1.0+8.2.2"
+version = "0.1.0+8.2.3"
 edition = "2024"
 license = "MIT"
 # Not published before the owner's decision.
@@ -71,6 +71,7 @@ symfony-property-access = { package = "php2rs-rustfony-property-access", path = 
 psr-cache = { workspace = true }
 php2rs-compatibility-tools = { workspace = true, features = ["date", "dom"] }
 # TranslationFilesTest: the XLIFF files, parsed and checked on the schema.
+symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", path = "../translation-contracts" }
 symfony-translation = { package = "php2rs-rustfony-translation", path = "../translation" }
 symfony-validator = { package = "php2rs-rustfony-validator", path = "../validator" }
 symfony-type-info = { package = "php2rs-rustfony-type-info", path = "../type-info" }

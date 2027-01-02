@@ -19,7 +19,9 @@ use crate::exception::{Exception, Result};
 use crate::key::Key;
 use crate::persisting_store_interface::{BlockingStoreInterface, PersistingStoreInterface};
 use crate::store::connection_registry::{ConnectionRegistry, finish, mysql_lock_result};
-use crate::store::doctrine_dbal_store::{DbalConnOrUrl, Platform, dbal_exception, run};
+use crate::store::doctrine_dbal_store::{
+    DbalConnOrUrl, Platform, dbal_exception, ensure_connected_to_primary, run,
+};
 use crate::store::in_memory_store::InMemoryStore;
 
 /// `DoctrineDbalMysqlStore::class`.
@@ -146,12 +148,12 @@ impl DoctrineDbalMysqlStore {
         params: &PhpArray,
         types: &ParameterTypes,
     ) -> Result<Option<Value>> {
+        ensure_connected_to_primary(&self.conn)?;
         let mut result = run(self.conn.execute_query(sql, params, types))?;
         result.fetch_one().map_err(|e| dbal_exception(&e))
     }
 
-    /// `saveWithTimeout($key, $timeout)`: 0 does not wait, -1 waits
-    /// forever.
+    /// `saveWithTimeout($key, $timeout)`: 0 does not wait.
     fn save_with_timeout(&self, key: &Key, timeout: i64) -> Result<()> {
         // prevent concurrency within the same connection
         let store = self.internal_store();
@@ -201,6 +203,7 @@ impl PersistingStoreInterface for DoctrineDbalMysqlStore {
     fn delete(&self, key: &Key) -> Result<()> {
         // prevent deleting locks owned by another key in the same connection
         if self.exists(key)? {
+            ensure_connected_to_primary(&self.conn)?;
             run(self.conn.execute_query(
                 "DO RELEASE_LOCK(:key)",
                 &key_params(key),
@@ -244,6 +247,7 @@ impl PersistingStoreInterface for DoctrineDbalMysqlStore {
 
 impl BlockingStoreInterface for DoctrineDbalMysqlStore {
     fn wait_and_save(&self, key: &Key) -> Result<()> {
-        self.save_with_timeout(key, -1)
+        // MySQL turns a negative timeout into this one, MariaDB returns NULL instead of waiting
+        self.save_with_timeout(key, 0x7fff_ffff)
     }
 }

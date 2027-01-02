@@ -1523,7 +1523,7 @@ fn delete_requests() -> Vec<FactoryItem> {
         "en",
         &[
             ("%1$s", "a", "trans_en_a"),
-            ("%2$s", "b", "trans_en_b"),
+            ("%2$s", "b", "trans_en_a"),
             ("%3$s", "c", "trans_en_c"),
         ],
     );
@@ -1539,7 +1539,7 @@ fn delete_requests() -> Vec<FactoryItem> {
 fn deleted_strings() -> TranslatorBag {
     bag(vec![catalogue(
         "en",
-        &[("messages", &[("b", "trans_en_b"), ("c", "trans_en_c")])],
+        &[("messages", &[("b", "trans_en_a"), ("c", "trans_en_c")])],
     )])
 }
 
@@ -1591,5 +1591,147 @@ fn testDeleteUpdateFileServerException() {
         provider(responses, ENDPOINT).delete(&deleted_strings()),
         PROVIDER_EXCEPTION,
         "Unable to update file \"12\" and domain \"messages\": \"Unable to update file in Crowdin for file ID \"12\" and domain \"messages\".\"",
+    );
+}
+
+#[rstest]
+fn testWriteUpdateFileKeepsNumericKeys() {
+    let remote_catalogue = catalogue(
+        "en",
+        &[("messages", &[("a", "trans_en_a"), ("404", "trans_en_404")])],
+    );
+    let local_catalogue = catalogue(
+        "en",
+        &[(
+            "messages",
+            &[("404", "trans_en_404"), ("500", "trans_en_500")],
+        )],
+    );
+    let mut dump_options = PhpArray::new();
+    dump_options.insert("default_locale", Value::from("en"));
+    let remote_content = XliffFileDumper::new("xlf")
+        .format_catalogue(&remote_catalogue, b"messages", &dump_options)
+        .unwrap();
+    let updated_content = Arc::new(Mutex::new(String::new()));
+    let update = Arc::clone(&updated_content);
+
+    let http_client = mock_client(
+        ResponseFactory::sequence(vec![
+            FactoryItem::Response(json_response(MESSAGES_FILE, 200)),
+            FactoryItem::Response(json_response(NO_TARGET, 200)),
+            FactoryItem::Response(json_response(
+                r#"{"data": {"url": "https://file.url"}}"#,
+                200,
+            )),
+            FactoryItem::Response(MockResponse::new(remote_content, PhpArray::new())),
+            call(
+                "POST",
+                STORAGES_URL,
+                move |options| *update.lock().unwrap() = body(options),
+                json_response(r#"{"data": {"id": 19}}"#, 201),
+            ),
+            FactoryItem::Response(json_response(
+                r#"{"data": {"id": 12, "name": "messages.xlf"}}"#,
+                200,
+            )),
+        ]),
+        BASE_URI,
+    );
+
+    create_provider(
+        Arc::clone(&http_client) as Arc<dyn HttpClientInterface>,
+        Arc::new(XliffFileLoader::default()),
+        Arc::new(NullLogger),
+        "en",
+        ENDPOINT,
+    )
+    .write(&bag(vec![local_catalogue]))
+    .unwrap();
+
+    assert_eq!(http_client.get_requests_count(), 6);
+    let updated = XliffFileLoader::default()
+        .load(
+            updated_content.lock().unwrap().as_bytes(),
+            b"en",
+            b"messages",
+        )
+        .unwrap()
+        .all(Some(b"messages"));
+    let expected = pairs(&[
+        ("a", "trans_en_a"),
+        ("404", "trans_en_404"),
+        ("500", "trans_en_500"),
+    ]);
+    assert!(
+        Value::Array(expected).identical(&Value::Array(updated.clone())),
+        "{updated:?}"
+    );
+}
+
+#[rstest]
+fn testDeleteFindsDomainsOnLaterPages() {
+    let responses = vec![
+        list_files(
+            r#"{"data": [{"data": {"id": 1, "name": "admin.xlf"}}], "pagination": {"offset": 0, "limit": 1}}"#,
+            false,
+        ),
+        call(
+            "GET",
+            &format!("{FILES_URL}?limit=500&offset=1"),
+            |options| {
+                assert!(matches!(
+                    at(options, &[Key::from("query"), Key::from("offset")]),
+                    Value::Int(1)
+                ));
+            },
+            json_response(
+                r#"{"data": [{"data": {"id": 2, "name": "messages.xlf"}}], "pagination": {"offset": 1, "limit": 500}}"#,
+                200,
+            ),
+        ),
+        // the file of the second page is downloaded
+        call(
+            "GET",
+            &format!("{FILES_URL}/2/download"),
+            no_check,
+            response("", 500),
+        ),
+    ];
+    let http_client = mock_client(ResponseFactory::sequence(responses), BASE_URI);
+    let mut case = test_case();
+    let provider = create_provider(
+        Arc::clone(&http_client) as Arc<dyn HttpClientInterface>,
+        case.get_loader(),
+        case.get_logger(),
+        &case.get_default_locale(),
+        ENDPOINT,
+    );
+
+    provider
+        .delete(&bag(vec![catalogue(
+            "en",
+            &[("messages", &[("obsolete", "Old")])],
+        )]))
+        .unwrap_err();
+
+    assert_eq!(http_client.get_requests_count(), 3);
+}
+
+#[rstest]
+fn testRateLimitedFileCreationFails() {
+    let provider = plain_provider(vec![
+        json_response(NO_FILES, 200),
+        json_response(NO_TARGET, 200),
+        json_response(r#"{"data": {"id": 19}}"#, 201),
+        response("", 429),
+    ]);
+
+    assert_thrown(
+        provider.write(&bag(vec![catalogue(
+            "en",
+            &[("messages", &[("title", "Title")])],
+        )])),
+        PROVIDER_EXCEPTION,
+        "Unable to create a File in Crowdin for domain \"messages\".",
     );
 }

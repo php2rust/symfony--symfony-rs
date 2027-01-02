@@ -192,3 +192,53 @@ fn testExpirationResetAfter(store: Arc<MockStore>) {
     semaphore.acquire().unwrap();
     assert!(!semaphore.is_expired());
 }
+
+#[rstest]
+fn testExpiredPermitStaysExpiredAfterFailedRefresh(store: Arc<MockStore>) {
+    let key = key();
+    store.throws(
+        "putOffExpiration",
+        Exception::expired(&key, "expired", None),
+    );
+    let semaphore = Semaphore::with_defaults(key, store.shared());
+    assert!(semaphore.acquire().unwrap());
+
+    let e = semaphore.refresh(None).unwrap_err();
+    assert!(
+        e.is_a("Symfony\\Component\\Semaphore\\Exception\\SemaphoreExpiredException"),
+        "{e:?}"
+    );
+    assert!(semaphore.is_expired());
+}
+
+#[rstest]
+fn testStoreErrorDoesNotChangeTheExpiration(store: Arc<MockStore>) {
+    store.throws("putOffExpiration", Exception::runtime("Store unavailable"));
+    let semaphore = Semaphore::new(key(), store.shared(), 10.0, true);
+    assert!(semaphore.acquire().unwrap());
+
+    let e = semaphore.refresh(Some(300.0)).unwrap_err();
+    assert!(
+        e.is_a("Symfony\\Component\\Semaphore\\Exception\\RuntimeException"),
+        "{e:?}"
+    );
+    let remaining = semaphore.get_remaining_lifetime().unwrap();
+    assert!((remaining - 10.0).abs() <= 1.0, "{remaining}");
+}
+
+#[rstest]
+fn testStoreLatencyCountsTowardsExpiration(store: Arc<MockStore>) {
+    let _clock = time_sensitive();
+    store.sleeps(2);
+
+    let semaphore = Semaphore::new(key(), store.shared(), 1.0, true);
+    assert!(semaphore.acquire().unwrap());
+    assert!(semaphore.is_expired());
+
+    let other = Key::with_limit("other", 1).unwrap();
+    let semaphore = Semaphore::new(other, store.shared(), 30.0, true);
+    assert!(semaphore.acquire().unwrap());
+    assert!(!semaphore.is_expired());
+    semaphore.refresh(Some(1.0)).unwrap();
+    assert!(semaphore.is_expired());
+}

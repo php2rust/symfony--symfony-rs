@@ -337,7 +337,10 @@ impl SwitchUserListener {
             };
 
             return request
-                .with_mut(|r| http_utils.create_redirect_response(r, target_url.as_bytes(), 302))
+                .with_mut(|r| {
+                    let target_url = absolute_target_url(r, target_url)?;
+                    http_utils.create_redirect_response(r, target_url.as_bytes(), 302)
+                })
                 .map(Response::from);
         }
 
@@ -644,4 +647,27 @@ impl FirewallListenerInterface for SwitchUserListener {
 
         Ok(())
     }
+}
+
+/// The target URL with the scheme and the host when it starts with the base
+/// URL: the URL generators already add the base URL, which `HttpUtils` adds
+/// to paths.
+fn absolute_target_url(
+    request: &mut Request,
+    target_url: PhpString,
+) -> Result<PhpString, Throwable> {
+    let base_url = request.get_base_url().map_err(boxed)?;
+    let has_base_url = !base_url.is_empty()
+        && target_url
+            .as_bytes()
+            .strip_prefix(base_url.as_bytes())
+            .is_some_and(|rest| matches!(rest.first(), None | Some(b'/' | b'?' | b'#')));
+    if !has_base_url {
+        return Ok(target_url);
+    }
+
+    let host = request.get_scheme_and_http_host().map_err(boxed)?;
+    Ok(PhpString::from(
+        [host.as_bytes(), target_url.as_bytes()].concat(),
+    ))
 }

@@ -9,7 +9,9 @@ use php2rs_rustfony_smsbox_notifier::{SmsboxOptions, SmsboxTransport};
 use rstest::rstest;
 use symfony_clock::test::ClockSensitiveTrait;
 use symfony_notifier::message::SharedMessage;
-use symfony_notifier::test::http::{Returned, callback_client, mock_client, mock_response};
+use symfony_notifier::test::http::{
+    Returned, callback_client, mock_client, mock_response, recording_client,
+};
 use symfony_notifier::test::messages::{chat, dummy, sms, sms_with};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::http_support::{at, text};
@@ -228,4 +230,115 @@ fn testSmsboxInvalidPhoneNumber() {
 
     assert!(error.is_a("InvalidArgumentException"));
     assert!(error.message().contains("Invalid phone number"));
+}
+
+const EXPERT: &str =
+    "dest=%2B33612345678&msg=Hello%21&id=1&usage=symfony&mode=Expert&strategy=4&origine=";
+
+/// Sends with a transport in the expert mode, and gives the `origine`.
+fn expert_origine(message: &SharedMessage) -> String {
+    let (client, requests) = recording_client(|_, _, _| mock_response("OK 12345678", 200));
+    SmsboxTransport::new(
+        "apikey",
+        Mode::Expert,
+        Strategy::Marketing,
+        Some("SENDER"),
+        Some(client),
+        None,
+    )
+    .unwrap()
+    .send(message)
+    .unwrap();
+
+    requests.body().strip_prefix(EXPERT).unwrap().to_owned()
+}
+
+#[test]
+fn testExpertModeSendsSender() {
+    assert_eq!("SENDER", expert_origine(&sms("+33612345678", "Hello!")));
+}
+
+#[test]
+fn testExpertModeFromOptionsSendsSender() {
+    let client = checking_client(
+        "mode=Expert&dest=%2B33612345678&msg=Hello%21&id=1&usage=symfony&strategy=4&origine=OPTSENDER",
+        "OK 12345678",
+    );
+    let smsbox_options = SmsboxOptions::default()
+        .mode(Mode::Expert)
+        .sender("OPTSENDER");
+
+    create_transport(Some(client))
+        .send(&sms_with(
+            "+33612345678",
+            "Hello!",
+            "",
+            Some(Arc::new(smsbox_options)),
+        ))
+        .unwrap();
+}
+
+#[test]
+fn testExpertModeSendsSenderOfMessage() {
+    let message = sms_with("+33612345678", "Hello!", "MSGSENDER", None);
+
+    assert_eq!("MSGSENDER", expert_origine(&message));
+}
+
+#[test]
+fn testExpertModeSendsSenderOfOptionsBeforeSenderOfMessage() {
+    let message = sms_with(
+        "+33612345678",
+        "Hello!",
+        "MSGSENDER",
+        Some(Arc::new(SmsboxOptions::default().sender("OPTSENDER"))),
+    );
+
+    assert_eq!("OPTSENDER", expert_origine(&message));
+}
+
+#[test]
+fn testStandardModeDoesNotSendSenderOfMessage() {
+    let client = checking_client(
+        "dest=%2B33612345678&msg=Hello%21&id=1&usage=symfony&mode=Standard&strategy=4",
+        "OK 12345678",
+    );
+
+    create_transport(Some(client))
+        .send(&sms_with("+33612345678", "Hello!", "MSGSENDER", None))
+        .unwrap();
+}
+
+/// A message with one value for its placeholders.
+fn with_variable(phone: &str, subject: &str, value: &str) -> SharedMessage {
+    let smsbox_options = SmsboxOptions::default().variable(PhpArray::list([Value::from(value)]));
+    sms_with(phone, subject, "", Some(Arc::new(smsbox_options)))
+}
+
+#[test]
+fn testQueryVariableIgnoresNumbersOutsidePlaceholders() {
+    let client = checking_client(
+        "dest=0612345678%3Bshipped&msg=Order+1234%3A+%251%25&id=1&usage=symfony&mode=Standard&strategy=4&personnalise=1",
+        "OK 12345678",
+    );
+
+    let sent = create_transport(Some(client))
+        .send(&with_variable("0612345678", "Order 1234: %1%", "shipped"))
+        .unwrap()
+        .unwrap();
+
+    assert_eq!(Some("12345678".to_owned()), sent.get_message_id());
+}
+
+#[test]
+fn testQueryVariableWithoutPlaceholder() {
+    let error = create_transport(None)
+        .send(&with_variable("0612345678", "Hello", "foo"))
+        .unwrap_err();
+
+    assert!(error.is_a("InvalidArgumentException"));
+    assert!(
+        error.message().contains("Expected 0 variable, got 1."),
+        "{error}"
+    );
 }

@@ -10,7 +10,7 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use php2rs_compatibility_tools::value::object::StdClass;
-use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value, php_array};
 use php2rs_rustfony_http_client::data_collector::http_client_data_collector::{
     HttpClientDataCollector, TracedClient,
 };
@@ -18,6 +18,7 @@ use php2rs_rustfony_http_client::{
     CurlHttpClient, Exception, FactoryItem, HttpClientInterface, MockHttpClient, MockResponse,
     NativeHttpClient, Response, ResponseFactory, ResponseStream, TraceableHttpClient,
 };
+use rstest::rstest;
 use symfony_http_kernel::data_collector::{DataCollectorInterface, LateDataCollectorInterface};
 
 use crate::http_client_test_case::{closure, set_up};
@@ -452,7 +453,7 @@ fn provide_curl_requests() -> Vec<(&'static str, TracedRequest, &'static str)> {
   --header Content-Length: 211 \\
   --header Accept-Encoding: gzip \\
   --header User-Agent: Symfony HttpClient (Native) \\
-  --data-raw foo=fooval --data-raw bar=barval --data-raw baz=bazval --data-raw foobar[baz]=bazval --data-raw foobar[qux]=quxval --data-raw bazqux[0]=bazquxval1 --data-raw bazqux[1]=bazquxval2 --data-raw object[fooprop]=foopropval --data-raw object[barprop]=barpropval --data-raw tostring=tostringval",
+  --data-raw foo=fooval --data-raw bar=barval --data-raw baz=bazval --data-raw foobar%5Bbaz%5D=bazval --data-raw foobar%5Bqux%5D=quxval --data-raw bazqux%5B0%5D=bazquxval1 --data-raw bazqux%5B1%5D=bazquxval2 --data-raw object%5Bfooprop%5D=foopropval --data-raw object%5Bbarprop%5D=barpropval --data-raw tostring=tostringval",
         ),
         // escapeshellarg on Windows replaces double quotes & percent signs with spaces
         (
@@ -772,4 +773,111 @@ fn testClientIsResetWhenExpected() {
 
         assert_eq!(was_reset, was_reset_flag.load(Ordering::SeqCst));
     }
+}
+
+/// `generateCurlCommandFromDebugInfo($debug, $url, $options)`.
+fn curl_command_from_debug_info(debug: &str, url: &str, options: PhpArray) -> Option<String> {
+    let response = MockResponse::new("", php_array!["debug" => debug]);
+    let http_client = TraceableHttpClient::new(
+        MockHttpClient::with_factory(ResponseFactory::response(response)),
+        None,
+        None,
+    );
+    http_client
+        .request("GET", url.as_bytes(), options)
+        .unwrap()
+        .get_content(true)
+        .unwrap();
+
+    let traces = traces_of(Arc::new(http_client));
+    at(&traces[0], "curlCommand")
+        .as_string()
+        .map(ToString::to_string)
+}
+
+const EXAMPLE: &str = "http://example.com/";
+
+#[test]
+fn testItGeneratesCurlCommandsWithEncodedFormData() {
+    let body = php_array!["email" => "user@example.com", "text" => "a+b & c=d"];
+    let curl_command = curl_command_from_debug_info(
+        "> POST / HTTP/1.1\r\nHost: example.com\r\nContent-Length: 51\r\n\r\n",
+        EXAMPLE,
+        php_array!["body" => body],
+    )
+    .unwrap();
+
+    assert!(
+        curl_command
+            .ends_with("--data-raw 'email=user%40example.com' --data-raw 'text=a%2Bb+%26+c%3Dd'"),
+        "{curl_command}"
+    );
+}
+
+#[rstest]
+#[case::http(EXAMPLE, 80)]
+#[case::https("https://example.com/", 443)]
+fn testItUsesTheDefaultPortOfTheSchemeInResolve(#[case] url: &str, #[case] expected_port: i64) {
+    let curl_command = curl_command_from_debug_info(
+        "> GET / HTTP/1.1\r\nHost: example.com\r\n\r\n< HTTP/1.1 200 OK\r\n< \r\n",
+        url,
+        php_array!["resolve" => php_array!["example.com" => "127.0.0.1"]],
+    )
+    .unwrap();
+
+    assert!(
+        curl_command.contains(&format!(
+            "--resolve 'example.com:{expected_port}:127.0.0.1'"
+        )),
+        "{curl_command}"
+    );
+}
+
+#[test]
+fn testItGeneratesCurlCommandsForTheFirstRequestOnly() {
+    let request = "> GET / HTTP/1.1\r\nHost: example.com\r\nAccept: */*\r\n\r\n";
+    let debug = format!(
+        "{request}* Connection died, retrying a fresh connect (retry count: 1)\n{request}< HTTP/1.1 200 OK\r\n< \r\n"
+    );
+
+    assert_eq!(
+        Some(
+            "curl \\\n  --compressed \\\n  --request GET \\\n  --url 'http://example.com/' \\\n  --header 'Accept: */*'"
+        ),
+        curl_command_from_debug_info(&debug, EXAMPLE, PhpArray::new()).as_deref()
+    );
+}
+
+#[test]
+fn testItGeneratesCurlCommandsForTheRequestSentThroughAProxyTunnel() {
+    let tunnel = "* Establishing HTTP proxy tunnel to example.com:443\n> CONNECT example.com:443 HTTP/1.1\r\nHost: example.com:443\r\nProxy-Authorization: Basic dXNlcjpwYXNz\r\nProxy-Connection: Keep-Alive\r\n\r\n< HTTP/1.1 200 Connection established\r\n< \r\n* CONNECT tunnel established, response 200\n";
+    let request = "> GET / HTTP/1.1\r\nHost: example.com\r\nAccept: */*\r\n\r\n";
+    let debug = format!("{tunnel}{request}< HTTP/1.1 200 OK\r\n< \r\n");
+
+    assert_eq!(
+        Some(
+            "curl \\\n  --compressed \\\n  --request GET \\\n  --url 'https://example.com/' \\\n  --header 'Accept: */*'"
+        ),
+        curl_command_from_debug_info(&debug, "https://example.com/", PhpArray::new()).as_deref()
+    );
+}
+
+#[test]
+fn testItDoesNotGenerateCurlCommandsWhenTheProxyTunnelFails() {
+    let tunnel = "> CONNECT example.com:443 HTTP/1.1\r\nHost: example.com:443\r\nProxy-Connection: Keep-Alive\r\n\r\n< HTTP/1.1 407 Proxy Authentication Required\r\n< \r\n";
+
+    assert_eq!(
+        None,
+        curl_command_from_debug_info(tunnel, "https://example.com/", PhpArray::new())
+    );
+}
+
+#[test]
+fn testItDoesNotGenerateCurlCommandsWhenTheDebugInfoIsDisabled() {
+    let debug = "Due to a bug in curl 7.64.0, the debug log is disabled; use another version to work around the issue.";
+
+    assert_eq!(
+        None,
+        curl_command_from_debug_info(debug, EXAMPLE, PhpArray::new())
+    );
 }

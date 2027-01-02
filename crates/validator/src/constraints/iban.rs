@@ -286,7 +286,7 @@ impl ConstraintValidatorInterface for IbanValidator {
 }
 
 /// `str_replace([' ', "\xc2\xa0", "\xe2\x80\xaf"], '', $string)`.
-fn remove_spaces(string: &[u8]) -> Vec<u8> {
+pub(crate) fn remove_spaces(string: &[u8]) -> Vec<u8> {
     let mut result = Vec::with_capacity(string.len());
     let mut i = 0;
     while i < string.len() {

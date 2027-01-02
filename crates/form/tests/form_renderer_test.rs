@@ -341,3 +341,52 @@ fn testRenderBlockDoesNotKeepTheStateOfAFailedRendering() -> Result<(), Error> {
     assert_eq!("form: ", render("")?);
     Ok(())
 }
+
+#[test]
+#[expect(
+    clippy::disallowed_types,
+    reason = "the engine holds functions that are not Sync"
+)]
+fn testViewSharingACacheKeyCanBeRenderedFromTheBlockOfAnotherOne() -> Result<(), Error> {
+    let sibling = std::rc::Rc::new(Cell::new(None::<FormViewRef>));
+    let renderer = std::rc::Rc::new_cyclic(|renderer: &std::rc::Weak<FormRenderer<TestEngine>>| {
+        let (renderer, sibling) = (renderer.clone(), std::rc::Rc::clone(&sibling));
+        FormRenderer::new(TestEngine::new(
+            None,
+            Box::new(move |_, _, block_name, variables| {
+                if let Some(sibling) = sibling.take() {
+                    let renderer = renderer
+                        .upgrade()
+                        .ok_or_else(|| runtime_exception("no renderer"))?;
+                    let render = |suffix| {
+                        renderer.search_and_render_block(&sibling, suffix, PhpArray::new())
+                    };
+                    return Ok(render("label")?
+                        + &render("widget")?
+                        + &renderer.render_block(&sibling, "form_rows", PhpArray::new())?);
+                }
+                let value = variables
+                    .get(&Key::from("value"))
+                    .and_then(Value::to_php_string)
+                    .unwrap_or_default();
+                Ok(format!("[{block_name} {}]", value.to_string_lossy()))
+            }),
+        ))
+    });
+    let expected = "[_profile_email_label bob@example.com][_profile_email_widget bob@example.com][form_rows bob@example.com]";
+
+    sibling.set(Some(field_view("bob@example.com")));
+    let alice = field_view("alice@example.com");
+    assert_eq!(
+        expected,
+        renderer.search_and_render_block(&alice, "widget", PhpArray::new())?
+    );
+
+    sibling.set(Some(field_view("bob@example.com")));
+    let alice = field_view("alice@example.com");
+    assert_eq!(
+        expected,
+        renderer.render_block(&alice, "form_rows", PhpArray::new())?
+    );
+    Ok(())
+}

@@ -77,6 +77,12 @@ impl Query {
         self.results().clone().unwrap_or_default()
     }
 
+    /// Replaces what `getResources()` gives, as a PHP subclass can do with
+    /// its own `getResources()`.
+    pub fn set_resources(&self, resources: Vec<SearchResult>) {
+        *self.results() = Some(resources);
+    }
+
     /// `execute()` with the collection as its own class.
     ///
     /// # Errors
@@ -137,15 +143,18 @@ impl Query {
         let mut results = Vec::new();
         let mut cookie: Vec<u8> = Vec::new();
         loop {
-            let controls = if page_control {
-                vec![Control::paged_results(page_size, true, &cookie)]
+            let (controls, size_limit) = if page_control {
+                // when the size limit is lower than the page size, servers
+                // ignore the control and return the first entries again
+                let size = if max_items == 0 {
+                    page_size
+                } else {
+                    page_size.min(items_left)
+                };
+                (vec![Control::paged_results(size, true, &cookie)], 0)
             } else {
-                Vec::new()
+                (Vec::new(), items_left)
             };
-            let mut size_limit = items_left;
-            if page_size > 0 && size_limit >= page_size {
-                size_limit = 0;
-            }
             let search = Search {
                 scope,
                 base: &self.dn,
@@ -187,8 +196,9 @@ impl Query {
                 .iter()
                 .find_map(Control::paged_cookie)
                 .unwrap_or_default();
+            let count = i64::try_from(result.entries.len()).unwrap_or(i64::MAX);
             results.push(result);
-            items_left -= items_left.min(page_size);
+            items_left -= items_left.min(count);
             if max_items != 0 && items_left == 0 {
                 break;
             }

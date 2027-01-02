@@ -114,9 +114,11 @@ impl MarkdownWidget {
 
     /// `setText()`.
     pub fn set_text(&self, text: impl AsRef<[u8]>) -> &Self {
-        self.text
-            .replace(strip_control_bytes(&sanitize_utf8(text.as_ref())));
-        self.base.invalidate();
+        let text = strip_control_bytes(&sanitize_utf8(text.as_ref()));
+        if *self.text.borrow() != text {
+            self.text.replace(text);
+            self.base.invalidate();
+        }
         self
     }
 

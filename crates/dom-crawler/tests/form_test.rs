@@ -12,7 +12,7 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use php2rs_rustfony_dom_crawler::dom::{DomDocument, DomNode};
 use php2rs_rustfony_dom_crawler::field::{ChoiceFormField, FormField, InputFormField};
 use php2rs_rustfony_dom_crawler::form_field_registry::{Entry, FormFieldRegistry};
-use php2rs_rustfony_dom_crawler::{Error, Form, UriElement};
+use php2rs_rustfony_dom_crawler::{Crawler, Error, Form, UriElement};
 
 /// PHPUnit's `assertEquals()` of arrays: `==`, which ignores the order
 /// of keys.
@@ -921,7 +921,7 @@ fn testGetPhpFiles() {
     reason = "upstream's provider rows"
 )]
 fn testGetUri() {
-    let cases: [(&str, &str, Vec<(&str, Value)>, &str, Option<&str>); 14] = [
+    let cases: [(&str, &str, Vec<(&str, Value)>, &str, Option<&str>); 15] = [
         (
             "returns the URI of the form",
             "<form action=\"/foo\"><input type=\"submit\" /></form>",
@@ -934,6 +934,13 @@ fn testGetUri() {
             "<form action=\"/foo\"><input type=\"text\" name=\"foo\" value=\"foo\" /><input type=\"submit\" /></form>",
             vec![],
             "/foo?foo=foo",
+            None,
+        ),
+        (
+            "preserves numeric field names and query keys",
+            "<form action=\"/foo?7=bar&amp;42=red\"><input name=\"42\" value=\"blue\" /><input type=\"submit\" /></form>",
+            vec![],
+            "/foo?7=bar&42=blue",
             None,
         ),
         (
@@ -1757,4 +1764,232 @@ fn testFormWithManyNamespacesInScopeInLinearTime() {
     assert!(field(&form, "choice49").get_label().is_none());
     assert_eq!(options, ["a", "b"]);
     assert!(filtering_time < 10 * parsing_time + std::time::Duration::from_secs(1));
+}
+
+/// `$form[$name]->select($value)`.
+fn select(form: &mut Form, name: &str, value: &Value) {
+    let field = form.get_mut(name).unwrap().as_field_mut().unwrap();
+    field.as_choice_mut().unwrap().select(value).unwrap();
+}
+
+#[test]
+fn testSubmitButtonFollowsFieldOrder() {
+    let form = create_form(
+        "<form><input type=\"hidden\" name=\"action\" value=\"save\"><button name=\"action\" value=\"publish\">Publish</button></form>",
+        None,
+        None,
+    );
+    assert_eq!(json(&form.get_php_values()), r#"{"action":"publish"}"#);
+}
+
+#[test]
+fn testHiddenFieldAfterSubmitButtonWins() {
+    let html = "<form><button name=\"action\" value=\"publish\">Publish</button><input type=\"hidden\" name=\"action\" value=\"save\"></form>";
+    let crawler = Crawler::new(Some(html.into()), Some("http://example.com/"), None).unwrap();
+    let form = crawler.select_button("Publish").form(None, None).unwrap();
+    assert_eq!(json(&form.get_php_values()), r#"{"action":"save"}"#);
+}
+
+#[test]
+fn testSubmitButtonWithListNameIsOnlyAddedOnce() {
+    let form = create_form(
+        "<form><button name=\"actions[]\" value=\"publish\">Publish</button></form>",
+        None,
+        None,
+    );
+    assert_eq!(json(&form.get_php_values()), r#"{"actions":["publish"]}"#);
+}
+
+#[test]
+fn testImageButtonWithoutName() {
+    let form = create_form("<form><input type=\"image\" /></form>", None, None);
+    assert_eq!(json(&form.get_values()), r#"{"x":"0","y":"0"}"#);
+}
+
+#[test]
+fn testImageButtonKeepsItsValue() {
+    let html = "<form><input type=\"image\" name=\"map\" value=\"original\" /></form>";
+    let form = create_form(html, None, None);
+    let button = form.get_node().child_nodes().into_iter().next().unwrap();
+    assert_eq!(button.get_attribute("value"), "original");
+    // the field takes another name, the node does not
+    assert_eq!(button.get_attribute("name"), "map");
+    assert_eq!(json(&form.get_values()), r#"{"map.x":"0","map.y":"0"}"#);
+}
+
+#[test]
+fn testControlsInsideDatalistAreNotSubmitted() {
+    let form = create_form(
+        "<form><input name=\"city\" list=\"cities\" value=\"Paris\"><datalist id=\"cities\"><select name=\"legacy\"><option>London</option></select></datalist><button>Save</button></form>",
+        None,
+        None,
+    );
+    assert_eq!(json(&form.get_php_values()), r#"{"city":"Paris"}"#);
+}
+
+#[test]
+fn testRadioPrefersExactNumericStringValue() {
+    let mut form = create_form(
+        "<form><input type=\"radio\" name=\"code\" value=\"01\" /><input type=\"radio\" name=\"code\" value=\"1\" disabled /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
+    select(&mut form, "code", &s("1"));
+    assert_eq!(json(&form.get_values()), "[]");
+}
+
+#[test]
+fn testSelectPrefersExactNumericStringValue() {
+    let mut form = create_form(
+        "<form><select name=\"code\"><option disabled value=\"01\">A</option><option value=\"1\">B</option></select><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
+    select(&mut form, "code", &s("1"));
+    assert_eq!(json(&form.get_values()), r#"{"code":"1"}"#);
+}
+
+#[test]
+fn testMultipleSelectPrefersExactNumericStringValue() {
+    let mut form = create_form(
+        "<form><select name=\"code\" multiple><option disabled value=\"01\">A</option><option value=\"1\">B</option></select><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
+    select(&mut form, "code", &list(&["1"]));
+    assert_eq!(json(&form.get_values()), r#"{"code":["1"]}"#);
+}
+
+#[test]
+fn testMultipleSelectPreservesNestedListIndices() {
+    let form = create_form(
+        "<form>            <select name=\"teams[][roles][]\" multiple><option selected>admin</option></select>            <select name=\"teams[][roles][]\" multiple><option selected>user</option></select>            <input type=\"submit\" />        </form>",
+        None,
+        None,
+    );
+    assert_eq!(
+        json(&form.get_php_values()),
+        r#"{"teams":[{"roles":["admin"]},{"roles":["user"]}]}"#
+    );
+}
+
+#[test]
+fn testGetUriWithActionOverrideAndBaseHref() {
+    for (html, expected) in [
+        (
+            "<form><button formaction=\"preview\">Preview</button></form>",
+            "https://example.com/shop/preview",
+        ),
+        (
+            "<form action=\"save\"><button formaction=\"\">Preview</button></form>",
+            "https://example.com/account/edit",
+        ),
+        (
+            "<form action=\"save\"><button formaction=\"0\">Preview</button></form>",
+            "https://example.com/shop/0",
+        ),
+    ] {
+        let html = format!("<base href=\"/shop/\">{html}");
+        let uri = "https://example.com/account/edit";
+        let crawler = Crawler::new(Some(html.as_str().into()), Some(uri), None).unwrap();
+        let form = crawler.select_button("Preview").form(None, None).unwrap();
+        assert_eq!(form.get_uri().unwrap(), expected, "{html}");
+    }
+}
+
+#[test]
+fn testRemoveMissingChildOfSimpleField() {
+    let mut form = create_form(
+        "<form><input name=\"user\" value=\"Alice\" /><input type=\"submit\" /></form>",
+        None,
+        None,
+    );
+    form.remove("user[email]");
+    assert_eq!(json(&form.get_values()), r#"{"user":"Alice"}"#);
+}
+
+#[test]
+fn testUncheckedCheckboxKeepsPrecedingHiddenValue() {
+    let html = "<form><input type=\"hidden\" name=\"settings[active]\" value=\"0\"><input type=\"checkbox\" name=\"settings[active]\" value=\"1\"><button>Save</button></form>";
+    let mut form = create_form(html, None, None);
+    assert_eq!(
+        json(&form.get_php_values()),
+        r#"{"settings":{"active":"0"}}"#
+    );
+
+    let checkbox = form.get_mut("settings[active]").unwrap();
+    let checkbox = checkbox.as_field_mut().and_then(FormField::as_choice_mut);
+    checkbox.unwrap().tick().unwrap();
+    assert_eq!(
+        json(&form.get_php_values()),
+        r#"{"settings":{"active":"1"}}"#
+    );
+
+    let checkbox = form.get_mut("settings[active]").unwrap();
+    let checkbox = checkbox.as_field_mut().and_then(FormField::as_choice_mut);
+    checkbox.unwrap().untick().unwrap();
+    assert_eq!(
+        json(&form.get_php_values()),
+        r#"{"settings":{"active":"0"}}"#
+    );
+}
+
+#[test]
+fn testDisabledCheckboxKeepsPrecedingHiddenValue() {
+    let form = create_form(
+        "<form><input type=\"hidden\" name=\"active\" value=\"0\"><input type=\"checkbox\" name=\"active\" value=\"1\" checked disabled><button>Save</button></form>",
+        None,
+        None,
+    );
+    assert_eq!(json(&form.get_php_values()), r#"{"active":"0"}"#);
+}
+
+#[test]
+fn testEmptyMultipleSelectKeepsPrecedingHiddenValue() {
+    let form = create_form(
+        "<form><input type=\"hidden\" name=\"tags\" value=\"\"><select name=\"tags[]\" multiple><option value=\"news\">News</option></select><button>Save</button></form>",
+        None,
+        None,
+    );
+    assert_eq!(json(&form.get_php_values()), r#"{"tags":""}"#);
+}
+
+#[test]
+fn testMultipleSelectWithOnlyDisabledSelectionKeepsPrecedingValue() {
+    let form = create_form(
+        "<form><input type=\"hidden\" name=\"tags\" value=\"default\"><select name=\"tags[]\" multiple><option value=\"news\">News</option></select><select name=\"tags[]\" multiple><option value=\"sports\" selected disabled>Sports</option></select><button>Save</button></form>",
+        None,
+        None,
+    );
+    assert_eq!(json(&form.get_values()), r#"{"tags":"default"}"#);
+}
+
+#[test]
+fn testClearedMultipleSelectKeepsPrecedingHiddenValue() {
+    let html = "<form><input type=\"hidden\" name=\"tags\" value=\"\"><select name=\"tags[]\" multiple><option value=\"news\">News</option></select><button>Save</button></form>";
+    let mut form = create_form(html, None, None);
+    select(&mut form, "tags", &list(&["news"]));
+    assert_eq!(json(&form.get_php_values()), r#"{"tags":["news"]}"#);
+    select(&mut form, "tags", &list(&[]));
+    assert_eq!(json(&form.get_php_values()), r#"{"tags":""}"#);
+}
+
+#[test]
+fn testEmptyMultipleSelectWithoutPrecedingValueKeepsEmptyArray() {
+    let form = create_form(
+        "<form><input type=\"checkbox\" name=\"tags\" value=\"news\"><select name=\"tags[]\" multiple><option value=\"sports\">Sports</option></select><button>Save</button></form>",
+        None,
+        None,
+    );
+    assert_eq!(json(&form.get_values()), r#"{"tags":[]}"#);
+}
+
+#[test]
+fn testDisabledFieldsKeepPrecedingValue() {
+    let form = create_form(
+        "<form><input type=\"hidden\" name=\"country\" value=\"fr\"><select name=\"country\" disabled><option value=\"fr\">France</option></select><input name=\"country\" value=\"be\" disabled><button>Save</button></form>",
+        None,
+        None,
+    );
+    assert_eq!(json(&form.get_php_values()), r#"{"country":"fr"}"#);
 }

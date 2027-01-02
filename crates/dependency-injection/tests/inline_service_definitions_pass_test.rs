@@ -1,5 +1,5 @@
 //! Tests/Compiler/InlineServiceDefinitionsPassTest.php at
-//! symfony/dependency-injection v8.2.2. Names and assertions are
+//! symfony/dependency-injection v8.2.3. Names and assertions are
 //! PHPUnit's; `assertEquals()` is PHP's `==` (`loose_equals`),
 //! `assertSame()` on definitions is object identity and on references
 //! equality (a `Reference` is an immutable value here).

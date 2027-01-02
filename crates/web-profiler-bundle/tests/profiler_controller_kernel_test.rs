@@ -408,3 +408,61 @@ fn a_booted_kernel_shows_a_source_file() {
     assert_eq!(200, response.get_status_code());
     assert!(content_contains(&client, "https://symfony.com/doc/8.2/"));
 }
+
+#[test]
+fn testToolbarHasNoJavascriptUrl() {
+    let test = "testToolbarHasNoJavascriptUrl";
+    let mut client = client();
+
+    request(&mut client, "/");
+    let token = debug_token(&client);
+    let crawler = request(&mut client, &format!("/_wdt/{token}"));
+
+    response(&client, test);
+    let count = |selector: &str| crawler.filter(selector).expect("filter").count() as u64;
+    let clear = count("a.sf-toolbar-ajax-clear");
+    let javascript = count("a[href^=\"javascript:\"]");
+    let recorded = &DATA["tests"][test];
+    assert_eq!(recorded["clear"].as_u64(), Some(clear));
+    assert_eq!(recorded["javascript"].as_u64(), Some(javascript));
+    assert_eq!((1, 0), (clear, javascript));
+}
+
+/// `provideProfileTypes()`.
+#[rstest]
+#[case::data_set_0(0, "request", "HTTP Requests", "Console Commands")]
+#[case::data_set_1(1, "command", "Console Commands", "HTTP Requests")]
+fn testSearchResultsLinkToTheOtherProfileType(
+    #[case] set: usize,
+    #[case] kind: &str,
+    #[case] current_label: &str,
+    #[case] other_label: &str,
+) {
+    let test = "testSearchResultsLinkToTheOtherProfileType";
+    let recorded = &DATA["tests"][test][set];
+    let mut client = client();
+
+    let uri = format!("/_profiler/empty/search/results?limit=10&type={kind}");
+    let crawler = request(&mut client, &uri);
+
+    assert_recorded(recorded, &last_response(&client), test);
+    for (key, selector, label) in [
+        (
+            "current",
+            "nav.tab-navigation > a[aria-current=\"page\"]",
+            current_label,
+        ),
+        (
+            "other",
+            "nav.tab-navigation > a:not([aria-current])",
+            other_label,
+        ),
+    ] {
+        let texts: Vec<String> = crawler
+            .filter(selector)
+            .expect("filter")
+            .each(|link, _| link.text(None, false).expect("text"));
+        assert_eq!(vec![label.to_owned()], texts);
+        assert_eq!(recorded[key], serde_json::json!(texts));
+    }
+}

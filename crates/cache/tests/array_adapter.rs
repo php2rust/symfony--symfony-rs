@@ -387,6 +387,33 @@ fn testNamespaces() {
 
     let derived = cache.with_sub_namespace(b"derived").unwrap();
     assert!(derived.get_item(b"foo").unwrap().is_hit());
+
+    let mut item = cache.get_item(b"baz").unwrap();
+    item.set(Value::from("Baz"));
+    cache.save_deferred(&item);
+    let derived = cache.with_sub_namespace(b"derived").unwrap();
+
+    assert!(!derived.get_item(b"baz").unwrap().is_hit());
+    assert!(cache.get_item(b"baz").unwrap().is_hit());
+}
+
+#[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    let _clock = time_sensitive();
+    let cache = create_cache_pool(0);
+    let mut item = cache.get_item(b"key1").unwrap();
+    item.set(Value::from("value"));
+    cache.save_deferred(&item);
+
+    let error = cache.delete_items(&[b"key1", b"invalid{key"]).unwrap_err();
+    assert_eq!(
+        Exception::of(error.as_ref()).unwrap().kind,
+        Kind::InvalidArgument
+    );
+
+    cache.commit();
+
+    assert!(cache.has_item(b"key1").unwrap());
 }
 
 #[test]

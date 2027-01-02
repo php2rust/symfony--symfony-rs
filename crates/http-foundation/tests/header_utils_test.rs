@@ -38,6 +38,7 @@ fn list(items: Vec<E>) -> PhpArray {
     PhpArray::list(items.iter().map(value))
 }
 
+#[expect(clippy::too_many_lines, reason = "the rows of one data provider")]
 fn provide_header_to_split() -> Vec<(PhpArray, &'static str, &'static str)> {
     let cookie = |v: &'static str| {
         L(vec![
@@ -82,6 +83,13 @@ fn provide_header_to_split() -> Vec<(PhpArray, &'static str, &'static str)> {
         (L(vec![S("foo"), S("bar")]), "foo,,,, bar", ","),
         (L(vec![S("foo"), S("bar")]), ",foo, bar,", ","),
         (L(vec![S("foo"), S("bar")]), " , foo, bar, ", ","),
+        (L(vec![S("foo"), S("bar")]), "foo, \"\", bar", ","),
+        (L(vec![S("foo"), S("0"), S("bar")]), "foo, \"0\", bar", ","),
+        (L(vec![S("foo"), S(" ")]), "foo, \" \"", ","),
+        (L(vec![S("foo")]), "foo=\"\"", "="),
+        (L(vec![L(vec![S("foo"), S("")])]), "foo=\"\"", ",="),
+        (L(vec![]), "\"\"", ","),
+        (L(vec![]), "\"", ","),
         (L(vec![S("foo bar")]), "foo \"bar\"", ","),
         (L(vec![S("foo bar")]), "\"foo\" bar", ","),
         (L(vec![S("foo bar")]), "\"foo\" \"bar\"", ","),

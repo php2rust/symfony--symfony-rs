@@ -6,19 +6,13 @@
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
-use symfony_mailer::transport::api_support::{at, get, text};
+use symfony_mailer::transport::api_support::{at, get, text, truncate_fraction};
 use symfony_remote_event::event::{MailerDeliveryEvent, MailerEngagementEvent};
 use symfony_remote_event::{Event, Exception, ExceptionClass, PayloadConverterInterface, Result};
 
 /// `final class ResendPayloadConverter implements PayloadConverterInterface`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ResendPayloadConverter;
-
-/// `$value ?? $default` of a nested value: `null` and missing keys fall
-/// through.
-fn non_null(value: &Value) -> Option<&Value> {
-    (!value.is_null()).then_some(value)
-}
 
 impl PayloadConverterInterface for ResendPayloadConverter {
     fn convert(&self, payload: &PhpArray) -> Result<Event> {
@@ -41,12 +35,12 @@ impl PayloadConverterInterface for ResendPayloadConverter {
                 };
 
                 let mut event = MailerDeliveryEvent::new(name, id, payload.clone());
-                if MailerDeliveryEvent::DROPPED == name {
-                    let reason = non_null(get(get(data, "failed"), "reason"))
-                        .or_else(|| non_null(get(get(data, "suppressed"), "message")))
-                        .map_or_default(text);
-                    event.set_reason(reason);
-                }
+                event.set_reason(match event_type.as_str() {
+                    "email.bounced" => text(get(get(data, "bounce"), "message")),
+                    "email.failed" => text(get(get(data, "failed"), "reason")),
+                    "email.suppressed" => text(get(get(data, "suppressed"), "message")),
+                    _ => String::new(),
+                });
                 event.into()
             }
             _ => {
@@ -66,9 +60,11 @@ impl PayloadConverterInterface for ResendPayloadConverter {
         };
 
         let created_at = text(at(payload, "created_at"));
-        let Ok(created) =
-            DateTimeImmutable::create_from_format("Y-m-d\\TH:i:s.uP", &created_at, None)
-        else {
+        // RFC 3339 allows any number of fraction digits, PHP parses up to 6
+        let truncated = truncate_fraction(&created_at);
+        let created = DateTimeImmutable::create_from_format("Y-m-d\\TH:i:s.uP", &truncated, None)
+            .or_else(|_| DateTimeImmutable::create_from_format("Y-m-d\\TH:i:sP", &truncated, None));
+        let Ok(created) = created else {
             return Err(Exception::new(
                 ExceptionClass::Parse,
                 format!("Invalid date \"{created_at}\"."),

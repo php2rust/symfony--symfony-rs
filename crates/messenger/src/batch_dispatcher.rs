@@ -17,7 +17,8 @@ use crate::{Envelope, MessageBusInterface};
 
 /// `BatchDispatcher` (final): each message goes through the middleware of
 /// the bus on its own, but sending it is deferred until all the messages
-/// went through. Each sender then gets all its messages at once.
+/// went through. Messages are grouped by sender, and each message keeps the
+/// order of its senders.
 #[derive(Clone)]
 pub struct BatchDispatcher {
     bus: Arc<dyn MessageBusInterface>,
@@ -68,7 +69,9 @@ impl BatchDispatcher {
         {
             let _close = Close(&collector);
             for message in messages {
-                collector.dispatch(message, stamps.to_vec())?;
+                collector
+                    .dispatch(message, stamps.to_vec())
+                    .inspect_err(|_| collector.abort())?;
             }
         }
 
@@ -92,7 +95,7 @@ impl BatchDispatcher {
             // a message that reaches its senders later, like one queued by DispatchAfterCurrentBusMiddleware, is sent on its own
             let _close = Close(&collector);
             let bus: Arc<dyn MessageBusInterface> = Arc::clone(&collector) as _;
-            callback(&bus)?;
+            callback(&bus).inspect_err(|_| collector.abort())?;
         }
 
         collector.flush()

@@ -334,3 +334,49 @@ impl Symfony51Store {
             .map_or_else(Vec::new, |s| s.as_bytes().to_vec())
     }
 }
+
+/// `$redis->rawCommand(...$command)`, on the first host of a `\RedisArray`.
+fn execute(redis: &RedisConnection, name: &'static str, args: &[&str]) {
+    let bytes = args.iter().map(|a| a.as_bytes().to_vec());
+    match redis {
+        RedisConnection::Redis(r) => {
+            r.command(&Command::raw(name, bytes)).unwrap();
+        }
+        RedisConnection::Array(array) => {
+            let host = array.hosts()[0].clone();
+            let client = array.instance(&host).unwrap();
+            client.command(&Command::raw(name, bytes)).unwrap();
+        }
+        RedisConnection::Predis(client) => {
+            let mut raw = vec![Value::from(name)];
+            raw.extend(args.iter().map(|a| Value::from(*a)));
+            client.execute_raw(&raw).unwrap();
+        }
+        RedisConnection::Cluster(_) => unreachable!("the test skips a cluster"),
+    }
+}
+
+/// `testStoreWorksWhenTheScriptCommandIsNotAvailable`.
+pub fn store_works_when_the_script_command_is_not_available(case: &Case) {
+    let redis = (case.connection)();
+    let user = uniqid("symfony_no_script_");
+    execute(
+        &redis,
+        "ACL",
+        &["SETUSER", &user, "on", ">secret", "~*", "+@all", "-script"],
+    );
+
+    execute(&redis, "SCRIPT", &["FLUSH"]);
+    execute(&redis, "AUTH", &[&user, "secret"]);
+    let store = RedisStore::with_connection(redis).unwrap();
+    let key = Key::new(uniqid(&format!(
+        "{METHOD}testStoreWorksWhenTheScriptCommandIsNotAvailable"
+    )));
+
+    let saved = store.save(&key).and_then(|()| store.exists(&key));
+    let deleted = store.delete(&key).and_then(|()| store.exists(&key));
+    execute(&(case.connection)(), "ACL", &["DELUSER", &user]);
+
+    assert!(saved.unwrap());
+    assert!(!deleted.unwrap());
+}

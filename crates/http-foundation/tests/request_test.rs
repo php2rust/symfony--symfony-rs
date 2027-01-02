@@ -1,4 +1,4 @@
-//! RequestTest.php at symfony/http-foundation v8.2.2. Names and
+//! RequestTest.php at symfony/http-foundation v8.2.3. Names and
 //! assertions are PHPUnit's; a data provider's rows run in its test, with
 //! the row in the failure message. `tearDown()` and the tests' reflection
 //! resets are `Request::reset_statics()`, which a guard runs as the test
@@ -958,6 +958,19 @@ fn testGetMimeTypesFromInexistentFormat() {
 }
 
 #[test]
+fn testGetFormatReturnsTheLastFormatRegisteredForAMimeType() {
+    let _t = TearDown;
+    let request = Request::default();
+    let format = |mime: &str| request.get_format(Some(mime.as_bytes()), false);
+    assert_eq!(some("json"), format("application/json"));
+
+    request.set_format("custom", ["Application/JSON", "text/x-custom"]);
+    assert_eq!(some("custom"), format("application/json"));
+    assert_eq!(some("custom"), format("application/json; charset=utf-8"));
+    assert_eq!(some("json"), format("application/x-json"));
+}
+
+#[test]
 fn testGetFormatWithCustomMimeType() {
     let _t = TearDown;
     let request = Request::default();
@@ -1468,11 +1481,37 @@ fn testGetQueryString() -> TestResult {
             "keeps order of keys",
         ),
         ("utf8=✓", "utf8=%E2%9C%93", "encodes UTF-8"),
+        ("b=1&a.b=2", "a.b=2&b=1", "keeps the dots of names"),
     ] {
         let mut request = Request::default();
         set_server(&mut request, "QUERY_STRING", Value::string(query));
         assert_eq!(some(expected), request.get_query_string()?, "{message}");
     }
+    Ok(())
+}
+
+#[rstest]
+#[case::dot_first("a.b=1&a_b=2", "a.b=1&a_b=2")]
+#[case::dot_last("a_b=2&a.b=1", "a_b=2&a.b=1")]
+#[case::among_others("c=0&a_b=2&a%2Eb=1&a=3", "c=0&a_b=2&a.b=1&a=3")]
+#[case::repeated("a_b=1&a.b=2&a_b=3", "a_b=1&a.b=2&a_b=3")]
+#[case::space("a_b=2&a+b=x y", "a_b=2&a%20b=x%20y")]
+#[case::brackets("a_b[]=1&a.b[]=2", "a_b%5B%5D=1&a.b%5B%5D=2")]
+#[case::open_bracket("a_b=2&a[b=1", "a_b=2&a%5Bb=1")]
+#[case::empty("a_b=2&&a.b&=x&c=\"<b>\"", "a_b=2&a.b=&=x&c=%22%3Cb%3E%22")]
+fn testGetQueryStringKeepsTheOrderOfNamesThatPhpMerges(
+    #[case] query: &str,
+    #[case] expected_query: &str,
+) -> TestResult {
+    let _t = TearDown;
+    let mut request = Request::default();
+    set_server(&mut request, "QUERY_STRING", Value::string(query));
+
+    assert_eq!(some(expected_query), request.get_query_string()?);
+
+    let parse_str =
+        |query: &str| php2rs_compatibility_tools::value::vars::parse_str(query.as_bytes());
+    assert_eq!(parse_str(query), parse_str(expected_query));
     Ok(())
 }
 
@@ -1799,7 +1838,7 @@ type IpRow = (
     Option<&'static [&'static str]>,
 );
 
-const CLIENT_IPS: [IpRow; 36] = [
+const CLIENT_IPS: [IpRow; 37] = [
     // simple IPv4
     (&["88.88.88.88"], "88.88.88.88", None, None),
     // trust the IPv4 remote addr
@@ -2006,6 +2045,12 @@ const CLIENT_IPS: [IpRow; 36] = [
     (
         &["127.0.0.1"],
         "127.0.0.1",
+        Some("10.1.2.3, [2001:db8::1"),
+        Some(&["127.0.0.1"]),
+    ),
+    (
+        &["127.0.0.1"],
+        "127.0.0.1",
         Some("123.45.67.89, unknown"),
         Some(&["127.0.0.1", "123.45.67.89"]),
     ),
@@ -2088,7 +2133,7 @@ fn testGetClientIps() -> TestResult {
 #[test]
 fn testGetClientIpsForwarded() -> TestResult {
     let _t = TearDown;
-    let rows: [(&[&str], &str, &str, Option<&[&str]>); 12] = [
+    let rows: [(&[&str], &str, &str, Option<&[&str]>); 13] = [
         (&["127.0.0.1"], "127.0.0.1", r#"for="_gazonk""#, None),
         (
             &["127.0.0.1"],
@@ -2132,6 +2177,7 @@ fn testGetClientIpsForwarded() -> TestResult {
             r#"for="[2001:db8:cafe::17]:4711""#,
             Some(&["::1"]),
         ),
+        (&["::1"], "::1", r#"for="[2001:db8::1""#, Some(&["::1"])),
         (
             &["::ffff:8.8.8.8", "192.0.2.43"],
             "::1",
@@ -2702,7 +2748,7 @@ fn testGetPreferredLanguage() -> TestResult {
 #[test]
 fn testPreferredLanguageWithLocales() -> TestResult {
     let _t = TearDown;
-    let rows: [(Option<&str>, Option<&str>, &[&str]); 25] = [
+    let rows: [(Option<&str>, Option<&str>, &[&str]); 27] = [
         (Some("es_PA"), Some("es-pa, en-us; q=0.8, en; q=0.6"), &[]),
         (None, None, &[]),
         (Some("fr"), None, &["fr", "en"]),
@@ -2782,6 +2828,12 @@ fn testPreferredLanguageWithLocales() -> TestResult {
         ),
         (Some("en"), Some("fi"), &["en", "fil"]),
         (Some("fil"), Some("fi, fil-ph;q=0.5"), &["en", "fil"]),
+        (
+            Some("es_419"),
+            Some("es-419,es;q=0.9,en;q=0.8"),
+            &["en", "es", "es-419"],
+        ),
+        (Some("es"), Some("es-419,en;q=0.8"), &["en", "es"]),
         // "fr" is not acceptable
         (None, Some("fr;q=0"), &[]),
         (Some("en"), Some("de, fr;q=0"), &["en", "fr"]),
@@ -2941,7 +2993,7 @@ fn languages(values: &[&str]) -> PhpArray {
 #[test]
 fn testGetLanguages() -> TestResult {
     let _t = TearDown;
-    let rows: [(&[&str], Option<&str>); 10] = [
+    let rows: [(&[&str], Option<&str>); 12] = [
         (&[], None),
         (&["zh", "en_US", "en"], Some("zh, en-us; q=0.8, en; q=0.6")),
         (&["zh", "en", "en_US"], Some("zh, en-us; q=0.6, en; q=0.8")),
@@ -2958,6 +3010,13 @@ fn testGetLanguages() -> TestResult {
             &["en_US", "en_CA", "en_GB", "en"],
             Some("en-us, en-ca, en-gb, en"),
         ),
+        // numeric regions
+        (
+            &["es_419", "en_001", "ar_Arab_001"],
+            Some("es-419, en-001-u-ca-gregory, ar-arab-001"),
+        ),
+        // variants that start with a digit are not regions
+        (&["de", "de_DE"], Some("de-1996, de-de-1996")),
         // quality zero is not acceptable
         (&["en"], Some("fr;q=0, en")),
         // duplicates are removed

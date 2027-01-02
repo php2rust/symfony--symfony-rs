@@ -1,4 +1,4 @@
-//! MessageTest.php at symfony/mime v8.2.2: testSymfonySerialize.
+//! MessageTest.php at symfony/mime v8.2.3: testSymfonySerialize.
 //!
 //! Upstream: symfony/mime Tests/MessageTest.php
 

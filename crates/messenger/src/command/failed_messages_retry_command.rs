@@ -15,13 +15,14 @@
 //!
 //! Upstream: symfony/messenger Command/FailedMessagesRetryCommand.php
 
+use std::collections::HashSet;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::mpsc::{self, RecvTimeoutError, Sender};
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use php2rs_compatibility_tools::value::numeric::int_cast;
-use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use psr_log::{LoggerInterface, context};
 use symfony_clock::PsrClockInterface;
 use symfony_console::attribute::as_command::AsCommand;
@@ -38,7 +39,9 @@ use symfony_console::input::input_option::{Shortcut, VALUE_NONE, VALUE_REQUIRED}
 use symfony_console::output::output::OutputInterface;
 use symfony_console::style::symfony_style::{StyleWithErrorStyle, SymfonyStyle};
 use symfony_console::{ConsoleError, pcntl};
-use symfony_event_dispatcher::{EventDispatcherInterface, Listener, ScopedEventDispatcher};
+use symfony_event_dispatcher::{
+    EventDispatcherInterface, Listener, ListenerIntrospectionInterface as _, ScopedEventDispatcher,
+};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface as ContractsEventDispatcher;
 
 use super::abstract_failed_messages_command::{
@@ -53,7 +56,7 @@ use crate::event_listener::StopWorkerOnMessageLimitListener;
 use crate::exception::{ThrowableError, thrown};
 use crate::failure::FailedMessageRepository;
 use crate::message_bus::MessageBusInterface;
-use crate::stamp::{SentToFailureTransportStamp, TrustStamp};
+use crate::stamp::{ReceivedStamp, SentToFailureTransportStamp, TrustStamp};
 use crate::transport::receiver::{Receiver, SingleMessageReceiver};
 use crate::transport::serialization::php_serializer::PhpSerializer;
 use crate::worker::{RunOptions, Worker, WorkerOptions};
@@ -112,6 +115,7 @@ struct State {
     should_stop: AtomicBool,
     force_exit: AtomicBool,
     redispatch_failed: AtomicBool,
+    skipped_ids: Mutex<HashSet<PhpString>>,
     worker: Mutex<Option<Worker>>,
     /// The application's alarm interval (`--keepalive`).
     alarm_interval: Mutex<Option<i64>>,
@@ -278,6 +282,14 @@ impl FailedMessagesRetryCommand {
         self.state.should_stop.load(Ordering::SeqCst)
     }
 
+    /// `$this->skippedIds`.
+    fn skipped_ids(&self) -> MutexGuard<'_, HashSet<PhpString>> {
+        self.state
+            .skipped_ids
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
     fn redispatch_failed(&self) -> bool {
         self.state.redispatch_failed.load(Ordering::SeqCst)
     }
@@ -296,6 +308,7 @@ impl FailedMessagesRetryCommand {
             .get_receiver(failure_transport_name)
             .map_err(console_error)?;
         let mut count = 0;
+        self.skipped_ids().clear();
         if receiver.as_listable_receiver().is_some() {
             // for listable receivers, find the messages one-by-one
             // this avoids using get(), which for some less-robust
@@ -303,19 +316,30 @@ impl FailedMessagesRetryCommand {
             // to be temporarily "acked", even if the user aborts
             // handling the message
             while !self.should_stop() {
-                let envelopes = self
+                let limit = i64::try_from(self.skipped_ids().len() + 1).unwrap_or(i64::MAX);
+                let envelope = self
                     .base
                     .repository
-                    .all(failure_transport_name, None, Some(1))
-                    .map_err(console_error)?;
-                count += envelopes.len();
+                    .all(failure_transport_name, None, Some(limit))
+                    .map_err(console_error)?
+                    .into_iter()
+                    .find(|envelope| {
+                        let id = string(&FailedMessageRepository::get_message_id(envelope));
+                        !self.skipped_ids().contains(&id)
+                    });
 
                 // break the loop if all messages are consumed
-                if envelopes.is_empty() {
+                let Some(envelope) = envelope else {
                     break;
-                }
+                };
+                count += 1;
 
-                self.retry_specific_envelopes(envelopes, failure_transport_name, styles, options)?;
+                self.retry_specific_envelopes(
+                    vec![envelope],
+                    failure_transport_name,
+                    styles,
+                    options,
+                )?;
             }
         } else {
             // get() and ask messages one-by-one
@@ -326,7 +350,7 @@ impl FailedMessagesRetryCommand {
         if 1 <= count && !self.should_stop() && !self.redispatch_failed() {
             styles
                 .io()
-                .success(&["All failed messages have been handled or removed!"])?;
+                .success(&["All failed messages have been handled, removed or skipped!"])?;
         }
         Ok(())
     }
@@ -349,6 +373,7 @@ impl FailedMessagesRetryCommand {
             let requests = Mutex::new(requests.clone());
             let receiver = Arc::clone(&receiver);
             let state = Arc::clone(&self.state);
+            let scoped_dispatcher = Arc::downgrade(&options.dispatcher);
             let message_bus = Arc::clone(&self.message_bus);
             let should_redispatch = options.should_redispatch;
             let failure_transport_name = failure_transport_name.to_owned();
@@ -407,6 +432,15 @@ impl FailedMessagesRetryCommand {
                 }
 
                 if choice == Choice::Skip {
+                    if scoped_dispatcher.upgrade().is_none_or(|dispatcher| {
+                        !dispatcher.has_listeners(Some(WorkerMessageSkipEvent::CLASS))
+                    }) {
+                        return Err(Box::new(ThrowableError(thrown(
+                            "Symfony\\Component\\Console\\Exception\\RuntimeException",
+                            "Cannot requeue the skipped message because no skip listener is registered.",
+                        ))));
+                    }
+
                     let receiver_name = envelope
                         .last_of::<SentToFailureTransportStamp>(SentToFailureTransportStamp::CLASS)
                         .map_or_else(
@@ -415,14 +449,22 @@ impl FailedMessagesRetryCommand {
                         );
                     // the worker adds the ReceivedStamp after this listener: without a TrustStamp, the message would look dispatched in this process
                     let skipped = if envelope.last(TrustStamp::CLASS).is_some() {
-                        envelope.clone()
+                        &envelope
                     } else {
-                        envelope.with_stamp(TrustStamp::untrusted())
+                        &envelope.with_stamp(TrustStamp::untrusted())
                     };
-                    dispatcher.dispatch(
-                        &mut WorkerMessageSkipEvent::new(skipped, receiver_name),
-                        None,
-                    )?;
+                    let received_stamp = ReceivedStamp::new(failure_transport_name.clone());
+                    let mut skip_event = WorkerMessageSkipEvent::new(
+                        skipped.with_stamp(received_stamp),
+                        receiver_name,
+                    );
+                    dispatcher.dispatch(&mut skip_event, None)?;
+                    let id = FailedMessageRepository::get_message_id(skip_event.get_envelope());
+                    state
+                        .skipped_ids
+                        .lock()
+                        .unwrap_or_else(PoisonError::into_inner)
+                        .insert(string(&id));
                 }
 
                 event.should_handle(Some(false));

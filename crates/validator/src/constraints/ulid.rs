@@ -131,11 +131,20 @@ impl UlidValidator {
             return Ok(Some(Ulid::INVALID_CHARACTERS_ERROR));
         }
 
-        if format == Ulid::FORMAT_BASE_32 {
-            if value[0] > b'7' {
-                return Ok(Some(Ulid::TOO_LARGE_ERROR));
-            }
-        } else if format == Ulid::FORMAT_RFC_4122
+        let too_large = match format {
+            // Largest valid ULID is '7ZZZZZZZZZZZZZZZZZZZZZZZZZ'
+            // Cf https://github.com/ulid/spec#overflow-errors-when-parsing-base32-strings
+            Ulid::FORMAT_BASE_32 => value[0] > b'7',
+            // The Base58 alphabet is in ASCII order, so equal-length values
+            // can be compared as strings.
+            Ulid::FORMAT_BASE_58 => value > b"YcVfxkQb6JRzqk5kF2tNLv".as_slice(),
+            _ => false,
+        };
+        if too_large {
+            return Ok(Some(Ulid::TOO_LARGE_ERROR));
+        }
+
+        if format == Ulid::FORMAT_RFC_4122
             && preg_match("/^[^-]{8}-[^-]{4}-[^-]{4}-[^-]{4}-[^-]{12}$/", value)? != Some(true)
         {
             return Ok(Some(Ulid::INVALID_FORMAT_ERROR));

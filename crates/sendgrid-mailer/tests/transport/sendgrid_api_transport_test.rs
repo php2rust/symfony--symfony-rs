@@ -15,7 +15,8 @@ use symfony_http_client::mock_http_client::Returned;
 use symfony_http_client::response::MockResponse;
 use symfony_mailer::header::{MetadataHeader, TagHeader};
 use symfony_mailer::test::api::{
-    at, callback_client, get, has_key, json_body, path, strings_of, template_email, tracked_email,
+    assert_error_without_message, assert_json, at, callback_client, exchange, get, has_key,
+    json_body, path, strings_of, template_email, tracked_email, zero_names,
 };
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
@@ -370,4 +371,36 @@ fn testTrackingHeaderIsNotForwardedAsCustomHeader() {
     ));
 
     assert!(!has_key(&payload, "headers"));
+}
+
+#[test]
+fn testSendThrowsForErrorResponseWithoutErrors() {
+    assert_error_without_message(
+        |client| {
+            SendgridApiTransport::new("KEY", Some(client), None, None, None).expect("transport")
+        },
+        r#"Unable to send an email: {"error":"Internal Server Error"} (code 500)."#,
+    );
+}
+
+#[test]
+fn testNamesEqualToZero() {
+    let body = exchange(
+        |client| {
+            SendgridApiTransport::new("KEY", Some(client), None, None, None).expect("transport")
+        },
+        zero_names(),
+        None,
+        ("{}", 200),
+    )
+    .body;
+
+    assert_json(
+        r#"{"email":"foo@example.com","name":"0"}"#,
+        path(&body, "from"),
+    );
+    assert_json(
+        r#"[{"email":"bar@example.com","name":"0"}]"#,
+        path(&body, "personalizations.0.to"),
+    );
 }

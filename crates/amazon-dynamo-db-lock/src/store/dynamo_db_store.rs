@@ -628,21 +628,12 @@ impl PersistingStoreInterface for DynamoDbStore {
         let input = PutItemInput {
             table_name: Some(self.table_name.clone()),
             item: Some(self.item(key, &unique_token, ttl)),
-            condition_expression: Some(
-                "attribute_exists(#key) AND (#token = :token OR #expires_at <= :now)".to_owned(),
-            ),
-            expression_attribute_names: Some(vec![
-                ("#key".to_owned(), self.id_attr.clone()),
-                ("#expires_at".to_owned(), self.expiration_attr.clone()),
-                ("#token".to_owned(), self.token_attr.clone()),
-            ]),
-            expression_attribute_values: Some(vec![
-                (
-                    ":now".to_owned(),
-                    AttributeValue::number(php::float_to_string(php::microtime())),
-                ),
-                (":token".to_owned(), AttributeValue::string(unique_token)),
-            ]),
+            condition_expression: Some("#token = :token".to_owned()),
+            expression_attribute_names: Some(vec![("#token".to_owned(), self.token_attr.clone())]),
+            expression_attribute_values: Some(vec![(
+                ":token".to_owned(),
+                AttributeValue::string(unique_token),
+            )]),
             ..PutItemInput::default()
         };
 

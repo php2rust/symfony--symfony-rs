@@ -513,6 +513,23 @@ fn testRoutingI18nConfigurator() {
     expected_collection.add("baz.en", localized("/baz", "en", "baz"), 0);
     expected_collection.add("c_foo.fr", localized("/ench/pub/foo", "fr", "c_foo"), 0);
     expected_collection.add("c_bar.fr", localized("/ench/pub/bar", "fr", "c_bar"), 0);
+    let hello = |mut route: Route| {
+        route
+            .set_default(b"_controller", Value::string("hello"))
+            .unwrap();
+        route
+    };
+    expected_collection.add(
+        "with_default_path.en",
+        hello(localized("/hello", "en", "with_default_path")),
+        0,
+    );
+    expected_collection.add(
+        "with_default_path.fr",
+        hello(localized("/bonjour", "fr", "with_default_path")),
+        0,
+    );
+    expected_collection.add("with_default_path", hello(Route::new("/hi").unwrap()), 0);
     expected_collection.add(
         "non_localized.fr",
         localized("/ench/non-localized", "fr", "non_localized"),

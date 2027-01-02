@@ -62,7 +62,7 @@ pub fn tokenize(input: &[u8]) -> Result<Vec<Vec<u8>>> {
             }
             input[cursor..].iter().take_while(|&&b| is_space(b)).count()
         } else if let Some((run, equals, quoted_end)) = unquoted_then_quoted(input, cursor) {
-            // /([^="'\s]+?)(=?)((?:QUOTED)+)/A
+            // /([^="'\s\\]+?)(=?)((?:QUOTED)+)/A
             let t = token.get_or_insert_with(Vec::new);
             t.extend_from_slice(&input[cursor..run]);
             if equals {
@@ -104,15 +104,15 @@ pub fn tokenize(input: &[u8]) -> Result<Vec<Vec<u8>>> {
     Ok(tokens)
 }
 
-/// `([^="'\s]+?)(=?)((?:QUOTED)+)` at `at`: the end of the run, whether
+/// `([^="'\s\\]+?)(=?)((?:QUOTED)+)` at `at`: the end of the run, whether
 /// an `=` follows it, and the end of the quoted strings. The run cannot
 /// contain a quote, so the lazy run always extends to the first `=`,
-/// quote or space.
+/// quote, backslash or space.
 fn unquoted_then_quoted(input: &[u8], at: usize) -> Option<(usize, bool, usize)> {
     let run = at
         + input[at..]
             .iter()
-            .take_while(|&&b| !matches!(b, b'=' | b'"' | b'\'') && !is_space(b))
+            .take_while(|&&b| !matches!(b, b'=' | b'"' | b'\'' | b'\\') && !is_space(b))
             .count();
     if run == at {
         return None;

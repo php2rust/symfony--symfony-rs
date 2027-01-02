@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Scheduler
 
-Private workspace crate: a port of `symfony/scheduler` v8.2.2
-(`fff61ab0`). MIT; Symfony source and tests copyright Fabien Potencier.
+Private workspace crate: a port of `symfony/scheduler` v8.2.3
+(`384fb7e0`). MIT; Symfony source and tests copyright Fabien Potencier.
 No PHP source code is used. Unofficial, not affiliated with or endorsed
 by Symfony or PHP.
 
@@ -36,8 +36,8 @@ assert_eq!(schedule.get_recurring_messages().len(), 1);
 | `StaticMessageProvider`, `CallbackMessageProvider` (arrays and generators) | `Trigger/*MessageProvider.php` | CallbackMessageProviderTest |
 | `RecurringMessage`: `every()`, `cron()`, `trigger()`, `withJitter()`, ids (`crc32c`, and `xxh128` of `serialize()` for static messages), descriptions, Messenger envelopes (feature `messenger`, default) | `RecurringMessage.php` | RecurringMessageTest |
 | `Schedule`: messages by id, restart flag, lock, state cache, only-last-missed runs, `duplicate()` (PHP's `clone`), the deprecated `with()` and dispatcher argument, `before()`/`after()`/`onFailure()` listeners | `Schedule.php`, `ScheduleProviderInterface.php` | ScheduleTest, MessageGeneratorTest |
-| `Checkpoint`: the state `[time, index, from, time in UTC, from in UTC]` in a cache pool or a `CacheInterface`, the lock (acquire, refresh, release), the save error | `Generator/Checkpoint.php`, `Generator/CheckpointInterface.php` | CheckpointTest |
-| `MessageGenerator` (a lazy iterator; the generator's `finally` runs when a run's messages are used up or the iterator is dropped), `TriggerHeap`, `MessageContext` | `Generator/*.php` | MessageGeneratorTest |
+| `Checkpoint`: the state `[time, index, from, time in UTC, from in UTC, progress]` (progress: which messages of the last run time were given) in a cache pool or a `CacheInterface`, the lock (acquire, refresh, release), the save error | `Generator/Checkpoint.php`, `Generator/CheckpointInterface.php` | CheckpointTest |
+| `MessageGenerator` (a lazy iterator; an interrupted run goes on at the next message; the generator's `finally` runs when a run's messages are used up or the iterator is dropped), `TriggerHeap`, `MessageContext` | `Generator/*.php` | MessageGeneratorTest |
 | `Scheduler::run()` with `PreRunEvent`, `PostRunEvent`, `FailureEvent`; `stop()` | `Scheduler.php`, `Event/*.php` | SchedulerTest |
 | Feature `messenger` (default): `SchedulerTransport` (a receiver over a message generator; trusted envelopes, `RedispatchMessage` unwrapped, `$useMessengerRouting`), `SchedulerTransportFactory` (`schedule://<name>` DSNs), `ScheduledStamp` (serialized with the description of its trigger), `DispatchSchedulerEventListener` (worker events to `PreRunEvent`, `PostRunEvent`, `FailureEvent`; a cancelled message is rejected), scheduler errors as messenger `\Throwable`s | `Messenger/SchedulerTransport*.php`, `Messenger/ScheduledStamp.php`, `EventListener/DispatchSchedulerEventListener.php` | SchedulerTransportTest, SchedulerTransportFactoryTest, ScheduledStampTest, DispatchSchedulerEventListenerTest |
 | `ServiceCallMessage` (`@service::method`) | `Messenger/ServiceCallMessage.php` | AddScheduleMessengerPassTest |

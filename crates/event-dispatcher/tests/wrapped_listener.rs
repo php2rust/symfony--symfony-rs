@@ -1,5 +1,5 @@
 //! Debug/WrappedListenerTest.php at symfony/event-dispatcher
-//! v8.2.2. Names and assertions are
+//! v8.2.1. Names and assertions are
 //! PHPUnit's.
 //!
 //! testListenerDescription and testInfoHoldsTheCallableOfTheListener keep

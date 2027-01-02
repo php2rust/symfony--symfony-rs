@@ -57,9 +57,9 @@ pub struct ServerEvent {
     comment: Option<PhpString>,
 }
 
-/// PHP's truthiness of a `?string`: not null, `''` or `'0'`.
-fn truthy(value: Option<&PhpString>) -> Option<&PhpString> {
-    value.filter(|v| !matches!(v.as_bytes(), b"" | b"0"))
+/// `'' !== ($value ?? '')`.
+fn not_empty(value: Option<&PhpString>) -> Option<&PhpString> {
+    value.filter(|v| !v.as_bytes().is_empty())
 }
 
 impl ServerEvent {
@@ -143,10 +143,10 @@ impl ServerEvent {
     /// `getIterator()`: the head, each data field, then `"\n"`.
     pub fn parts(&self) -> Vec<PhpString> {
         let mut head = Vec::new();
-        if let Some(comment) = truthy(self.comment.as_ref()) {
+        if let Some(comment) = not_empty(self.comment.as_ref()) {
             head.extend_from_slice(&field(b": ", comment.as_bytes()));
         }
-        if let Some(id) = truthy(self.id.as_ref()) {
+        if let Some(id) = not_empty(self.id.as_ref()) {
             head.extend_from_slice(b"id: ");
             head.extend_from_slice(&single_line(id.as_bytes()));
             head.push(b'\n');
@@ -154,7 +154,7 @@ impl ServerEvent {
         if let Some(retry) = self.retry.filter(|r| *r > 0) {
             head.extend_from_slice(format!("retry: {retry}\n").as_bytes());
         }
-        if let Some(kind) = truthy(self.kind.as_ref()) {
+        if let Some(kind) = not_empty(self.kind.as_ref()) {
             head.extend_from_slice(b"event: ");
             head.extend_from_slice(&single_line(kind.as_bytes()));
             head.push(b'\n');

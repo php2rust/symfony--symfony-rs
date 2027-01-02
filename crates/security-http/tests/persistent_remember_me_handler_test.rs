@@ -1149,11 +1149,7 @@ fn testConsumeRememberMeCookieBoundToTheSignaturePropertiesOnly(setup: Setup) {
 
 #[rstest]
 fn testConsumeRememberMeCookieBoundToTheRealmOnly(setup: Setup) {
-    let hash = Sha256::digest(format!("realm:{}", base64::encode(b"customers")));
-    let realm_digest = base64::encode(&hash[..24])
-        .replace('+', "-")
-        .replace('/', "_");
-    let value = format!("tokenvalue.{realm_digest}");
+    let value = format!("{}.{}", "a".repeat(44), hash_realm("customers"));
     setup
         .token_provider
         .create_new_token(create_persistent_token(
@@ -1171,6 +1167,310 @@ fn testConsumeRememberMeCookieBoundToTheRealmOnly(setup: Setup) {
 
     assert_eq!("wouter", user.get_user_identifier());
     assert_ne!(value, setup.stored_token_value("series1"));
+}
+
+/// A handler of the realm `customers` that binds the password, and the
+/// details of a cookie that was made without signature properties.
+fn realm_only_token(setup: &Setup) -> (PersistentRememberMeHandler, RememberMeDetails) {
+    let verifier = Arc::new(CacheTokenVerifier::new(ArrayAdapter::default()));
+    let handler = |signature_properties: Vec<String>, user_provider| {
+        PersistentRememberMeHandler::new(
+            setup.token_provider.clone(),
+            user_provider,
+            setup.request_stack.clone(),
+            RememberMeOptions::default(),
+            None,
+            Some(verifier.clone()),
+            Some(signature_properties),
+            None,
+            Some("customers".to_owned()),
+        )
+    };
+    handler(Vec::new(), setup.user_provider.clone())
+        .create_remember_me_cookie(&setup.password_user())
+        .unwrap();
+
+    let (series, token_value) = setup.read_cookie_value();
+    (
+        handler(
+            vec!["password".to_owned()],
+            setup.create_changing_user_provider(),
+        ),
+        details(&series, &token_value),
+    )
+}
+
+#[rstest]
+fn testPreviousValueOfARealmOnlyTokenRejectsChangedSignatureProperties(setup: Setup) {
+    let (handler, details) = realm_only_token(&setup);
+    handler.consume_remember_me_cookie(&details).unwrap();
+
+    setup.set_password("changed");
+
+    assert_invalid_hash(&handler, &details);
+}
+
+#[rstest]
+fn testPreviousValueOfARealmOnlyTokenIsNotRotatedAgain(setup: Setup) {
+    let (handler, details) = realm_only_token(&setup);
+    handler.consume_remember_me_cookie(&details).unwrap();
+
+    let (series, token_value) = details.get_value().split_once(':').unwrap();
+    let rotated_value = setup.stored_token_value(series);
+    assert_ne!(token_value, rotated_value);
+
+    // concurrent requests still carry the previous token value
+    for _ in 0..2 {
+        let user = handler.consume_remember_me_cookie(&details).unwrap();
+        assert_eq!("wouter", user.get_user_identifier());
+    }
+
+    assert_eq!(rotated_value, setup.stored_token_value(series));
+}
+
+/// `hashRealm($realm)`.
+fn hash_realm(realm: &str) -> String {
+    let hash = Sha256::digest(format!("realm:{}", base64::encode(realm.as_bytes())));
+    base64::encode(&hash[..24])
+        .replace('+', "-")
+        .replace('/', "_")
+}
+
+/// `hash('sha256', $value)`.
+fn sha256(value: &str) -> String {
+    let hash = Sha256::digest(value);
+    String::from_utf8(php2rs_compatibility_tools::value::url::bin2hex(&hash)).unwrap()
+}
+
+/// What a [`TransformingStore`] stores for a token value.
+type Transform = Box<dyn Fn(&str) -> String + Send + Sync>;
+
+/// A token provider that stores a transformed value, and the verifier of
+/// these values.
+struct TransformingStore {
+    transform: Transform,
+    stored: Mutex<Option<PersistentTokenRef>>,
+}
+
+impl TransformingStore {
+    fn new(transform: impl Fn(&str) -> String + Send + Sync + 'static) -> Arc<Self> {
+        Arc::new(Self {
+            transform: Box::new(transform),
+            stored: Mutex::new(None),
+        })
+    }
+
+    /// The hash of the first `$hashedLength` bytes.
+    fn hashing(hashed_length: usize) -> Arc<Self> {
+        Self::new(move |value| sha256(&value[..value.len().min(hashed_length)]))
+    }
+}
+
+impl TokenProviderInterface for TransformingStore {
+    fn load_token_by_series(&self, _series: &str) -> Result<PersistentTokenRef, Error> {
+        Ok(self.stored.lock().unwrap().clone().unwrap())
+    }
+
+    fn delete_token_by_series(&self, _series: &str) -> Result<(), Error> {
+        Ok(())
+    }
+
+    fn update_token(
+        &self,
+        _series: &str,
+        _token_value: &str,
+        _last_used: &DateTimeImmutable,
+    ) -> Result<(), Error> {
+        Ok(())
+    }
+
+    fn create_new_token(&self, token: PersistentTokenRef) -> Result<(), Error> {
+        *self.stored.lock().unwrap() = Some(create_persistent_token(
+            token.get_user_identifier(),
+            token.get_series(),
+            &(self.transform)(token.get_token_value()),
+            &token.get_last_used(),
+        ));
+        Ok(())
+    }
+}
+
+impl TokenVerifierInterface for TransformingStore {
+    fn verify_token(
+        &self,
+        token: &dyn PersistentTokenInterface,
+        token_value: &str,
+    ) -> Result<bool, Error> {
+        Ok(token.get_token_value() == (self.transform)(token_value))
+    }
+
+    fn update_existing_token(
+        &self,
+        _token: &dyn PersistentTokenInterface,
+        _token_value: &str,
+        _last_used: &DateTimeImmutable,
+    ) -> Result<(), Error> {
+        Ok(())
+    }
+}
+
+impl Setup {
+    /// A handler of the realm over the store.
+    fn realm_handler_over(
+        &self,
+        store: &Arc<TransformingStore>,
+        realm: &str,
+    ) -> PersistentRememberMeHandler {
+        PersistentRememberMeHandler::new(
+            store.clone(),
+            self.user_provider.clone(),
+            self.request_stack.clone(),
+            RememberMeOptions::default(),
+            None,
+            Some(store.clone()),
+            None,
+            None,
+            Some(realm.to_owned()),
+        )
+    }
+
+    /// `createSignedHandlerWithATokenProviderThatStores($hash)`.
+    fn signed_handler_over(&self, store: &Arc<TransformingStore>) -> PersistentRememberMeHandler {
+        PersistentRememberMeHandler::new(
+            store.clone(),
+            self.create_changing_user_provider(),
+            self.request_stack.clone(),
+            RememberMeOptions::default(),
+            None,
+            Some(store.clone()),
+            Some(vec!["password".to_owned()]),
+            None,
+            None,
+        )
+    }
+
+    /// `RememberMeDetails::fromRawCookie()` of the cookie of the response.
+    fn cookie_details(&self) -> RememberMeDetails {
+        let (series, token_value) = self.read_cookie_value();
+        details(&series, &token_value)
+    }
+}
+
+fn assert_consumed(handler: &PersistentRememberMeHandler, details: &RememberMeDetails) {
+    let user = handler.consume_remember_me_cookie(details).unwrap();
+    assert_eq!("wouter", user.get_user_identifier());
+}
+
+#[rstest]
+fn testConsumeRememberMeCookieWithATokenProviderThatStoresATransformedValue(setup: Setup) {
+    let handler = setup.realm_handler_over(&TransformingStore::hashing(usize::MAX), "users");
+    handler
+        .create_remember_me_cookie(&user("wouter", None))
+        .unwrap();
+
+    assert_consumed(&handler, &setup.cookie_details());
+}
+
+#[rstest]
+fn testConsumeRememberMeCookieOfAnotherRealmWithATokenProviderThatStoresATransformedValue(
+    setup: Setup,
+) {
+    let store = TransformingStore::hashing(usize::MAX);
+    setup
+        .realm_handler_over(&store, "users")
+        .create_remember_me_cookie(&user("wouter", None))
+        .unwrap();
+
+    assert_invalid_hash(
+        &setup.realm_handler_over(&store, "admins"),
+        &setup.cookie_details(),
+    );
+}
+
+#[rstest]
+fn testConsumeRememberMeCookieWithADigestAppendedToAValueThatIsHashedInPart(setup: Setup) {
+    let store = TransformingStore::hashing(72);
+    let handler = setup.realm_handler_over(&store, "admins");
+    let token_value =
+        base64::encode(&php2rs_compatibility_tools::value::random::random_bytes(64).unwrap());
+    store
+        .create_new_token(create_persistent_token(
+            "wouter",
+            "series1",
+            &token_value,
+            &date(-600),
+        ))
+        .unwrap();
+
+    assert_invalid_hash(
+        &handler,
+        &details(
+            "series1",
+            &format!("{token_value}.{}", hash_realm("admins")),
+        ),
+    );
+}
+
+#[rstest]
+fn testConsumeRememberMeCookieWithADigestAppendedToAValueStoredWithoutRealm(setup: Setup) {
+    let token_value =
+        base64::encode(&php2rs_compatibility_tools::value::random::random_bytes(33).unwrap())
+            .replace('+', "-")
+            .replace('/', "_");
+    setup
+        .token_provider
+        .create_new_token(create_persistent_token(
+            "wouter",
+            "series1",
+            &token_value,
+            &date(-600),
+        ))
+        .unwrap();
+
+    let handler = PersistentRememberMeHandler::new(
+        setup.token_provider.clone(),
+        setup.user_provider.clone(),
+        setup.request_stack,
+        RememberMeOptions::default(),
+        None,
+        Some(Arc::new(MockTokenVerifier::default())),
+        None,
+        None,
+        Some("users".to_owned()),
+    );
+
+    assert_invalid_hash(
+        &handler,
+        &details("series1", &format!("{token_value}.{}", hash_realm("users"))),
+    );
+}
+
+#[rstest]
+fn testConsumeRememberMeCookieWithATokenProviderThatStoresAHashRejectsChangedSignatureProperties(
+    setup: Setup,
+) {
+    let handler = setup.signed_handler_over(&TransformingStore::new(sha256));
+    handler
+        .create_remember_me_cookie(&setup.password_user())
+        .unwrap();
+    let details = setup.cookie_details();
+
+    assert_consumed(&handler, &details);
+
+    setup.set_password("changed");
+
+    assert_invalid_hash(&handler, &details);
+}
+
+#[rstest]
+fn testConsumeRememberMeCookieWithATokenProviderThatStoresAHashThatContainsADot(setup: Setup) {
+    let store = TransformingStore::new(|value| format!("sha256.{}", sha256(value)));
+    let handler = setup.signed_handler_over(&store);
+    handler
+        .create_remember_me_cookie(&setup.password_user())
+        .unwrap();
+
+    assert_consumed(&handler, &setup.cookie_details());
 }
 
 #[rstest]

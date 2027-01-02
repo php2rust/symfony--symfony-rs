@@ -1,0 +1,23 @@
+[package]
+name = "php2rs-xml-document-type"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+# Not published before the owner's decision.
+publish = false
+description = "The search for a document type that the Symfony ports make before they parse an XML document"
+repository = "https://github.com/php2rust/symfony--symfony-rs"
+homepage = "https://www.php2rust.io/"
+readme = "README.md"
+keywords = ["php", "php2rust", "xml-document-type"]
+include = ["/src", "/README.md", "/LICENSE*"]
+
+[dependencies]
+# iconv() for the encodings of XML documents that libxml does not decode.
+encoding_rs = "0.8.44"
+
+[dev-dependencies]
+rstest = "0.26.1"
+
+[lints]
+workspace = true

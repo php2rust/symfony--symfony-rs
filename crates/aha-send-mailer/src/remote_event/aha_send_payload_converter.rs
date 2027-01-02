@@ -6,7 +6,7 @@
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::PhpArray;
-use symfony_mailer::transport::api_support::{at, get, text};
+use symfony_mailer::transport::api_support::{at, get, text, truncate_fraction};
 use symfony_remote_event::event::{MailerDeliveryEvent, MailerEngagementEvent};
 use symfony_remote_event::{Event, Exception, ExceptionClass, PayloadConverterInterface, Result};
 
@@ -67,15 +67,11 @@ impl PayloadConverterInterface for AhaSendPayloadConverter {
                 return Err(unsupported(&event_type));
             };
 
-        // AhaSend sends timestamps with 9 decimal places for nanosecond precision,
-        // truncate to 6 decimal places for microseconds.
+        // AhaSend sends up to 9 fraction digits (trailing zeros trimmed), PHP parses up to 6
         let timestamp = text(at(payload, "timestamp"));
-        // substr($payload['timestamp'], 0, 26).'Z'
-        let mut truncated = timestamp.as_bytes()[..timestamp.len().min(26)].to_vec();
-        truncated.push(b'Z');
-        let truncated = String::from_utf8_lossy(&truncated);
-        let parsed = DateTimeImmutable::create_from_format(ATOM, &timestamp, None).or_else(|_| {
-            DateTimeImmutable::create_from_format("Y-m-d\\TH:i:s.uT", &truncated, None)
+        let truncated = truncate_fraction(&timestamp);
+        let parsed = DateTimeImmutable::create_from_format(ATOM, &truncated, None).or_else(|_| {
+            DateTimeImmutable::create_from_format("Y-m-d\\TH:i:s.uP", &truncated, None)
         });
         let Ok(event_date) = parsed else {
             return Err(Exception::new(

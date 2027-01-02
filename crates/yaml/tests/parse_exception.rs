@@ -1,5 +1,5 @@
 //! ParseExceptionTest.php at symfony/yaml
-//! 0125834befd5ec35e087c7b4df9d4181a4837149. Names and assertions are
+//! 3ea6ccdf20fb24765487c6e2dfc80c4b29121466. Names and assertions are
 //! PHPUnit's. The tests after them pin the message rules PHP applies.
 //!
 //! Upstream: symfony/yaml Tests/ParseExceptionTest.php

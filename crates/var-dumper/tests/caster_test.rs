@@ -243,3 +243,37 @@ fn testClassHierarchy() {
         &Fixture::object(&b, &[]),
     );
 }
+
+#[test]
+fn testProtectedPropertyMadePublicByChildClass() {
+    let a_class = "Symfony\\Component\\VarDumper\\Tests\\Caster\\A";
+    let c_class = "Symfony\\Component\\VarDumper\\Tests\\Caster\\C";
+    let declared = |class: &str, name: &str, value: &str, visibility: Visibility| {
+        let mut p = PropertyInfo::new(name)
+            .visibility(visibility)
+            .default_value(Value::from(value));
+        class.clone_into(&mut p.class);
+        p
+    };
+    let a = ClassInfo::new(a_class)
+        .property(declared(a_class, "a", "a", Visibility::Public))
+        .property(declared(a_class, "b", "b", Visibility::Protected))
+        .property(declared(a_class, "c", "c", Visibility::Private));
+    let c = Arc::new(ClassInfo::new(c_class).extends(&a).property(declared(
+        c_class,
+        "b",
+        "public b",
+        Visibility::Public,
+    )));
+
+    dump_matches_format(
+        concat!(
+            "Symfony\\Component\\VarDumper\\Tests\\Caster\\C {\n",
+            "  +a: \"a\"\n",
+            "  -c: \"c\"\n",
+            "  +b: \"public b\"\n",
+            "}",
+        ),
+        &Fixture::object(&c, &[]),
+    );
+}

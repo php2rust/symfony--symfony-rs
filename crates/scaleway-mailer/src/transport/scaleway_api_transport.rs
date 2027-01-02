@@ -15,7 +15,7 @@ use symfony_mailer::exception::{Error, Result};
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::transport::api_support::{
     ResponseError, at, attachment_body, attachment_content_type, attachment_filename, get,
-    html_body, status_and_array, string, text, text_body,
+    html_body, message_or_content, status_and_array, string, text, text_body,
 };
 use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
 use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
@@ -151,7 +151,7 @@ impl ScalewayApiTransport {
         };
 
         if 200 != status_code {
-            let message = text(at(&result, "message"));
+            let message = message_or_content(at(&result, "message"), &response)?;
             return Err(Error::http_transport(
                 format!("Unable to send an email: {message} (code {status_code})."),
                 response,

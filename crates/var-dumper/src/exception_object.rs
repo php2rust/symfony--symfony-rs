@@ -12,7 +12,34 @@
 //!
 //! Upstream: none
 
+use std::sync::LazyLock;
+
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, Visibility};
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+
+/// `DOMException`, the one class of these that makes a property of its
+/// parent (`$code`) public.
+static DOM_EXCEPTION: LazyLock<ClassInfo> = LazyLock::new(|| {
+    let declared = |class: &str, name: &str, visibility| {
+        let mut property = PropertyInfo::new(name).visibility(visibility);
+        class.clone_into(&mut property.class);
+        property
+    };
+    let mut info = ClassInfo::new("DOMException");
+    info.internal = true;
+    info.parents = vec!["Exception".to_owned()];
+    info.interfaces = vec!["Stringable".to_owned(), "Throwable".to_owned()];
+    info.properties = vec![
+        declared("DOMException", "code", Visibility::Public),
+        declared("Exception", "message", Visibility::Protected),
+        declared("Exception", "file", Visibility::Protected),
+        declared("Exception", "line", Visibility::Protected),
+    ];
+    info.parent_private_properties = ["string", "trace", "previous"]
+        .map(|name| declared("Exception", name, Visibility::Private))
+        .to_vec();
+    info
+});
 
 /// Which of PHP's two base classes an object extends: they keep their
 /// private properties (`string`, `trace`, `previous`) under their own
@@ -115,15 +142,26 @@ impl php2rs_compatibility_tools::value::PhpObject for ExceptionObject {
         let mut a = PhpArray::new();
         a.insert(protected("message"), Value::String(self.message.clone()));
         a.insert(private("string"), Value::from(""));
-        a.insert(protected("code"), Value::Int(self.code));
+        // DOMException declares it again as a public property
+        let has_public_code = self.class == "DOMException";
+        if !has_public_code {
+            a.insert(protected("code"), Value::Int(self.code));
+        }
         a.insert(protected("file"), Value::String(self.file.clone()));
         a.insert(protected("line"), Value::Int(self.line));
+        if has_public_code {
+            a.insert("code", Value::Int(self.code));
+        }
         a.insert(private("trace"), Value::Array(self.trace.clone()));
         a.insert(private("previous"), self.previous.clone());
         if let Some(severity) = self.severity {
             a.insert(protected("severity"), Value::Int(severity));
         }
         a
+    }
+
+    fn class_info(&self) -> Option<&ClassInfo> {
+        (self.class == DOM_EXCEPTION.name).then(|| &*DOM_EXCEPTION)
     }
 
     fn instance_of(&self, class: &str) -> bool {

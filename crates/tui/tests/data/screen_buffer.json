@@ -9,13 +9,13 @@
             }
         ],
         "lines": [
-            "abb",
+            "ab",
             "",
             ""
         ],
         "scrollback": [],
-        "screen": "abb",
-        "styled": "abb",
+        "screen": "ab",
+        "styled": "ab",
         "cells": [
             [
                 0,
@@ -27,11 +27,6 @@
                     ],
                     [
                         1,
-                        "b",
-                        ""
-                    ],
-                    [
-                        2,
                         "b",
                         ""
                     ]
@@ -46,7 +41,7 @@
                 []
             ]
         ],
-        "html": "abb"
+        "html": "ab"
     },
     {
         "name": "invalid bytes in a row",
@@ -58,13 +53,13 @@
             }
         ],
         "lines": [
-            "abbbb",
+            "ab",
             "",
             ""
         ],
         "scrollback": [],
-        "screen": "abbbb",
-        "styled": "abbbb",
+        "screen": "ab",
+        "styled": "ab",
         "cells": [
             [
                 0,
@@ -78,21 +73,6 @@
                         1,
                         "b",
                         ""
-                    ],
-                    [
-                        2,
-                        "b",
-                        ""
-                    ],
-                    [
-                        3,
-                        "b",
-                        ""
-                    ],
-                    [
-                        4,
-                        "b",
-                        ""
                     ]
                 ]
             ],
@@ -105,7 +85,7 @@
                 []
             ]
         ],
-        "html": "abbbb"
+        "html": "ab"
     },
     {
         "name": "invalid byte then a combining mark",
@@ -117,24 +97,19 @@
             }
         ],
         "lines": [
-            "xx",
+            "x",
             "",
             ""
         ],
         "scrollback": [],
-        "screen": "xx",
-        "styled": "xx",
+        "screen": "x",
+        "styled": "x",
         "cells": [
             [
                 0,
                 [
                     [
                         0,
-                        "x",
-                        ""
-                    ],
-                    [
-                        1,
                         "x",
                         ""
                     ]
@@ -149,7 +124,7 @@
                 []
             ]
         ],
-        "html": "xx"
+        "html": "x"
     },
     {
         "name": "invalid byte after a combining sequence",
@@ -161,13 +136,13 @@
             }
         ],
         "lines": [
-            "éxx",
+            "éx",
             "",
             ""
         ],
         "scrollback": [],
-        "screen": "éxx",
-        "styled": "éxx",
+        "screen": "éx",
+        "styled": "éx",
         "cells": [
             [
                 0,
@@ -181,11 +156,6 @@
                         1,
                         "x",
                         ""
-                    ],
-                    [
-                        2,
-                        "x",
-                        ""
                     ]
                 ]
             ],
@@ -198,7 +168,7 @@
                 []
             ]
         ],
-        "html": "éxx"
+        "html": "éx"
     },
     {
         "name": "truncated sequence",
@@ -314,29 +284,19 @@
             }
         ],
         "lines": [
-            "bbb",
+            "b",
             "",
             ""
         ],
         "scrollback": [],
-        "screen": "bbb",
-        "styled": "bbb",
+        "screen": "b",
+        "styled": "b",
         "cells": [
             [
                 0,
                 [
                     [
                         0,
-                        "b",
-                        ""
-                    ],
-                    [
-                        1,
-                        "b",
-                        ""
-                    ],
-                    [
-                        2,
                         "b",
                         ""
                     ]
@@ -351,7 +311,7 @@
                 []
             ]
         ],
-        "html": "bbb"
+        "html": "b"
     },
     {
         "name": "surrogate",
@@ -364,17 +324,17 @@
         ],
         "lines": [
             {
-                "hex": "ed626262"
+                "hex": "ed62"
             },
             "",
             ""
         ],
         "scrollback": [],
         "screen": {
-            "hex": "ed626262"
+            "hex": "ed62"
         },
         "styled": {
-            "hex": "ed626262"
+            "hex": "ed62"
         },
         "cells": [
             [
@@ -391,16 +351,6 @@
                         1,
                         "b",
                         ""
-                    ],
-                    [
-                        2,
-                        "b",
-                        ""
-                    ],
-                    [
-                        3,
-                        "b",
-                        ""
                     ]
                 ]
             ],
@@ -413,7 +363,7 @@
                 []
             ]
         ],
-        "html": "bbb"
+        "html": "b"
     },
     {
         "name": "above U+10FFFF",
@@ -426,17 +376,17 @@
         ],
         "lines": [
             {
-                "hex": "f462626262"
+                "hex": "f462"
             },
             "",
             ""
         ],
         "scrollback": [],
         "screen": {
-            "hex": "f462626262"
+            "hex": "f462"
         },
         "styled": {
-            "hex": "f462626262"
+            "hex": "f462"
         },
         "cells": [
             [
@@ -453,21 +403,6 @@
                         1,
                         "b",
                         ""
-                    ],
-                    [
-                        2,
-                        "b",
-                        ""
-                    ],
-                    [
-                        3,
-                        "b",
-                        ""
-                    ],
-                    [
-                        4,
-                        "b",
-                        ""
                     ]
                 ]
             ],
@@ -480,7 +415,7 @@
                 []
             ]
         ],
-        "html": "bbbb"
+        "html": "b"
     },
     {
         "name": "invalid byte before a newline",
@@ -492,7 +427,7 @@
             }
         ],
         "lines": [
-            "a\n",
+            "a",
             "b",
             ""
         ],
@@ -506,11 +441,6 @@
                     [
                         0,
                         "a",
-                        ""
-                    ],
-                    [
-                        1,
-                        "\n",
                         ""
                     ]
                 ]
@@ -530,7 +460,7 @@
                 []
             ]
         ],
-        "html": "a\n\nb"
+        "html": "a\nb"
     },
     {
         "name": "invalid byte before CR LF",
@@ -542,7 +472,7 @@
             }
         ],
         "lines": [
-            "a\r\n",
+            "a",
             "b",
             ""
         ],
@@ -556,11 +486,6 @@
                     [
                         0,
                         "a",
-                        ""
-                    ],
-                    [
-                        1,
-                        "\r\n",
                         ""
                     ]
                 ]
@@ -580,7 +505,7 @@
                 []
             ]
         ],
-        "html": "a\r\n\nb"
+        "html": "a\nb"
     },
     {
         "name": "invalid byte before an escape",
@@ -592,24 +517,19 @@
             }
         ],
         "lines": [
-            "\u001bX",
+            "X",
             "",
             ""
         ],
         "scrollback": [],
-        "screen": "\u001bX",
-        "styled": "\u001b\u001b[31mX\u001b[0m",
+        "screen": "X",
+        "styled": "\u001b[31mX\u001b[0m",
         "cells": [
             [
                 0,
                 [
                     [
                         0,
-                        "\u001b",
-                        ""
-                    ],
-                    [
-                        1,
                         "X",
                         "\u001b[31m"
                     ]
@@ -624,7 +544,7 @@
                 []
             ]
         ],
-        "html": "\u001b<span style=\"color: #cd0000;\">X</span>"
+        "html": "<span style=\"color: #cd0000;\">X</span>"
     },
     {
         "name": "invalid byte before DEL",
@@ -636,13 +556,13 @@
             }
         ],
         "lines": [
-            "abZ",
+            "aZ",
             "",
             ""
         ],
         "scrollback": [],
-        "screen": "abZ",
-        "styled": "abZ",
+        "screen": "aZ",
+        "styled": "aZ",
         "cells": [
             [
                 0,
@@ -654,11 +574,6 @@
                     ],
                     [
                         1,
-                        "b",
-                        ""
-                    ],
-                    [
-                        2,
                         "Z",
                         ""
                     ]
@@ -673,7 +588,7 @@
                 []
             ]
         ],
-        "html": "abZ"
+        "html": "aZ"
     },
     {
         "name": "invalid byte before a tab",
@@ -685,20 +600,20 @@
             }
         ],
         "lines": [
-            "\t       X",
+            "        X",
             "",
             ""
         ],
         "scrollback": [],
-        "screen": "\t       X",
-        "styled": "\t       X",
+        "screen": "        X",
+        "styled": "        X",
         "cells": [
             [
                 0,
                 [
                     [
                         0,
-                        "\t",
+                        " ",
                         ""
                     ],
                     [
@@ -752,7 +667,7 @@
                 []
             ]
         ],
-        "html": "\t       X"
+        "html": "        X"
     },
     {
         "name": "invalid byte before a control",
@@ -764,24 +679,19 @@
             }
         ],
         "lines": [
-            "\u0001X",
+            "X",
             "",
             ""
         ],
         "scrollback": [],
-        "screen": "\u0001X",
-        "styled": "\u0001X",
+        "screen": "X",
+        "styled": "X",
         "cells": [
             [
                 0,
                 [
                     [
                         0,
-                        "\u0001",
-                        ""
-                    ],
-                    [
-                        1,
                         "X",
                         ""
                     ]
@@ -796,7 +706,7 @@
                 []
             ]
         ],
-        "html": "\u0001X"
+        "html": "X"
     },
     {
         "name": "invalid byte alone",
@@ -997,17 +907,17 @@
         ],
         "lines": [
             {
-                "hex": "61e4626262"
+                "hex": "61e462"
             },
             "",
             ""
         ],
         "scrollback": [],
         "screen": {
-            "hex": "61e4626262"
+            "hex": "61e462"
         },
         "styled": {
-            "hex": "61e4626262"
+            "hex": "61e462"
         },
         "cells": [
             [
@@ -1029,16 +939,6 @@
                         2,
                         "b",
                         ""
-                    ],
-                    [
-                        3,
-                        "b",
-                        ""
-                    ],
-                    [
-                        4,
-                        "b",
-                        ""
                     ]
                 ]
             ],
@@ -1051,7 +951,7 @@
                 []
             ]
         ],
-        "html": "abbb"
+        "html": "ab"
     },
     {
         "name": "invalid UTF-8 in HTML",
@@ -1063,13 +963,13 @@
             }
         ],
         "lines": [
-            "abb<",
+            "ab<",
             "",
             ""
         ],
         "scrollback": [],
-        "screen": "abb<",
-        "styled": "\u001b[31mabb<\u001b[0m",
+        "screen": "ab<",
+        "styled": "\u001b[31mab<\u001b[0m",
         "cells": [
             [
                 0,
@@ -1086,11 +986,6 @@
                     ],
                     [
                         2,
-                        "b",
-                        "\u001b[31m"
-                    ],
-                    [
-                        3,
                         "<",
                         "\u001b[31m"
                     ]
@@ -1105,7 +1000,7 @@
                 []
             ]
         ],
-        "html": "<span style=\"color: #cd0000;\">abb&lt;</span>"
+        "html": "<span style=\"color: #cd0000;\">ab&lt;</span>"
     },
     {
         "name": "combining mark",
@@ -3498,7 +3393,7 @@
         ],
         "scrollback": [],
         "screen": "a",
-        "styled": "a",
+        "styled": "\u001b[38:2:1:2:3ma\u001b[0m",
         "cells": [
             [
                 0,
@@ -3506,7 +3401,7 @@
                     [
                         0,
                         "a",
-                        ""
+                        "\u001b[38:2:1:2:3m"
                     ]
                 ]
             ],
@@ -3519,7 +3414,7 @@
                 []
             ]
         ],
-        "html": "a"
+        "html": "<span style=\"color: #010203;\">a</span>"
     },
     {
         "name": "cut 256-color",
@@ -3899,7 +3794,7 @@
                 []
             ]
         ],
-        "html": "a"
+        "html": "<span style=\"text-decoration: underline;\">a</span>"
     },
     {
         "name": "bright colors",
@@ -4094,7 +3989,7 @@
         ],
         "scrollback": [],
         "screen": "",
-        "styled": "",
+        "styled": "\u001b[41m  \u001b[0m",
         "cells": [
             [
                 0,
@@ -4120,7 +4015,7 @@
                 []
             ]
         ],
-        "html": ""
+        "html": "<span style=\"background-color: #cd0000;\">  </span>"
     },
     {
         "name": "styled screen of spaces",
@@ -4136,7 +4031,7 @@
         ],
         "scrollback": [],
         "screen": "a",
-        "styled": "a",
+        "styled": "a\n\u001b[41m  \u001b[0m",
         "cells": [
             [
                 0,
@@ -4168,7 +4063,7 @@
                 []
             ]
         ],
-        "html": "a"
+        "html": "a\n<span style=\"background-color: #cd0000;\">  </span>"
     },
     {
         "name": "scrollback with wide characters",

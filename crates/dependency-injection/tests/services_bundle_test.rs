@@ -1,5 +1,5 @@
 //! Tests/Kernel/ServicesBundleTest.php at symfony/dependency-injection
-//! v8.2.2. Names and assertions are PHPUnit's. The kernel's
+//! v8.2.3. Names and assertions are PHPUnit's. The kernel's
 //! `config/bundles.php` is the Rust port of the file that `setUp()`
 //! writes; symfony/yaml is a class of the registry, as `class_exists()`
 //! finds it in PHP.

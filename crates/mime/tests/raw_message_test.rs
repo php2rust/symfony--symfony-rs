@@ -1,14 +1,17 @@
-//! RawMessageTest.php at symfony/mime v8.2.2. `provideMessages()` is
+//! RawMessageTest.php at symfony/mime v8.2.3. `provideMessages()` is
 //! [`messages`]: an `ArrayObject` and an array are lists of chunks, a
 //! generator an iterator. testSerialization uses
 //! `php2rs_rustfony_mime::serialization`.
 //!
 //! Upstream: symfony/mime Tests/RawMessageTest.php
 
-use php2rs_rustfony_mime::AnyMessage;
 use php2rs_rustfony_mime::raw_message::RawMessage;
 use php2rs_rustfony_mime::serialization::{serialize_message, unserialize_message};
 use php2rs_rustfony_mime::stream::Stream;
+use php2rs_rustfony_mime::{AnyMessage, Class};
+use rstest::rstest;
+
+use crate::common::{failing_stream, stalled_stream};
 
 /// `provideMessages()`: the message, and whether it can be read again.
 fn messages() -> Vec<(&'static str, RawMessage, bool)> {
@@ -132,7 +135,7 @@ fn testDestructingACloneKeepsTheResourceOfTheOriginal() {
     let handle = Stream::memory("Subject: raw\r\n\r\nbody\r\n");
 
     let message = RawMessage::new(handle);
-    let clone = message.clone();
+    let clone = message.cloned().unwrap();
     assert_eq!("Subject: raw\r\n\r\nbody\r\n", joined(&clone));
     drop(clone);
 
@@ -149,7 +152,59 @@ fn testDestructingACloneKeepsTheStreamOfAConsumedGenerator() {
     );
     assert_eq!("some string", joined(&message));
 
-    drop(message.clone());
+    drop(message.cloned().unwrap());
 
     assert_eq!("some string", string(&message));
+}
+
+#[rstest]
+#[case::to_string(false)]
+#[case::to_iterable(true)]
+fn testStalledStreamIsNotTreatedAsEndOfMessage(#[case] stream: bool) {
+    let message = RawMessage::new(stalled_stream());
+
+    let error = if stream {
+        message.to_iterable().unwrap_err()
+    } else {
+        message.to_string().unwrap_err()
+    };
+    assert_eq!(Class::Runtime, error.class());
+}
+
+#[test]
+fn testIterationRejectsFailedStreamRead() {
+    let error = RawMessage::new(failing_stream()).to_iterable().unwrap_err();
+    assert_eq!(Class::Runtime, error.class());
+}
+
+#[test]
+fn testSerializationRejectsFailedStreamRead() {
+    let mut message = AnyMessage::Raw(RawMessage::new(failing_stream()));
+    let error = serialize_message(&mut message).unwrap_err();
+    assert_eq!(Class::Runtime, error.class());
+}
+
+fn assert_clone_fails(stream: Stream) {
+    let error = RawMessage::new(stream).cloned().unwrap_err();
+    assert_eq!(Class::Runtime, error.class());
+    assert_eq!("Unable to copy the raw message stream.", error.message());
+}
+
+#[test]
+fn testCloneRejectsStalledStream() {
+    assert_clone_fails(stalled_stream());
+}
+
+#[test]
+fn testCloneRejectsFailedStreamCopy() {
+    assert_clone_fails(failing_stream());
+}
+
+#[test]
+fn testCloneCopiesTheWholeStreamOfAFile() {
+    let file = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/raw_message_test.rs");
+    let message = RawMessage::new(Stream::seekable(std::fs::File::open(file).unwrap()));
+
+    let clone = message.cloned().unwrap();
+    assert_eq!(std::fs::read(file).unwrap(), clone.to_string().unwrap());
 }

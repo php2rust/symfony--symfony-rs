@@ -985,3 +985,55 @@ fn testStartTagWithNameDisabledFromAttr() {
 fn testStartTagWithNameOverriddenFromAttr() {
     abstract_layout_test_case::testStartTagWithNameOverriddenFromAttr(&case());
 }
+
+#[test]
+fn testCheckboxRowWithErrors() {
+    abstract_bootstrap_3_layout_test_case::testCheckboxRowWithErrors(&case());
+}
+
+#[test]
+fn testChoiceWithTranslatableLabelAndTranslationParameters() {
+    abstract_layout_test_case::testChoiceWithTranslatableLabelAndTranslationParameters(&case());
+}
+
+#[rstest::rstest]
+#[case::with_label("Custom label".into())]
+#[case::without_label(false.into())]
+fn testExpandedChoiceRowRendersErrorsOnce(#[case] label: php2rs_compatibility_tools::value::Value) {
+    abstract_bootstrap_4_horizontal_layout_test_case::testExpandedChoiceRowRendersErrorsOnce(
+        &case(),
+        label,
+    );
+}
+
+#[test]
+fn testExpandedChoiceRowWithErrors() {
+    abstract_bootstrap_3_layout_test_case::testExpandedChoiceRowWithErrors(&case());
+}
+
+#[test]
+fn testExpandedChoiceWithTranslatableLabelAndTranslationParameters() {
+    abstract_layout_test_case::testExpandedChoiceWithTranslatableLabelAndTranslationParameters(
+        &case(),
+    );
+}
+
+#[test]
+fn testHelpWithTranslatableMessageAndTranslationParameters() {
+    abstract_layout_test_case::testHelpWithTranslatableMessageAndTranslationParameters(&case());
+}
+
+#[test]
+fn testLabelWithTranslatableMessageAndTranslationParameters() {
+    abstract_layout_test_case::testLabelWithTranslatableMessageAndTranslationParameters(&case());
+}
+
+#[test]
+fn testRadioRowWithErrors() {
+    abstract_bootstrap_3_layout_test_case::testRadioRowWithErrors(&case());
+}
+
+#[test]
+fn testTranslatableAttributesWithInheritedTranslationParameters() {
+    abstract_layout_test_case::testTranslatableAttributesWithInheritedTranslationParameters(&case());
+}

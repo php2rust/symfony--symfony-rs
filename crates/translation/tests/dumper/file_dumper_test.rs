@@ -113,3 +113,20 @@ fn testDumpCreatesNestedDirectoriesAndFile() {
 
     assert!(file.is_file());
 }
+
+#[test]
+fn testDumpCreatesTheDirectoryForTheIntlDomain() {
+    let temp_dir = temp_dir();
+    let catalogue = MessageCatalogue::new("en", PhpArray::new());
+    catalogue.add(&messages(&[("foo", "bar")]), b"messages+intl-icu");
+    let dumper = ConcreteFileDumper {
+        relative_path_template: "%domain%/%locale%.%extension%".to_owned(),
+    };
+
+    dumper.dump(&catalogue, &path_option(&temp_dir)).unwrap();
+
+    assert_eq!(
+        "foo=bar",
+        std::fs::read_to_string(temp_dir.0.join("messages+intl-icu/en.concrete")).unwrap()
+    );
+}

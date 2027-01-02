@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony JsonSchema
 
-Private workspace crate: a port of `symfony/json-schema` v8.2.2
-(`0155c8be`). MIT; Symfony source and tests copyright Fabien Potencier. No
+Private workspace crate: a port of `symfony/json-schema` v8.2.3
+(`b8954aaf`). MIT; Symfony source and tests copyright Fabien Potencier. No
 PHP source code is used. Unofficial, not affiliated with or endorsed by
 Symfony or PHP.
 

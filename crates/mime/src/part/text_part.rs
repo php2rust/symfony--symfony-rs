@@ -107,8 +107,8 @@ pub(crate) fn open_failure(function: &str, path: &[u8], error: &io::Error) -> St
     )
 }
 
-fn stream_error(error: &io::Error) -> Error {
-    Error::new(Class::Runtime, error.to_string())
+fn unable_to(what: &str) -> Error {
+    Error::new(Class::Runtime, format!("Unable to {what}."))
 }
 
 /// `TextPart`.
@@ -313,8 +313,8 @@ impl TextPart {
         &self.body
     }
 
-    /// `getBody()`: the bytes (a file is read now; a stream from its start
-    /// when it can seek).
+    /// `getBody()`: the bytes (a file is read now; a stream from its start,
+    /// but that of a `form-data` part that only goes forward).
     pub fn get_body(&self) -> Result<Vec<u8>> {
         match &self.body {
             Body::File(file) => {
@@ -330,12 +330,32 @@ impl TextPart {
             }
             Body::String(bytes) => Ok(bytes.clone()),
             Body::Stream(stream) => {
-                if self.seekable == Some(true) {
-                    stream.rewind().map_err(|e| stream_error(&e))?;
-                }
-                stream.read_rest().map_err(|e| stream_error(&e))
+                self.rewind_body(stream)?;
+                stream
+                    .read_rest()
+                    .map_err(|_| unable_to("read the content stream"))
             }
         }
+    }
+
+    /// `rewindBody()`: a stream that only goes forward is read into memory
+    /// first, except that of a `form-data` part. Upstream gives the part a
+    /// copy of the stream; here the stream itself keeps its bytes, so all
+    /// the parts that share it can read it again.
+    fn rewind_body(&self, stream: &Stream) -> Result<()> {
+        let mut seekable = self.seekable == Some(true);
+        if !seekable && self.disposition.as_deref() != Some("form-data") {
+            stream
+                .buffer()
+                .map_err(|_| unable_to("copy the message body stream"))?;
+            seekable = true;
+        }
+        if seekable {
+            stream
+                .rewind()
+                .map_err(|_| unable_to("rewind the content stream"))?;
+        }
+        Ok(())
     }
 
     fn encoder(&self) -> Result<SharedContentEncoder> {
@@ -380,12 +400,10 @@ impl TextPart {
                 encoder.encode_byte_stream(&mut handle, 0)
             }
             Body::Stream(stream) => {
-                if self.seekable == Some(true) {
-                    stream.rewind().map_err(|e| stream_error(&e))?;
-                }
+                self.rewind_body(stream)?;
                 stream
                     .with_reader(|reader| encoder.encode_byte_stream(reader, 0))
-                    .map_err(|e| stream_error(&e))?
+                    .map_err(|_| unable_to("read the content stream"))?
             }
             Body::String(bytes) => Ok(vec![encoder.encode_string(bytes, Some("utf-8"), 0, 0)?]),
         }

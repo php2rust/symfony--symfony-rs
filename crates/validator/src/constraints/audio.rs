@@ -124,7 +124,12 @@ impl Audio {
         (File::EMPTY_ERROR, "EMPTY_ERROR"),
         (File::TOO_LARGE_ERROR, "TOO_LARGE_ERROR"),
         (File::INVALID_MIME_TYPE_ERROR, "INVALID_MIME_TYPE_ERROR"),
+        (File::INVALID_EXTENSION_ERROR, "INVALID_EXTENSION_ERROR"),
         (File::FILENAME_TOO_LONG, "FILENAME_TOO_LONG"),
+        (
+            File::FILENAME_INVALID_CHARACTERS,
+            "FILENAME_INVALID_CHARACTERS",
+        ),
         (Self::TOO_SHORT_ERROR, "TOO_SHORT_ERROR"),
         (Self::TOO_LONG_ERROR, "TOO_LONG_ERROR"),
         (

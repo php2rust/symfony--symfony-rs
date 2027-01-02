@@ -324,6 +324,64 @@ fn testSetAuthenticators() {
 }
 
 #[test]
+fn testAuthenticationWithCredentialsEqualToZero() {
+    let stream = DummyStream::default();
+    let transport = EsmtpTransport::new(
+        "localhost",
+        0,
+        None,
+        None,
+        None,
+        Some(stream.boxed()),
+        Some(vec![Arc::new(XOAuth2Authenticator)]),
+    );
+    transport.set_username("0");
+    transport.set_password("0");
+
+    let error = transport.start().expect_err("the credentials are refused");
+    assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\TransportException"));
+    assert!(
+        error
+            .message()
+            .contains("Failed to authenticate on SMTP server with username \"0\""),
+        "{error}"
+    );
+}
+
+#[test]
+fn testXOAuth2AnswersTheErrorChallengeWithAnEmptyResponse() {
+    let stream = DummyStream::new(Variant::XOAuth2ErrorChallenge);
+    let transport = transport(&stream);
+    transport.set_username("testuser");
+    transport.set_password("p4ssw0rd");
+    transport.set_authenticators(vec![Arc::new(XOAuth2Authenticator)]);
+
+    let error = transport
+        .send(
+            &message("sender@example.org", "recipient@example.org"),
+            None,
+        )
+        .expect_err("the credentials are refused");
+    assert!(
+        error.message().contains(
+            "Authenticator \"XOAUTH2\" returned \"Expected response code \"235\" but got code \"535\", with message \"535 5.7.8 Username and Password not accepted.\""
+        ),
+        "{error}"
+    );
+    assert_eq!(535, error.code());
+
+    assert_eq!(
+        commands(&[
+            "EHLO [127.0.0.1]\r\n",
+            "AUTH XOAUTH2 dXNlcj10ZXN0dXNlcgFhdXRoPUJlYXJlciBwNHNzdzByZAEB\r\n",
+            "\r\n",
+            "RSET\r\n",
+        ]),
+        stream.commands_text()
+    );
+}
+
+#[test]
 fn testConstructorWithEmptyAuthenticator() {
     let stream = DummyStream::default();
     let transport = transport(&stream);

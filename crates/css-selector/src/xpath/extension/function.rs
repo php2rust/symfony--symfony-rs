@@ -10,7 +10,7 @@ use std::any::Any;
 use std::rc::Rc;
 
 use super::{ExtensionInterface, FunctionTranslator, entry, with_condition};
-use crate::exception::{Exception, Kind};
+use crate::exception::Exception;
 use crate::node::FunctionNode;
 use crate::parser::{Parser, Token};
 use crate::php::{cat, int_string};
@@ -25,31 +25,23 @@ pub(crate) fn implode_tokens(glue: &[u8], tokens: &[Token]) -> Vec<u8> {
     parts.join(glue)
 }
 
-/// The first argument's value, after checking every argument is a string
+/// The argument's value, after checking it is the only one and a string
 /// or an identifier (`:contains()`, `:lang()`).
 pub(crate) fn single_string_argument(
     function: &FunctionNode,
     name: &str,
 ) -> Result<Vec<u8>, Exception> {
     let arguments = function.get_arguments();
-    if arguments
-        .iter()
-        .any(|t| !(t.is_string() || t.is_identifier()))
-    {
-        return Err(Exception::expression(cat(&[
+    match arguments {
+        [token] if token.is_string() || token.is_identifier() => {
+            Ok(token.get_value().unwrap_or_default().to_vec())
+        }
+        _ => Err(Exception::expression(cat(&[
             b"Expected a single string or identifier for :",
             name.as_bytes(),
             b"(), got ",
             &implode_tokens(b", ", arguments),
-        ])));
-    }
-    match arguments.first() {
-        Some(token) => Ok(token.get_value().unwrap_or_default().to_vec()),
-        // `$arguments[0]` on an empty list is null upstream.
-        None => Err(Exception::new(
-            Kind::Error,
-            "Call to a member function getValue() on null",
-        )),
+        ]))),
     }
 }
 
@@ -74,10 +66,17 @@ impl FunctionExtension {
         // PHP's int arithmetic turns to float past the int range.
         let mut b = i128::from(b);
 
-        xpath.add_star_prefix();
         if add_name_test {
-            xpath.add_name_test();
+            xpath.add_star_prefix().add_name_test();
         }
+        let with_condition = |mut xpath: XPathExpr, condition: &[u8]| {
+            if add_name_test {
+                xpath.and(condition);
+            } else {
+                xpath.add_condition_of_type(condition);
+            }
+            xpath
+        };
 
         if a == 0 {
             let position = if last {
@@ -130,7 +129,7 @@ impl FunctionExtension {
         xpath: XPathExpr,
         function: &FunctionNode,
     ) -> Result<XPathExpr, Exception> {
-        if xpath.get_element() == b"*" {
+        if xpath.get_element_type() == b"*" {
             return Err(Exception::expression(
                 "\"*:nth-of-type()\" is not implemented.",
             ));
@@ -142,7 +141,7 @@ impl FunctionExtension {
         xpath: XPathExpr,
         function: &FunctionNode,
     ) -> Result<XPathExpr, Exception> {
-        if xpath.get_element() == b"*" {
+        if xpath.get_element_type() == b"*" {
             return Err(Exception::expression(
                 "\"*:nth-last-of-type()\" is not implemented.",
             ));

@@ -164,8 +164,15 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
             &[],
         ))
     });
-    add(registry, session_logout_listener::CLASS, |_| {
-        Ok(subscriber(Arc::new(SessionLogoutListener), &[]))
+    add(registry, session_logout_listener::CLASS, |arguments| {
+        let invalidate = match argument(arguments, 0, "invalidate") {
+            Value::Null => true,
+            invalidate => invalidate.is_truthy(),
+        };
+        Ok(subscriber(
+            Arc::new(SessionLogoutListener::new(invalidate)),
+            &[],
+        ))
     });
     add(
         registry,

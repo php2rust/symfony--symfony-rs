@@ -454,3 +454,30 @@ fn testRejectSubsecondInterval() {
         "The interval must be positive integer, \"0\" given.",
     );
 }
+
+#[test]
+fn testByteQuotaDoesNotRefillAfterFourGiB() {
+    let _clock = time_sensitive();
+    let storage = storage();
+    let limiter =
+        SlidingWindowLimiter::new("bytes", 4_294_967_296, &interval("PT1H"), shared(&storage))
+            .unwrap();
+
+    assert!(limiter.consume(4_294_967_296).unwrap().is_accepted());
+    assert!(!limiter.consume(1).unwrap().is_accepted());
+}
+
+#[test]
+fn testConsumeDoesNotReturnNegativeRemainingTokensOnFloatBoundary() {
+    let _clock = time_sensitive();
+    let storage = storage();
+    let limiter =
+        SlidingWindowLimiter::new("test", 10, &interval("PT10S"), shared(&storage)).unwrap();
+    limiter.consume(10).unwrap();
+
+    sleep(19);
+
+    let rate_limit = limiter.consume(10).unwrap();
+    assert!(rate_limit.is_accepted());
+    assert_eq!(0, rate_limit.get_remaining_tokens());
+}

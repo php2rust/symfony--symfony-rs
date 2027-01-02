@@ -1,5 +1,5 @@
 //! Tests/Compiler/IntegrationTest.php at symfony/dependency-injection
-//! v8.2.2: tag attributes computed by a closure or a static method, the
+//! v8.2.3: tag attributes computed by a closure or a static method, the
 //! tagged class map, and the services of `#[AsCallable]` methods. The
 //! other tests of the file are in `integration_test.rs`; the ones that
 //! dump the container are in `fixtures/php-dumper`. Names and assertions

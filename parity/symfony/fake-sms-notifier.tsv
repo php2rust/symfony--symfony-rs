@@ -1,4 +1,4 @@
-# symfony/fake-sms-notifier at 0a3ec23ed273174b1fb06391623aa61d6674c386: upstream test	method	status	rust test
+# symfony/fake-sms-notifier at b9213dc37c4aab72664e1af36f223b0c3bbae8bd: upstream test	method	status	rust test
 Tests/FakeSmsEmailTransportTest.php	FakeSmsEmailTransportTest::testCanSetCustomHost	ported	crates/fake-sms-notifier/tests/fake_sms_email_transport_test.rs::testCanSetCustomHost
 Tests/FakeSmsEmailTransportTest.php	FakeSmsEmailTransportTest::testCanSetCustomHostAndPort	ported	crates/fake-sms-notifier/tests/fake_sms_email_transport_test.rs::testCanSetCustomHostAndPort
 Tests/FakeSmsEmailTransportTest.php	FakeSmsEmailTransportTest::testCanSetCustomPort	ported	crates/fake-sms-notifier/tests/fake_sms_email_transport_test.rs::testCanSetCustomPort

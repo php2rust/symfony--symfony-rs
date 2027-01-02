@@ -503,7 +503,13 @@ impl FormInterface for FormFlow {
 
         self.set_clicked_flow_button(&submitted_data, &self.this()?)?;
 
-        self.form.submit(submitted_data, clear_missing)?;
+        let resets = self
+            .state()
+            .clicked_flow_button
+            .as_ref()
+            .and_then(ButtonFlow::of)
+            .is_some_and(ButtonFlow::is_reset_action);
+        self.form.submit(submitted_data, clear_missing && !resets)?;
 
         let clicked = self.state().clicked_flow_button.clone();
         let Some(clicked) = clicked else {

@@ -144,6 +144,31 @@ fn testGetNameUsesTheNamesOfParentLocales() {
 }
 
 #[test]
+fn testGetNamesWithHyphenatedDisplayLocale() {
+    set_up();
+    assert_eq!(
+        json(&Locales::get_names(Some("pt")).expect("names")),
+        json(&Locales::get_names(Some("pt-BR")).expect("names"))
+    );
+    for (expected, locale, display_locale) in [
+        ("francês (França)", "fr_FR", "pt-BR"),
+        ("Buriat (Russia)", "bua_RU", "af-ZA"),
+    ] {
+        let name = Locales::get_name(locale, Some(display_locale)).expect("name");
+        assert_eq!(expected, name);
+    }
+}
+
+#[test]
+fn testExistsWithHyphenatedDefaultLocale() {
+    set_up();
+    php2rs_compatibility_tools::intl::Locale::set_default("pt-BR");
+
+    assert!(Locales::exists("nl_NL").expect("exists"));
+    assert!(!Locales::exists("zxx_ZZ").expect("exists"));
+}
+
+#[test]
 fn testExists() {
     set_up();
     assert!(Locales::exists("nl_NL").expect("exists"));

@@ -16,7 +16,8 @@ use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, Fields, Tim
 use php2rs_compatibility_tools::value::filter::{
     FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, FILTER_VALIDATE_INT, filter_var,
 };
-use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::json::{self, EncodeFailure};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use php2rust_doctrine_dbal::query::ConflictResolutionMode;
 use php2rust_doctrine_dbal::schema::name::UnqualifiedName;
 use php2rust_doctrine_dbal::schema::{
@@ -312,6 +313,20 @@ pub(crate) fn now_ms() -> f64 {
 }
 
 /// `json_decode($doctrineEnvelope['headers'], true)`.
+/// `json_encode($headers, \JSON_THROW_ON_ERROR)`, its `\JsonException`
+/// wrapped in a `TransportException`.
+fn encode_headers(headers: &Value) -> Result<String> {
+    match json::encode(headers, json::JSON_THROW_ON_ERROR, 512) {
+        Ok(encoded) => Ok(encoded.json.unwrap_or_default()),
+        Err(EncodeFailure::Json { error, .. }) => Err(wrap(Arc::new(Thrown::new(
+            "JsonException",
+            error.message(),
+            error.code(),
+        )))),
+        Err(EncodeFailure::Thrown(thrown)) => Err(Arc::new(thrown)),
+    }
+}
+
 fn decode_envelope_headers(mut doctrine_envelope: PhpArray) -> PhpArray {
     let headers = get(&doctrine_envelope, "headers").map_or_else(String::new, string_of);
     let decoded =
@@ -516,7 +531,11 @@ impl Connection {
     }
 
     /// `getInsertParameters($now, $body, $headers, $delay)`.
-    fn get_insert_parameters(&self, now: &DateTimeImmutable, message: &NewMessage) -> Vec<Value> {
+    fn get_insert_parameters(
+        &self,
+        now: &DateTimeImmutable,
+        message: &NewMessage,
+    ) -> Result<Vec<Value>> {
         let mut available_at = add_microseconds(now, message.delay.saturating_mul(1000));
 
         if 0 < message.delay && 0 != available_at.microsecond() {
@@ -525,23 +544,20 @@ impl Connection {
             available_at = add_microseconds(&available_at, 1_000_000);
         }
 
-        let headers = php2rs_compatibility_tools::value::json::encode(&message.headers, 0, 512)
-            .ok()
-            .and_then(|e| e.json)
-            .map_or(Value::Bool(false), |json| Value::from(json.as_str()));
+        let headers = encode_headers(&message.headers)?;
 
-        vec![
+        Ok(vec![
             Value::String(message.body.clone()),
-            headers,
+            Value::from(headers),
             Value::from(self.option("queue_name").as_str()),
             now.clone().object(),
             available_at.object(),
-        ]
+        ])
     }
 
     /// `send()`.
     fn do_send(&self, message: &NewMessage) -> Result<String> {
-        let parameters = list(self.get_insert_parameters(&now_utc(), message));
+        let parameters = list(self.get_insert_parameters(&now_utc(), message)?);
 
         self.execute_insert(&|| self.insert(&self.get_insert_sql(1)?, &parameters))
     }
@@ -564,7 +580,7 @@ impl Connection {
                 messages
                     .iter()
                     .map(|(key, message)| {
-                        let parameters = list(self.get_insert_parameters(&now, message));
+                        let parameters = list(self.get_insert_parameters(&now, message)?);
                         Ok((key.clone(), self.insert(&sql, &parameters)?))
                     })
                     .collect()
@@ -575,7 +591,7 @@ impl Connection {
         let mut batch = InsertBatch::default();
 
         for (key, message) in messages {
-            let parameters = self.get_insert_parameters(&now, message);
+            let parameters = self.get_insert_parameters(&now, message)?;
             let size: usize = parameters.iter().take(2).map(string_length).sum();
 
             if !batch.keys.is_empty()
@@ -673,7 +689,7 @@ impl Connection {
                     }
 
                     if self.state().auto_setup && e.is_a(TABLE_NOT_FOUND_EXCEPTION) {
-                        self.do_setup()?;
+                        self.setup_missing_table()?;
                         continue;
                     }
 
@@ -888,6 +904,30 @@ impl Connection {
         query_builder
     }
 
+    /// `setupMissingTable()`: another process can create the table at the
+    /// same time.
+    fn setup_missing_table(&self) -> Result<()> {
+        let Err(e) = self.do_setup() else {
+            return Ok(());
+        };
+        if !e.is_a(DBAL_EXCEPTION) {
+            return Err(e);
+        }
+
+        match self.driver_connection.execute_query(
+            &format!("SELECT 1 FROM {} WHERE 1 = 0", self.table_name()),
+            &PhpArray::new(),
+            &ParameterTypes::new(),
+        ) {
+            Ok(_) => {
+                self.state().auto_setup = false;
+                Ok(())
+            }
+            Err(missing) if missing.is_a(DBAL_EXCEPTION) => Err(e),
+            Err(other) => Err(other),
+        }
+    }
+
     fn execute_query(
         &self,
         sql: &str,
@@ -903,7 +943,7 @@ impl Connection {
             other => return other,
         }
 
-        self.do_setup()?;
+        self.setup_missing_table()?;
 
         self.driver_connection.execute_query(sql, parameters, types)
     }
@@ -927,7 +967,7 @@ impl Connection {
             other => return other,
         }
 
-        self.do_setup()?;
+        self.setup_missing_table()?;
 
         self.driver_connection
             .execute_statement(sql, parameters, types)
@@ -948,7 +988,7 @@ impl Connection {
 
                     // handle setup after transaction is no longer open
                     if self.state().auto_setup && e.is_a(TABLE_NOT_FOUND_EXCEPTION) {
-                        self.do_setup()?;
+                        self.setup_missing_table()?;
                         continue;
                     }
 

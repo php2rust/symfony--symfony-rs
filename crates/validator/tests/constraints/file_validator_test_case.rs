@@ -1218,3 +1218,38 @@ pub fn extensions_and_mime_types_are_checked_independently() -> Result<(), Error
     test.assert_no_violation();
     Ok(())
 }
+
+/// `testDefaultFilenameCharsetIgnoresMbInternalEncoding`, for one case of
+/// `provideDefaultFilenameCharsetWithInternalEncoding()`. The port has no
+/// `mb_internal_encoding()`: the default charset is always UTF-8.
+pub fn default_filename_charset_ignores_mb_internal_encoding(
+    filename: &[u8],
+    count_unit: &str,
+    is_valid: bool,
+) -> Result<(), Error> {
+    let setup = Setup::new();
+    setup.put_contents(b"1");
+
+    let uploaded = uploaded_file(&setup.path, filename, None, None);
+    let mut test = test_case();
+    test.validate(
+        &uploaded,
+        &file(FileOptions {
+            filename_count_unit: Some(count_unit.to_owned()),
+            filename_charset_message: message(),
+            ..FileOptions::default()
+        }),
+    )?;
+
+    if is_valid {
+        test.assert_no_violation();
+    } else {
+        let quoted = [b"\"", filename, b"\""].concat();
+        test.build_violation("myMessage")
+            .set_parameter("{{ name }}", Value::String(PhpString::from(quoted)))
+            .set_parameter("{{ charset }}", "UTF-8")
+            .set_code(File::FILENAME_INVALID_CHARACTERS)
+            .assert_raised();
+    }
+    Ok(())
+}

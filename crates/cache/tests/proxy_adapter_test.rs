@@ -15,14 +15,17 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::clock::sleep;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_cache::{
-    AdapterInterface, ArrayAdapter, CacheItem, FilesystemAdapter, ProxyAdapter,
+    AdapterInterface, ArrayAdapter, CacheItem, FilesystemAdapter, PhpArrayAdapter, ProxyAdapter,
     ResettableInterface as _,
 };
-use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
+use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
+use symfony_cache_contracts::{CacheInterface as _, NamespacedPoolInterface as _};
 
 use crate::adapter_test_case as cases;
+use crate::external_adapter::ExternalAdapter;
 use crate::reset_adapters::reset_forwards_the_shutdown_flag;
 
 /// `createCachePool($defaultLifetime, $testMethod)`.
@@ -114,6 +117,11 @@ fn testErrorsDontInvalidate() {
 #[test]
 fn testNamespaces() {
     cases::test_namespaces::<Case>();
+}
+
+#[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    cases::test_delete_items_keeps_deferred_items_when_a_key_is_invalid::<Case>();
 }
 
 #[test]
@@ -216,4 +224,146 @@ fn testResetForwardsTheShutdownFlagToShutdownAwarePoolsOnly() {
         let pool = ProxyAdapter::new(inner, b"", 0).unwrap();
         move |shutdown| pool.reset_with(shutdown)
     });
+}
+
+fn external(namespace: &[u8]) -> ProxyAdapter {
+    ProxyAdapter::from_pool(ExternalAdapter::new(0), namespace, 0).unwrap()
+}
+
+fn sub_namespace(cache: &ProxyAdapter, namespace: &[u8]) -> ProxyAdapter {
+    cache.with_sub_namespace(namespace).unwrap()
+}
+
+fn save(cache: &impl CacheItemPoolInterface, key: &[u8], value: impl Into<Value>) -> bool {
+    let mut item = cache.get_item(key).unwrap();
+    item.set(value.into());
+    cache.save(&item)
+}
+
+fn is_hit(cache: &impl CacheItemPoolInterface, key: &[u8]) -> bool {
+    cache.get_item(key).unwrap().is_hit()
+}
+
+fn value(cache: &impl CacheItemPoolInterface, key: &[u8]) -> Value {
+    cache.get_item(key).unwrap().get()
+}
+
+/// `testGetAppliesDefaultLifetime`, with the mocked clock.
+pub fn get_applies_default_lifetime() {
+    let _clock = cases::time_sensitive();
+    for (default_lifetime, lifetime, expected) in
+        [(60, None, 60), (60, Some(10), 10), (0, None, 30)]
+    {
+        let inner = ArrayAdapter::with_options(30, true, 0.0, 0, None).unwrap();
+        let cache = ProxyAdapter::new(Arc::new(inner), b"", default_lifetime).unwrap();
+        let mut callback = |item: &mut CacheItem, _: &mut bool| {
+            item.expires_after(lifetime.map(Ttl::Seconds));
+            Ok(Value::from("bar"))
+        };
+        cache
+            .get(b"foo", &mut callback, None, &mut PhpArray::new())
+            .unwrap();
+
+        sleep(expected - 1);
+        assert!(cache.has_item(b"foo").unwrap(), "{expected}");
+
+        sleep(2);
+        assert!(!cache.has_item(b"foo").unwrap(), "{expected}");
+    }
+}
+
+/// `testSavingAnItemInAnotherNamespaceDoesNotOverwriteTheSource`.
+pub fn saving_an_item_in_another_namespace_does_not_overwrite_the_source() {
+    let cache = external(b"");
+    let source = sub_namespace(&cache, b"source");
+    let target = sub_namespace(&cache, b"target");
+    save(&source, b"price", 10);
+
+    let mut item = source.get_item(b"price").unwrap();
+    item.set(Value::Int(20));
+    assert!(target.save(&item));
+    assert_eq!(Value::Int(10), value(&source, b"price"));
+    assert_eq!(Value::Int(20), value(&target, b"price"));
+}
+
+/// `testSubNamespacesOfExternalPoolDoNotShareIdsWithOtherKeys`.
+pub fn sub_namespaces_of_external_pool_do_not_share_ids_with_other_keys() {
+    for namespace in [&b""[..], b"app"] {
+        let cache = external(namespace);
+        let sub = sub_namespace(&cache, b"a");
+        save(&sub, b"b_c", "foo");
+
+        assert!(is_hit(&sub, b"b_c"));
+        assert!(!is_hit(&cache, b"ab_c"));
+        assert!(!is_hit(&cache, b".1.a_b_c"));
+        assert!(!is_hit(&sub_namespace(&cache, b"ab"), b"_c"));
+        assert!(!is_hit(&sub_namespace(&sub, b"b"), b"_c"));
+    }
+}
+
+/// `testKeysOfExternalPoolThatLookLikeSubNamespaces`, with
+/// `provideExternalPools()`.
+pub fn keys_of_external_pool_that_look_like_sub_namespaces() {
+    let missing = std::env::temp_dir().join("symfony-cache-missing-file.php");
+    let php_array = PhpArrayAdapter::new(
+        php2rs_compatibility_tools::value::path::from_path(&missing),
+        ArrayAdapter::new(),
+    );
+    for cache in [
+        external(b""),
+        ProxyAdapter::new(Arc::new(php_array), b"", 0).unwrap(),
+    ] {
+        let mut item = ArrayAdapter::new().get_item(b".1.a_b").unwrap();
+        item.set(Value::from("foo"));
+        cache.save(&item);
+
+        assert!(!is_hit(&sub_namespace(&cache, b"a"), b"b"));
+        assert_eq!(Value::from("foo"), value(&cache, b".1.a_b"));
+        let items: Vec<_> = cache
+            .get_items(&[b".1.a_b"])
+            .unwrap()
+            .into_iter()
+            .map(|item| (item.get_key().to_vec(), item.get()))
+            .collect();
+        assert_eq!(vec![(b".1.a_b".to_vec(), Value::from("foo"))], items);
+        assert!(cache.delete_items(&[b".1.a_b"]).unwrap());
+        assert!(!cache.has_item(b".1.a_b").unwrap());
+    }
+}
+
+/// `testKeysOfExternalPoolWithoutSubNamespaceKeepTheirIds`.
+pub fn keys_of_external_pool_without_sub_namespace_keep_their_ids() {
+    let pool = ExternalAdapter::new(0);
+    let cache = ProxyAdapter::from_pool(pool.clone(), b"app", 0).unwrap();
+
+    for key in ["a_b", ".a", "a.1.b"] {
+        save(&cache, key.as_bytes(), key);
+        let id = format!("app{key}");
+        assert_eq!(Value::from(key), value(&pool, id.as_bytes()));
+    }
+}
+
+#[test]
+fn testGetAppliesDefaultLifetime() {
+    get_applies_default_lifetime();
+}
+
+#[test]
+fn testSavingAnItemInAnotherNamespaceDoesNotOverwriteTheSource() {
+    saving_an_item_in_another_namespace_does_not_overwrite_the_source();
+}
+
+#[test]
+fn testSubNamespacesOfExternalPoolDoNotShareIdsWithOtherKeys() {
+    sub_namespaces_of_external_pool_do_not_share_ids_with_other_keys();
+}
+
+#[test]
+fn testKeysOfExternalPoolThatLookLikeSubNamespaces() {
+    keys_of_external_pool_that_look_like_sub_namespaces();
+}
+
+#[test]
+fn testKeysOfExternalPoolWithoutSubNamespaceKeepTheirIds() {
+    keys_of_external_pool_without_sub_namespace_keep_their_ids();
 }

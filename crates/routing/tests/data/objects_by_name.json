@@ -1547,7 +1547,7 @@
         "outcome": [
             "throws",
             "TypeError",
-            "Symfony\\Component\\Routing\\Route::__construct(): Argument #2 ($defaults) must be of type array, string given, called in /work/oracle/recorders/objects_by_name.php on line 1607"
+            "Symfony\\Component\\Routing\\Route::__construct(): Argument #2 ($defaults) must be of type array, string given, called in /work/oracle/recorders/objects_by_name.php on line 1664"
         ]
     },
     {
@@ -2713,7 +2713,7 @@
         "outcome": [
             "throws",
             "TypeError",
-            "Symfony\\Component\\Routing\\RouteCollection::add(): Argument #2 ($route) must be of type Symfony\\Component\\Routing\\Route, stdClass given, called in /work/oracle/recorders/objects_by_name.php on line 1685"
+            "Symfony\\Component\\Routing\\RouteCollection::add(): Argument #2 ($route) must be of type Symfony\\Component\\Routing\\Route, stdClass given, called in /work/oracle/recorders/objects_by_name.php on line 1742"
         ]
     },
     {
@@ -3134,7 +3134,7 @@
         "outcome": [
             "throws",
             "TypeError",
-            "Symfony\\Component\\Config\\Loader\\LoaderResolver::addLoader(): Argument #1 ($loader) must be of type Symfony\\Component\\Config\\Loader\\LoaderInterface, stdClass given, called in /work/oracle/recorders/objects_by_name.php on line 1699"
+            "Symfony\\Component\\Config\\Loader\\LoaderResolver::addLoader(): Argument #1 ($loader) must be of type Symfony\\Component\\Config\\Loader\\LoaderInterface, stdClass given, called in /work/oracle/recorders/objects_by_name.php on line 1756"
         ]
     },
     {
@@ -3142,7 +3142,7 @@
         "outcome": [
             "throws",
             "TypeError",
-            "Symfony\\Component\\Config\\Loader\\DelegatingLoader::__construct(): Argument #1 ($resolver) must be of type Symfony\\Component\\Config\\Loader\\LoaderResolverInterface, stdClass given, called in /work/oracle/recorders/objects_by_name.php on line 1700"
+            "Symfony\\Component\\Config\\Loader\\DelegatingLoader::__construct(): Argument #1 ($resolver) must be of type Symfony\\Component\\Config\\Loader\\LoaderResolverInterface, stdClass given, called in /work/oracle/recorders/objects_by_name.php on line 1757"
         ]
     }
 ]

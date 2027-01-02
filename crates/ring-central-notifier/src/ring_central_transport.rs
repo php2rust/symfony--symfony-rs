@@ -10,7 +10,7 @@ use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
 use symfony_notifier::transport::http_support::{
-    array, array_filter, at, preg_match, request, status_code, text, to_array,
+    array, at, preg_match, request, status_code, text, to_array, without_empty,
 };
 use symfony_notifier::transport::{
     AbstractTransport, SharedHttpClient, http_client, supports_with_options,
@@ -128,7 +128,7 @@ impl RingCentralTransport {
             &endpoint,
             array([
                 ("auth_bearer", Value::from(self.api_token.as_str())),
-                ("json", Value::Array(array_filter(&options))),
+                ("json", Value::Array(without_empty(&options))),
             ]),
         )?;
 

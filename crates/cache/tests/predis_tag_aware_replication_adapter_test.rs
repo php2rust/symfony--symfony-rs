@@ -169,6 +169,14 @@ fn testNamespaces() {
 }
 
 #[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    if replication_hosts().is_none() {
+        return;
+    }
+    cases::test_delete_items_keeps_deferred_items_when_a_key_is_invalid::<Case>();
+}
+
+#[test]
 fn testInvalidTag() {
     if replication_hosts().is_none() {
         return;
@@ -230,6 +238,14 @@ fn testNamespacesAndTags() {
         return;
     }
     tag_cases::test_namespaces_and_tags::<Case>();
+}
+
+#[test]
+fn testKeysCannotOverwriteTags() {
+    if replication_hosts().is_none() {
+        return;
+    }
+    tag_cases::test_keys_cannot_overwrite_tags::<Case>();
 }
 
 /// `testClearWithPrefix()` of AbstractRedisAdapterTestCase.php.

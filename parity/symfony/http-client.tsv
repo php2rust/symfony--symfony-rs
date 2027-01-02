@@ -1,4 +1,4 @@
-# symfony/http-client at 76286980ba2eb91cff4e7de054ddcae2de9bbf50: upstream test	method	status	rust test
+# symfony/http-client at 020afd9d29ab335de99ba997346a900f8f983d5f: upstream test	method	status	rust test
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::test304	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testAcceptHeader	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testAddToStream	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
@@ -15,6 +15,7 @@ Tests/AmpHttpClientTest.php	AmpHttpClientTest::testBadRequestBody	n/a: AmpHttpCl
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testBaseUri	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testBindToPort	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testBindToPortV6	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testBodyIsKeptWhenRedirectingNonPostRequests	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testBufferSink	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testCancel	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testCancelInStream	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
@@ -37,6 +38,7 @@ Tests/AmpHttpClientTest.php	AmpHttpClientTest::testDoesNotThrowOnDestructIfExcep
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testDoesNotThrowOnDestructIfExceptionCaughtEarlierWithGetStatusCode	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testEmptyPut	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testEncodedResponseStreamBody	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testEndOfResponseIsNotDelayed	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testFailedPushesAreNotUsed	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testFailedPushesDoNotBreakLaterRequests	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
@@ -51,6 +53,7 @@ Tests/AmpHttpClientTest.php	AmpHttpClientTest::testGzipBroken	n/a: AmpHttpClient
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testHandleIsRemovedOnException	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testHeadRequest	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testHeadRequestWithClosureBody	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testHostWithoutDnsRecordIsNotResolvedBehindAProxy	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testHttp2PushVulcain	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testHttp2PushVulcainWithOtherTlsOptions	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testHttp2PushVulcainWithUnusedResponse	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
@@ -74,6 +77,11 @@ Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNegativeTimeout	n/a: AmpHttpC
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoPrivateNetwork	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoPrivateNetwork302	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoPrivateNetwork304	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoPrivateNetworkBlocksRedirectsBeforeConnecting	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoPrivateNetworkChecksHostNamesBehindAProxy	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoPrivateNetworkChecksRedirectsBehindAProxy	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoPrivateNetworkLetsTheClientDropCredentialsOnRedirects	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoPrivateNetworkSendsStreamBodiesAgainOnRedirects	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoPrivateNetworkStream	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoPrivateNetworkWithResolve	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testNoPrivateNetworkWithResolveAndRedirect	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
@@ -102,6 +110,12 @@ Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPostCallback	n/a: AmpHttpClie
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPostJson	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPostResource	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPostToGetRedirect	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPreConnect	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPreConnectIsCalledForPooledConnections	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPreConnectIsNotCalledForRedirectsThatAreNotFollowed	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPreConnectMaxRedirects	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPreConnectPreventsTheConnection	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPreConnectWithProxy	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testProxy	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testProxyDoesNotReceiveTheFragment	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPushedResponsesRequireTheCredentialsOfThePromisedRequest	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
@@ -110,6 +124,8 @@ Tests/AmpHttpClientTest.php	AmpHttpClientTest::testPushesAreRestrictedToTheOrigi
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testQuery	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testQueryPairs	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testRedirect307	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testRedirect307FailsWhenTheBodyCannotBeReadAgain	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testRedirect307SendsTheResourceBodyAgain	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testRedirectAfterPost	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testRedirectFromHttpsToHttpIsNotFollowed	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testRedirectToADifferentSchemeDropsCredentials	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
@@ -137,6 +153,8 @@ Tests/AmpHttpClientTest.php	AmpHttpClientTest::testTimeoutOnAccess	n/a: AmpHttpC
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testTimeoutOnDestruct	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testTimeoutOnInitialize	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testTimeoutOnStream	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testTimeoutOnStreamCountsTowardTheTimeoutOfBlockingCalls	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
+Tests/AmpHttpClientTest.php	AmpHttpClientTest::testTimeoutOnStreamCountsTowardTheTimeoutOfBlockingCallsAfterBreak	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testTimeoutWithActiveConcurrentStream	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testToStream	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
 Tests/AmpHttpClientTest.php	AmpHttpClientTest::testToStream404	n/a: AmpHttpClient wraps the amphp/http-client PHP library (with amphp/socket and the Revolt event loop), which is not ported; PHP uses it only without ext-curl (owner, December 9)	
@@ -174,18 +192,21 @@ Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testBadRequestBody	po
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testBaseUri	ported	crates/http-client/tests/async_decorator_trait_test.rs::testBaseUri
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testBindToPort	ported	crates/http-client/tests/async_decorator_trait_test.rs::testBindToPort
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testBindToPortV6	ported	crates/http-client/tests/async_decorator_trait_test.rs::testBindToPortV6
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testBodyIsKeptWhenRedirectingNonPostRequests	ported	crates/http-client/tests/async_decorator_trait_test.rs::testBodyIsKeptWhenRedirectingNonPostRequests
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testBufferPurePassthru	ported	crates/http-client/tests/async_decorator_trait_test.rs::testBufferPurePassthru
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testBufferSink	ported	crates/http-client/tests/async_decorator_trait_test.rs::testBufferSink
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testCancel	ported	crates/http-client/tests/async_decorator_trait_test.rs::testCancel
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testCancelFromOnProgressEndsTheStream	ported	crates/http-client/tests/async_decorator_trait_test.rs::testCancelFromOnProgressEndsTheStream
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testCancelInStream	ported	crates/http-client/tests/async_decorator_trait_test.rs::testCancelInStream
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testCancelingAResponseWhileStreamingKeepsStreamingTheOthers	ported	crates/http-client/tests/async_decorator_trait_test.rs::testCancelingAResponseWhileStreamingKeepsStreamingTheOthers
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testChunkedBody	ported	crates/http-client/tests/async_decorator_trait_test.rs::testChunkedBody
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testChunkedEncoding	ported	crates/http-client/tests/async_decorator_trait_test.rs::testChunkedEncoding
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testClientError	ported	crates/http-client/tests/async_decorator_trait_test.rs::testClientError
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testCompleteTypeError	n/a: Rust's types refuse a stream() argument that is no response at compile time (inherited from NativeHttpClientTest)	
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testConditionalBuffering	ported	crates/http-client/tests/async_decorator_trait_test.rs::testConditionalBuffering
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testConnectionClosedAfterTheEndOfTheHeadersIsNotAnError	ported	crates/http-client/tests/async_decorator_trait_test.rs::testConnectionClosedAfterTheEndOfTheHeadersIsNotAnError
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testConnectionClosedBeforeTheEndOfTheHeadersIsATransportError	ported	crates/http-client/tests/async_decorator_trait_test.rs::testConnectionClosedBeforeTheEndOfTheHeadersIsATransportError
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testConnectionFailureWhenAnotherHandlerSilencesTheWarning	n/a: it checks the chain of PHP error handlers (set_error_handler()), which the port does not have (inherited from NativeHttpClientTest)	
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testConsumingDecoratedClient	ported	crates/http-client/tests/async_decorator_trait_test.rs::testConsumingDecoratedClient
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testCrossOriginRedirectsCanBeDisabled	n/a: upstream skips it: this version has no "follow_cross_origin_redirects" option	
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testDebugInfoOnDestruct	ported	crates/http-client/tests/async_decorator_trait_test.rs::testDebugInfoOnDestruct
@@ -198,6 +219,8 @@ Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testDoesNotThrowOnDes
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testDoesNotThrowOnDestructIfExceptionCaughtEarlierWithGetStatusCode	ported	crates/http-client/tests/async_decorator_trait_test.rs::testDoesNotThrowOnDestructIfExceptionCaughtEarlierWithGetStatusCode
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet	ported	crates/http-client/tests/async_decorator_trait_test.rs::testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testEmptyPut	ported	crates/http-client/tests/async_decorator_trait_test.rs::testEmptyPut
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testErrorsTriggeredByOnProgressAreForwardedToThePreviousHandler	n/a: it checks the chain of PHP error handlers (set_error_handler()), which the port does not have (inherited from NativeHttpClientTest)	
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testFailedBodyReadAbortsUpload	ported	crates/http-client/tests/async_decorator_trait_test.rs::testFailedBodyReadAbortsUpload
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testFixContentLength	ported	crates/http-client/tests/async_decorator_trait_test.rs::testFixContentLength
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testGetContentAfterDestruct	ported	crates/http-client/tests/async_decorator_trait_test.rs::testGetContentAfterDestruct
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testGetContentThrowsWhenCanceledBeforeTheHeaders	ported	crates/http-client/tests/async_decorator_trait_test.rs::testGetContentThrowsWhenCanceledBeforeTheHeaders
@@ -235,6 +258,10 @@ Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNegativeTimeout	p
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetwork	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNoPrivateNetwork
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetwork302	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNoPrivateNetwork302
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetwork304	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNoPrivateNetwork304
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetworkBlocksRedirectsBeforeConnecting	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNoPrivateNetworkBlocksRedirectsBeforeConnecting
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetworkChecksHostNamesBehindAProxy	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNoPrivateNetworkChecksHostNamesBehindAProxy
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetworkLetsTheClientDropCredentialsOnRedirects	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNoPrivateNetworkLetsTheClientDropCredentialsOnRedirects
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetworkSendsStreamBodiesAgainOnRedirects	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNoPrivateNetworkSendsStreamBodiesAgainOnRedirects
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetworkStream	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNoPrivateNetworkStream
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetworkWithResolve	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNoPrivateNetworkWithResolve
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoPrivateNetworkWithResolveAndRedirect	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNoPrivateNetworkWithResolveAndRedirect
@@ -244,10 +271,12 @@ Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoRedirectWithInv
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNonBlockingStream	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNonBlockingStream
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNonBufferedGetRequest	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNonBufferedGetRequest
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNotATimeout	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNotATimeout
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNoticeWhileSendingTheRequestIsATransportError	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNoticeWhileSendingTheRequestIsATransportError
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testNullBody	ported	crates/http-client/tests/async_decorator_trait_test.rs::testNullBody
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testOnProgress	ported	crates/http-client/tests/async_decorator_trait_test.rs::testOnProgress
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testOnProgressCancel	ported	crates/http-client/tests/async_decorator_trait_test.rs::testOnProgressCancel
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testOnProgressError	ported	crates/http-client/tests/async_decorator_trait_test.rs::testOnProgressError
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testOnProgressIsCalledOnCompletionWhenNoBodyIsExpected	ported	crates/http-client/tests/async_decorator_trait_test.rs::testOnProgressIsCalledOnCompletionWhenNoBodyIsExpected
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPause	ported	crates/http-client/tests/async_decorator_trait_test.rs::testPause
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPauseBeforeTheRequestIsSent	ported	crates/http-client/tests/async_decorator_trait_test.rs::testPauseBeforeTheRequestIsSent
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPauseCountsTowardMaxDuration	ported	crates/http-client/tests/async_decorator_trait_test.rs::testPauseCountsTowardMaxDuration
@@ -262,6 +291,11 @@ Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPostCallback	port
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPostJson	ported	crates/http-client/tests/async_decorator_trait_test.rs::testPostJson
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPostResource	ported	crates/http-client/tests/async_decorator_trait_test.rs::testPostResource
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPostToGetRedirect	ported	crates/http-client/tests/async_decorator_trait_test.rs::testPostToGetRedirect
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPreConnect	ported	crates/http-client/tests/async_decorator_trait_test.rs::testPreConnect
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPreConnectIsNotCalledForRedirectsThatAreNotFollowed	ported	crates/http-client/tests/async_decorator_trait_test.rs::testPreConnectIsNotCalledForRedirectsThatAreNotFollowed
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPreConnectMaxRedirects	ported	crates/http-client/tests/async_decorator_trait_test.rs::testPreConnectMaxRedirects
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPreConnectPreventsTheConnection	ported	crates/http-client/tests/async_decorator_trait_test.rs::testPreConnectPreventsTheConnection
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPreConnectWithProxy	ported	crates/http-client/tests/async_decorator_trait_test.rs::testPreConnectWithProxy
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testPreflightRequest	ported	crates/http-client/tests/async_decorator_trait_test.rs::testPreflightRequest
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testProcessingHappensOnce	ported	crates/http-client/tests/async_decorator_trait_test.rs::testProcessingHappensOnce
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testProxy	ported	crates/http-client/tests/async_decorator_trait_test.rs::testProxy
@@ -288,6 +322,8 @@ Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRetry404WithThrow
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRetryTimeout	ported	crates/http-client/tests/async_decorator_trait_test.rs::testRetryTimeout
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testRetryTransportError	ported	crates/http-client/tests/async_decorator_trait_test.rs::testRetryTransportError
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testSeekAsyncStream	ported	crates/http-client/tests/async_decorator_trait_test.rs::testSeekAsyncStream
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testSeveralInformationalResponses	ported	crates/http-client/tests/async_decorator_trait_test.rs::testSeveralInformationalResponses
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testStalledStreamAbortsUpload	ported	crates/http-client/tests/async_decorator_trait_test.rs::testStalledStreamAbortsUpload
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testStream	ported	crates/http-client/tests/async_decorator_trait_test.rs::testStream
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testStreamCopyToStream	ported	crates/http-client/tests/async_decorator_trait_test.rs::testStreamCopyToStream
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testStreamWrapperStreamRewind	ported	crates/http-client/tests/async_decorator_trait_test.rs::testStreamWrapperStreamRewind
@@ -299,6 +335,8 @@ Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testTimeoutOnAccess	p
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testTimeoutOnDestruct	n/a: upstream skips it when HttpClient::create() gives a NativeHttpClient, as it does here (no curl or amp)	
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testTimeoutOnInitialize	n/a: upstream skips it: NativeHttpClient doesn't support opening concurrent requests (inherited from NativeHttpClientTest)	
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testTimeoutOnStream	ported	crates/http-client/tests/async_decorator_trait_test.rs::testTimeoutOnStream
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testTimeoutOnStreamCountsTowardTheTimeoutOfBlockingCalls	n/a: upstream skips it: NativeHttpClient doesn't yield timeout chunks before the headers (inherited from NativeHttpClientTest)	
+Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testTimeoutOnStreamCountsTowardTheTimeoutOfBlockingCallsAfterBreak	n/a: upstream skips it: NativeHttpClient doesn't yield timeout chunks before the headers (inherited from NativeHttpClientTest)	
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testTimeoutWithActiveConcurrentStream	ported	crates/http-client/tests/async_decorator_trait_test.rs::testTimeoutWithActiveConcurrentStream
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testToStream	ported	crates/http-client/tests/async_decorator_trait_test.rs::testToStream
 Tests/AsyncDecoratorTraitTest.php	AsyncDecoratorTraitTest::testToStream404	ported	crates/http-client/tests/async_decorator_trait_test.rs::testToStream404
@@ -373,6 +411,7 @@ Tests/CachingHttpClientTest.php	CachingHttpClientTest::testExceedingMaxAgeIsCapp
 Tests/CachingHttpClientTest.php	CachingHttpClientTest::testExcludedHeadersAreNotCached	ported	crates/http-client/tests/caching_http_client_test.rs::testExcludedHeadersAreNotCached
 Tests/CachingHttpClientTest.php	CachingHttpClientTest::testExpiresAfter2038	ported	crates/http-client/tests/caching_http_client_test.rs::testExpiresAfter2038
 Tests/CachingHttpClientTest.php	CachingHttpClientTest::testExpiresAfterCachesAResponseThatSaysNotTo	ported	crates/http-client/tests/caching_http_client_test.rs::testExpiresAfterCachesAResponseThatSaysNotTo
+Tests/CachingHttpClientTest.php	CachingHttpClientTest::testExpiresAfterKeepsARevalidatedResponseThatIsNotCacheable	ported	crates/http-client/tests/caching_http_client_test.rs::testExpiresAfterKeepsARevalidatedResponseThatIsNotCacheable
 Tests/CachingHttpClientTest.php	CachingHttpClientTest::testExpiresAfterReplacesTheFreshnessOfTheHeaders	ported	crates/http-client/tests/caching_http_client_test.rs::testExpiresAfterReplacesTheFreshnessOfTheHeaders
 Tests/CachingHttpClientTest.php	CachingHttpClientTest::testExpiresIsReadAsUtcInEachHttpDateFormat	ported	crates/http-client/tests/caching_http_client_test.rs::testExpiresIsReadAsUtcInEachHttpDateFormat
 Tests/CachingHttpClientTest.php	CachingHttpClientTest::testExplicitFreshnessInformationalStatusCodeIsNotStored	ported	crates/http-client/tests/caching_http_client_test.rs::testExplicitFreshnessInformationalStatusCodeIsNotStored
@@ -445,6 +484,7 @@ Tests/CachingHttpClientTest.php	CachingHttpClientTest::testPublicNonDefaultStatu
 Tests/CachingHttpClientTest.php	CachingHttpClientTest::testQueryBodiesWithEmbeddedNullByteDoNotCollideInCache	ported	crates/http-client/tests/caching_http_client_test.rs::testQueryBodiesWithEmbeddedNullByteDoNotCollideInCache
 Tests/CachingHttpClientTest.php	CachingHttpClientTest::testQueryRequestsWithDifferentContentTypeDoNotCollideInCache	ported	crates/http-client/tests/caching_http_client_test.rs::testQueryRequestsWithDifferentContentTypeDoNotCollideInCache
 Tests/CachingHttpClientTest.php	CachingHttpClientTest::testRedirectedResponseIsNotReusedLongerThanItsRedirects	ported	crates/http-client/tests/caching_http_client_test.rs::testRedirectedResponseIsNotReusedLongerThanItsRedirects
+Tests/CachingHttpClientTest.php	CachingHttpClientTest::testRedirectsFollowedWithPreConnectAreCachedSeparately	ported	crates/http-client/tests/caching_http_client_test.rs::testRedirectsFollowedWithPreConnectAreCachedSeparately
 Tests/CachingHttpClientTest.php	CachingHttpClientTest::testRedirectsThatAreNotFollowedAreCachedSeparately	ported	crates/http-client/tests/caching_http_client_test.rs::testRedirectsThatAreNotFollowedAreCachedSeparately
 Tests/CachingHttpClientTest.php	CachingHttpClientTest::testRelativeUrlsAreForwardedResolvedAgainstTheBaseUri	ported	crates/http-client/tests/caching_http_client_test.rs::testRelativeUrlsAreForwardedResolvedAgainstTheBaseUri
 Tests/CachingHttpClientTest.php	CachingHttpClientTest::testRelativeUrlsArentResolvedAgainstABaseUriReplacedByBaseUrisForRetries	ported	crates/http-client/tests/caching_http_client_test.rs::testRelativeUrlsArentResolvedAgainstABaseUriReplacedByBaseUrisForRetries
@@ -513,6 +553,7 @@ Tests/CurlHttpClientTest.php	CurlHttpClientTest::testBadRequestBody	ported	crate
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testBaseUri	ported	crates/http-client/tests/curl_http_client_test.rs::testBaseUri
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testBindToPort	ported	crates/http-client/tests/curl_http_client_test.rs::testBindToPort
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testBindToPortV6	ported	crates/http-client/tests/curl_http_client_test.rs::testBindToPortV6
+Tests/CurlHttpClientTest.php	CurlHttpClientTest::testBodyIsKeptWhenRedirectingNonPostRequests	ported	crates/http-client/tests/curl_http_client_test.rs::testBodyIsKeptWhenRedirectingNonPostRequests
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testBufferSink	ported	crates/http-client/tests/curl_http_client_test.rs::testBufferSink
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testCancel	ported	crates/http-client/tests/curl_http_client_test.rs::testCancel
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testCancelFromOnProgressInStreamWritesNothingToStdout	ported	crates/http-client/tests/curl_http_client_test.rs::testCancelFromOnProgressInStreamWritesNothingToStdout
@@ -541,6 +582,7 @@ Tests/CurlHttpClientTest.php	CurlHttpClientTest::testDoesNotThrowOnDestructIfExc
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testDoesNotThrowOnDestructIfExceptionCaughtEarlierWithGetStatusCode	ported	crates/http-client/tests/curl_http_client_test.rs::testDoesNotThrowOnDestructIfExceptionCaughtEarlierWithGetStatusCode
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet	ported	crates/http-client/tests/curl_http_client_test.rs::testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testEmptyPut	ported	crates/http-client/tests/curl_http_client_test.rs::testEmptyPut
+Tests/CurlHttpClientTest.php	CurlHttpClientTest::testFailedBodyReadAbortsUpload	ported	crates/http-client/tests/curl_http_client_test.rs::testFailedBodyReadAbortsUpload
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testFixContentLength	ported	crates/http-client/tests/curl_http_client_test.rs::testFixContentLength
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testGetContentAfterDestruct	ported	crates/http-client/tests/curl_http_client_test.rs::testGetContentAfterDestruct
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testGetContentThrowsWhenCanceledBeforeTheHeaders	ported	crates/http-client/tests/curl_http_client_test.rs::testGetContentThrowsWhenCanceledBeforeTheHeaders
@@ -554,6 +596,7 @@ Tests/CurlHttpClientTest.php	CurlHttpClientTest::testHandleIsReleasedWhenTheResp
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testHandleIsRemovedOnException	ported	crates/http-client/tests/curl_http_client_test.rs::testHandleIsRemovedOnException
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testHeadRequest	ported	crates/http-client/tests/curl_http_client_test.rs::testHeadRequest
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testHeadRequestWithClosureBody	ported	crates/http-client/tests/curl_http_client_test.rs::testHeadRequestWithClosureBody
+Tests/CurlHttpClientTest.php	CurlHttpClientTest::testHeadersThatEndWithLineFeedsOnly	ported	crates/http-client/tests/curl_http_client_test.rs::testHeadersThatEndWithLineFeedsOnly
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testHttp2PushVulcain	n/a: HTTP/2 server push is not ported: the curl crate has no safe CURLMOPT_PUSHFUNCTION	
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testHttp2PushVulcainWithOtherTlsOptions	n/a: HTTP/2 server push is not ported: the curl crate has no safe CURLMOPT_PUSHFUNCTION	
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testHttp2PushVulcainWithUnusedResponse	n/a: HTTP/2 server push is not ported: the curl crate has no safe CURLMOPT_PUSHFUNCTION	
@@ -585,6 +628,14 @@ Tests/CurlHttpClientTest.php	CurlHttpClientTest::testNoNtlmLogMessagesForNonNtlm
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testNoPrivateNetwork	ported	crates/http-client/tests/curl_http_client_test.rs::testNoPrivateNetwork
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testNoPrivateNetwork302	ported	crates/http-client/tests/curl_http_client_test.rs::testNoPrivateNetwork302
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testNoPrivateNetwork304	ported	crates/http-client/tests/curl_http_client_test.rs::testNoPrivateNetwork304
+Tests/CurlHttpClientTest.php	CurlHttpClientTest::testNoPrivateNetworkBlocksRedirectsBeforeConnecting	ported	crates/http-client/tests/curl_http_client_test.rs::testNoPrivateNetworkBlocksRedirectsBeforeConnecting
+Tests/CurlHttpClientTest.php	CurlHttpClientTest::testNoPrivateNetworkChecksHostNamesBehindAProxy	ported	crates/http-client/tests/curl_http_client_test.rs::testNoPrivateNetworkChecksHostNamesBehindAProxy
+Tests/CurlHttpClientTest.php	CurlHttpClientTest::testNoPrivateNetworkChecksHostNamesWithoutConnectTo	ported	crates/http-client/tests/curl_http_client_test.rs::testNoPrivateNetworkChecksHostNamesWithoutConnectTo
+Tests/CurlHttpClientTest.php	CurlHttpClientTest::testNoPrivateNetworkChecksRedirectsWithoutConnectTo	ported	crates/http-client/tests/curl_http_client_test.rs::testNoPrivateNetworkChecksRedirectsWithoutConnectTo
+Tests/CurlHttpClientTest.php	CurlHttpClientTest::testNoPrivateNetworkFollowsRedirectsWithoutConnectTo	ported	crates/http-client/tests/curl_http_client_test.rs::testNoPrivateNetworkFollowsRedirectsWithoutConnectTo
+Tests/CurlHttpClientTest.php	CurlHttpClientTest::testNoPrivateNetworkLetsCurlDropNtlmCredentialsOnRedirects	ported	crates/http-client/tests/curl_http_client_test.rs::testNoPrivateNetworkLetsCurlDropNtlmCredentialsOnRedirects
+Tests/CurlHttpClientTest.php	CurlHttpClientTest::testNoPrivateNetworkLetsTheClientDropCredentialsOnRedirects	ported	crates/http-client/tests/curl_http_client_test.rs::testNoPrivateNetworkLetsTheClientDropCredentialsOnRedirects
+Tests/CurlHttpClientTest.php	CurlHttpClientTest::testNoPrivateNetworkSendsStreamBodiesAgainOnRedirects	ported	crates/http-client/tests/curl_http_client_test.rs::testNoPrivateNetworkSendsStreamBodiesAgainOnRedirects
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testNoPrivateNetworkStream	ported	crates/http-client/tests/curl_http_client_test.rs::testNoPrivateNetworkStream
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testNoPrivateNetworkWithResolve	ported	crates/http-client/tests/curl_http_client_test.rs::testNoPrivateNetworkWithResolve
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testNoPrivateNetworkWithResolveAndRedirect	ported	crates/http-client/tests/curl_http_client_test.rs::testNoPrivateNetworkWithResolveAndRedirect
@@ -609,6 +660,7 @@ Tests/CurlHttpClientTest.php	CurlHttpClientTest::testOverridingCookieUsingCurlOp
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testOverridingHttpMethodUsingCurlOptions	ported	crates/http-client/tests/curl_http_client_test.rs::testOverridingHttpMethodUsingCurlOptions
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testOverridingInternalAttributesUsingCurlOptions	ported	crates/http-client/tests/curl_http_client_test.rs::testOverridingInternalAttributesUsingCurlOptions
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testOverridingMaxConnectDurationUsingCurlOptions	ported	crates/http-client/tests/curl_http_client_test.rs::testOverridingMaxConnectDurationUsingCurlOptions
+Tests/CurlHttpClientTest.php	CurlHttpClientTest::testOverridingProtocolsUsingCurlOptions	ported	crates/http-client/tests/curl_http_client_test.rs::testOverridingProtocolsUsingCurlOptions
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testOverridingRefererUsingCurlOptions	ported	crates/http-client/tests/curl_http_client_test.rs::testOverridingRefererUsingCurlOptions
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testPause	ported	crates/http-client/tests/curl_http_client_test.rs::testPause
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testPauseBeforeTheRequestIsSent	ported	crates/http-client/tests/curl_http_client_test.rs::testPauseBeforeTheRequestIsSent
@@ -625,6 +677,11 @@ Tests/CurlHttpClientTest.php	CurlHttpClientTest::testPostJson	ported	crates/http
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testPostResource	ported	crates/http-client/tests/curl_http_client_test.rs::testPostResource
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testPostRewoundResourceAgain	ported	crates/http-client/tests/curl_http_client_test.rs::testPostRewoundResourceAgain
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testPostToGetRedirect	ported	crates/http-client/tests/curl_http_client_test.rs::testPostToGetRedirect
+Tests/CurlHttpClientTest.php	CurlHttpClientTest::testPreConnect	ported	crates/http-client/tests/curl_http_client_test.rs::testPreConnect
+Tests/CurlHttpClientTest.php	CurlHttpClientTest::testPreConnectIsNotCalledForRedirectsThatAreNotFollowed	ported	crates/http-client/tests/curl_http_client_test.rs::testPreConnectIsNotCalledForRedirectsThatAreNotFollowed
+Tests/CurlHttpClientTest.php	CurlHttpClientTest::testPreConnectMaxRedirects	ported	crates/http-client/tests/curl_http_client_test.rs::testPreConnectMaxRedirects
+Tests/CurlHttpClientTest.php	CurlHttpClientTest::testPreConnectPreventsTheConnection	ported	crates/http-client/tests/curl_http_client_test.rs::testPreConnectPreventsTheConnection
+Tests/CurlHttpClientTest.php	CurlHttpClientTest::testPreConnectWithProxy	ported	crates/http-client/tests/curl_http_client_test.rs::testPreConnectWithProxy
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testProcessAfterReset	ported	crates/http-client/tests/curl_http_client_test.rs::testProcessAfterReset
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testProxy	ported	crates/http-client/tests/curl_http_client_test.rs::testProxy
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testProxyDoesNotReceiveTheFragment	ported	crates/http-client/tests/curl_http_client_test.rs::testProxyDoesNotReceiveTheFragment
@@ -646,6 +703,9 @@ Tests/CurlHttpClientTest.php	CurlHttpClientTest::testReentrantBufferCallback	por
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testRelativeRedirectToGetDropsCredentialsOnOtherOrigins	ported	crates/http-client/tests/curl_http_client_test.rs::testRelativeRedirectToGetDropsCredentialsOnOtherOrigins
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testRelativeRedirects	ported	crates/http-client/tests/curl_http_client_test.rs::testRelativeRedirects
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testResolve	ported	crates/http-client/tests/curl_http_client_test.rs::testResolve
+Tests/CurlHttpClientTest.php	CurlHttpClientTest::testResolveDoesNotReuseAConnectionToAnotherIp	ported	crates/http-client/tests/curl_http_client_test.rs::testResolveDoesNotReuseAConnectionToAnotherIp
+Tests/CurlHttpClientTest.php	CurlHttpClientTest::testResolveDoesNotReuseAConnectionToAnotherIpOnRedirect	ported	crates/http-client/tests/curl_http_client_test.rs::testResolveDoesNotReuseAConnectionToAnotherIpOnRedirect
+Tests/CurlHttpClientTest.php	CurlHttpClientTest::testResolveDoesNotTunnelRequestsThroughProxies	ported	crates/http-client/tests/curl_http_client_test.rs::testResolveDoesNotTunnelRequestsThroughProxies
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testResolveIsNotReadAsARemoval	ported	crates/http-client/tests/curl_http_client_test.rs::testResolveIsNotReadAsARemoval
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testResponseCanBeProcessedAfterClientReset	ported	crates/http-client/tests/curl_http_client_test.rs::testResponseCanBeProcessedAfterClientReset
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testResponseDebugBufferClosesOnDestruct	ported	crates/http-client/tests/curl_http_client_test.rs::testResponseDebugBufferClosesOnDestruct
@@ -665,6 +725,8 @@ Tests/CurlHttpClientTest.php	CurlHttpClientTest::testTimeoutOnAccess	ported	crat
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testTimeoutOnDestruct	ported	crates/http-client/tests/curl_http_client_test.rs::testTimeoutOnDestruct
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testTimeoutOnInitialize	ported	crates/http-client/tests/curl_http_client_test.rs::testTimeoutOnInitialize
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testTimeoutOnStream	ported	crates/http-client/tests/curl_http_client_test.rs::testTimeoutOnStream
+Tests/CurlHttpClientTest.php	CurlHttpClientTest::testTimeoutOnStreamCountsTowardTheTimeoutOfBlockingCalls	ported	crates/http-client/tests/curl_http_client_test.rs::testTimeoutOnStreamCountsTowardTheTimeoutOfBlockingCalls
+Tests/CurlHttpClientTest.php	CurlHttpClientTest::testTimeoutOnStreamCountsTowardTheTimeoutOfBlockingCallsAfterBreak	ported	crates/http-client/tests/curl_http_client_test.rs::testTimeoutOnStreamCountsTowardTheTimeoutOfBlockingCallsAfterBreak
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testTimeoutWithActiveConcurrentStream	ported	crates/http-client/tests/curl_http_client_test.rs::testTimeoutWithActiveConcurrentStream
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testToStream	ported	crates/http-client/tests/curl_http_client_test.rs::testToStream
 Tests/CurlHttpClientTest.php	CurlHttpClientTest::testToStream404	ported	crates/http-client/tests/curl_http_client_test.rs::testToStream404
@@ -696,13 +758,19 @@ Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest:
 Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest::testItCollectsTracesByClient	ported	crates/http-client/tests/http_client_data_collector_test.rs::testItCollectsTracesByClient
 Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest::testItDoesGenerateCurlCommandsForBigData	ported	crates/http-client/tests/http_client_data_collector_test.rs::testItDoesGenerateCurlCommandsForBigData
 Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest::testItDoesNotFollowRedirectionsWhenGeneratingCurlCommands	ported	crates/http-client/tests/http_client_data_collector_test.rs::testItDoesNotFollowRedirectionsWhenGeneratingCurlCommands
+Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest::testItDoesNotGenerateCurlCommandsWhenTheDebugInfoIsDisabled	ported	crates/http-client/tests/http_client_data_collector_test.rs::testItDoesNotGenerateCurlCommandsWhenTheDebugInfoIsDisabled
+Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest::testItDoesNotGenerateCurlCommandsWhenTheProxyTunnelFails	ported	crates/http-client/tests/http_client_data_collector_test.rs::testItDoesNotGenerateCurlCommandsWhenTheProxyTunnelFails
 Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest::testItDoesNotGeneratesCurlCommandsForUnsupportedBodyType	ported	crates/http-client/tests/http_client_data_collector_test.rs::testItDoesNotGeneratesCurlCommandsForUnsupportedBodyType
 Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest::testItDoesNotGeneratesCurlCommandsForUploadedFiles	ported	crates/http-client/tests/http_client_data_collector_test.rs::testItDoesNotGeneratesCurlCommandsForUploadedFiles
 Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest::testItEscapesCurlCommandArgumentsForAPosixShell	ported	crates/http-client/tests/http_client_data_collector_test.rs::testItEscapesCurlCommandArgumentsForAPosixShell
 Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest::testItGeneratesCurlCommandsAsExpected	ported	crates/http-client/tests/http_client_data_collector_test.rs::testItGeneratesCurlCommandsAsExpected
 Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest::testItGeneratesCurlCommandsForPendingResponses	ported	crates/http-client/tests/http_client_data_collector_test.rs::testItGeneratesCurlCommandsForPendingResponses
+Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest::testItGeneratesCurlCommandsForTheFirstRequestOnly	ported	crates/http-client/tests/http_client_data_collector_test.rs::testItGeneratesCurlCommandsForTheFirstRequestOnly
+Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest::testItGeneratesCurlCommandsForTheRequestSentThroughAProxyTunnel	ported	crates/http-client/tests/http_client_data_collector_test.rs::testItGeneratesCurlCommandsForTheRequestSentThroughAProxyTunnel
+Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest::testItGeneratesCurlCommandsWithEncodedFormData	ported	crates/http-client/tests/http_client_data_collector_test.rs::testItGeneratesCurlCommandsWithEncodedFormData
 Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest::testItIsEmptyAfterReset	ported	crates/http-client/tests/http_client_data_collector_test.rs::testItIsEmptyAfterReset
 Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest::testItSkipsEmptyTimingAndSize	ported	crates/http-client/tests/http_client_data_collector_test.rs::testItSkipsEmptyTimingAndSize
+Tests/DataCollector/HttpClientDataCollectorTest.php	HttpClientDataCollectorTest::testItUsesTheDefaultPortOfTheSchemeInResolve	ported	crates/http-client/tests/http_client_data_collector_test.rs::testItUsesTheDefaultPortOfTheSchemeInResolve
 Tests/DependencyInjection/ConfigurationTest.php	ConfigurationTest::testAScopedClientNeedsAScopeOrABaseUri	ported	crates/http-client/tests/configuration_test.rs::testAScopedClientNeedsAScopeOrABaseUri
 Tests/DependencyInjection/ConfigurationTest.php	ConfigurationTest::testDefaultConfig	ported	crates/http-client/tests/configuration_test.rs::testDefaultConfig
 Tests/DependencyInjection/ConfigurationTest.php	ConfigurationTest::testRecorderShortcuts	ported	crates/http-client/tests/configuration_test.rs::testRecorderShortcuts
@@ -725,6 +793,7 @@ Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testPostBecomes
 Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testRedirectTargetsAreNotExpandedAsUriTemplates	ported	crates/http-client/tests/dns_resolving_http_client_test.rs::testRedirectTargetsAreNotExpandedAsUriTemplates
 Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testRedirectToAnotherOriginDropsDefaultCredentials	ported	crates/http-client/tests/dns_resolving_http_client_test.rs::testRedirectToAnotherOriginDropsDefaultCredentials
 Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testRedirectToAnotherOriginDropsDefaultCredentialsBehindOtherDecorators	ported	crates/http-client/tests/dns_resolving_http_client_test.rs::testRedirectToAnotherOriginDropsDefaultCredentialsBehindOtherDecorators
+Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testRedirectsAreFollowedHereInFrontOfNoPrivateNetworkHttpClient	ported	crates/http-client/tests/dns_resolving_http_client_test.rs::testRedirectsAreFollowedHereInFrontOfNoPrivateNetworkHttpClient
 Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly	ported	crates/http-client/tests/dns_resolving_http_client_test.rs::testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly
 Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testResetIsForwardedToResolver	ported	crates/http-client/tests/dns_resolving_http_client_test.rs::testResetIsForwardedToResolver
 Tests/DnsResolvingHttpClientTest.php	DnsResolvingHttpClientTest::testResolverIsCalledOnRedirect	ported	crates/http-client/tests/dns_resolving_http_client_test.rs::testResolverIsCalledOnRedirect
@@ -738,6 +807,8 @@ Tests/EventSourceHttpClientTest.php	EventSourceHttpClientTest::testEventReceived
 Tests/EventSourceHttpClientTest.php	EventSourceHttpClientTest::testFirstChunkIsNotYieldedAgainAfterReconnect	ported	crates/http-client/tests/event_source_http_client_test.rs::testFirstChunkIsNotYieldedAgainAfterReconnect
 Tests/EventSourceHttpClientTest.php	EventSourceHttpClientTest::testFirstChunkIsYieldedAfterTimeout	ported	crates/http-client/tests/event_source_http_client_test.rs::testFirstChunkIsYieldedAfterTimeout
 Tests/EventSourceHttpClientTest.php	EventSourceHttpClientTest::testGetServerSentEvents	ported	crates/http-client/tests/event_source_http_client_test.rs::testGetServerSentEvents
+Tests/EventSourceHttpClientTest.php	EventSourceHttpClientTest::testLastEventIdOnReconnect	ported	crates/http-client/tests/event_source_http_client_test.rs::testLastEventIdOnReconnect
+Tests/EventSourceHttpClientTest.php	EventSourceHttpClientTest::testMixedLineEndingsSeparateEvents	ported	crates/http-client/tests/event_source_http_client_test.rs::testMixedLineEndingsSeparateEvents
 Tests/EventSourceHttpClientTest.php	EventSourceHttpClientTest::testPostIsNotSentAgainAfterAnIdleTimeout	ported	crates/http-client/tests/event_source_http_client_test.rs::testPostIsNotSentAgainAfterAnIdleTimeout
 Tests/EventSourceHttpClientTest.php	EventSourceHttpClientTest::testPostIsNotSentAgainWhenTheConnectionDrops	ported	crates/http-client/tests/event_source_http_client_test.rs::testPostIsNotSentAgainWhenTheConnectionDrops
 Tests/EventSourceHttpClientTest.php	EventSourceHttpClientTest::testPostServerSentEvents	ported	crates/http-client/tests/event_source_http_client_test.rs::testPostServerSentEvents
@@ -751,6 +822,7 @@ Tests/Exception/HttpExceptionTraitTest.php	HttpExceptionTraitTest::testUnbuffere
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testAPromiseGuzzleRejectedFromAnInlineCallbackIsNotResolvedAfterwards	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testAPromiseGuzzleRejectedFromAnInlineCallbackIsNotResolvedAfterwards
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testAllowRedirectsArrayMapsMaxField	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testAllowRedirectsArrayMapsMaxField
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testAllowRedirectsFalseSetsMaxRedirectsZero	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testAllowRedirectsFalseSetsMaxRedirectsZero
+Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testAllowRedirectsSubOptionsAreHonored	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testAllowRedirectsSubOptionsAreHonored
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testAllowRedirectsTrueLeavesSymfonyDefault	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testAllowRedirectsTrueLeavesSymfonyDefault
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testAuthBasicOption	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testAuthBasicOption
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testAuthBearerMappedWhenTypeIsBearer	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testAuthBearerMappedWhenTypeIsBearer
@@ -770,14 +842,18 @@ Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testConnectTimeoutMapsToM
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testCryptoMethodIsForwarded	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testCryptoMethodIsForwarded
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testCurlOptCertInfoIsMapped	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testCurlOptCertInfoIsMapped
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testCurlOptMaxDirsIsMapped	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testCurlOptMaxDirsIsMapped
+Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testCurlOptMaxRedirsDoesNotTakeRedirectsAwayFromGuzzle	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testCurlOptMaxRedirsDoesNotTakeRedirectsAwayFromGuzzle
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testCurlOptPinnedPublicKeyFileIsRejected	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testCurlOptPinnedPublicKeyFileIsRejected
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testCurlOptPinnedPublicKeyIsMappedToPeerFingerprint	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testCurlOptPinnedPublicKeyIsMappedToPeerFingerprint
+Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testCurlOptProtocolsAreHonored	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testCurlOptProtocolsAreHonored
+Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testCurlOptRedirProtocolsAreHonored	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testCurlOptRedirProtocolsAreHonored
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testCurlOptRefererIsMapped	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testCurlOptRefererIsMapped
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testCurlOptSslCipherListIsMapped	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testCurlOptSslCipherListIsMapped
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testDecodeContentFalseInjectsIdentityEncoding	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testDecodeContentFalseInjectsIdentityEncoding
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testDecodeContentFalsePreservesExplicitAcceptEncoding	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testDecodeContentFalsePreservesExplicitAcceptEncoding
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testDecodeContentStringRemovesExplicitAcceptEncoding	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testDecodeContentStringRemovesExplicitAcceptEncoding
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testDecodeContentTrueRemovesExplicitAcceptEncoding	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testDecodeContentTrueRemovesExplicitAcceptEncoding
+Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testDefaultAllowRedirectsLetTheClientFollowRedirects	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testDefaultAllowRedirectsLetTheClientFollowRedirects
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testDefaultCredentialsAreSentOnlyToTheOriginOfTheFirstRequestOfRedirects	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testDefaultCredentialsAreSentOnlyToTheOriginOfTheFirstRequestOfRedirects
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testDefaultHttpVersionNotOverridden	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testDefaultHttpVersionNotOverridden
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testDelayOptionPausesResponse	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testDelayOptionPausesResponse
@@ -810,12 +886,15 @@ Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testOnTrailersRejectsWhen
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testOnTrailersRunsBeforeOnStats	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testOnTrailersRunsBeforeOnStats
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testProgressCallbackIsWrapped	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testProgressCallbackIsWrapped
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testPromiseThenChainIsExecutedAsynchronously	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testPromiseThenChainIsExecutedAsynchronously
+Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testProtocolsOptionIsHonored	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testProtocolsOptionIsHonored
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testProxyArraySelectsSchemeSpecificProxy	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testProxyArraySelectsSchemeSpecificProxy
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testProxyArrayWithNoProxyList	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testProxyArrayWithNoProxyList
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testProxyStringIsForwarded	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testProxyStringIsForwarded
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testReadTimeoutIsMappedToTimeout	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testReadTimeoutIsMappedToTimeout
+Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testRedirectToAProtocolThatIsNotAllowedIsRejected	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testRedirectToAProtocolThatIsNotAllowedIsRejected
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testRequestHeadersAreForwarded	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testRequestHeadersAreForwarded
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testResponseBodyAndStatusAreReturned	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testResponseBodyAndStatusAreReturned
+Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testRestrictedProtocolsWithoutAllowRedirectsDisableRedirects	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testRestrictedProtocolsWithoutAllowRedirectsDisableRedirects
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testRunningTheEventLoopFromAnInlineCallbackIsRejected	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testRunningTheEventLoopFromAnInlineCallbackIsRejected
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testSinkAsFilePathWritesBodyToFile	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testSinkAsFilePathWritesBodyToFile
 Tests/GuzzleHttpHandlerTest.php	GuzzleHttpHandlerTest::testSinkAsResourceWritesBodyToResource	ported	crates/http-client/tests/guzzle_http_handler_test.rs::testSinkAsResourceWritesBodyToResource
@@ -852,6 +931,7 @@ Tests/HttpClientBundleTest.php	HttpClientBundleTest::testTheRecorderIsDisabledWh
 Tests/HttpClientBundleTest.php	HttpClientBundleTest::testTheRecorderIsEnabledWhenFrameworkTestIsEnabled	ported	crates/http-client/tests/http_client_bundle_test.rs::testTheRecorderIsEnabledWhenFrameworkTestIsEnabled
 Tests/HttpClientBundleTest.php	HttpClientBundleTest::testTheRecorderIsWiredWhenEnabled	ported	crates/http-client/tests/http_client_bundle_test.rs::testTheRecorderIsWiredWhenEnabled
 Tests/HttpClientBundleTest.php	HttpClientBundleTest::testTheRecorderRedactorCanBeReplaced	ported	crates/http-client/tests/http_client_bundle_test.rs::testTheRecorderRedactorCanBeReplaced
+Tests/HttpClientBundleTest.php	HttpClientBundleTest::testTheTagAwareCacheIsReset	ported	crates/http-client/tests/http_client_bundle_test.rs::testTheTagAwareCacheIsReset
 Tests/HttpClientBundleTest.php	HttpClientBundleTest::testTracedClientsAreAvailableInDefaultPriorityCompilerPass	ported	crates/http-client/tests/http_client_bundle_test.rs::testTracedClientsAreAvailableInDefaultPriorityCompilerPass
 Tests/HttpClientTest.php	HttpClientTest::testCreateClient	n/a: it asserts a client other than NativeHttpClient (curl or amp); neither is ported, so create() gives NativeHttpClient as PHP without them does	
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testAuthBearerOption	ported	crates/http-client/tests/http_client_trait_test.rs::testAuthBearerOption
@@ -861,6 +941,9 @@ Tests/HttpClientTraitTest.php	HttpClientTraitTest::testInvalidAuthBearerValue	po
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testInvalidHeaderName	ported	crates/http-client/tests/http_client_trait_test.rs::testInvalidHeaderName
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testInvalidHeaderValue	ported	crates/http-client/tests/http_client_trait_test.rs::testInvalidHeaderValue
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testInvalidUrlWithUserInfo	ported	crates/http-client/tests/http_client_trait_test.rs::testInvalidUrlWithUserInfo
+Tests/HttpClientTraitTest.php	HttpClientTraitTest::testMultipartLengthAccountsForTheStreamOffset	ported	crates/http-client/tests/http_client_trait_test.rs::testMultipartLengthAccountsForTheStreamOffset
+Tests/HttpClientTraitTest.php	HttpClientTraitTest::testMultipartStreamThatWasNotRewound	ported	crates/http-client/tests/http_client_trait_test.rs::testMultipartStreamThatWasNotRewound
+Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizeBodyAllowsRepeatedObjects	ported	crates/http-client/tests/http_client_trait_test.rs::testNormalizeBodyAllowsRepeatedObjects
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizeBodyMultipart	ported	crates/http-client/tests/http_client_trait_test.rs::testNormalizeBodyMultipart
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizeBodyMultipartBoundaryChangesWithEachBody	ported	crates/http-client/tests/http_client_trait_test.rs::testNormalizeBodyMultipartBoundaryChangesWithEachBody
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizeBodyMultipartBoundaryIsNotDerivedFromThePreviousOne	ported	crates/http-client/tests/http_client_trait_test.rs::testNormalizeBodyMultipartBoundaryIsNotDerivedFromThePreviousOne
@@ -868,6 +951,7 @@ Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizeBodyMultipartFor
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizeBodyMultipartForwardStreamContentLength	ported	crates/http-client/tests/http_client_trait_test.rs::testNormalizeBodyMultipartForwardStreamContentLength
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizeBodyMultipartStreamNotMatchingItsLength	ported	crates/http-client/tests/http_client_trait_test.rs::testNormalizeBodyMultipartStreamNotMatchingItsLength
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizeBodyMultipartWithPairs	ported	crates/http-client/tests/http_client_trait_test.rs::testNormalizeBodyMultipartWithPairs
+Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizeBodyRejectsCircularObjectReferences	ported	crates/http-client/tests/http_client_trait_test.rs::testNormalizeBodyRejectsCircularObjectReferences
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizeBodyWithInvalidPairs	ported	crates/http-client/tests/http_client_trait_test.rs::testNormalizeBodyWithInvalidPairs
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizeBodyWithObjectWithoutPublicProperties	ported	crates/http-client/tests/http_client_trait_test.rs::testNormalizeBodyWithObjectWithoutPublicProperties
 Tests/HttpClientTraitTest.php	HttpClientTraitTest::testNormalizeBodyWithPairs	ported	crates/http-client/tests/http_client_trait_test.rs::testNormalizeBodyWithPairs
@@ -900,9 +984,11 @@ Tests/HttpOptionsTest.php	HttpOptionsTest::testSetAuthBasic	ported	crates/http-c
 Tests/HttpOptionsTest.php	HttpOptionsTest::testSetAuthBearer	ported	crates/http-client/tests/http_options_test.rs::testSetAuthBearer
 Tests/HttpOptionsTest.php	HttpOptionsTest::testSetHeader	ported	crates/http-client/tests/http_options_test.rs::testSetHeader
 Tests/HttpOptionsTest.php	HttpOptionsTest::testSetMaxConnectDuration	ported	crates/http-client/tests/http_options_test.rs::testSetMaxConnectDuration
+Tests/HttpOptionsTest.php	HttpOptionsTest::testSetPassphraseMarksPassphraseAsSensitive	n/a: it reads PHP's #[\SensitiveParameter] attribute, which a Rust parameter does not have	
 Tests/HttplugClientTest.php	HttplugClientTest::testAsyncNetworkException	ported	crates/http-client/tests/httplug_client_test.rs::testAsyncNetworkException
 Tests/HttplugClientTest.php	HttplugClientTest::testAsyncTooManyResponseHeaders	ported	crates/http-client/tests/httplug_client_test.rs::testAsyncTooManyResponseHeaders
 Tests/HttplugClientTest.php	HttplugClientTest::testAutoUpgradeHttpVersion	ported	crates/http-client/tests/httplug_client_test.rs::testAutoUpgradeHttpVersion
+Tests/HttplugClientTest.php	HttplugClientTest::testConsumedBodyWithFailedRewind	ported	crates/http-client/tests/httplug_client_test.rs::testConsumedBodyWithFailedRewind
 Tests/HttplugClientTest.php	HttplugClientTest::testInvalidHeaderResponse	ported	crates/http-client/tests/httplug_client_test.rs::testInvalidHeaderResponse
 Tests/HttplugClientTest.php	HttplugClientTest::testNetworkException	ported	crates/http-client/tests/httplug_client_test.rs::testNetworkException
 Tests/HttplugClientTest.php	HttplugClientTest::testPostRequest	ported	crates/http-client/tests/httplug_client_test.rs::testPostRequest
@@ -944,6 +1030,7 @@ Tests/MockHttpClientTest.php	MockHttpClientTest::testBadRequestBody	ported	crate
 Tests/MockHttpClientTest.php	MockHttpClientTest::testBaseUri	ported	crates/http-client/tests/mock_http_client_test.rs::testBaseUri
 Tests/MockHttpClientTest.php	MockHttpClientTest::testBindToPort	ported	crates/http-client/tests/mock_http_client_test.rs::testBindToPort
 Tests/MockHttpClientTest.php	MockHttpClientTest::testBindToPortV6	ported	crates/http-client/tests/mock_http_client_test.rs::testBindToPortV6
+Tests/MockHttpClientTest.php	MockHttpClientTest::testBodyIsKeptWhenRedirectingNonPostRequests	ported	crates/http-client/tests/mock_http_client_test.rs::testBodyIsKeptWhenRedirectingNonPostRequests
 Tests/MockHttpClientTest.php	MockHttpClientTest::testBufferClosureReceivesLowercasedHeadersAndCanReturnAStream	ported	crates/http-client/tests/mock_http_client_test.rs::testBufferClosureReceivesLowercasedHeadersAndCanReturnAStream
 Tests/MockHttpClientTest.php	MockHttpClientTest::testBufferSink	ported	crates/http-client/tests/mock_http_client_test.rs::testBufferSink
 Tests/MockHttpClientTest.php	MockHttpClientTest::testCancel	ported	crates/http-client/tests/mock_http_client_test.rs::testCancel
@@ -1005,6 +1092,10 @@ Tests/MockHttpClientTest.php	MockHttpClientTest::testNegativeTimeout	ported	crat
 Tests/MockHttpClientTest.php	MockHttpClientTest::testNoPrivateNetwork	ported	crates/http-client/tests/mock_http_client_test.rs::testNoPrivateNetwork
 Tests/MockHttpClientTest.php	MockHttpClientTest::testNoPrivateNetwork302	ported	crates/http-client/tests/mock_http_client_test.rs::testNoPrivateNetwork302
 Tests/MockHttpClientTest.php	MockHttpClientTest::testNoPrivateNetwork304	ported	crates/http-client/tests/mock_http_client_test.rs::testNoPrivateNetwork304
+Tests/MockHttpClientTest.php	MockHttpClientTest::testNoPrivateNetworkBlocksRedirectsBeforeConnecting	ported	crates/http-client/tests/mock_http_client_test.rs::testNoPrivateNetworkBlocksRedirectsBeforeConnecting
+Tests/MockHttpClientTest.php	MockHttpClientTest::testNoPrivateNetworkChecksHostNamesBehindAProxy	ported	crates/http-client/tests/mock_http_client_test.rs::testNoPrivateNetworkChecksHostNamesBehindAProxy
+Tests/MockHttpClientTest.php	MockHttpClientTest::testNoPrivateNetworkLetsTheClientDropCredentialsOnRedirects	ported	crates/http-client/tests/mock_http_client_test.rs::testNoPrivateNetworkLetsTheClientDropCredentialsOnRedirects
+Tests/MockHttpClientTest.php	MockHttpClientTest::testNoPrivateNetworkSendsStreamBodiesAgainOnRedirects	ported	crates/http-client/tests/mock_http_client_test.rs::testNoPrivateNetworkSendsStreamBodiesAgainOnRedirects
 Tests/MockHttpClientTest.php	MockHttpClientTest::testNoPrivateNetworkStream	ported	crates/http-client/tests/mock_http_client_test.rs::testNoPrivateNetworkStream
 Tests/MockHttpClientTest.php	MockHttpClientTest::testNoPrivateNetworkWithResolve	ported	crates/http-client/tests/mock_http_client_test.rs::testNoPrivateNetworkWithResolve
 Tests/MockHttpClientTest.php	MockHttpClientTest::testNoPrivateNetworkWithResolveAndRedirect	ported	crates/http-client/tests/mock_http_client_test.rs::testNoPrivateNetworkWithResolveAndRedirect
@@ -1032,6 +1123,13 @@ Tests/MockHttpClientTest.php	MockHttpClientTest::testPostCallback	ported	crates/
 Tests/MockHttpClientTest.php	MockHttpClientTest::testPostJson	ported	crates/http-client/tests/mock_http_client_test.rs::testPostJson
 Tests/MockHttpClientTest.php	MockHttpClientTest::testPostResource	ported	crates/http-client/tests/mock_http_client_test.rs::testPostResource
 Tests/MockHttpClientTest.php	MockHttpClientTest::testPostToGetRedirect	ported	crates/http-client/tests/mock_http_client_test.rs::testPostToGetRedirect
+Tests/MockHttpClientTest.php	MockHttpClientTest::testPreConnect	n/a: upstream skips it: MockHttpClient doesn't open connections	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testPreConnectCanRefuseTheRequest	ported	crates/http-client/tests/mock_http_client_test.rs::testPreConnectCanRefuseTheRequest
+Tests/MockHttpClientTest.php	MockHttpClientTest::testPreConnectIsCalled	ported	crates/http-client/tests/mock_http_client_test.rs::testPreConnectIsCalled
+Tests/MockHttpClientTest.php	MockHttpClientTest::testPreConnectIsNotCalledForRedirectsThatAreNotFollowed	n/a: upstream skips it: MockHttpClient doesn't open connections	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testPreConnectMaxRedirects	n/a: upstream skips it: MockHttpClient doesn't open connections	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testPreConnectPreventsTheConnection	n/a: upstream skips it: MockHttpClient doesn't open connections	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testPreConnectWithProxy	n/a: upstream skips it: MockHttpClient doesn't open connections	
 Tests/MockHttpClientTest.php	MockHttpClientTest::testProxy	ported	crates/http-client/tests/mock_http_client_test.rs::testProxy
 Tests/MockHttpClientTest.php	MockHttpClientTest::testProxyDoesNotReceiveTheFragment	ported	crates/http-client/tests/mock_http_client_test.rs::testProxyDoesNotReceiveTheFragment
 Tests/MockHttpClientTest.php	MockHttpClientTest::testQuery	ported	crates/http-client/tests/mock_http_client_test.rs::testQuery
@@ -1064,6 +1162,8 @@ Tests/MockHttpClientTest.php	MockHttpClientTest::testTimeoutOnAccess	ported	crat
 Tests/MockHttpClientTest.php	MockHttpClientTest::testTimeoutOnDestruct	n/a: upstream skips it: Real transport required	
 Tests/MockHttpClientTest.php	MockHttpClientTest::testTimeoutOnInitialize	n/a: upstream skips it: Real transport required	
 Tests/MockHttpClientTest.php	MockHttpClientTest::testTimeoutOnStream	ported	crates/http-client/tests/mock_http_client_test.rs::testTimeoutOnStream
+Tests/MockHttpClientTest.php	MockHttpClientTest::testTimeoutOnStreamCountsTowardTheTimeoutOfBlockingCalls	n/a: upstream skips it: Real transport required	
+Tests/MockHttpClientTest.php	MockHttpClientTest::testTimeoutOnStreamCountsTowardTheTimeoutOfBlockingCallsAfterBreak	n/a: upstream skips it: Real transport required	
 Tests/MockHttpClientTest.php	MockHttpClientTest::testTimeoutWithActiveConcurrentStream	n/a: upstream skips it: Real transport required	
 Tests/MockHttpClientTest.php	MockHttpClientTest::testToStream	ported	crates/http-client/tests/mock_http_client_test.rs::testToStream
 Tests/MockHttpClientTest.php	MockHttpClientTest::testToStream404	ported	crates/http-client/tests/mock_http_client_test.rs::testToStream404
@@ -1104,16 +1204,19 @@ Tests/NativeHttpClientTest.php	NativeHttpClientTest::testBadRequestBody	ported	c
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testBaseUri	ported	crates/http-client/tests/native_http_client_test.rs::testBaseUri
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testBindToPort	ported	crates/http-client/tests/native_http_client_test.rs::testBindToPort
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testBindToPortV6	ported	crates/http-client/tests/native_http_client_test.rs::testBindToPortV6
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testBodyIsKeptWhenRedirectingNonPostRequests	ported	crates/http-client/tests/native_http_client_test.rs::testBodyIsKeptWhenRedirectingNonPostRequests
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testBufferSink	ported	crates/http-client/tests/native_http_client_test.rs::testBufferSink
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testCancel	ported	crates/http-client/tests/native_http_client_test.rs::testCancel
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testCancelInStream	ported	crates/http-client/tests/native_http_client_test.rs::testCancelInStream
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testCancelingAResponseWhileStreamingKeepsStreamingTheOthers	ported	crates/http-client/tests/native_http_client_test.rs::testCancelingAResponseWhileStreamingKeepsStreamingTheOthers
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testChunkedBody	ported	crates/http-client/tests/native_http_client_test.rs::testChunkedBody
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testChunkedEncoding	ported	crates/http-client/tests/native_http_client_test.rs::testChunkedEncoding
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testClientError	ported	crates/http-client/tests/native_http_client_test.rs::testClientError
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testCompleteTypeError	n/a: Rust's types refuse a stream() argument that is no response at compile time	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testConditionalBuffering	ported	crates/http-client/tests/native_http_client_test.rs::testConditionalBuffering
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testConnectionClosedAfterTheEndOfTheHeadersIsNotAnError	ported	crates/http-client/tests/native_http_client_test.rs::testConnectionClosedAfterTheEndOfTheHeadersIsNotAnError
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testConnectionClosedBeforeTheEndOfTheHeadersIsATransportError	ported	crates/http-client/tests/native_http_client_test.rs::testConnectionClosedBeforeTheEndOfTheHeadersIsATransportError
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testConnectionFailureWhenAnotherHandlerSilencesTheWarning	n/a: it checks the chain of PHP error handlers (set_error_handler()), which the port does not have	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testCrossOriginRedirectsCanBeDisabled	n/a: upstream skips it: this version has no "follow_cross_origin_redirects" option	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDebugInfoOnDestruct	ported	crates/http-client/tests/native_http_client_test.rs::testDebugInfoOnDestruct
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDefaultContentType	ported	crates/http-client/tests/native_http_client_test.rs::testDefaultContentType
@@ -1125,6 +1228,8 @@ Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDoesNotThrowOnDestructI
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDoesNotThrowOnDestructIfExceptionCaughtEarlierWithGetStatusCode	ported	crates/http-client/tests/native_http_client_test.rs::testDoesNotThrowOnDestructIfExceptionCaughtEarlierWithGetStatusCode
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet	ported	crates/http-client/tests/native_http_client_test.rs::testDropContentRelatedHeadersWhenFollowingRequestIsUsingGet
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testEmptyPut	ported	crates/http-client/tests/native_http_client_test.rs::testEmptyPut
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testErrorsTriggeredByOnProgressAreForwardedToThePreviousHandler	n/a: it checks the chain of PHP error handlers (set_error_handler()), which the port does not have	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testFailedBodyReadAbortsUpload	ported	crates/http-client/tests/native_http_client_test.rs::testFailedBodyReadAbortsUpload
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testFixContentLength	ported	crates/http-client/tests/native_http_client_test.rs::testFixContentLength
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testGetContentAfterDestruct	ported	crates/http-client/tests/native_http_client_test.rs::testGetContentAfterDestruct
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testGetContentThrowsWhenCanceledBeforeTheHeaders	ported	crates/http-client/tests/native_http_client_test.rs::testGetContentThrowsWhenCanceledBeforeTheHeaders
@@ -1158,6 +1263,10 @@ Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNegativeTimeout	ported	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetwork	ported	crates/http-client/tests/native_http_client_test.rs::testNoPrivateNetwork
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetwork302	ported	crates/http-client/tests/native_http_client_test.rs::testNoPrivateNetwork302
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetwork304	ported	crates/http-client/tests/native_http_client_test.rs::testNoPrivateNetwork304
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetworkBlocksRedirectsBeforeConnecting	ported	crates/http-client/tests/native_http_client_test.rs::testNoPrivateNetworkBlocksRedirectsBeforeConnecting
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetworkChecksHostNamesBehindAProxy	ported	crates/http-client/tests/native_http_client_test.rs::testNoPrivateNetworkChecksHostNamesBehindAProxy
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetworkLetsTheClientDropCredentialsOnRedirects	ported	crates/http-client/tests/native_http_client_test.rs::testNoPrivateNetworkLetsTheClientDropCredentialsOnRedirects
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetworkSendsStreamBodiesAgainOnRedirects	ported	crates/http-client/tests/native_http_client_test.rs::testNoPrivateNetworkSendsStreamBodiesAgainOnRedirects
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetworkStream	ported	crates/http-client/tests/native_http_client_test.rs::testNoPrivateNetworkStream
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetworkWithResolve	ported	crates/http-client/tests/native_http_client_test.rs::testNoPrivateNetworkWithResolve
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoPrivateNetworkWithResolveAndRedirect	ported	crates/http-client/tests/native_http_client_test.rs::testNoPrivateNetworkWithResolveAndRedirect
@@ -1167,10 +1276,12 @@ Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoRedirectWithInvalidLo
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNonBlockingStream	ported	crates/http-client/tests/native_http_client_test.rs::testNonBlockingStream
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNonBufferedGetRequest	ported	crates/http-client/tests/native_http_client_test.rs::testNonBufferedGetRequest
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNotATimeout	ported	crates/http-client/tests/native_http_client_test.rs::testNotATimeout
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNoticeWhileSendingTheRequestIsATransportError	ported	crates/http-client/tests/native_http_client_test.rs::testNoticeWhileSendingTheRequestIsATransportError
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testNullBody	ported	crates/http-client/tests/native_http_client_test.rs::testNullBody
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testOnProgress	ported	crates/http-client/tests/native_http_client_test.rs::testOnProgress
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testOnProgressCancel	ported	crates/http-client/tests/native_http_client_test.rs::testOnProgressCancel
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testOnProgressError	ported	crates/http-client/tests/native_http_client_test.rs::testOnProgressError
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testOnProgressIsCalledOnCompletionWhenNoBodyIsExpected	ported	crates/http-client/tests/native_http_client_test.rs::testOnProgressIsCalledOnCompletionWhenNoBodyIsExpected
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPause	ported	crates/http-client/tests/native_http_client_test.rs::testPause
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPauseBeforeTheRequestIsSent	ported	crates/http-client/tests/native_http_client_test.rs::testPauseBeforeTheRequestIsSent
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPauseCountsTowardMaxDuration	ported	crates/http-client/tests/native_http_client_test.rs::testPauseCountsTowardMaxDuration
@@ -1185,6 +1296,11 @@ Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPostCallback	ported	cra
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPostJson	ported	crates/http-client/tests/native_http_client_test.rs::testPostJson
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPostResource	ported	crates/http-client/tests/native_http_client_test.rs::testPostResource
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPostToGetRedirect	ported	crates/http-client/tests/native_http_client_test.rs::testPostToGetRedirect
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPreConnect	ported	crates/http-client/tests/native_http_client_test.rs::testPreConnect
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPreConnectIsNotCalledForRedirectsThatAreNotFollowed	ported	crates/http-client/tests/native_http_client_test.rs::testPreConnectIsNotCalledForRedirectsThatAreNotFollowed
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPreConnectMaxRedirects	ported	crates/http-client/tests/native_http_client_test.rs::testPreConnectMaxRedirects
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPreConnectPreventsTheConnection	ported	crates/http-client/tests/native_http_client_test.rs::testPreConnectPreventsTheConnection
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testPreConnectWithProxy	ported	crates/http-client/tests/native_http_client_test.rs::testPreConnectWithProxy
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testProxy	ported	crates/http-client/tests/native_http_client_test.rs::testProxy
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testProxyAuthorizationIsNotSentThroughTheTunnel	ported	crates/http-client/tests/native_http_client_test.rs::testProxyAuthorizationIsNotSentThroughTheTunnel
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testProxyDoesNotReceiveTheFragment	ported	crates/http-client/tests/native_http_client_test.rs::testProxyDoesNotReceiveTheFragment
@@ -1204,6 +1320,8 @@ Tests/NativeHttpClientTest.php	NativeHttpClientTest::testResolve	ported	crates/h
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testResponseCanBeProcessedAfterClientReset	ported	crates/http-client/tests/native_http_client_test.rs::testResponseCanBeProcessedAfterClientReset
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testResponseStreamRewind	ported	crates/http-client/tests/native_http_client_test.rs::testResponseStreamRewind
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testSeekAsyncStream	ported	crates/http-client/tests/native_http_client_test.rs::testSeekAsyncStream
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testSeveralInformationalResponses	ported	crates/http-client/tests/native_http_client_test.rs::testSeveralInformationalResponses
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testStalledStreamAbortsUpload	ported	crates/http-client/tests/native_http_client_test.rs::testStalledStreamAbortsUpload
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testStream	ported	crates/http-client/tests/native_http_client_test.rs::testStream
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testStreamCopyToStream	ported	crates/http-client/tests/native_http_client_test.rs::testStreamCopyToStream
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testStreamWrapperStreamRewind	ported	crates/http-client/tests/native_http_client_test.rs::testStreamWrapperStreamRewind
@@ -1215,6 +1333,8 @@ Tests/NativeHttpClientTest.php	NativeHttpClientTest::testTimeoutOnAccess	ported	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testTimeoutOnDestruct	n/a: upstream skips it: NativeHttpClient doesn't support opening concurrent requests	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testTimeoutOnInitialize	n/a: upstream skips it: NativeHttpClient doesn't support opening concurrent requests	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testTimeoutOnStream	ported	crates/http-client/tests/native_http_client_test.rs::testTimeoutOnStream
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testTimeoutOnStreamCountsTowardTheTimeoutOfBlockingCalls	n/a: upstream skips it: NativeHttpClient doesn't yield timeout chunks before the headers	
+Tests/NativeHttpClientTest.php	NativeHttpClientTest::testTimeoutOnStreamCountsTowardTheTimeoutOfBlockingCallsAfterBreak	n/a: upstream skips it: NativeHttpClient doesn't yield timeout chunks before the headers	
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testTimeoutWithActiveConcurrentStream	ported	crates/http-client/tests/native_http_client_test.rs::testTimeoutWithActiveConcurrentStream
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testToStream	ported	crates/http-client/tests/native_http_client_test.rs::testToStream
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testToStream404	ported	crates/http-client/tests/native_http_client_test.rs::testToStream404
@@ -1238,32 +1358,47 @@ Tests/NativeHttpClientTest.php	NativeHttpClientTest::testWithOptionsKeepsTheQuer
 Tests/NativeHttpClientTest.php	NativeHttpClientTest::testWithOptionsKeepsTheQueryPairsOfPreviousCalls	ported	crates/http-client/tests/native_http_client_test.rs::testWithOptionsKeepsTheQueryPairsOfPreviousCalls
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testAllowList	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testAllowList
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testAllowListDoesNotLetItsAddressFamilyThrough	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testAllowListDoesNotLetItsAddressFamilyThrough
-Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testCachedHostIsResolvedToTheCheckedIp	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testCachedHostIsResolvedToTheCheckedIp
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testClearedCredentialsAreNotAddedBackByTheDecoratedClient	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testClearedCredentialsAreNotAddedBackByTheDecoratedClient
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testCustomOnProgressCallback	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testCustomOnProgressCallback
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testDecoratedClientAppliesItsDefaultMaxRedirects	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testDecoratedClientAppliesItsDefaultMaxRedirects
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testDecoratedClientAppliesItsDefaultOptions	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testDecoratedClientAppliesItsDefaultOptions
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testDecoratedClientAppliesItsDefaultPeerFingerprint	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testDecoratedClientAppliesItsDefaultPeerFingerprint
+Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testEmptyProxyIsNoProxyWithCurl	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testEmptyProxyIsNoProxyWithCurl
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testExcludeByHost	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testExcludeByHost
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testExcludeByIp	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testExcludeByIp
+Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testFirstAddressThatIsNotBlockedIsUsed	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testFirstAddressThatIsNotBlockedIsUsed
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testHeadersArePassedOnRedirect	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testHeadersArePassedOnRedirect
+Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testHostIsCheckedBehindAProxy	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testHostIsCheckedBehindAProxy
+Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testHostThatDoesNotResolve	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testHostThatDoesNotResolve
+Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testIpOfTheProxyIsChecked	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testIpOfTheProxyIsChecked
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testIpv4MappedAddressIsCheckedAgainstCustomIpv4Subnets	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testIpv4MappedAddressIsCheckedAgainstCustomIpv4Subnets
+Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testIpv6AddressIsUsedWhenOnlyIpv6SubnetsAreGiven	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testIpv6AddressIsUsedWhenOnlyIpv6SubnetsAreGiven
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testIpv6ZoneIdentifierDoesNotHideAPrivateAddress	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testIpv6ZoneIdentifierDoesNotHideAPrivateAddress
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testNonCallableOnProgressCallback	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testNonCallableOnProgressCallback
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testPercentEncodedHostDoesNotReachPrivateAddress	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testPercentEncodedHostDoesNotReachPrivateAddress
+Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testPrivateProxyIsBlocked	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testPrivateProxyIsBlocked
+Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testProxyIsCheckedAtRedirects	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testProxyIsCheckedAtRedirects
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testRedirectDoesNotRepeatTheQueryOption	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testRedirectDoesNotRepeatTheQueryOption
+Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testRedirectFailsWhenTheBodyCannotBeReadAgain	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testRedirectFailsWhenTheBodyCannotBeReadAgain
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testRedirectFromHttpsToHttpIsNotFollowed	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testRedirectFromHttpsToHttpIsNotFollowed
+Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testRedirectHostsAreResolvedByTheDecoratedDnsResolvingHttpClient	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testRedirectHostsAreResolvedByTheDecoratedDnsResolvingHttpClient
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testRedirectSendsTheStreamBodyAgain	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testRedirectSendsTheStreamBodyAgain
+Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testRedirectTargetsAreCheckedBehindAProxy	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testRedirectTargetsAreCheckedBehindAProxy
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testRedirectTargetsAreNotExpandedAsUriTemplates	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testRedirectTargetsAreNotExpandedAsUriTemplates
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testRedirectToADifferentSchemeDropsCredentials	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testRedirectToADifferentSchemeDropsCredentials
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testRedirectToADifferentSchemeDropsTheDefaultCredentialsOfTheDecoratedClient	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testRedirectToADifferentSchemeDropsTheDefaultCredentialsOfTheDecoratedClient
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testRedirectToAnotherOriginDropsDefaultCredentials	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testRedirectToAnotherOriginDropsDefaultCredentials
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testRedirectToAnotherOriginDropsDefaultCredentialsBehindOtherDecorators	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testRedirectToAnotherOriginDropsDefaultCredentialsBehindOtherDecorators
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testRedirectToPercentEncodedHostIsNotFollowed	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testRedirectToPercentEncodedHostIsNotFollowed
+Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testRedirectsAreReturnedWhenTheyShouldNotBeFollowed	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testRedirectsAreReturnedWhenTheyShouldNotBeFollowed
+Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testRedirectsFollowedByTheClientAreReturnedAsIs	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testRedirectsFollowedByTheClientAreReturnedAsIs
+Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testRedirectsOfStreamBodiesAreLeftToTheDecorator	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testRedirectsOfStreamBodiesAreLeftToTheDecorator
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly
+Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testResolvedHostIsRememberedWhileAResponseIsOpen	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testResolvedHostIsRememberedWhileAResponseIsOpen
 Tests/NoPrivateNetworkHttpClientTest.php	NoPrivateNetworkHttpClientTest::testWithOptionsKeepsTheQueryOfPreviousCalls	ported	crates/http-client/tests/no_private_network_http_client_test.rs::testWithOptionsKeepsTheQueryOfPreviousCalls
 Tests/Psr18ClientTest.php	Psr18ClientTest::test404	ported	crates/http-client/tests/psr18_client_test.rs::test404
 Tests/Psr18ClientTest.php	Psr18ClientTest::testAutoUpgradeHttpVersion	ported	crates/http-client/tests/psr18_client_test.rs::testAutoUpgradeHttpVersion
+Tests/Psr18ClientTest.php	Psr18ClientTest::testConsumedBodyWithFailedRewind	ported	crates/http-client/tests/psr18_client_test.rs::testConsumedBodyWithFailedRewind
 Tests/Psr18ClientTest.php	Psr18ClientTest::testInvalidHeaderResponse	ported	crates/http-client/tests/psr18_client_test.rs::testInvalidHeaderResponse
 Tests/Psr18ClientTest.php	Psr18ClientTest::testInvalidHeaderValueResponse	ported	crates/http-client/tests/psr18_client_test.rs::testInvalidHeaderValueResponse
 Tests/Psr18ClientTest.php	Psr18ClientTest::testNetworkException	ported	crates/http-client/tests/psr18_client_test.rs::testNetworkException
@@ -1289,13 +1424,17 @@ Tests/Recorder/Redactor/DefaultRedactorTest.php	DefaultRedactorTest::testRedactB
 Tests/Recorder/Redactor/DefaultRedactorTest.php	DefaultRedactorTest::testRedactBodyLeavesJsonErrorCodeUntouched	ported	crates/http-client/tests/default_redactor_test.rs::testRedactBodyLeavesJsonErrorCodeUntouched
 Tests/Recorder/Redactor/DefaultRedactorTest.php	DefaultRedactorTest::testRedactBodyLeavesNonJsonBodyUntouched	ported	crates/http-client/tests/default_redactor_test.rs::testRedactBodyLeavesNonJsonBodyUntouched
 Tests/Recorder/Redactor/DefaultRedactorTest.php	DefaultRedactorTest::testRedactBodyLeavesNullAndEmptyUntouched	ported	crates/http-client/tests/default_redactor_test.rs::testRedactBodyLeavesNullAndEmptyUntouched
+Tests/Recorder/Redactor/DefaultRedactorTest.php	DefaultRedactorTest::testRedactBodyLeavesTextsWithUrlsUntouched	ported	crates/http-client/tests/default_redactor_test.rs::testRedactBodyLeavesTextsWithUrlsUntouched
 Tests/Recorder/Redactor/DefaultRedactorTest.php	DefaultRedactorTest::testRedactBodyLeavesUntouchedFormBodyByteIdentical	ported	crates/http-client/tests/default_redactor_test.rs::testRedactBodyLeavesUntouchedFormBodyByteIdentical
 Tests/Recorder/Redactor/DefaultRedactorTest.php	DefaultRedactorTest::testRedactBodyLeavesUntouchedJsonByteIdentical	ported	crates/http-client/tests/default_redactor_test.rs::testRedactBodyLeavesUntouchedJsonByteIdentical
 Tests/Recorder/Redactor/DefaultRedactorTest.php	DefaultRedactorTest::testRedactBodyMasksBracketStyleFormFields	ported	crates/http-client/tests/default_redactor_test.rs::testRedactBodyMasksBracketStyleFormFields
 Tests/Recorder/Redactor/DefaultRedactorTest.php	DefaultRedactorTest::testRedactBodyMasksCodeInFormPostResponse	ported	crates/http-client/tests/default_redactor_test.rs::testRedactBodyMasksCodeInFormPostResponse
 Tests/Recorder/Redactor/DefaultRedactorTest.php	DefaultRedactorTest::testRedactBodyMasksDenyListedJsonFieldsOnly	ported	crates/http-client/tests/default_redactor_test.rs::testRedactBodyMasksDenyListedJsonFieldsOnly
+Tests/Recorder/Redactor/DefaultRedactorTest.php	DefaultRedactorTest::testRedactBodyMasksEachJsonDocument	ported	crates/http-client/tests/default_redactor_test.rs::testRedactBodyMasksEachJsonDocument
 Tests/Recorder/Redactor/DefaultRedactorTest.php	DefaultRedactorTest::testRedactBodyMasksFormEncodedTokenRequest	ported	crates/http-client/tests/default_redactor_test.rs::testRedactBodyMasksFormEncodedTokenRequest
 Tests/Recorder/Redactor/DefaultRedactorTest.php	DefaultRedactorTest::testRedactBodyMasksFormPairsInPlace	ported	crates/http-client/tests/default_redactor_test.rs::testRedactBodyMasksFormPairsInPlace
+Tests/Recorder/Redactor/DefaultRedactorTest.php	DefaultRedactorTest::testRedactBodyMasksFormsWithAnyKindOfPairs	ported	crates/http-client/tests/default_redactor_test.rs::testRedactBodyMasksFormsWithAnyKindOfPairs
+Tests/Recorder/Redactor/DefaultRedactorTest.php	DefaultRedactorTest::testRedactBodyMasksMultipartFields	ported	crates/http-client/tests/default_redactor_test.rs::testRedactBodyMasksMultipartFields
 Tests/Recorder/Redactor/DefaultRedactorTest.php	DefaultRedactorTest::testRedactBodyMasksNestedJsonObjectsUnderDenyListedKeys	ported	crates/http-client/tests/default_redactor_test.rs::testRedactBodyMasksNestedJsonObjectsUnderDenyListedKeys
 Tests/Recorder/Redactor/DefaultRedactorTest.php	DefaultRedactorTest::testRedactBodyMasksOAuthTokenResponse	ported	crates/http-client/tests/default_redactor_test.rs::testRedactBodyMasksOAuthTokenResponse
 Tests/Recorder/Redactor/DefaultRedactorTest.php	DefaultRedactorTest::testRedactBodyMasksSamlFormPost	ported	crates/http-client/tests/default_redactor_test.rs::testRedactBodyMasksSamlFormPost
@@ -1367,6 +1506,7 @@ Tests/Response/MockResponseTest.php	MockResponseTest::testErrorIsTakenIntoAccoun
 Tests/Response/MockResponseTest.php	MockResponseTest::testFromFile	ported	crates/http-client/tests/mock_response_test.rs::testFromFile
 Tests/Response/MockResponseTest.php	MockResponseTest::testMustBeIssuedByMockHttpClient	ported	crates/http-client/tests/mock_response_test.rs::testMustBeIssuedByMockHttpClient
 Tests/Response/MockResponseTest.php	MockResponseTest::testRedirectUrlIsResolvedFromTheLocationHeader	ported	crates/http-client/tests/mock_response_test.rs::testRedirectUrlIsResolvedFromTheLocationHeader
+Tests/Response/MockResponseTest.php	MockResponseTest::testStreamSizeIsReadFromContentLength	ported	crates/http-client/tests/mock_response_test.rs::testStreamSizeIsReadFromContentLength
 Tests/Response/MockResponseTest.php	MockResponseTest::testToArray	ported	crates/http-client/tests/mock_response_test.rs::testToArray
 Tests/Response/MockResponseTest.php	MockResponseTest::testToArrayError	ported	crates/http-client/tests/mock_response_test.rs::testToArrayError
 Tests/Response/MockResponseTest.php	MockResponseTest::testTotalTimeShouldBeSimulatedWhenNotProvided	ported	crates/http-client/tests/mock_response_test.rs::testTotalTimeShouldBeSimulatedWhenNotProvided
@@ -1376,14 +1516,19 @@ Tests/Response/MockResponseTest.php	MockResponseTest::testTrailersOfAFailedRespo
 Tests/Response/MockResponseTest.php	MockResponseTest::testUrlHttpMethodMockResponse	ported	crates/http-client/tests/mock_response_test.rs::testUrlHttpMethodMockResponse
 Tests/Response/StreamWrapperTest.php	StreamWrapperTest::testMtimeIsReadFromLastModified	ported	crates/http-client/tests/stream_wrapper_test.rs::testMtimeIsReadFromLastModified
 Tests/Response/StreamWrapperTest.php	StreamWrapperTest::testSizeIsReadFromContentLength	ported	crates/http-client/tests/stream_wrapper_test.rs::testSizeIsReadFromContentLength
+Tests/Response/TransportResponseTraitTest.php	TransportResponseTraitTest::testAllTheMembersOfAGzipBodyAreDecoded	ported	crates/http-client/tests/transport_response_trait_test.rs::testAllTheMembersOfAGzipBodyAreDecoded
 Tests/Response/TransportResponseTraitTest.php	TransportResponseTraitTest::testHighlyCompressedBodyIsAccepted	ported	crates/http-client/tests/transport_response_trait_test.rs::testHighlyCompressedBodyIsAccepted
 Tests/Response/TransportResponseTraitTest.php	TransportResponseTraitTest::testHighlyCompressedErrorBodyStaysReadableWhenTheResponseIsDiscarded	ported	crates/http-client/tests/transport_response_trait_test.rs::testHighlyCompressedErrorBodyStaysReadableWhenTheResponseIsDiscarded
 Tests/Response/TransportResponseTraitTest.php	TransportResponseTraitTest::testManyTinyChunksAreReadInLinearTime	ported	crates/http-client/tests/transport_response_trait_test.rs::testManyTinyChunksAreReadInLinearTime
+Tests/Response/TransportResponseTraitTest.php	TransportResponseTraitTest::testNamesOfTheGzipContentCoding	ported	crates/http-client/tests/transport_response_trait_test.rs::testNamesOfTheGzipContentCoding
 Tests/Retry/GenericRetryStrategyTest.php	GenericRetryStrategyTest::testGetDelay	ported	crates/http-client/tests/generic_retry_strategy_test.rs::testGetDelay
 Tests/Retry/GenericRetryStrategyTest.php	GenericRetryStrategyTest::testJitter	ported	crates/http-client/tests/generic_retry_strategy_test.rs::testJitter
 Tests/Retry/GenericRetryStrategyTest.php	GenericRetryStrategyTest::testShouldNotRetry	ported	crates/http-client/tests/generic_retry_strategy_test.rs::testShouldNotRetry
 Tests/Retry/GenericRetryStrategyTest.php	GenericRetryStrategyTest::testShouldRetry	ported	crates/http-client/tests/generic_retry_strategy_test.rs::testShouldRetry
+Tests/RetryableHttpClientTest.php	RetryableHttpClientTest::testBlockedHostIsNotRetried	ported	crates/http-client/tests/retryable_http_client_test.rs::testBlockedHostIsNotRetried
+Tests/RetryableHttpClientTest.php	RetryableHttpClientTest::testBlockedRedirectTargetIsNotRetried	ported	crates/http-client/tests/retryable_http_client_test.rs::testBlockedRedirectTargetIsNotRetried
 Tests/RetryableHttpClientTest.php	RetryableHttpClientTest::testCancelOnTimeout	n/a: upstream skips it when HttpClient::create() gives a NativeHttpClient, as it does here (revisit with CurlHttpClient)	
+Tests/RetryableHttpClientTest.php	RetryableHttpClientTest::testLongRetryAfterWithoutPauseHandler	ported	crates/http-client/tests/retryable_http_client_test.rs::testLongRetryAfterWithoutPauseHandler
 Tests/RetryableHttpClientTest.php	RetryableHttpClientTest::testMaxDurationCountsAllRetriesAndDelays	ported	crates/http-client/tests/retryable_http_client_test.rs::testMaxDurationCountsAllRetriesAndDelays
 Tests/RetryableHttpClientTest.php	RetryableHttpClientTest::testMaxRetriesOption	ported	crates/http-client/tests/retryable_http_client_test.rs::testMaxRetriesOption
 Tests/RetryableHttpClientTest.php	RetryableHttpClientTest::testMaxRetriesWithOptions	ported	crates/http-client/tests/retryable_http_client_test.rs::testMaxRetriesWithOptions
@@ -1402,7 +1547,9 @@ Tests/RetryableHttpClientTest.php	RetryableHttpClientTest::testRetryOnErrorWithA
 Tests/RetryableHttpClientTest.php	RetryableHttpClientTest::testRetryOnTimeout	ported	crates/http-client/tests/retryable_http_client_test.rs::testRetryOnTimeout
 Tests/RetryableHttpClientTest.php	RetryableHttpClientTest::testRetryOnTimeoutWithAsyncDecorator	ported	crates/http-client/tests/retryable_http_client_test.rs::testRetryOnTimeoutWithAsyncDecorator
 Tests/RetryableHttpClientTest.php	RetryableHttpClientTest::testRetryOnTimeoutWithMultipleAsyncDecorators	ported	crates/http-client/tests/retryable_http_client_test.rs::testRetryOnTimeoutWithMultipleAsyncDecorators
+Tests/RetryableHttpClientTest.php	RetryableHttpClientTest::testRetryPreservesMultipartStreamsPassedByReference	ported	crates/http-client/tests/retryable_http_client_test.rs::testRetryPreservesMultipartStreamsPassedByReference
 Tests/RetryableHttpClientTest.php	RetryableHttpClientTest::testRetryRespectStrategy	ported	crates/http-client/tests/retryable_http_client_test.rs::testRetryRespectStrategy
+Tests/RetryableHttpClientTest.php	RetryableHttpClientTest::testRetryRewindsTheDefaultBody	ported	crates/http-client/tests/retryable_http_client_test.rs::testRetryRewindsTheDefaultBody
 Tests/RetryableHttpClientTest.php	RetryableHttpClientTest::testRetrySendsAResponseUsedAsBodyPartAgainOnlyWhenItIsBuffered	ported	crates/http-client/tests/retryable_http_client_test.rs::testRetrySendsAResponseUsedAsBodyPartAgainOnlyWhenItIsBuffered
 Tests/RetryableHttpClientTest.php	RetryableHttpClientTest::testRetrySendsTheBodiesThatAreBuiltForEachRequestAgain	ported	crates/http-client/tests/retryable_http_client_test.rs::testRetrySendsTheBodiesThatAreBuiltForEachRequestAgain
 Tests/RetryableHttpClientTest.php	RetryableHttpClientTest::testRetrySendsTheBodyWhenTheFirstAttemptFailedBeforeReadingIt	ported	crates/http-client/tests/retryable_http_client_test.rs::testRetrySendsTheBodyWhenTheFirstAttemptFailedBeforeReadingIt
@@ -1425,6 +1572,7 @@ Tests/ScopingHttpClientTest.php	ScopingHttpClientTest::testForBaseUriAppliesOpti
 Tests/ScopingHttpClientTest.php	ScopingHttpClientTest::testForBaseUriDoesNotApplyOptionsOutsideTheBaseUriOrigin	ported	crates/http-client/tests/scoping_http_client_test.rs::testForBaseUriDoesNotApplyOptionsOutsideTheBaseUriOrigin
 Tests/ScopingHttpClientTest.php	ScopingHttpClientTest::testForBaseUriWithUserinfoAppliesOptionsOnItsHost	ported	crates/http-client/tests/scoping_http_client_test.rs::testForBaseUriWithUserinfoAppliesOptionsOnItsHost
 Tests/ScopingHttpClientTest.php	ScopingHttpClientTest::testForBaseUris	ported	crates/http-client/tests/scoping_http_client_test.rs::testForBaseUris
+Tests/ScopingHttpClientTest.php	ScopingHttpClientTest::testForBaseUrisAppliesAllOptionsWhicheverUriIsUsed	ported	crates/http-client/tests/scoping_http_client_test.rs::testForBaseUrisAppliesAllOptionsWhicheverUriIsUsed
 Tests/ScopingHttpClientTest.php	ScopingHttpClientTest::testForBaseUrisRejectsAnEmptyList	ported	crates/http-client/tests/scoping_http_client_test.rs::testForBaseUrisRejectsAnEmptyList
 Tests/ScopingHttpClientTest.php	ScopingHttpClientTest::testForBaseUrisScopesEveryUri	ported	crates/http-client/tests/scoping_http_client_test.rs::testForBaseUrisScopesEveryUri
 Tests/ScopingHttpClientTest.php	ScopingHttpClientTest::testHeadersRemovedByTheRequestOrTheScopeAreNotAddedBackByTheDecoratedClient	ported	crates/http-client/tests/scoping_http_client_test.rs::testHeadersRemovedByTheRequestOrTheScopeAreNotAddedBackByTheDecoratedClient
@@ -1450,7 +1598,9 @@ Tests/Test/HarFileResponseFactoryTest.php	HarFileResponseFactoryTest::testRepeat
 Tests/Test/HarFileResponseFactoryTest.php	HarFileResponseFactoryTest::testResponseGeneration	ported	crates/http-client/tests/har_file_response_factory_test.rs::testResponseGeneration
 Tests/Test/HarFileResponseFactoryTest.php	HarFileResponseFactoryTest::testResponseGenerationWithPayload	ported	crates/http-client/tests/har_file_response_factory_test.rs::testResponseGenerationWithPayload
 Tests/Test/HarFileResponseFactoryTest.php	HarFileResponseFactoryTest::testRetryWithMaxDuration	ported	crates/http-client/tests/har_file_response_factory_test.rs::testRetryWithMaxDuration
+Tests/ThrottlingHttpClientTest.php	ThrottlingHttpClientTest::testFailedReservationPreventsDispatch	ported	crates/http-client/tests/throttling_http_client_test.rs::testFailedReservationPreventsDispatch
 Tests/ThrottlingHttpClientTest.php	ThrottlingHttpClientTest::testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly	ported	crates/http-client/tests/throttling_http_client_test.rs::testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly
+Tests/ThrottlingHttpClientTest.php	ThrottlingHttpClientTest::testResetPreservesSharedQuota	ported	crates/http-client/tests/throttling_http_client_test.rs::testResetPreservesSharedQuota
 Tests/ThrottlingHttpClientTest.php	ThrottlingHttpClientTest::testThrottling	ported	crates/http-client/tests/throttling_http_client_test.rs::testThrottling
 Tests/ThrottlingHttpClientTest.php	ThrottlingHttpClientTest::testThrottlingWithoutPauseHandler	ported	crates/http-client/tests/throttling_http_client_test.rs::testThrottlingWithoutPauseHandler
 Tests/TraceableHttpClientTest.php	TraceableHttpClientTest::testDefaultOptionsCanDisableContentTracing	ported	crates/http-client/tests/traceable_http_client_test.rs::testDefaultOptionsCanDisableContentTracing

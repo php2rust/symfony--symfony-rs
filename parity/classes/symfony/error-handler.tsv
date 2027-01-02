@@ -1,6 +1,6 @@
-# symfony/error-handler at dd65a93638ad2f6f6fc722e01027eda23d1b94b8: upstream file	classes	code lines	status	rust files
+# symfony/error-handler at 4e5cfd4c43ef004b0438c12abeed9899f3df868b: upstream file	classes	code lines	status	rust files
 BufferingLogger.php	BufferingLogger	43	ported	crates/error-handler/src/buffering_logger.rs
-Command/ErrorDumpCommand.php	ErrorDumpCommand	65	ported	crates/error-handler/src/command/error_dump_command.rs
+Command/ErrorDumpCommand.php	ErrorDumpCommand	68	ported	crates/error-handler/src/command/error_dump_command.rs
 Debug.php	Debug	18	ported	crates/error-handler/src/debug.rs
 DebugClassLoader.php	DebugClassLoader	1141	ported	crates/error-handler/src/debug_class_loader.rs
 Error/ClassNotFoundError.php	ClassNotFoundError	16	ported	crates/error-handler/src/error.rs
@@ -17,7 +17,7 @@ ErrorHandler.php	ErrorHandler	538	ported	crates/error-handler/src/error_handler.
 ErrorRenderer/CliErrorRenderer.php	CliErrorRenderer	35	ported	crates/error-handler/src/error_renderer/cli_error_renderer.rs
 ErrorRenderer/ErrorRendererInterface.php	ErrorRendererInterface	15	ported	crates/error-handler/src/error_renderer/mod.rs
 ErrorRenderer/FileLinkFormatter.php	FileLinkFormatter	64	ported	crates/error-handler/src/error_renderer/file_link_formatter.rs
-ErrorRenderer/HtmlErrorRenderer.php	HtmlErrorRenderer	410	ported	crates/error-handler/src/error_renderer/html_error_renderer.rs
+ErrorRenderer/HtmlErrorRenderer.php	HtmlErrorRenderer	419	ported	crates/error-handler/src/error_renderer/html_error_renderer.rs
 ErrorRenderer/SerializerErrorRenderer.php	SerializerErrorRenderer	72	ported	crates/framework-bundle/src/serializer_error_renderer.rs
 Exception/FlattenException.php	FlattenException	307	ported	crates/error-handler/src/exception/flatten_exception.rs
 Exception/SilencedErrorContext.php	SilencedErrorContext	40	ported	crates/error-handler/src/exception/silenced_error_context.rs
@@ -29,6 +29,6 @@ Resources/views/exception.html.php	-	66	ported	crates/error-handler/src/error_re
 Resources/views/exception_full.html.php	-	39	ported	crates/error-handler/src/error_renderer/views.rs
 Resources/views/logs.html.php	-	74	ported	crates/error-handler/src/error_renderer/views.rs
 Resources/views/trace.html.php	-	25	ported	crates/error-handler/src/error_renderer/views.rs
-Resources/views/traces.html.php	-	53	ported	crates/error-handler/src/error_renderer/views.rs
-Resources/views/traces_text.html.php	-	19	ported	crates/error-handler/src/error_renderer/views.rs
+Resources/views/traces.html.php	-	59	ported	crates/error-handler/src/error_renderer/views.rs
+Resources/views/traces_text.html.php	-	24	ported	crates/error-handler/src/error_renderer/views.rs
 ThrowableUtils.php	ThrowableUtils	18	ported	crates/error-handler/src/error.rs

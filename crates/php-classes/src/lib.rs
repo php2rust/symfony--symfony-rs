@@ -27,7 +27,9 @@ use php2rs_compatibility_tools::value::reflection::{
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, Value};
 
 pub use self::callable::{Callback, call, call_static, is_callable, register_function};
-pub use self::user_class::{Attribute, Attributes, Body, Expr, RustBody, Stmt, This, UserClass};
+pub use self::user_class::{
+    Attribute, Attributes, Body, CreateDefault, Expr, RustBody, Stmt, This, UserClass,
+};
 pub use self::user_object::{GhostInitializer, ProxyFactory, UserObject};
 
 /// The declared classes, by lower-case name.
@@ -406,6 +408,12 @@ pub fn raw_value(object: &Object, property: &str) -> Option<Value> {
 /// constructor that `class` declares.
 pub fn is_promoted(class: &str, name: &str) -> bool {
     self::class(class).is_some_and(|c| c.promotes(name))
+}
+
+/// What makes the default of the parameter `name` of the constructor that
+/// `class` declares, when the default holds a new object.
+pub fn created_default(class: &str, name: &str) -> Option<CreateDefault> {
+    self::class(class)?.creates_default(name).cloned()
 }
 
 /// `$object->$method(...$arguments, ...$named)` where a variadic parameter

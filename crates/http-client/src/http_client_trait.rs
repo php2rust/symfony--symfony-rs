@@ -22,6 +22,7 @@
 //! Upstream: symfony/http-client HttpClientTrait.php
 
 use std::collections::HashMap;
+use std::net::{IpAddr, Ipv6Addr};
 use std::sync::{LazyLock, Mutex, PoisonError};
 use std::{fmt, mem};
 
@@ -35,13 +36,14 @@ use php2rs_compatibility_tools::value::{
 use symfony_http_client_contracts as contracts;
 use symfony_mime::MimeTypeGuesser;
 
-use crate::callback;
 use crate::contracts::Response;
 use crate::exception::{Exception, Result};
 use crate::internal::array_body_caster;
 use crate::internal::dechunker::Dechunker;
+use crate::internal::follow_redirects_trait::edit_extra;
 use crate::response::stream_wrapper::StreamWrapperObject;
 use crate::shared::ResponseValue;
+use crate::{callback, native_http_client};
 
 /// `HttpClientTrait::$CHUNK_SIZE`.
 pub const CHUNK_SIZE: usize = 16372;
@@ -425,7 +427,7 @@ impl HttpClientTrait {
             options.insert("query", Value::Array(PhpArray::new()));
         }
 
-        report_defaults(&options, default_options)?;
+        report_defaults(&mut options, default_options)?;
 
         options.union(default_options);
 
@@ -572,15 +574,96 @@ fn extra_option<'a>(options: &'a PhpArray, name: &str) -> Option<&'a Value> {
     }
 }
 
+/// `$options['extra']['pre_connect'] ?? null`: the callback to call with
+/// each IP address before a connection to it.
+pub(crate) fn pre_connect_option(options: &PhpArray) -> Option<Value> {
+    extra_option(options, "pre_connect")
+        .filter(|callback| callback.is_truthy())
+        .cloned()
+}
+
+/// `$options['extra']['pre_connect_max_redirects'] ?? null`.
+pub(crate) fn pre_connect_max_redirects(options: &PhpArray) -> Option<i64> {
+    extra_option(options, "pre_connect_max_redirects").map(numeric::int_cast)
+}
+
+/// `$preConnect($ip, $host, $port, $url)`.
+///
+/// # Errors
+///
+/// What the callback throws to refuse the address.
+pub(crate) fn call_pre_connect(
+    pre_connect: &Value,
+    ip: &str,
+    host: &str,
+    port: i64,
+    url: &[u8],
+) -> Result<()> {
+    callback::call(
+        pre_connect,
+        &[
+            Value::from(ip),
+            Value::from(host),
+            Value::Int(port),
+            Value::String(url.into()),
+        ],
+    )
+    .map(drop)
+}
+
+/// Refuses an IP with an exception, as `pre_connect` does.
+type AcceptIp<'a> = dyn Fn(&str) -> Result<()> + 'a;
+
+/// `dnsLookup($host, $accept)`: the first IP address of the host that
+/// `accept` doesn't refuse, IPv4 addresses first.
+///
+/// # Errors
+///
+/// What `accept` threw for the first refused address, what it throws that
+/// is not a `TransportExceptionInterface`, or a `TransportException` for a
+/// host without addresses.
+pub(crate) fn dns_lookup(host: &str, accept: Option<&AcceptIp>) -> Result<String> {
+    let (v4, mut v6): (Vec<IpAddr>, Vec<IpAddr>) = native_http_client::lookup(host)
+        .into_iter()
+        .partition(IpAddr::is_ipv4);
+    if v6.is_empty() && ("localhost" == host || "localhost." == host) {
+        v6.push(Ipv6Addr::LOCALHOST.into());
+    }
+
+    let mut rejection = None;
+    for ip in v4.iter().chain(&v6).map(ToString::to_string) {
+        match accept.map_or(Ok(()), |accept| accept(&ip)) {
+            Ok(()) => return Ok(ip),
+            Err(e) if e.is_a(TRANSPORT_EXCEPTION_INTERFACE) => {
+                rejection.get_or_insert(e);
+            }
+            Err(e) => return Err(e),
+        }
+    }
+
+    Err(rejection
+        .unwrap_or_else(|| Exception::transport(format!("Could not resolve host \"{host}\"."))))
+}
+
+const TRANSPORT_EXCEPTION_INTERFACE: &str =
+    "Symfony\\Contracts\\HttpClient\\Exception\\TransportExceptionInterface";
+
 /// Calls what a decorator set to learn the defaults of the client it
 /// decorates.
-fn report_defaults(options: &PhpArray, default_options: &PhpArray) -> Result<()> {
-    if let Some(callback) = extra_option(options, "on_default_max_redirects")
+fn report_defaults(options: &mut PhpArray, default_options: &PhpArray) -> Result<()> {
+    if let Some(callback) = extra_option(options, "on_default_max_redirects").cloned()
         && let Some(max_redirects) = get(default_options, "max_redirects").filter(|v| !v.is_null())
         && !max_redirects.identical(&Value::Int(DEFAULT_MAX_REDIRECTS))
     {
-        // Set by NoPrivateNetworkHttpClient, which follows redirects itself, to apply the limit that the client it decorates sets by default
-        callback::call(callback, &[Value::Int(numeric::int_cast(max_redirects))])?;
+        // Set by NoPrivateNetworkHttpClient, which passes "max_redirects: 0", to apply the limit that the client it decorates sets by default
+        let max_redirects = Value::Int(numeric::int_cast(max_redirects));
+        callback::call(&callback, std::slice::from_ref(&max_redirects))?;
+        edit_extra(options, |extra| {
+            extra.remove(&Key::from("on_default_max_redirects"));
+            if isset(extra, "pre_connect_max_redirects") {
+                extra.insert("pre_connect_max_redirects", max_redirects);
+            }
+        });
     }
 
     if let Some(callback) = extra_option(options, "on_default_trace_content")
@@ -1237,11 +1320,7 @@ fn stream_part_head(head: &mut Vec<u8>, k: &[u8], stream: &Resource) -> Result<O
         ])));
     };
     if stream::feof(stream)? {
-        return Err(Exception::transport(concat(&[
-            b"Uploaded stream ended for body part \"",
-            k,
-            b"\".",
-        ])));
+        return Err(stream_ended(k));
     }
 
     // `$m += stream_context_get_options($v)['http'] ?? []`
@@ -1278,9 +1357,10 @@ fn stream_part_head(head: &mut Vec<u8>, k: &[u8], stream: &Resource) -> Result<O
     let headers = if let Some(response) = stream_wrapper {
         response.get_info(Some("response_headers"))
     } else {
-        length = Some(stream_size(stream, &meta)?)
-            .filter(|&size| 0 < size)
-            .and_then(|size| i64::try_from(size).ok());
+        length = stream_length(stream, &meta)?;
+        if length.is_some_and(|length| 0 >= length) {
+            return Err(stream_ended(k));
+        }
         wrapper_data.unwrap_or(Value::Null)
     };
     let is_encoded = read_stream_headers(&headers, &mut content_type, &mut length);
@@ -1430,22 +1510,29 @@ fn starts_with_ignore_case(h: &[u8], prefix: &[u8]) -> bool {
     h.len() >= prefix.len() && h[..prefix.len()].eq_ignore_ascii_case(prefix)
 }
 
-/// `fstat($stream)['size'] ?? 0`: the stream's length, its position
-/// kept; 0 for a stream that cannot seek (PHP's `fstat()` is false for
-/// an `http://` stream).
-fn stream_size(stream: &Resource, meta: &PhpArray) -> Result<usize> {
+/// The bytes of a stream after its position, `fstat($v)['size'] -
+/// ftell($v)`, when its size is known and not zero.
+fn stream_length(stream: &Resource, meta: &PhpArray) -> Result<Option<i64>> {
     if matches!(meta.get(&Key::from("seekable")), Some(Value::Bool(false))) {
-        return Ok(0);
+        return Ok(None);
     }
     let Some(position) = stream::ftell(stream)? else {
-        return Ok(0);
+        return Ok(None);
     };
     if stream::fseek(stream, 0, 2)? != 0 {
-        return Ok(0);
+        return Ok(None);
     }
     let size = stream::ftell(stream)?.unwrap_or(0);
     stream::fseek(stream, position, 0)?;
-    Ok(usize::try_from(size).unwrap_or(0))
+    Ok((0 < size).then(|| size - position))
+}
+
+fn stream_ended(k: &[u8]) -> Exception {
+    Exception::transport(concat(&[
+        b"Uploaded stream ended for body part \"",
+        k,
+        b"\".",
+    ]))
 }
 
 /// `dechunk($body)`: a chunked request body, decoded.

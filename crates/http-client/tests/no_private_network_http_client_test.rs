@@ -9,16 +9,17 @@
 
 use std::collections::HashMap;
 use std::net::{IpAddr, TcpListener};
-use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 
-use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_rustfony_http_client::http_client_trait::BodyCallback;
 use php2rs_rustfony_http_client::native_http_client::with_mocked_hosts;
 use php2rs_rustfony_http_client::uri_template_http_client::Expander;
 use php2rs_rustfony_http_client::{
     CurlHttpClient, DnsResolvingHttpClient, FactoryItem, HttpClientInterface, MockHttpClient,
     MockResponse, NativeHttpClient, NoPrivateNetworkHttpClient, ResponseFactory, Returned,
-    ScopingHttpClient, TraceableHttpClient, UriTemplateHttpClient,
+    ScopingHttpClient, TraceableHttpClient, UriTemplateHttpClient, callback,
 };
 use rstest::rstest;
 
@@ -30,6 +31,7 @@ use crate::recorder::{
     decorated_client_applies_its_default_options, header, ok, recorder, redirect_to, sent,
     sent_header,
 };
+use crate::retryable_http_client_test::SocketEnd;
 use crate::shutdown_clients::client_forwards_the_shutdown_flag;
 
 const TRANSPORT_EXCEPTION: &str = "Symfony\\Component\\HttpClient\\Exception\\TransportException";
@@ -499,24 +501,88 @@ fn testAllowListDoesNotLetItsAddressFamilyThrough(
     }
 }
 
+/// `DnsMock::withMockedHosts(['example.com' => $ips])` for the `A` and
+/// `AAAA` records of `$ips`.
+fn mock_hosts<const N: usize>(host: &str, ips: [&str; N]) {
+    let ips = ips.map(|ip| ip.parse().unwrap());
+    with_mocked_hosts(HashMap::from([(host.to_owned(), ips.into())]));
+}
+
 #[test]
-fn testCachedHostIsResolvedToTheCheckedIp() {
+fn testFirstAddressThatIsNotBlockedIsUsed() {
+    fn check<C: HttpClientInterface + 'static>(client: C, kind: &str) {
+        let url = "http://example.com:8057/";
+        let response = request(&no_10(client), "GET", url, PhpArray::new());
+        assert_eq!(200, response.get_status_code().unwrap(), "{kind}");
+    }
+
     let _guard = set_up();
-    mock_host("example.com", "104.26.14.6");
+    mock_hosts("example.com", ["10.0.0.5", "127.0.0.1"]);
 
-    let (resolved, mock_client) = recorder(
-        |_, options| options.get(&"resolve".into()).cloned(),
-        |_, _, _| MockResponse::new("foo", php_array!["primary_ip" => "104.26.14.6"]),
-    );
-    let client = no_private(mock_client);
-
-    get_content(&client, "http://example.com/", PhpArray::new());
-    mock_host("example.com", "127.0.0.1");
-    get_content(&client, "http://example.com/", PhpArray::new());
+    check(NativeHttpClient::default_client(), "native");
+    check(CurlHttpClient::default_client(), "curl");
     with_mocked_hosts(HashMap::new());
+}
 
-    let checked = Some(Value::Array(php_array!["example.com" => "104.26.14.6"]));
-    assert_eq!(vec![checked.clone(), checked], *resolved.lock().unwrap());
+#[test]
+fn testResolvedHostIsRememberedWhileAResponseIsOpen() {
+    fn check<C: HttpClientInterface + 'static>(client: C, kind: &str) {
+        let url = "http://example.com:8057/";
+        let client = no_10(client);
+
+        mock_host("example.com", "127.0.0.1");
+        let response = request(&client, "GET", url, PhpArray::new());
+        assert_eq!(200, response.get_status_code().unwrap(), "{kind}");
+
+        mock_host("example.com", "10.0.0.5");
+        let second = request(&client, "GET", url, PhpArray::new());
+        assert_eq!(200, second.get_status_code().unwrap(), "{kind}");
+        drop(response);
+    }
+
+    let _guard = set_up();
+    check(NativeHttpClient::default_client(), "native");
+    check(CurlHttpClient::default_client(), "curl");
+    with_mocked_hosts(HashMap::new());
+}
+
+#[test]
+fn testHostThatDoesNotResolve() {
+    let _guard = set_up();
+    // An empty map would ask the system's resolver.
+    mock_host("example.com", "104.26.14.6");
+    let client = no_private(MockHttpClient::with_factory(ResponseFactory::None));
+
+    let message = "Could not resolve host \"symfony.invalid\".";
+    assert_blocked(&client, "http://symfony.invalid/", PhpArray::new(), message);
+    with_mocked_hosts(HashMap::new());
+}
+
+#[test]
+fn testIpv6AddressIsUsedWhenOnlyIpv6SubnetsAreGiven() {
+    let _guard = set_up();
+    mock_hosts("example.com", ["104.26.14.6", "2606:4700::6810:e06"]);
+
+    let ips = Arc::new(Mutex::new(Vec::new()));
+    let called = Arc::clone(&ips);
+    let pre_connect = closure(move |arguments| {
+        called.lock().unwrap().push(arguments[0].clone());
+        Ok(Value::Null)
+    });
+    let client = NoPrivateNetworkHttpClient::new(
+        MockHttpClient::with_factory(ResponseFactory::response(MockResponse::new(
+            "foo",
+            PhpArray::new(),
+        ))),
+        Some(&["fc00::/7"]),
+        &[],
+    );
+    let options = php_array!["extra" => php_array!["pre_connect" => pre_connect]];
+    let response = request(&client, "GET", "http://example.com/", options);
+
+    assert_eq!(200, response.get_status_code().unwrap());
+    assert_eq!(vec![s("2606:4700::6810:e06")], *ips.lock().unwrap());
+    with_mocked_hosts(HashMap::new());
 }
 
 #[rstest]
@@ -812,7 +878,22 @@ fn testDecoratedClientAppliesItsDefaultOptions() {
 
 #[test]
 fn testDecoratedClientAppliesItsDefaultMaxRedirects() {
-    decorated_client_applies_its_default_max_redirects!(no_private);
+    decorated_client_applies_its_default_max_redirects!(
+        no_private,
+        max_redirects,
+        [
+            vec![(Some(0), Some(0))],
+            vec![(Some(0), Some(2)), (Some(0), Some(0)), (Some(0), Some(0))],
+            vec![(Some(0), Some(1)), (Some(0), Some(0))],
+            vec![(Some(0), Some(1)), (Some(0), Some(0))],
+            vec![
+                (Some(0), Some(3)),
+                (Some(0), Some(0)),
+                (Some(0), Some(0)),
+                (Some(0), Some(0)),
+            ],
+        ]
+    );
 }
 
 /// `DnsMock::withMockedHosts([$host => [['type' => 'AAAA', 'ipv6' =>
@@ -887,4 +968,255 @@ fn testIpv6ZoneIdentifierDoesNotHideAPrivateAddress() {
 #[test]
 fn testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly() {
     client_forwards_the_shutdown_flag(|inner| NoPrivateNetworkHttpClient::new(inner, None, &[]));
+}
+
+/// `[$options['max_redirects'],
+/// $options['extra']['pre_connect_max_redirects'] ?? null]`.
+fn max_redirects(_url: &str, options: &PhpArray) -> (Option<i64>, Option<i64>) {
+    let int = |options: &PhpArray, name: &str| match options.get(&Key::from(name)) {
+        Some(Value::Int(value)) => Some(*value),
+        _ => None,
+    };
+    let extra = match options.get(&Key::from("extra")) {
+        Some(Value::Array(extra)) => int(extra, "pre_connect_max_redirects"),
+        _ => None,
+    };
+    (int(options, "max_redirects"), extra)
+}
+
+#[rstest]
+#[case::stream(SocketEnd::with("foo=bar"))]
+#[case::closure({
+    let mut chunks = vec![b"foo=bar".to_vec()];
+    BodyCallback::object(move |_| Ok(chunks.pop().unwrap_or_default()))
+})]
+fn testRedirectFailsWhenTheBodyCannotBeReadAgain(#[case] body: Value) {
+    let (requests, mock_client) = recorder(
+        |_, _| (),
+        |_, _, _| {
+            MockResponse::new(
+                "",
+                php_array!["http_code" => 307, "redirect_url" => "https://104.26.14.7/"],
+            )
+        },
+    );
+    let client = no_private(mock_client);
+    let options = php_array!["body" => body];
+    let response = request(&client, "POST", "https://104.26.14.6/", options);
+
+    let error = expect_exception(response.get_status_code(), TRANSPORT_EXCEPTION);
+    assert_eq!(
+        "Cannot follow the redirect to \"https://104.26.14.7/\": the request body cannot be read again.",
+        error.message().to_string()
+    );
+    assert_eq!(1, requests.lock().unwrap().len());
+}
+
+#[test]
+fn testRedirectsOfStreamBodiesAreLeftToTheDecorator() {
+    let mock = || {
+        recorder(max_redirects, |_, _, _| {
+            MockResponse::new(
+                "",
+                php_array!["http_code" => 307, "redirect_url" => "https://104.26.14.7/"],
+            )
+        })
+    };
+    let max = || php_array!["max_redirects" => 2];
+
+    let (requests, mock_client) = mock();
+    let (default_requests, default_client) = mock();
+    for (requests, client, mut options) in [
+        (requests, mock_client, max()),
+        (
+            default_requests,
+            default_client.with_options(max()).unwrap(),
+            PhpArray::new(),
+        ),
+    ] {
+        options.insert("body", Value::Resource(php_temp("foo=bar", 0)));
+        let client = no_private(client);
+        let response = request(&client, "POST", "https://104.26.14.6/", options);
+
+        assert_eq!(307, response.get_status_code().unwrap());
+        assert_eq!(
+            vec![(Some(0), None), (Some(0), Some(0)), (Some(0), Some(0))],
+            *requests.lock().unwrap()
+        );
+    }
+}
+
+#[test]
+fn testRedirectsAreReturnedWhenTheyShouldNotBeFollowed() {
+    let not_modified = MockResponse::new("", php_array!["http_code" => 304]);
+    let client = no_private(MockHttpClient::with_factory(ResponseFactory::sequence([
+        FactoryItem::from(redirect_to("https://104.26.14.7/")),
+        FactoryItem::from(not_modified),
+    ])));
+
+    let options = php_array!["max_redirects" => 0];
+    let response = request(&client, "GET", "https://104.26.14.6/", options);
+    assert_eq!(302, response.get_status_code().unwrap());
+    let response = request(&client, "GET", "https://104.26.14.6/", PhpArray::new());
+    assert_eq!(304, response.get_status_code().unwrap());
+}
+
+#[test]
+fn testRedirectsFollowedByTheClientAreReturnedAsIs() {
+    let mock_client = MockHttpClient::with_factory(ResponseFactory::callback(|_, url, options| {
+        let Value::Array(extra) = at(options, "extra") else {
+            panic!("the \"extra\" option");
+        };
+        // Like the transports that support "pre_connect", call it before
+        // connecting.
+        let ip = s("104.26.14.6");
+        callback::call(
+            at(extra, "pre_connect"),
+            &[ip.clone(), ip, Value::Int(443), s(url)],
+        )?;
+
+        Ok(Returned::from(MockResponse::new(
+            "",
+            php_array![
+                "http_code" => 302,
+                "redirect_url" => "https://104.26.14.8/",
+                "redirect_count" => 3,
+            ],
+        )))
+    }));
+    let client = no_private(mock_client);
+
+    let options = php_array!["max_redirects" => 3];
+    let response = request(&client, "GET", "https://104.26.14.6/", options);
+
+    assert_eq!(302, response.get_status_code().unwrap());
+    assert_eq!(Value::Int(3), response.get_info(Some("redirect_count")));
+}
+
+#[test]
+fn testHostIsCheckedBehindAProxy() {
+    let client = no_private(MockHttpClient::with_factory(ResponseFactory::None));
+
+    assert_blocked(
+        &client,
+        "http://127.0.0.1/",
+        php_array!["proxy" => "http://104.26.14.6:3128"],
+        "Host \"127.0.0.1\" is blocked for \"http://127.0.0.1/\".",
+    );
+}
+
+#[test]
+fn testPrivateProxyIsBlocked() {
+    let client = no_private(NativeHttpClient::default_client());
+
+    assert_blocked(
+        &client,
+        "http://example.com/",
+        php_array![
+            "proxy" => "http://127.0.0.1:8057",
+            "resolve" => php_array!["example.com" => "104.26.14.6"],
+        ],
+        "Host \"127.0.0.1\" is blocked for \"http://example.com/\".",
+    );
+}
+
+#[test]
+fn testProxyIsCheckedAtRedirects() {
+    let _guard = set_up();
+    let client = NoPrivateNetworkHttpClient::new(
+        NativeHttpClient::default_client(),
+        Some(&["127.0.0.2/32"]),
+        &[],
+    );
+
+    assert_blocked(
+        &client,
+        "http://127.0.0.1:8057/302?location=http://localhost:8057/",
+        php_array!["proxy" => "http://127.0.0.2:8057", "no_proxy" => "127.0.0.1"],
+        "Host \"127.0.0.2\" is blocked for \"http://localhost:8057/\".",
+    );
+}
+
+#[test]
+fn testRedirectTargetsAreCheckedBehindAProxy() {
+    fn check<C: HttpClientInterface + 'static>(client: C, kind: &str) {
+        let client = no_10(client);
+        let options = || php_array!["proxy" => "http://127.0.0.1:8057"];
+
+        let url = "http://localhost:8057/302?location=http://127.0.0.1:8057/";
+        let response = request(&client, "GET", url, options());
+        assert_eq!(200, response.get_status_code().unwrap(), "{kind}");
+        let count = response.get_info(Some("redirect_count"));
+        assert_eq!(Value::Int(1), count, "{kind}");
+
+        let url = "http://localhost:8057/302?location=http://10.0.0.5:8057/";
+        let message = "Host \"10.0.0.5\" is blocked for \"http://10.0.0.5:8057/\".";
+        assert_blocked(&client, url, options(), message);
+    }
+
+    let _guard = set_up();
+    check(NativeHttpClient::default_client(), "native");
+    check(CurlHttpClient::default_client(), "curl");
+}
+
+#[test]
+fn testEmptyProxyIsNoProxyWithCurl() {
+    let _guard = set_up();
+    let client = no_10(CurlHttpClient::default_client());
+
+    let url = "http://localhost:8057/302?location=http://127.0.0.1:8057/";
+    let response = request(&client, "GET", url, php_array!["proxy" => ""]);
+
+    assert_eq!(200, response.get_status_code().unwrap());
+    assert_eq!(Value::Int(1), response.get_info(Some("redirect_count")));
+}
+
+#[test]
+fn testIpOfTheProxyIsChecked() {
+    let client = no_private(get_mock_http_client("10.0.0.5", "OK"));
+
+    assert_blocked(
+        &client,
+        "http://104.26.14.6/",
+        php_array!["proxy" => "http://10.0.0.5:3128"],
+        "IP \"10.0.0.5\" is blocked for \"http://104.26.14.6/\".",
+    );
+}
+
+#[test]
+fn testRedirectHostsAreResolvedByTheDecoratedDnsResolvingHttpClient() {
+    fn check<C: HttpClientInterface + 'static>(client: C, kind: &str) {
+        let resolved_hosts = Arc::new(Mutex::new(Vec::new()));
+        let hosts = Arc::clone(&resolved_hosts);
+        let client = no_10(DnsResolvingHttpClient::new(client, move |host: &[u8]| {
+            let host = String::from_utf8_lossy(host).into_owned();
+            let ip = if host == "private.test" {
+                "10.0.0.5"
+            } else {
+                "127.0.0.1"
+            };
+            hosts.lock().unwrap().push(host);
+
+            Some(ip.as_bytes().to_vec())
+        }));
+
+        let url = "http://localhost:8057/302?location=http://public.test:8057/";
+        let response = request(&client, "GET", url, PhpArray::new());
+        assert_eq!(200, response.get_status_code().unwrap(), "{kind}");
+        let count = response.get_info(Some("redirect_count"));
+        assert_eq!(Value::Int(1), count, "{kind}");
+        assert_eq!(
+            vec!["localhost", "public.test"],
+            *resolved_hosts.lock().unwrap(),
+            "{kind}"
+        );
+
+        let url = "http://localhost:8057/302?location=http://private.test:8057/";
+        let message = "Host \"private.test\" is blocked for \"http://private.test:8057/\".";
+        assert_blocked(&client, url, PhpArray::new(), message);
+    }
+
+    let _guard = set_up();
+    check(NativeHttpClient::default_client(), "native");
+    check(CurlHttpClient::default_client(), "curl");
 }

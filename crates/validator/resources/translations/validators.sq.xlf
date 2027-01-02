@@ -655,6 +655,14 @@
                 <source>The file does not contain any audio stream.</source>
                 <target>Skedari nuk përmban asnjë rrymë audio.</target>
             </trans-unit>
+            <trans-unit id="166">
+                <source>This value is not valid YAML.</source>
+                <target>Kjo vlerë nuk është YAML e vlefshme.</target>
+            </trans-unit>
+            <trans-unit id="167">
+                <source>The video stream is a thumbnail, not a video.</source>
+                <target>Transmetimi video është një imazh paraprak (thumbnail), jo një video.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

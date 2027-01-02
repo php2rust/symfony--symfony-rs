@@ -148,7 +148,8 @@ pub struct OpenError {
     /// The last warning, which says that the stream did not open:
     /// `fopen(<url>): Failed to open stream: <reason>`.
     pub message: String,
-    /// The warnings before it, in PHP's order: those of TLS.
+    /// The warnings before it, in PHP's order: those of TLS, and the notice
+    /// of a request that could not be sent.
     pub earlier: Vec<String>,
 }
 
@@ -229,6 +230,8 @@ pub struct HttpStream {
     dl_now: i64,
     dl_size: i64,
     timed_out: bool,
+    /// The context's `timeout`.
+    timeout: f64,
     /// The peer's certificates, leaf first, with `capture_peer_cert_chain`.
     pub peer_certificate_chain: Option<Vec<Vec<u8>>>,
 }
@@ -337,6 +340,21 @@ fn reason(error: &io::Error) -> String {
             let text = error.to_string();
             text.split(" (os error").next().unwrap_or(&text).to_owned()
         }
+    }
+}
+
+/// The warnings of a request that stops with `left` bytes to send: PHP's
+/// notice for a plain socket names them and the error, then the answer is
+/// missing.
+fn send_error(url: &str, conn: &Conn, left: usize, error: &io::Error) -> OpenError {
+    match (conn, error.raw_os_error()) {
+        (Conn::Plain(_), Some(errno)) if error.kind() != io::ErrorKind::WouldBlock => {
+            let text = error.to_string();
+            let text = text.split(" (os error").next().unwrap_or(&text);
+            let notice = format!("fopen(): Send of {left} bytes failed with errno={errno} {text}");
+            OpenError::new(url, "HTTP request failed!", vec![notice])
+        }
+        _ => OpenError::new(url, &reason(error), Vec::new()),
     }
 }
 
@@ -473,9 +491,15 @@ pub fn open<E>(
     };
 
     let request = request_bytes(context, &target, proxy.is_some());
-    if let Err(e) = conn.write_all(&request).and_then(|()| conn.flush()) {
-        return Err(fail(&reason(&e)));
+    let mut left = request.as_slice();
+    while !left.is_empty() {
+        match conn.write(left) {
+            Ok(written) => left = &left[written..],
+            Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
+            Err(e) => return Err(Failure::Warning(send_error(url, &conn, left.len(), &e))),
+        }
     }
+    conn.flush().map_err(|e| fail(&reason(&e)))?;
 
     let (wrapper_data, pending, eof, timed_out) =
         read_head(&mut conn, timeout).map_err(|r| fail(&r))?;
@@ -500,6 +524,7 @@ pub fn open<E>(
         dl_now: 0,
         dl_size,
         timed_out,
+        timeout,
         peer_certificate_chain: chain.filter(|_| context.ssl.capture_peer_cert_chain),
     };
     notify(Notification::Progress { dl_now: 0, dl_size }).map_err(Failure::Callback)?;
@@ -642,6 +667,8 @@ fn read_head(conn: &mut Conn, timeout: f64) -> Result<Head, String> {
     let mut lines: Vec<Vec<u8>> = Vec::new();
     let mut at = 0;
     let mut in_interim = false;
+    // The wrapper skips one informational response at most.
+    let mut skipped = false;
     loop {
         // Complete lines in the buffer.
         while let Some(nl) = buffer[at..].iter().position(|b| *b == b'\n') {
@@ -661,7 +688,8 @@ fn read_head(conn: &mut Conn, timeout: f64) -> Result<Head, String> {
             if in_interim {
                 continue;
             }
-            if lines.is_empty() && is_interim(&line) {
+            if lines.is_empty() && !skipped && is_interim(&line) {
+                skipped = true;
                 in_interim = true;
                 continue;
             }
@@ -706,10 +734,51 @@ fn is_interim(line: &[u8]) -> bool {
         && line
             .split(|b| *b == b' ')
             .nth(1)
-            .is_some_and(|code| code.len() == 3 && code[0] == b'1')
+            .is_some_and(|code| code.len() == 3 && code[0] == b'1' && code != b"101")
 }
 
 impl HttpStream {
+    /// `while (false !== ($line = fgets($h)) && '' !== $line =
+    /// rtrim($line, "\r\n"))` on the blocking stream: the lines of a head
+    /// that follows the one the wrapper read.
+    pub fn read_head_lines(&mut self) -> Vec<Vec<u8>> {
+        let deadline = duration(self.timeout).map(|t| Instant::now() + t);
+        let mut lines = Vec::new();
+        loop {
+            let end = self.pending.iter().position(|b| *b == b'\n');
+            if end.is_none() && !self.eof {
+                if deadline.is_some_and(|d| Instant::now() >= d) {
+                    self.timed_out = true;
+                    return lines;
+                }
+                let mut chunk = [0; 4096];
+                match self.conn.read(&mut chunk) {
+                    Ok(0) => self.eof = true,
+                    Ok(n) => self.pending.extend_from_slice(&chunk[..n]),
+                    Err(e) if e.kind() == io::ErrorKind::Interrupted => {}
+                    Err(e)
+                        if matches!(
+                            e.kind(),
+                            io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut
+                        ) =>
+                    {
+                        self.timed_out = true;
+                        return lines;
+                    }
+                    Err(_) => self.eof = true,
+                }
+                continue;
+            }
+            let end = end.map_or(self.pending.len(), |end| end + 1);
+            let mut line: Vec<u8> = self.pending.drain(..end).collect();
+            while line.pop_if(|b| matches!(*b, b'\r' | b'\n')).is_some() {}
+            if line.is_empty() {
+                return lines;
+            }
+            lines.push(line);
+        }
+    }
+
     /// `fread($h, $length)` on the non-blocking stream: what is there, up
     /// to `length` bytes, possibly nothing.
     ///

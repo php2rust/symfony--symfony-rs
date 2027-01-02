@@ -1,4 +1,4 @@
-//! DkimSignerTest.php at symfony/mime v8.2.2. testSignWithUnsupportedAlgorithm's stub
+//! DkimSignerTest.php at symfony/mime v8.2.3. testSignWithUnsupportedAlgorithm's stub
 //! `Message` is an empty `Message`: the algorithm is checked first.
 //!
 //! testSignatureTimeFollowsClockMockWithoutTheClockComponent is `n/a`: the
@@ -18,6 +18,8 @@ use rsa::pkcs1v15::{Signature, VerifyingKey};
 use rsa::signature::Verifier;
 use rstest::rstest;
 use sha2::{Digest, Sha256};
+
+use crate::common::pipe;
 
 const PK: &str = "-----BEGIN RSA PRIVATE KEY-----
 MIICXAIBAAKBgQC6lQYNOMaboSOE/c2KNl8Rwk61zoMXrEmXC926an3/jHrtj9wB
@@ -59,28 +61,28 @@ const SIGN_DATA: [(&str, i64, &str, &str, &str); 4] = [
         1_591_597_074,
         DkimSigner::CANON_SIMPLE,
         DkimSigner::CANON_SIMPLE,
-        "v=1; q=dns/txt; a=rsa-sha256; bh=JC6qmm3afMaxL3Rm1YHxrzIpqiUuB7aAarWMcZfuca4=; d=testdkim.symfony.net; h=From: To: Subject: Date: MIME-Version: Content-Type: Content-Transfer-Encoding: Content-Type: Content-Transfer-Encoding; i=@testdkim.symfony.net; s=sf; t=1591597074; c=simple/simple; b=XCIqHw49/65DYpQFcZEPuZg+wLnZXCM1coa42GTy3VQcwmBUU0+bG2yZf6VwvN7zW3rv8FK1I QPx3LBqkoNYrPcVoqTQyXZW77IdWRO63X31YeTfAVydUp1bNVp9DR+yAAAfv6g5Mkv4hTvIyB yxQfLBBbWul+uOVEAvJYUcty8=",
+        "v=1; q=dns/txt; a=rsa-sha256; bh=JC6qmm3afMaxL3Rm1YHxrzIpqiUuB7aAarWMcZfuca4=; d=testdkim.symfony.net; h=From: To: Subject: Date: MIME-Version: Content-Type: Content-Transfer-Encoding: Content-Type: Content-Transfer-Encoding: From: Subject: To: Cc: Reply-To; i=@testdkim.symfony.net; s=sf; t=1591597074; c=simple/simple; b=RMZZfoGcDOcLbOx9MQdykQBEoOGAnapXF/UMdM/bRjYyf9/e7nWXsAbTE+6h5j6gwCtT6gz4v sD/v6OVm4Xbwlm2DWXRiSWTbDqyMkGEBCbU8S8/BpqNlrZd9ZLJAxnnfFQCCvNPy1H/z4JIxk sDmIae7Kex/DCR9lJctt0evvg=",
     ),
     (
         "relaxed/simple",
         1_591_597_424,
         DkimSigner::CANON_RELAXED,
         DkimSigner::CANON_SIMPLE,
-        "v=1; q=dns/txt; a=rsa-sha256; bh=JC6qmm3afMaxL3Rm1YHxrzIpqiUuB7aAarWMcZfuca4=; d=testdkim.symfony.net; h=From: To: Subject: Date: MIME-Version: Content-Type: Content-Transfer-Encoding: Content-Type: Content-Transfer-Encoding; i=@testdkim.symfony.net; s=sf; t=1591597424; c=simple/relaxed; b=JjnOoA/d/35gr8ZTTs+aVEjuez/2q3DTg+f6WbwRm2WlwVk9Vz3VzcyziR6i89zZoZ4pasyQS qJIzOq73ABj7AYZwTkJ/sj4XhyurSUsS8+jMns1hbxnZVVqFikrOYs26pBPgVIRM6BQBjH3Bd qhS148t2hHok1kpKx1nU6RpYY=",
+        "v=1; q=dns/txt; a=rsa-sha256; bh=JC6qmm3afMaxL3Rm1YHxrzIpqiUuB7aAarWMcZfuca4=; d=testdkim.symfony.net; h=From: To: Subject: Date: MIME-Version: Content-Type: Content-Transfer-Encoding: Content-Type: Content-Transfer-Encoding: From: Subject: To: Cc: Reply-To; i=@testdkim.symfony.net; s=sf; t=1591597424; c=simple/relaxed; b=Bf2WEBctEfGl+ZOXs9dHzpoCcQowdbWHZTg8dhsZyuKtwJdsfBVLKXzSGaivPyYNDD37vH3fd JnmCyhteJvlHm4VwJ95+CFRQYoeTSMQ4tfO2uiwIY6ZX43sJq9qQRga9LMEyVD9hdQ1ArZDBF AUteqr/tYOz+iJgUVXBXkh1zo=",
     ),
     (
         "relaxed/relaxed",
         1_591_597_493,
         DkimSigner::CANON_RELAXED,
         DkimSigner::CANON_RELAXED,
-        "v=1; q=dns/txt; a=rsa-sha256; bh=JC6qmm3afMaxL3Rm1YHxrzIpqiUuB7aAarWMcZfuca4=; d=testdkim.symfony.net; h=From: To: Subject: Date: MIME-Version: Content-Type: Content-Transfer-Encoding: Content-Type: Content-Transfer-Encoding; i=@testdkim.symfony.net; s=sf; t=1591597493; c=relaxed/relaxed; b=Q85Q49voK8LrOhgqOFMKmdFQKTczlNkJXqWAiOaVg43Ht4jnsaMtLPYUPUKhp6+mAxJCtcML8 p4CLgM2r2xmL134R08Guj67F9ce+pfHggyHMlq0XJfij0B0KxgNXezr/D88IacuDWsr5Fc1gH DcR1S7GUxTI720ceEW1H57gSA=",
+        "v=1; q=dns/txt; a=rsa-sha256; bh=JC6qmm3afMaxL3Rm1YHxrzIpqiUuB7aAarWMcZfuca4=; d=testdkim.symfony.net; h=From: To: Subject: Date: MIME-Version: Content-Type: Content-Transfer-Encoding: Content-Type: Content-Transfer-Encoding: From: Subject: To: Cc: Reply-To; i=@testdkim.symfony.net; s=sf; t=1591597493; c=relaxed/relaxed; b=MAHfBv8KjsPI163pop92CklpLcWngP6IErJCI2m+jRhmTyDn33zfSGRFYcbjeKQ/BwEcy7tfh lY8KeI5It1XME+fQB/R58jGNVxtEWM+6WgoBnro1WaXy5Jan4/ABPQUnn2NjnihzY1AjL2OQY 3G5n0Nd6g/zGVQOP48gDUjAhQ=",
     ),
     (
         "simple/relaxed",
         1_591_597_612,
         DkimSigner::CANON_SIMPLE,
         DkimSigner::CANON_RELAXED,
-        "v=1; q=dns/txt; a=rsa-sha256; bh=JC6qmm3afMaxL3Rm1YHxrzIpqiUuB7aAarWMcZfuca4=; d=testdkim.symfony.net; h=From: To: Subject: Date: MIME-Version: Content-Type: Content-Transfer-Encoding: Content-Type: Content-Transfer-Encoding; i=@testdkim.symfony.net; s=sf; t=1591597612; c=relaxed/simple; b=pu2QXY9LiVrvhTo9ICk+PM4Ta0L9hxMpK3ouR9z4TJADnTvhovX+JeV12aSeHORpHZAT7hk2m 9hf3ieg1cHRwYiYqmT0Wz0cIYeeLAu4a60Uerurc/zPS6D6HDyk0APZmuyrvz5YVgZmpytdxr eRGJATGJJdHl1nLUZ7maXGqBs=",
+        "v=1; q=dns/txt; a=rsa-sha256; bh=JC6qmm3afMaxL3Rm1YHxrzIpqiUuB7aAarWMcZfuca4=; d=testdkim.symfony.net; h=From: To: Subject: Date: MIME-Version: Content-Type: Content-Transfer-Encoding: Content-Type: Content-Transfer-Encoding: From: Subject: To: Cc: Reply-To; i=@testdkim.symfony.net; s=sf; t=1591597612; c=relaxed/simple; b=Y5F0AN/Aoo4sCGm0kbdtw9DP1VzfiYIu8cPv0f+u0zB3EFQXjFiTLpOhzukAETzJvFjzR3mLv m+9/oFkgX69eQdxBRcT+al/2r7rWGegoH9vIkXEu5HNYGYg6/hL0utdRYlp1UgrsQgf9FODq8 Cje4qo4Qz5p1Ardm6vTLLK4MA=",
     ),
 ];
 
@@ -276,6 +278,63 @@ fn testSignHeadersOfTheBody(#[case] forge: fn(&str) -> String) {
     assert!(!is_signature_valid(&forged_email));
 }
 
+#[rstest]
+#[case::from("From: attacker@example.com\r\n")]
+#[case::subject("Subject: Urgent\r\n")]
+#[case::to("To: victim@example.com\r\n")]
+#[case::cc("Cc: victim@example.com\r\n")]
+#[case::reply_to("Reply-To: attacker@example.com\r\n")]
+fn testSignHeadersOneMoreTimeThanTheyOccur(#[case] added_headers: &str) {
+    let mut message = text_email("Some body");
+    message
+        .reply_to(["support@testdkim.symfony.net"])
+        .unwrap()
+        .subject("New comment")
+        .unwrap();
+
+    let email = to_string(&signed(&message, &DkimOptions::default()));
+
+    assert!(is_signature_valid(&email));
+    assert!(!is_signature_valid(&format!("{added_headers}{email}")));
+}
+
+#[test]
+fn testSignHeaderWithASingleTab() {
+    let mut message = text_email("Some body");
+    message.subject("New\tcomment").unwrap();
+
+    let email = to_string(&signed(&message, &DkimOptions::default()));
+
+    assert!(is_signature_valid(&email));
+}
+
+#[test]
+fn testSignAttachmentFromNonSeekableResource() {
+    let mut message = text_email("Some body");
+    message
+        .attach(pipe("content\n"), Some(b"content.txt"), None)
+        .unwrap();
+
+    let email = to_string(&signed(&message, &DkimOptions::default()));
+
+    assert!(is_signature_valid(&email));
+    assert!(email.contains("Y29udGVud"));
+}
+
+#[test]
+fn testIgnoreTheHeaderThatTransportsReplace() {
+    let mut message = text_email("Some body");
+    message
+        .get_headers_mut()
+        .add_text_header("X-Track", "opens=false; clicks=false")
+        .unwrap();
+
+    let mut signed_message = signed(&message, &DkimOptions::default());
+    signed_message.get_headers_mut().remove("X-Track");
+
+    assert!(is_signature_valid(&to_string(&signed_message)));
+}
+
 #[test]
 fn testSignHeadersOfAMultipartBody() {
     let mut message = text_email("Some body");
@@ -308,7 +367,9 @@ fn testIgnoreHeadersOfTheBody() {
     };
     let signature = String::from_utf8(signature).unwrap();
     assert!(
-        signature.contains(" h=From: To: MIME-Version: Date: Message-ID;"),
+        signature.contains(
+            " h=From: To: MIME-Version: Date: Message-ID: From: Subject: To: Cc: Reply-To;"
+        ),
         "{signature}"
     );
 }
@@ -326,7 +387,7 @@ fn testSignWithUnsupportedAlgorithm() {
     );
 }
 
-const CANONICALIZE_HEADER_DATA: [(&str, &str, &str, &str, i64); 12] = [
+const CANONICALIZE_HEADER_DATA: [(&str, &str, &str, &str, i64); 16] = [
     (
         "simple_empty",
         DkimSigner::CANON_SIMPLE,
@@ -404,6 +465,34 @@ const CANONICALIZE_HEADER_DATA: [(&str, &str, &str, &str, i64); 12] = [
         "Some b",
         "Some body\r\n",
         6,
+    ),
+    (
+        "simple_without_ending_CLRF_with_length",
+        DkimSigner::CANON_SIMPLE,
+        "Some b",
+        "Some body",
+        6,
+    ),
+    (
+        "relaxed_without_ending_CLRF_with_length",
+        DkimSigner::CANON_RELAXED,
+        "Some b",
+        "Some body",
+        6,
+    ),
+    (
+        "simple_length_in_the_ending_CLRF",
+        DkimSigner::CANON_SIMPLE,
+        "Some body\r",
+        "Some body",
+        10,
+    ),
+    (
+        "relaxed_length_in_the_ending_CLRF",
+        DkimSigner::CANON_RELAXED,
+        "Some body\r",
+        "Some body",
+        10,
     ),
 ];
 

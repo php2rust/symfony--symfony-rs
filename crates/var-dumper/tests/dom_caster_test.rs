@@ -2,8 +2,9 @@
 //!
 //! Upstream: symfony/var-dumper Tests/Caster/DOMCasterTest.php
 
-use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use php2rs_rustfony_var_dumper::dom;
+use php2rs_rustfony_var_dumper::exception_object::ExceptionObject;
 use php2rs_rustfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
 
 fn assert_dump_equals(expected: &str, data: &Value) {
@@ -318,5 +319,33 @@ fn testCastModernXPath() {
   +registerNodeNamespaces: true
 }",
         &entity,
+    );
+}
+
+#[test]
+fn testCastException() {
+    let mut e = ExceptionObject::exception("Invalid Character Error")
+        .of_class("DOMException")
+        .created_at(
+            b"/upstream/Tests/Caster/DOMCasterTest.php",
+            290,
+            vec![php_array![
+                "function" => "testCastException",
+                "class" => "Symfony\\Component\\VarDumper\\Tests\\Caster\\DOMCasterTest",
+                "type" => "->",
+                "args" => PhpArray::new()
+            ]],
+        );
+    e.code = 5;
+
+    assert_dump_matches_format(
+        r#"DOMException {
+  #message: "Invalid Character Error"
+  #file: "%sDOMCasterTest.php"
+  #line: %d
+  +code: 5
+  trace: {%A}
+}"#,
+        &Value::new_object(e),
     );
 }

@@ -111,6 +111,11 @@ fn testNamespaces() {
 }
 
 #[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    cases::test_delete_items_keeps_deferred_items_when_a_key_is_invalid::<Case>();
+}
+
+#[test]
 fn testUnserializable() {
     let pool = Case::create_named("testUnserializable");
 
@@ -123,6 +128,63 @@ fn testUnserializable() {
 
     let item = pool.get_item(b"foo").unwrap();
     assert!(!item.is_hit());
+}
+
+fn with_version(namespace: &str, version: Option<&[u8]>) -> ApcuAdapter {
+    ApcuAdapter::create(namespace.as_bytes(), 0, version, None).unwrap()
+}
+
+fn save(pool: &ApcuAdapter, key: &[u8], value: &str) -> bool {
+    let mut item = pool.get_item(key).unwrap();
+    item.set(Value::from(value));
+    pool.save(&item)
+}
+
+#[test]
+fn testVersionChangeKeepsSiblingNamespace() {
+    let namespace = format!("{CLASS}.orders");
+    let sibling = with_version(&format!("{namespace}_archive"), None);
+    assert!(save(&sibling, b"item", "saved"));
+
+    with_version(&namespace, Some(b"release"));
+
+    assert_eq!(
+        Value::from("saved"),
+        sibling.get_item(b"item").unwrap().get()
+    );
+}
+
+#[test]
+fn testVersionRollbackClearsNewerEntries() {
+    let namespace = format!("{CLASS}.rollback");
+    with_version(&namespace, Some(b"v1"));
+    let pool = with_version(&namespace, Some(b"v2"));
+    assert!(save(&pool, b"item", "v2 data"));
+
+    let has = |version| {
+        let pool = with_version(&namespace, Some(version));
+        pool.has_item(b"item").unwrap()
+    };
+    assert!(has(b"v2"));
+    assert!(!has(b"v1"));
+}
+
+#[test]
+fn testVersionsUsedAtTheSameTimeDoNotShareTheirEntries() {
+    let namespace = format!("{CLASS}.shared");
+    with_version(&namespace, Some(b"v1"));
+    with_version(&namespace, Some(b"v2"));
+
+    for version in ["v1", "v2"] {
+        let pool = with_version(&namespace, Some(version.as_bytes()));
+        assert!(!pool.get_item(b"item").unwrap().is_hit());
+        assert!(save(&pool, b"item", version));
+    }
+
+    for version in ["v1", "v2"] {
+        let pool = with_version(&namespace, Some(version.as_bytes()));
+        assert_eq!(Value::from(version), pool.get_item(b"item").unwrap().get());
+    }
 }
 
 #[test]
@@ -206,7 +268,7 @@ struct MockMarshaller {
 impl MarshallerInterface for MockMarshaller {
     fn marshall(&self, values: &[(Vec<u8>, Value)]) -> Result<Marshalled, Throwable> {
         *self.marshalled.lock().unwrap() += 1;
-        let id = format!("{}:foo", self.namespace).into_bytes();
+        let id = format!("{}:p1:foo", self.namespace).into_bytes();
         // ->with([$namespace.':foo' => 'bar'])
         assert_eq!(1, values.len());
         assert_eq!(id, values[0].0);

@@ -106,6 +106,33 @@ fn testRememberMeCookieIsNotAcceptedAsLoginLink() {
 }
 
 #[test]
+fn testLoginLinkIsNotAcceptedByTheFirewallOfAnotherUserProvider() {
+    let name = "testLoginLinkIsNotAcceptedByTheFirewallOfAnotherUserProvider";
+    program::declare(remember_me_bundle::program());
+    with_test_case(CLASS, name, |case| {
+        let account = || Step::Request("GET", "/admin/account", PhpArray::new(), PhpArray::new());
+        let outcomes = run_with(
+            case,
+            "LoginLink",
+            &["two_user_providers.yml"],
+            false,
+            vec![
+                Step::LoginLink("/get-login-link", "weaverryan", "foo"),
+                Step::RequestLinkAt("/admin/login-link-check"),
+                account(),
+                Step::LoginLink("/admin/get-login-link", "weaverryan", "foo"),
+                Step::RequestLink,
+                account(),
+            ],
+        );
+        assert_eq!(401, outcomes[2].status());
+        assert_eq!(200, outcomes[5].status());
+        assert_eq!("weaverryan", outcomes[5].content());
+        assert_recorded(CLASS, name, &outcomes);
+    });
+}
+
+#[test]
 fn testLoginLinkExpiresWithTheClock() {
     let name = "testLoginLinkExpiresWithTheClock";
     with_test_case(CLASS, name, |case| {

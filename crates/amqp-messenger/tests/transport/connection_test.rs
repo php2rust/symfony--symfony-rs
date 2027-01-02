@@ -53,6 +53,7 @@ fn connection(
         map(queues_options),
         None,
     )
+    .unwrap()
 }
 
 /// The connection options of a DSN without parameters.
@@ -469,6 +470,10 @@ fn testFromDsnWithInvalidQueryOptions() {
             "Option \"confirm_timeout\" of the AMQP Messenger transport must be a number.",
         ),
         (
+            "confirm_timeout=-0.5",
+            "Option \"confirm_timeout\" of the AMQP Messenger transport must be greater than or equal to zero.",
+        ),
+        (
             "auto_setup=nope",
             "Option \"auto_setup\" of the AMQP Messenger transport must be a boolean.",
         ),
@@ -507,6 +512,25 @@ fn testFromDsnWithInvalidOptions() {
     assert_eq!(
         "Option \"heartbeat\" of the AMQP Messenger transport must be an integer.",
         message(&e)
+    );
+}
+
+#[test]
+fn testNegativeConfirmTimeoutIsRejectedBeforePublishing() {
+    let error = Connection::new(
+        &map(vec![("confirm_timeout", Value::Int(-1))]),
+        PhpArray::new(),
+        PhpArray::new(),
+        None,
+    )
+    .unwrap_err();
+
+    assert!(error.is_a("Symfony\\Component\\Messenger\\Exception\\InvalidArgumentException"));
+    assert_eq!(
+        PhpString::from(
+            "Option \"confirm_timeout\" of the AMQP Messenger transport must be greater than or equal to zero."
+        ),
+        error.message()
     );
 }
 
@@ -773,15 +797,18 @@ fn testItReadsThePersistentOptionAsABoolean() {
     );
     assert_eq!(
         vec!["connect", "disconnect"],
-        get_calls(Connection::new(
-            &map(vec![
-                ("heartbeat", Value::Int(1)),
-                ("persistent", s("false")),
-            ]),
-            PhpArray::new(),
-            PhpArray::new(),
-            factory.factory(),
-        ))
+        get_calls(
+            Connection::new(
+                &map(vec![
+                    ("heartbeat", Value::Int(1)),
+                    ("persistent", s("false")),
+                ]),
+                PhpArray::new(),
+                PhpArray::new(),
+                factory.factory(),
+            )
+            .unwrap()
+        )
     );
 }
 
@@ -1333,6 +1360,31 @@ fn today() -> String {
         php2rs_compatibility_tools::value::datetime::date_default_timezone_get(),
     )
     .format("Y-m-d")
+}
+
+#[test]
+fn testDailyDelayQueueKeepsItsRoutingKeyAcrossMidnight() {
+    // strtotime('2026-01-01 23:59:59')
+    let _clock = php2rs_compatibility_tools::value::clock::mock(1_767_311_999);
+    let key = "delay_messages__5000_delay_2026-01-01";
+    let queue = MockQueue::new().on(
+        "bind",
+        Expect::once()
+            .with(vec![s("delays"), s(key)])
+            .callback(|_| {
+                php2rs_compatibility_tools::value::clock::sleep(2);
+                Ok(Value::Null)
+            }),
+    );
+    let exchange = delay_exchange_publishing(vec![s("{}"), s(key)]);
+    let factory = TestAmqpFactory::new(MockConnection::new(), MockChannel::new(), queue, exchange);
+
+    let connection = from_dsn_with(
+        "amqp://localhost?auto_setup=0&delay[daily_delay_queues]=1",
+        vec![],
+        &factory,
+    );
+    publish_with(&connection, "{}", vec![], 5000, None).unwrap();
 }
 
 #[test]
@@ -2660,7 +2712,8 @@ fn testGettingDefaultExchange() {
         map(vec![("name", s(""))]),
         map(vec![("", empty())]),
         factory.factory(),
-    );
+    )
+    .unwrap();
 
     connection.exchange().unwrap();
 }
@@ -2684,7 +2737,8 @@ fn testBindIsNotCalledWhenPublishingInDefaultExchange() {
         map(vec![("name", s(""))]),
         map(vec![("", empty())]),
         factory.factory(),
-    );
+    )
+    .unwrap();
 
     publish(&connection, "body").unwrap();
 }

@@ -8,10 +8,12 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpString, Value};
 use symfony_http_foundation::chain_request_matcher::ChainRequestMatcher;
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::{ContentValue, Request};
 use symfony_http_foundation::request_matcher::is_json_request_matcher::IsJsonRequestMatcher;
 use symfony_http_foundation::request_matcher::method_request_matcher::MethodRequestMatcher;
 use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
+use symfony_http_foundation::response::Response;
 use symfony_mailer::exception::Error as MailerError;
 use symfony_mailer::transport::api_support::{at, get};
 use symfony_remote_event::PayloadConverterInterface;
@@ -45,6 +47,11 @@ impl AbstractRequestParser for MailtrapRequestParser {
             Arc::new(MethodRequestMatcher::new(["POST"])) as Arc<dyn RequestMatcherInterface>,
             Arc::new(IsJsonRequestMatcher),
         ]))
+    }
+
+    /// Mailtrap sends the events again when the status code is not 200.
+    fn create_successful_response(&self, _request: Option<&Request>) -> Result<Response> {
+        Ok(Response::new(Some(""), 200, ResponseHeaderBag::empty())?)
     }
 
     fn do_parse(&self, request: &mut Request, secret: &str) -> Result<Option<Parsed>> {
@@ -84,6 +91,7 @@ impl AbstractRequestParser for MailtrapRequestParser {
         let Value::Array(events) = events else {
             return Err(Exception::reject(406, "Payload is malformed.").into());
         };
+        let mut exception = None;
         let mut converted = Vec::with_capacity(events.len());
         for (_, event) in events.iter() {
             let Value::Array(event) = event else {
@@ -91,12 +99,15 @@ impl AbstractRequestParser for MailtrapRequestParser {
             };
             match self.converter.convert(event) {
                 Ok(event) => converted.push(event),
-                Err(e) => {
-                    return Err(Exception::reject(406, e.message())
-                        .with_previous(Arc::new(e))
-                        .into());
-                }
+                Err(e) => exception = exception.or(Some(e)),
             }
+        }
+        if converted.is_empty()
+            && let Some(e) = exception
+        {
+            return Err(Exception::reject(406, e.message())
+                .with_previous(Arc::new(e))
+                .into());
         }
 
         Ok(Some(Parsed::List(converted)))

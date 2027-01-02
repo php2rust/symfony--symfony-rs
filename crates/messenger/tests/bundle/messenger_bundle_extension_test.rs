@@ -2075,6 +2075,25 @@ fn testMessengerRouting() {
 }
 
 #[test]
+fn testMessengerRoutingWithLeadingBackslash() {
+    let container = create(php_array![
+        "transports" => php_array!["async" => "in-memory://"],
+        "routing" => php_array![
+            format!("\\{DUMMY_MESSAGE}") => "async",
+            "Symfony\\*" => "async",
+        ],
+    ]);
+
+    assert_eq!(
+        Value::Array(php_array![
+            DUMMY_MESSAGE => php_array!["async"],
+            "Symfony\\*" => php_array!["async"],
+        ]),
+        argument(&container, "messenger.senders_locator", 0)
+    );
+}
+
+#[test]
 fn testMessengerRoutingSingle() {
     let container = create(messenger_routing_single());
 

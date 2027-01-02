@@ -6,12 +6,14 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_http_foundation::chain_request_matcher::ChainRequestMatcher;
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_matcher::ips_request_matcher::IpsRequestMatcher;
 use symfony_http_foundation::request_matcher::method_request_matcher::MethodRequestMatcher;
 use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
+use symfony_http_foundation::response::Response;
 use symfony_remote_event::Event;
 use symfony_remote_event::event::SmsEvent;
 use symfony_webhook::client::{AbstractRequestParser, Parsed};
@@ -67,6 +69,11 @@ impl AbstractRequestParser for SmsboxRequestParser {
         ]))
     }
 
+    /// Smsbox sends the status again when the status code is not 200.
+    fn create_successful_response(&self, _request: Option<&Request>) -> Result<Response> {
+        Ok(Response::new(Some("OK"), 200, ResponseHeaderBag::empty())?)
+    }
+
     fn do_parse(&self, request: &mut Request, _secret: &str) -> Result<Option<Parsed>> {
         let payload: PhpArray = request.query().all().clone();
 
@@ -89,14 +96,8 @@ impl AbstractRequestParser for SmsboxRequestParser {
                 return Err(Exception::reject(406, format!("Unknown status: {accuse}")).into());
             }
         };
-        // `new SmsEvent(null, ...)`: a TypeError in PHP.
         let Some(name) = name else {
-            return Err(Thrown::new(
-                "TypeError",
-                "Symfony\\Component\\RemoteEvent\\RemoteEvent::__construct(): Argument #1 ($name) must be of type string, null given",
-                0,
-            )
-            .into());
+            return Ok(None);
         };
 
         let reference = string(payload.get(&Key::from("reference")).unwrap_or(&Value::Null));

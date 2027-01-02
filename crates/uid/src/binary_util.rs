@@ -21,6 +21,10 @@ pub const BASE58: &[u8] = b"123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrst
 /// 00:00:00 and the Unix epoch (RFC 9562, section 5.1).
 pub const TIME_OFFSET_INT: i64 = 0x01b2_1dd2_1381_4000;
 
+/// The largest 60-bit timestamp minus the offset above: 5236-03-31
+/// 21:21:00.684697 UTC.
+const TIME_MAX_INT: i64 = 0x0fff_ffff_ffff_ffff - TIME_OFFSET_INT;
+
 /// The value of a digit in `alphabet`, as `$map[$digit]`: 0 (PHP's null)
 /// for a digit the map lacks.
 fn digit_value(alphabet: &[u8], digit: u8) -> u32 {
@@ -149,7 +153,8 @@ pub fn hex_to_date_time(time: &str) -> Result<DateTimeImmutable> {
 ///
 /// # Errors
 ///
-/// `InvalidArgumentException` for a date before 1582-10-15.
+/// `InvalidArgumentException` for a date before 1582-10-15 or after the
+/// largest timestamp.
 pub fn date_time_to_hex(time: &DateTimeImmutable) -> Result<String> {
     let mut seconds = time.format("U");
     let mut microseconds = time.format("u");
@@ -164,12 +169,22 @@ pub fn date_time_to_hex(time: &DateTimeImmutable) -> Result<String> {
         microseconds = format!("{:06}", 1_000_000 - us);
     }
 
-    let time: i64 = format!("{seconds}{microseconds}0")
-        .parse()
-        .unwrap_or(i64::MIN);
+    // `(int)` of a number out of range gives the nearest limit
+    let limit = if seconds.starts_with('-') {
+        i64::MIN
+    } else {
+        i64::MAX
+    };
+    let time: i64 = format!("{seconds}{microseconds}0").parse().unwrap_or(limit);
     if -TIME_OFFSET_INT > time {
         return Err(Error::invalid_argument(
             "The given UUID date cannot be earlier than 1582-10-15.",
+            None,
+        ));
+    }
+    if TIME_MAX_INT < time {
+        return Err(Error::invalid_argument(
+            "The given UUID date cannot be later than 5236-03-31 21:21:00.684697 UTC.",
             None,
         ));
     }

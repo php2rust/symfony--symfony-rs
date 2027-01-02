@@ -386,6 +386,15 @@ fn testRequestURIConversion() {
         "->request() uses the previous request for #"
     );
 
+    let mut client = get_browser();
+    get(&mut client, "http://www.example.com/foo?bar=baz#qux");
+    get(&mut client, "");
+    assert_eq!(
+        uri(&client),
+        "http://www.example.com/foo?bar=baz",
+        "->request() uses the previous request without its fragment for an empty URI"
+    );
+
     for (first, second, expected) in [
         (
             "http://www.example.com/foo/",
@@ -396,6 +405,11 @@ fn testRequestURIConversion() {
             "http://www.example.com/foo/foobar",
             "bar",
             "http://www.example.com/foo/bar",
+        ),
+        (
+            "http://www.example.com/foo/bar:123/baz",
+            "qux",
+            "http://www.example.com/foo/bar:123/qux",
         ),
         (
             "http://www.example.com/foo/",
@@ -551,7 +565,7 @@ fn testRequestRefererHasNoUserinfoOrFragment() {
 #[test]
 fn testFollowRedirectRefererHasNoUserinfo() {
     let mut client = get_browser();
-    client.set_next_response(redirect(302, "http://www.example.org/"));
+    client.set_next_response(redirect(302, "http://www.example.com/bar"));
     get(&mut client, "http://user:pass@www.example.com/foo");
     assert_eq!(
         server_text(&client, "HTTP_REFERER").as_deref(),
@@ -1667,4 +1681,306 @@ fn testFollowRedirectWithoutRequest() {
     let error = browser.follow_redirect().unwrap_err();
     assert!(matches!(error, Error::Logic(_)));
     assert_eq!(error.message(), "The request was not redirected.");
+}
+
+#[test]
+fn testXmlHttpRequestKeepsTheServerParameters() {
+    let mut client = TestClient::browser(&php_array!["HTTP_X_REQUESTED_WITH" => "foo"], None, None);
+    client
+        .xml_http_request("GET", "http://example.com/", RequestOptions::default())
+        .unwrap();
+    assert_eq!(
+        server_text(&client, "HTTP_X_REQUESTED_WITH").as_deref(),
+        Some("XMLHttpRequest")
+    );
+
+    get(&mut client, "http://example.com/");
+    assert_eq!(
+        server_text(&client, "HTTP_X_REQUESTED_WITH").as_deref(),
+        Some("foo")
+    );
+}
+
+#[test]
+fn testJsonRequestKeepsTheServerParameters() {
+    let mut client = TestClient::browser(
+        &php_array!["CONTENT_TYPE" => "application/ld+json", "HTTP_ACCEPT" => "application/ld+json"],
+        None,
+        None,
+    );
+    client
+        .json_request(
+            "POST",
+            "http://example.com/",
+            &PhpArray::new(),
+            PhpArray::new(),
+            true,
+        )
+        .unwrap();
+    for key in ["CONTENT_TYPE", "HTTP_ACCEPT"] {
+        assert_eq!(
+            server_text(&client, key).as_deref(),
+            Some("application/json"),
+            "{key}"
+        );
+    }
+
+    client
+        .request("POST", "http://example.com/", RequestOptions::default())
+        .unwrap();
+    for key in ["CONTENT_TYPE", "HTTP_ACCEPT"] {
+        assert_eq!(
+            server_text(&client, key).as_deref(),
+            Some("application/ld+json"),
+            "{key}"
+        );
+    }
+}
+
+/// `provideRelativeUris()`.
+const RELATIVE_URIS: [(&str, &str); 21] = [
+    ("file:name", "http://www.example.com/foo/bar/file:name"),
+    ("../qux", "http://www.example.com/foo/qux"),
+    ("../../qux?c=2#d", "http://www.example.com/qux?c=2#d"),
+    ("../../../../qux", "http://www.example.com/qux"),
+    ("./qux", "http://www.example.com/foo/bar/qux"),
+    ("qux/../quux", "http://www.example.com/foo/bar/quux"),
+    (".", "http://www.example.com/foo/bar/"),
+    ("..", "http://www.example.com/foo/"),
+    ("../", "http://www.example.com/foo/"),
+    ("qux/..?c=2", "http://www.example.com/foo/bar/?c=2"),
+    ("qux.", "http://www.example.com/foo/bar/qux."),
+    (
+        "qux?c=/../d#/./e",
+        "http://www.example.com/foo/bar/qux?c=/../d#/./e",
+    ),
+    ("0", "http://www.example.com/foo/bar/0"),
+    ("#c", "http://www.example.com/foo/bar/baz?a=1#c"),
+    ("/qux/../quux", "http://www.example.com/quux"),
+    ("/../qux/./", "http://www.example.com/qux/"),
+    ("//", "http://www.example.com//"),
+    ("/foo/bar:123/baz", "http://www.example.com/foo/bar:123/baz"),
+    ("/foo:65536/x", "http://www.example.com/foo:65536/x"),
+    (
+        "qux/quux:65536/corge",
+        "http://www.example.com/foo/bar/qux/quux:65536/corge",
+    ),
+    (
+        "qux%3Aquux:corge",
+        "http://www.example.com/foo/bar/qux%3Aquux:corge",
+    ),
+];
+
+#[test]
+fn testRequestURIConversionResolvesRelativeUris() {
+    for (relative, expected) in RELATIVE_URIS {
+        let mut client = get_browser();
+        get(&mut client, "http://www.example.com/foo/bar/baz?a=1#b");
+        get(&mut client, relative);
+        assert_eq!(uri(&client), expected, "{relative}");
+    }
+}
+
+#[test]
+fn testFollowRedirectResolvesRelativeUris() {
+    for (relative, expected) in RELATIVE_URIS {
+        let mut client = get_browser();
+        client.follow_redirects(true);
+        client.set_next_response(redirect(302, relative));
+        get(&mut client, "http://www.example.com/foo/bar/baz?a=1#b");
+        assert_eq!(uri(&client), expected, "{relative}");
+    }
+}
+
+#[test]
+fn testRedirectToGetDropsRequestBodyHeaders() {
+    let mut client = TestClient::browser(
+        &php_array!["CONTENT_TYPE" => "application/json"],
+        None,
+        None,
+    );
+    client.follow_redirects(false);
+    client.set_next_response(redirect(303, "/target"));
+    client
+        .json_request(
+            "POST",
+            "/start",
+            &php_array!["id" => 1_i64],
+            php_array!["CONTENT_LENGTH" => "8", "HTTP_CONTENT_ENCODING" => "identity"],
+            true,
+        )
+        .unwrap();
+
+    client.set_next_response(redirect(302, "/end"));
+    client.follow_redirect().unwrap();
+    let server = request(&client).get_server();
+    for key in ["CONTENT_TYPE", "CONTENT_LENGTH", "HTTP_CONTENT_ENCODING"] {
+        assert!(!server.contains_key(&key.into()), "{key}");
+    }
+    assert_eq!(
+        server_text(&client, "HTTP_ACCEPT").as_deref(),
+        Some("application/json")
+    );
+
+    client.follow_redirect().unwrap();
+    assert!(
+        !request(&client)
+            .get_server()
+            .contains_key(&"CONTENT_TYPE".into())
+    );
+}
+
+/// `provideRedirectsAndReferers()`.
+#[test]
+fn testFollowRedirectTrimsTheRefererWhenTheOriginChanges() {
+    for (name, location, referer) in [
+        (
+            "same origin",
+            "/redirected",
+            Some("https://www.example.com/foo?token=bar"),
+        ),
+        (
+            "other host",
+            "https://www.example.org/redirected",
+            Some("https://www.example.com/"),
+        ),
+        (
+            "other port",
+            "https://www.example.com:8443/redirected",
+            Some("https://www.example.com/"),
+        ),
+        ("https to http", "http://www.example.com/redirected", None),
+    ] {
+        let mut client = get_browser();
+        get(&mut client, "https://www.example.com/foo?token=bar");
+        client.set_next_response(redirect(302, location));
+        get(&mut client, "https://www.example.com/foo/");
+        assert_eq!(
+            server_text(&client, "HTTP_REFERER").as_deref(),
+            referer,
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn testFollowRedirectTrimsTheRefererOfTheRedirectingUrl() {
+    let mut client = get_browser();
+    client.set_next_response(redirect(302, "https://www.example.org/redirected"));
+    get(&mut client, "https://www.example.com/foo?token=bar");
+    assert_eq!(
+        server_text(&client, "HTTP_REFERER").as_deref(),
+        Some("https://www.example.com/")
+    );
+}
+
+#[test]
+fn testFollowRedirectKeepsTheRefererSetByTheUser() {
+    let mut client = get_browser();
+    client.set_next_response(redirect(302, "http://www.example.org/redirected"));
+    client
+        .request(
+            "GET",
+            "https://www.example.com/foo/",
+            with_server(php_array!["HTTP_REFERER" => "https://www.example.com/foo?token=bar"]),
+        )
+        .unwrap();
+    assert_eq!(
+        server_text(&client, "HTTP_REFERER").as_deref(),
+        Some("https://www.example.com/foo?token=bar")
+    );
+}
+
+#[test]
+fn testFollowRedirectPreservesHead() {
+    let mut client = get_browser();
+    for code in [301, 302, 303] {
+        client.set_next_response(redirect(code, "/target"));
+        client
+            .request("HEAD", "/start", RequestOptions::default())
+            .unwrap();
+        assert_eq!(request(&client).get_method(), "HEAD", "{code}");
+    }
+}
+
+#[test]
+fn testFollowRedirectWithPutMethod() {
+    let mut client = get_browser();
+    for (code, method, content) in [
+        (301, "PUT", Some("payload")),
+        (302, "PUT", Some("payload")),
+        (303, "GET", None),
+    ] {
+        client.set_next_response(redirect(code, "/target"));
+        client
+            .request(
+                "PUT",
+                "/start",
+                RequestOptions {
+                    content: Some("payload".into()),
+                    ..RequestOptions::default()
+                },
+            )
+            .unwrap();
+        let request = request(&client);
+        assert_eq!(request.get_method(), method, "{code}");
+        assert_eq!(
+            request.get_content().map(ToString::to_string).as_deref(),
+            content,
+            "{code}"
+        );
+    }
+}
+
+/// `provideStatusCodesForMetaRefresh()`.
+#[test]
+fn testFollowMetaRefreshDropsPostMethod() {
+    for status_code in [200, 307] {
+        let mut client = get_browser();
+        client.follow_meta_refresh(true);
+        client.set_next_response(Response::new(
+            "<html><head><meta http-equiv=\"refresh\" content=\"0;URL=http://www.example.org/redirected\"/></head></html>",
+            status_code,
+            PhpArray::new(),
+        ));
+        client
+            .request(
+                "POST",
+                "http://www.example.com/foo/foobar",
+                RequestOptions {
+                    server: PhpArray::new(),
+                    ..post_options()
+                },
+            )
+            .unwrap();
+
+        assert_eq!(uri(&client), "http://www.example.org/redirected");
+        let request = request(&client);
+        assert_eq!(request.get_method(), "GET", "{status_code}");
+        assert!(request.get_parameters().is_empty(), "{status_code}");
+        assert!(request.get_files().is_empty(), "{status_code}");
+        assert!(
+            request
+                .get_content()
+                .is_none_or(|content| content.as_bytes().is_empty()),
+            "{status_code}"
+        );
+    }
+}
+
+#[test]
+fn testFollowMetaRefreshTrimsTheRefererWhenTheOriginChanges() {
+    let mut client = get_browser();
+    client.follow_meta_refresh(true);
+    get(&mut client, "https://www.example.com/foo?token=bar");
+    client.set_next_response(html(
+        "<html><head><meta http-equiv=\"refresh\" content=\"0;URL=https://www.example.org/redirected\"/></head></html>",
+    ));
+    get(&mut client, "https://www.example.com/foo/");
+
+    assert_eq!(uri(&client), "https://www.example.org/redirected");
+    assert_eq!(
+        server_text(&client, "HTTP_REFERER").as_deref(),
+        Some("https://www.example.com/")
+    );
 }

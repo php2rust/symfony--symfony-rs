@@ -251,6 +251,14 @@ fn testFormsCanBeEnabledWithoutCsrfProtection() {
 }
 
 #[test]
+fn testFormsCanBeEnabledWithoutValidation() {
+    run(
+        Loader::Php,
+        test_case::testFormsCanBeEnabledWithoutValidation,
+    );
+}
+
+#[test]
 fn testFormCsrfFieldAttr() {
     run(Loader::Php, test_case::testFormCsrfFieldAttr);
 }

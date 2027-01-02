@@ -153,7 +153,9 @@ pub fn parse(url: &[u8]) -> Option<Components> {
         } else if url.starts_with("//") {
             authority_end(2)
         } else if SCHEME_PREFIX.is_match(url.as_bytes()) {
-            url.len()
+            // Hostless scheme (data:, mailto:, …): browsers percent-encode spaces in the query, as
+            // in "mailto:a@b.c?subject=Hello World". The whitespace check rejects one in the path.
+            url.find('?').unwrap_or(url.len())
         } else {
             0
         };

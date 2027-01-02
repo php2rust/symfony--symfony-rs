@@ -231,7 +231,7 @@ fn read_locale_names(display_locale: &str) -> Result<PhpArray, Error> {
 fn display_locales(display_locale: &str) -> Vec<String> {
     let mut locales = vec![display_locale.to_owned()];
     let language = display_locale
-        .split_once('_')
+        .split_once(['_', '-'])
         .map_or(display_locale, |(language, _)| language);
     if let Some(default_fallback) = Locale::get_default_fallback()
         && Locale::get_fallback(language).as_ref() == Some(&default_fallback)

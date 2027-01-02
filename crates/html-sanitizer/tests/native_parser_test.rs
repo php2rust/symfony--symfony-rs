@@ -60,7 +60,17 @@ fn descendants(node: &ParsedNode, id: usize) -> Vec<usize> {
 
 /// `$node->innerHTML`, for the few characters that the tests encode.
 fn inner_html(node: &ParsedNode, id: usize) -> String {
-    let escape = |text: &str| text.replace('<', "&lt;").replace('>', "&gt;");
+    // The text of a script is not encoded.
+    let raw = matches!(
+        node.tree.node(id).map(|n| &n.kind),
+        Some(NodeKind::Element { name, .. }) if qualified(name) == "script"
+    );
+    let escape = |text: &str| {
+        if raw {
+            return text.to_owned();
+        }
+        text.replace('<', "&lt;").replace('>', "&gt;")
+    };
     node.tree
         .children(id)
         .into_iter()
@@ -103,6 +113,14 @@ fn testParseKeepsFormattingElements() -> TestResult {
         r#"<p><b class="a"><i title="<b>x</b>">y</i></b> <a href="/"><u>z</u></a><textarea>&lt;b&gt;</textarea></p>"#,
         inner_html(&node, node.id)
     );
+    Ok(())
+}
+
+#[test]
+fn testParseKeepsFormattingEndTagsInScripts() -> TestResult {
+    let html = r#"<p>a<script>"</b>" "</strong>"</script></p>"#;
+    let node = NativeParser.parse(html, "body").ok_or("no node")?;
+    assert_eq!(html, inner_html(&node, node.id));
     Ok(())
 }
 

@@ -235,29 +235,69 @@ impl Emitter<'_> {
         }
     }
 
+    /// The array of `items`, each of the value that `value` gives.
+    fn collection(
+        items: &[(Option<Key>, ArgDef)],
+        value: impl Fn(&ArgDef) -> Result<TokenStream, Error>,
+    ) -> Result<TokenStream, Error> {
+        let mut inserts = Vec::new();
+        for (key, item) in items {
+            let value = value(item)?;
+            inserts.push(match key {
+                None => quote! { let _ = a.push(#value); },
+                Some(Key::Int(i)) => quote! { a.insert(Key::Int(#i), #value); },
+                Some(Key::Str(s)) => {
+                    let b = Literal::byte_string(s.as_bytes());
+                    quote! { a.insert(Key::Str(PhpString::from(&#b[..])), #value); }
+                }
+            });
+        }
+        Ok(quote! {{
+            let mut a = PhpArray::new();
+            #(#inserts)*
+            Value::Array(a)
+        }})
+    }
+
+    /// Whether the lazy definition refers to itself in the arguments of
+    /// its own constructor and is not shared, so that the container
+    /// cannot give it its proxy (`$lazyLoad`, a ghost in upstream).
+    fn is_own_ghost(&self, d: &Definition) -> bool {
+        d.lazy
+            && !d.shared
+            && !d.inline
+            && d.factory.is_none()
+            && d.arguments.iter().any(|a| self.refers_to(a, d))
+    }
+
+    /// Whether the argument is a direct reference to `d`, or an array
+    /// with one.
+    fn refers_to(&self, argument: &ArgDef, d: &Definition) -> bool {
+        match argument {
+            ArgDef::Ref { id, .. } => self
+                .an
+                .resolve(id)
+                .is_some_and(|t| self.graph.services[t].id == d.id),
+            ArgDef::Collection(items) => items.iter().any(|(_, item)| self.refers_to(item, d)),
+            _ => false,
+        }
+    }
+
+    /// A constructor argument of a definition of [`Self::is_own_ghost`]:
+    /// a direct reference to the service is its proxy, `this`.
+    fn own_argument(&self, argument: &ArgDef, d: &Definition) -> Result<TokenStream, Error> {
+        match argument {
+            ArgDef::Ref { .. } if self.refers_to(argument, d) => Ok(quote! { this.clone() }),
+            ArgDef::Collection(items) => Self::collection(items, |item| self.own_argument(item, d)),
+            other => self.argument(other, d),
+        }
+    }
+
     fn argument(&self, arg: &ArgDef, d: &Definition) -> Result<TokenStream, Error> {
         Ok(match arg {
             ArgDef::Value(v) => value_tokens(v).map_err(|e| refuse(d, e.message))?,
             ArgDef::Env(parts) => env_tokens(parts),
-            ArgDef::Collection(items) => {
-                let mut inserts = Vec::new();
-                for (key, item) in items {
-                    let value = self.argument(item, d)?;
-                    inserts.push(match key {
-                        None => quote! { let _ = a.push(#value); },
-                        Some(Key::Int(i)) => quote! { a.insert(Key::Int(#i), #value); },
-                        Some(Key::Str(s)) => {
-                            let b = Literal::byte_string(s.as_bytes());
-                            quote! { a.insert(Key::Str(PhpString::from(&#b[..])), #value); }
-                        }
-                    });
-                }
-                quote! {{
-                    let mut a = PhpArray::new();
-                    #(#inserts)*
-                    Value::Array(a)
-                }}
-            }
+            ArgDef::Collection(items) => Self::collection(items, |item| self.argument(item, d))?,
             ArgDef::Ref { id, on_invalid, .. } => self.reference(id, *on_invalid),
             // Created by `arguments()`, before the service that gets it.
             ArgDef::Inline(i) if self.deferred.contains(i) => {
@@ -701,18 +741,34 @@ impl Emitter<'_> {
             }
         });
         let store = named_shared.then(|| quote! { c.#store_fn(#id, instance.clone()); });
-        let create = deferred(&quote! { #real(c, rt) });
+        let own_ghost = self.is_own_ghost(d);
+        let (this, parameter) = if own_ghost {
+            (Some(quote! { , this }), Some(quote! { this: &Value }))
+        } else {
+            (None, None)
+        };
+        let create = deferred(&quote! { #real(c, rt #this) });
         let initializer = quote! {
-            move || {
+            move |#parameter| {
                 let rt = &rt2;
                 #create
             }
         };
+        let given = if own_ghost {
+            quote! { initializer }
+        } else {
+            initializer.clone()
+        };
         let proxy = if d.proxy_interfaces.is_empty() {
-            quote! { rt.lazy_proxy(#proxied, #class, #initializer)? }
+            quote! { rt.lazy_proxy(#proxied, #class, #given) }
         } else {
             let interfaces = d.proxy_interfaces.iter().map(|i| lit(i));
-            quote! { rt.lazy_interface_proxy(#proxied, #class, &[#(#interfaces),*], #initializer)? }
+            quote! { rt.lazy_interface_proxy(#proxied, #class, &[#(#interfaces),*], #given) }
+        };
+        let proxy = if own_ghost {
+            quote! { self_referencing(|initializer| #proxy, #initializer)? }
+        } else {
+            quote! { #proxy? }
         };
         Ok(quote! {
             #deprecation
@@ -1069,7 +1125,13 @@ impl Emitter<'_> {
         out.values = d
             .arguments
             .iter()
-            .map(|a| self.argument(a, d))
+            .map(|a| {
+                if self.is_own_ghost(d) {
+                    self.own_argument(a, d)
+                } else {
+                    self.argument(a, d)
+                }
+            })
             .collect::<Result<_, Error>>()?;
         Ok(out)
     }
@@ -1391,10 +1453,11 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
             let real = Ident::new(&format!("service_{i}_real"), Span::call_site());
             let real_body = e.body(i)?;
             let real_doc = format!(" The real instance of the lazy `{}` ({})", d.id, d.class);
+            let this = e.is_own_ghost(d).then(|| quote! { , this: &Value });
             functions.push(quote! {
                 #[doc = #real_doc]
                 #[allow(unused_variables, reason = "a service may need neither the container nor the creator")]
-                fn #real(c: &Container, rt: &ServiceCreator) -> Result<Value> {
+                fn #real(c: &Container, rt: &ServiceCreator #this) -> Result<Value> {
                     #real_body
                 }
             });
@@ -1488,7 +1551,7 @@ pub fn emit(graph: &Graph, an: &Analysis, config: &RuntimeConfig) -> Result<Stri
             Factory, trigger_deprecation,
         };
         #[allow(unused_imports, reason = "what a container uses depends on its services")]
-        use symfony_dependency_injection::service_object::call_method;
+        use symfony_dependency_injection::service_object::{call_method, self_referencing};
         #[allow(unused_imports, reason = "what a container uses depends on its services")]
         use symfony_dependency_injection::argument::RewindableGenerator;
         #[allow(unused_imports, reason = "what a container uses depends on its services")]

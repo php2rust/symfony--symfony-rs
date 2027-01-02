@@ -1,12 +1,13 @@
 //! Upstream: symfony/mattermost-notifier Tests/MattermostTransportTest.php
 
+use php2rs_compatibility_tools::value::Value;
 use php2rs_rustfony_mattermost_notifier::MattermostTransport;
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
-use symfony_notifier::test::http::mock_client;
+use symfony_notifier::test::http::{mock_client, mock_response, recording_client};
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
-use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient};
+use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient, TransportInterface};
 
 fn create_transport(client: Option<SharedHttpClient>) -> MattermostTransport {
     let transport = MattermostTransport::new(
@@ -63,4 +64,13 @@ fn testCanSetCustomPort() {
 #[test]
 fn testCanSetCustomHostAndPort() {
     test_case::can_set_custom_host_and_port(&create_transport(None));
+}
+
+#[test]
+fn testSendMessageEqualToZero() {
+    let (client, requests) = recording_client(|_, _, _| mock_response(r#"{"id":"1"}"#, 201));
+
+    create_transport(Some(client)).send(&chat("0")).unwrap();
+
+    assert!(Value::from("0").identical(&requests.json("message")));
 }

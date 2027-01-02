@@ -92,6 +92,9 @@ struct Destination<'a> {
     property: &'a str,
     /// The class the property is typed with.
     property_class: Option<&'a str>,
+    /// The class the constructor parameter is typed with, when the value is
+    /// passed to the constructor.
+    parameter_class: Option<&'a str>,
     ctor_arguments: &'a [(String, Value)],
     /// Whether the mapper can write the property with an assignment.
     writable: bool,
@@ -167,11 +170,13 @@ impl ObjectMapper {
     /// `new ObjectMapper(...)` with the given arguments.
     pub fn with_config(config: Config) -> Arc<Self> {
         let metadata_factory = config.metadata_factory.unwrap_or_else(|| {
-            Arc::new(PropertyTypeMappingMetadataFactory::new(Arc::new(
-                EnumMappingMetadataFactory::new(Arc::new(
-                    ReflectionObjectMapperMetadataFactory::new(),
-                )),
-            )))
+            let factory = EnumMappingMetadataFactory::new(Arc::new(
+                ReflectionObjectMapperMetadataFactory::new(),
+            ));
+            #[cfg(feature = "property-access")]
+            let factory =
+                factory.with_property_accessor(config.property_accessor.as_ref(), None, None);
+            Arc::new(PropertyTypeMappingMetadataFactory::new(Arc::new(factory)))
         });
         let class_metadata_factory = config.class_metadata_factory.unwrap_or_else(|| {
             Arc::new(ReflectionClassMetadataFactory::new(Arc::clone(
@@ -458,21 +463,26 @@ impl ObjectMapper {
         let source_vars = OnceCell::new();
         let construct_target = construct_target || !mapping_to_object;
         let mut ctor_arguments: Vec<(String, Value)> = Vec::new();
-        let mut source_arguments: HashSet<&str> = HashSet::new();
+        // the parameters whose argument the source gives
+        let mut source_arguments: Vec<(&str, &ConstructorParameterMetadata)> = Vec::new();
+        let mut ctor_parameter_classes: HashMap<&str, &str> = HashMap::new();
         let mut merged_into_target = false;
-        let mut promoted_names: Vec<&str> = Vec::new();
+        let mut property_parameters: Vec<&str> = Vec::new();
         if construct_target {
             for (name, parameter) in &class_metadata.constructor_parameters {
-                if has_transform && parameter.promoted {
-                    promoted_names.push(name);
+                if has_transform && parameter.is_property() {
+                    property_parameters.push(name);
                     continue;
                 }
                 if parameter.read_only && php::is_initialized(&mapped_target, name) {
                     continue;
                 }
+                if let Some(class) = &parameter.class {
+                    ctor_parameter_classes.insert(name, class);
+                }
                 let metadata = property_metadata(name)?;
                 let value = if self.is_readable(source, name, metadata.readability, &source_vars)? {
-                    source_arguments.insert(name);
+                    source_arguments.push((name, parameter));
                     self.get_raw_value(
                         source,
                         name,
@@ -480,7 +490,7 @@ impl ObjectMapper {
                         metadata.readability,
                     )?
                 } else if parameter.has_default {
-                    parameter.default.clone()
+                    get_default_value(&target_refl, name, parameter)?
                 } else if parameter.variadic {
                     Value::Array(PhpArray::new())
                 } else {
@@ -579,6 +589,7 @@ impl ObjectMapper {
                         declared_target: &declared_target,
                         property: target_property_name,
                         property_class: property_mapping.target_property_class.as_deref(),
+                        parameter_class: ctor_parameter_classes.get(target_property_name).copied(),
                         ctor_arguments: &ctor_arguments,
                         writable,
                         merge_into: merge_targets.get(target_property_name),
@@ -652,6 +663,9 @@ impl ObjectMapper {
                         declared_target: &declared_target,
                         property: property_name,
                         property_class: metadata.target_property_class.as_deref(),
+                        parameter_class: ctor_parameter_classes
+                            .get(property_name.as_str())
+                            .copied(),
                         ctor_arguments: &ctor_arguments,
                         writable,
                         merge_into: None,
@@ -733,7 +747,61 @@ impl ObjectMapper {
             }
         }
 
-        for name in promoted_names {
+        for (name, parameter) in &source_arguments {
+            let (name, parameter) = (*name, *parameter);
+            if has_transform
+                || explicit_targets.contains(name)
+                || mapped_properties.contains(name)
+                || is_implicit(name)
+            {
+                continue;
+            }
+            let Some((_, value)) = ctor_arguments.iter().find(|(n, _)| n == name) else {
+                continue;
+            };
+            let metadata = property_metadata(name)?;
+            let (mapping, parameter_class) = if parameter.is_property() {
+                let mapping = metadata.same_name_mapping.as_ref();
+                if !matches!(value, Value::Object(_))
+                    && !mapping.is_some_and(Mapping::has_transform)
+                {
+                    continue;
+                }
+                (mapping, None)
+            } else {
+                // only a value that the declared types reject is mapped
+                let is_rejected = metadata.target_has_property
+                    && matches!(value, Value::Object(object)
+                        if [&parameter.class, &metadata.target_property_class]
+                            .into_iter()
+                            .flatten()
+                            .any(|class| !php::instance_of(object, class)));
+                if !is_rejected {
+                    continue;
+                }
+                // the transform of the property is left out because it
+                // expects a value of the property's type
+                (None, parameter.class.as_deref())
+            };
+            let value = self.get_source_value(
+                (source, &mapped_target),
+                value.clone(),
+                object_map,
+                mapping,
+                &Destination {
+                    declared_target: &declared_target,
+                    property: name,
+                    property_class: metadata.target_property_class.as_deref(),
+                    parameter_class,
+                    ctor_arguments: &ctor_arguments,
+                    writable: write_directly && metadata.target_writable,
+                    merge_into: None,
+                },
+            )?;
+            set(&mut ctor_arguments, name, value);
+        }
+
+        for name in property_parameters {
             let metadata = property_metadata(name)?;
             if !explicit_targets.contains(name)
                 && !rejected_targets.contains(&name)
@@ -744,12 +812,31 @@ impl ObjectMapper {
                     .unwrap_or(metadata.target_writable)
                 && self.is_readable(source, name, metadata.readability, &source_vars)?
             {
-                let value = self.get_raw_value(
+                let mut value = self.get_raw_value(
                     source,
                     name,
                     metadata.source_declared,
                     metadata.readability,
                 )?;
+                let mapping = metadata.same_name_mapping.as_ref();
+                if matches!(value, Value::Object(_)) || mapping.is_some_and(Mapping::has_transform)
+                {
+                    value = self.get_source_value(
+                        (source, &mapped_target),
+                        value,
+                        object_map,
+                        mapping,
+                        &Destination {
+                            declared_target: &declared_target,
+                            property: name,
+                            property_class: metadata.target_property_class.as_deref(),
+                            parameter_class: None,
+                            ctor_arguments: &ctor_arguments,
+                            writable: write_directly && metadata.target_writable,
+                            merge_into: None,
+                        },
+                    )?;
+                }
                 self.store_value(
                     (target_name, name),
                     &mut map_to_properties,
@@ -780,7 +867,7 @@ impl ObjectMapper {
             if merged_into_target {
                 for (name, parameter) in &class_metadata.constructor_parameters {
                     let given_by_source = ctor_arguments.iter().any(|(n, _)| n == name)
-                        && (source_arguments.contains(name.as_str())
+                        && (source_arguments.iter().any(|(n, _)| n == name)
                             || explicit_targets.contains(name));
                     if !parameter.promoted || given_by_source {
                         continue;
@@ -1075,6 +1162,7 @@ impl ObjectMapper {
         let inner_metadata = filter_metadata_by_property_type(
             self.metadata_factory.create(object, None, &context)?,
             destination.property_class,
+            destination.parameter_class,
         );
         if inner_metadata.is_empty() {
             return Ok(value);
@@ -1560,6 +1648,11 @@ fn construct(
         })
         .collect();
     let mut named = PhpArray::new();
+    for parameter in &constructor.parameters {
+        if let Some(create) = php::created_default(&constructor.class, &parameter.name) {
+            named.insert(parameter.name.as_str(), create()?);
+        }
+    }
     for (name, value) in arguments {
         named.insert(name.as_str(), value);
     }
@@ -1570,6 +1663,23 @@ fn construct(
     let arguments = args::bind(&label, &parameters, &named)?;
     engine::call(target, "__construct", &arguments)?;
     Ok(())
+}
+
+/// `getDefaultValue()`: the default of the constructor parameter `name`,
+/// with new objects when it creates them.
+fn get_default_value(
+    class: &ClassInfo,
+    name: &str,
+    parameter: &ConstructorParameterMetadata,
+) -> Result<Value> {
+    let create = class
+        .constructor()
+        .filter(|_| parameter.default_creates_object)
+        .and_then(|constructor| php::created_default(&constructor.class, name));
+    match create {
+        Some(create) => Ok(create()?),
+        None => Ok(parameter.default.clone()),
+    }
 }
 
 /// Narrows the class-level mappings of a source to the ones related to
@@ -1593,28 +1703,33 @@ fn filter_metadata_by_target(metadata: &[Mapping], target: &Target) -> Vec<Mappi
 }
 
 /// Narrows the mappings of a nested object to the one matching the
-/// declared type of the property it is mapped into.
+/// declared types of its destination.
 ///
-/// A nested class declaring several `#[Map]` targets yields one mapping
-/// per target. When the destination property is typed, only one of them
-/// can be assigned to it, so the mapping is not ambiguous. When none of
-/// them can be assigned to it, no mapping applies and the value is written
-/// as it is. Mappings carrying a transform are kept: what lands in the
-/// property is the transform's return value, not the declared target.
+/// The destination is the property the object is mapped into, and the
+/// constructor parameter it is passed to, if any. A nested class declaring
+/// several `#[Map]` targets yields one mapping per target. When the
+/// destination is typed, the target that fits every declared type is
+/// picked. When none fits, no mapping applies and the value is passed as it
+/// is. Mappings carrying a transform are kept: what lands in the
+/// destination is the transform's return value, not the declared target.
 fn filter_metadata_by_property_type(
     metadata: Vec<Mapping>,
     property_class: Option<&str>,
+    parameter_class: Option<&str>,
 ) -> Vec<Mapping> {
-    let Some(property_class) = property_class else {
+    let expected_classes = [property_class, parameter_class];
+    let mut expected_classes = expected_classes.iter().flatten().peekable();
+    if expected_classes.peek().is_none() {
         return metadata;
-    };
+    }
     let filtered: Vec<Mapping> = metadata
         .iter()
         .filter(|m| {
             m.has_transform()
                 || m.target
                     .as_deref()
-                    .is_some_and(|t| php::class_exists(t) && php::is_a(t, property_class))
+                    .filter(|t| php::class_exists(t))
+                    .is_some_and(|t| expected_classes.clone().all(|class| php::is_a(t, class)))
         })
         .cloned()
         .collect();

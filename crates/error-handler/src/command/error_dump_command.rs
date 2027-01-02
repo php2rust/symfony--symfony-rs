@@ -40,6 +40,17 @@ pub trait EntrypointLookupInterface: Send + Sync {
     fn reset(&self);
 }
 
+/// `HttpKernel`'s and `DependencyInjection`'s `ServicesResetterInterface`:
+/// `reset()` (the crate does not depend on them).
+pub trait ServicesResetterInterface: Send + Sync {
+    /// `reset()`: resets the services before each page.
+    ///
+    /// # Errors
+    ///
+    /// What the reset of a service throws.
+    fn reset(&self) -> Result<(), ConsoleError>;
+}
+
 /// `new HttpException($statusCode)`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct HttpStatusException {
@@ -65,21 +76,24 @@ pub struct ErrorDumpCommand {
     filesystem: Filesystem,
     error_renderer: Arc<dyn ErrorRendererInterface + Send + Sync>,
     entrypoint_lookup: Option<Arc<dyn EntrypointLookupInterface>>,
+    services_resetter: Option<Arc<dyn ServicesResetterInterface>>,
 }
 
 impl ErrorDumpCommand {
     /// `new ErrorDumpCommand($filesystem, $errorRenderer,
-    /// $entrypointLookup)`.
+    /// $entrypointLookup, $servicesResetter)`.
     pub fn command(
         filesystem: Filesystem,
         error_renderer: Arc<dyn ErrorRendererInterface + Send + Sync>,
         entrypoint_lookup: Option<Arc<dyn EntrypointLookupInterface>>,
+        services_resetter: Option<Arc<dyn ServicesResetterInterface>>,
     ) -> Result<Command, ConsoleError> {
         Command::with_handler(
             Self {
                 filesystem,
                 error_renderer,
                 entrypoint_lookup,
+                services_resetter,
             },
             None,
         )
@@ -125,6 +139,9 @@ impl ErrorDumpCommand {
             // Avoid assets to be included only on the first dumped page
             if let Some(lookup) = &self.entrypoint_lookup {
                 lookup.reset();
+            }
+            if let Some(resetter) = &self.services_resetter {
+                resetter.reset()?;
             }
 
             let exception = HttpStatusException {

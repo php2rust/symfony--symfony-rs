@@ -192,6 +192,8 @@ fn testAuthenticateWithFallbackUserLoader(user_provider: Arc<dyn UserProviderInt
 
 #[rstest]
 #[case::token("Bearer token", Some("token"))]
+#[case::lower_case_scheme("bearer Token", Some("Token"))]
+#[case::upper_case_scheme("BEARER token", Some("token"))]
 #[case::dots("Bearer mF_9.B5f-4.1JqM", Some("mF_9.B5f-4.1JqM"))]
 #[case::padding(
     "Bearer d3JvbmdfcmVnZXhwX2V4bWFwbGU=",

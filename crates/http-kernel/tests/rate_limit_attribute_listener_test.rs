@@ -325,6 +325,29 @@ fn testAddingHeadersMarksResponsePrivate() {
 }
 
 #[test]
+fn testAddingHeadersMarksTargetedCacheControlFieldsPrivate() {
+    let request = get("/");
+    accept(&make_listener(true), api().expose_headers(true), &request);
+
+    let response = response("");
+    response.with_mut(|r| {
+        r.set_public().unwrap();
+        r.headers_mut()
+            .set(b"CDN-Cache-Control", "public, max-age=3600", true)
+            .unwrap();
+    });
+    on_response(&request, &response);
+
+    assert_eq!(
+        (Some("private".to_owned()), Some("private".to_owned())),
+        (
+            header(&response, "Cache-Control"),
+            header(&response, "CDN-Cache-Control")
+        )
+    );
+}
+
+#[test]
 fn testResponseWithoutHeadersKeepsItsCacheControl() {
     let response = publicly_cacheable();
     on_response(&get("/"), &response);
@@ -652,8 +675,30 @@ fn testSharedCacheDoesNotServeOneClientsQuotaToAnother(#[case] config: fn(i64) -
     assert!(!directive(&a, "public"));
 }
 
-#[test]
-fn testCacheAttributeCannotReShareThePerClientHeaders() {
+/// `#[Cache(smaxage: 3600)]`.
+fn shared_cache() -> Cache {
+    Cache {
+        smaxage: Some(3600.into()),
+        ..Cache::default()
+    }
+}
+
+/// `#[Cache(maxage: 3600, target: 'CDN')]`.
+fn cdn_cache() -> Cache {
+    let cache = Cache {
+        maxage: Some(3600.into()),
+        ..Cache::default()
+    };
+    cache.with_target(&["CDN"]).unwrap()
+}
+
+#[rstest]
+#[case::cache_control(shared_cache(), None)]
+#[case::cdn_cache_control(cdn_cache(), Some("private"))]
+fn testCacheAttributeCannotReShareThePerClientHeaders(
+    #[case] cache: Cache,
+    #[case] expected_cdn_cache_control: Option<&str>,
+) {
     let dispatcher = Arc::new(EventDispatcher::new());
     dispatcher
         .add_subscriber(Arc::new(attributes_listener(&[
@@ -675,10 +720,6 @@ fn testCacheAttributeCannotReShareThePerClientHeaders() {
         .unwrap();
 
     let kernel = make_http_kernel(dispatcher, None, Vec::new());
-    let cache = Cache {
-        smaxage: Some(3600.into()),
-        ..Cache::default()
-    };
     let controller = responding(|_| Ok(response("ok")))
         .with_attributes([cache.value(), api().expose_headers(true).object()]);
     let response = handle_through(&kernel, controller);
@@ -687,6 +728,10 @@ fn testCacheAttributeCannotReShareThePerClientHeaders() {
     assert_eq!(Some("4"), header(&response, REMAINING).as_deref());
     assert!(directive(&response, "private"));
     assert!(!directive(&response, "public"));
+    assert_eq!(
+        expected_cdn_cache_control,
+        header(&response, "CDN-Cache-Control").as_deref()
+    );
 }
 
 #[rstest]

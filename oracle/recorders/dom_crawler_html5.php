@@ -49,6 +49,14 @@ $cases = [
     '<DIV CLASS="Up">Case</DIV><SVG><FOREIGNOBJECT/></SVG>',
     '<p>trailing',
     "  \n<p>leading space</p>",
+    '<p><b id=1><i id=2><p>x<p>y',
+    '<p><B class="a"><i title="<b>x</b>">y</i></B><textarea><b></textarea><!-- <b> --><script>"</b>"</script>',
+    '<p><b c</strong><p>x',
+    '<svg><b><font color="x">y</font></b></svg>',
+    '<b/>x</b ><small>y</SMALL><bdo><code>z',
+    '<table><b>x<tr><td><em>y</table>z',
+    '<a><b><a>x</b>y',
+    '<template><strong>x<p>y</template>',
 ];
 
 function dump(DOMNode $n, array &$out): void

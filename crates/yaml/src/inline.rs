@@ -87,6 +87,11 @@ pub(crate) fn regex(pattern: &str) -> Regex {
 static QUOTED: LazyLock<Regex> =
     LazyLock::new(|| regex(r#"(?-u)^(?:"([^"\\]*(?:\\.[^"\\]*)*)"|'([^']*(?:''[^']*)*)')"#));
 static COMMENT: LazyLock<Regex> = LazyLock::new(|| regex(r"(?-u)[ \t]+#"));
+/// `/![^ \t\n\[\]{},]++[ \t]++REGEX_QUOTED_STRING/A`: a tag and its quoted
+/// value.
+static TAGGED_QUOTED: LazyLock<Regex> = LazyLock::new(|| {
+    regex(r#"(?-u)^![^ \t\n\[\]{},]+[ \t]+(?:"[^"\\]*(?:\\.[^"\\]*)*"|'[^']*(?:''[^']*)*')"#)
+});
 static ANCHOR: LazyLock<Regex> =
     LazyLock::new(|| regex(r"(?-u)^&([^ \t,\[\]\{\}\n]+)[ \t\n\x0b\x0c\r]*"));
 static OCTAL: LazyLock<Regex> = LazyLock::new(|| regex(r"(?-u)^(?:\+|-)?0o([0-7_]+)\n?\z"));
@@ -151,6 +156,9 @@ const MAPPING_DELIMITERS: &[Delimiter] = &[
 ];
 const KEY_DELIMITERS: &[Delimiter] = &[Delimiter::Byte(b':')];
 const KEY_OR_SPACE_DELIMITERS: &[Delimiter] = &[Delimiter::Byte(b':'), Delimiter::Byte(b' ')];
+
+/// `POSITIVE_INFINITY_WITH_SIGN`.
+const POSITIVE_INFINITY_WITH_SIGN: [&[u8]; 3] = [b"+.inf", b"+.Inf", b"+.INF"];
 
 /// PHP's `trim()` characters.
 fn is_trim(b: u8) -> bool {
@@ -340,17 +348,14 @@ impl Inline {
 
         // some comments are allowed at the end
         let rest = value.get(i..).unwrap_or(b"");
-        if truthy(strip_trailing_comment(rest)) {
+        if !strip_trailing_comment(rest).is_empty() {
             return Err(self.error(
                 format!("Unexpected characters near \"{}\".", lossy(rest)),
                 Some(value),
             ));
         }
 
-        Ok(match tag {
-            Some(tag) if !tag.is_empty() => tagged(&tag, result),
-            _ => result,
-        })
+        Ok(maybe_tagged(tag.as_deref(), result))
     }
 
     /// `Inline::parseScalar($scalar, $flags)`: one scalar, evaluated, with
@@ -371,19 +376,41 @@ impl Inline {
         flags: Flags,
         evaluate: bool,
     ) -> Result<Value, ParseException> {
-        let mut i = 0;
-        let mut references = References::new();
-        let mut is_quoted = false;
         self.parse_scalar(
             scalar,
             flags,
             None,
-            &mut i,
+            &mut 0,
             evaluate,
-            &mut references,
-            &mut is_quoted,
+            &mut References::new(),
+            &mut false,
             None,
         )
+    }
+
+    /// The argument of a `!php/*` tag, from `offset` to the end of the
+    /// scalar.
+    fn parse_php_tag_argument(
+        &mut self,
+        scalar: &[u8],
+        offset: usize,
+        evaluate: bool,
+    ) -> Result<Value, ParseException> {
+        let mut i = offset;
+        let value = self.parse_scalar(
+            scalar,
+            Flags::NONE,
+            None,
+            &mut i,
+            evaluate,
+            &mut References::new(),
+            &mut false,
+            None,
+        )?;
+        if i < scalar.len() {
+            return Err(self.unexpected_characters(&scalar[i..], scalar));
+        }
+        Ok(value)
     }
 
     /// `Inline::parseScalar()`.
@@ -422,20 +449,30 @@ impl Inline {
             return Ok(Value::String(output));
         }
 
+        // the quoted value of a built-in tag can contain delimiters and comment characters
+        let quoted_length = if evaluate && scalar.get(*i) == Some(&b'!') {
+            TAGGED_QUOTED.find(&scalar[*i..]).map_or(0, |m| m.len())
+        } else {
+            0
+        };
+
         // "normal" string
         let output: Vec<u8> = match delimiters {
             None | Some([]) => {
                 let mut output = scalar.get(*i..).unwrap_or(b"").to_vec();
                 *i += output.len();
                 // remove comments
-                if let Some(m) = COMMENT.find(&output) {
+                if let Some(m) = COMMENT.find_at(&output, quoted_length) {
                     output.truncate(m.start());
                 }
                 output
             }
             Some(delimiters) => {
                 let rest = scalar.get(*i..).unwrap_or(b"");
-                match find_delimiter(rest, delimiters) {
+                // only the delimiter of a mapping key looks behind it, and a key is not evaluated
+                match find_delimiter(&rest[quoted_length..], delimiters)
+                    .map(|end| quoted_length + end)
+                {
                     Some(end) => {
                         *i += end;
                         trim(&rest[..end]).to_vec()
@@ -564,11 +601,7 @@ impl Inline {
                 let mut value = Value::Null;
                 references.insert(anchor.clone(), value.clone());
                 state.anchor_node_counts.insert(anchor.clone(), 0);
-                if let Some(tag) = &tag
-                    && !tag.is_empty()
-                {
-                    value = tagged(tag, value);
-                }
+                value = maybe_tagged(tag.as_deref(), value);
                 push(&mut output, value)?;
                 last_token = Some("value");
                 continue;
@@ -587,8 +620,10 @@ impl Inline {
                     // a !php/const or !php/enum key of an embedded mapping is evaluated by parse_mapping()
                     let offset = *i;
                     let until = strcspn(sequence, b",]", offset);
-                    let evaluate =
-                        tag.is_none() && !CONSTANT_KEY.is_match(&sequence[offset..offset + until]);
+                    let evaluate = match &tag {
+                        None => !CONSTANT_KEY.is_match(&sequence[offset..offset + until]),
+                        Some(tag) => should_evaluate_tagged_scalar(tag, sequence[offset]),
+                    };
                     let quoted = matches!(sequence[offset], b'"' | b'\'');
                     let mut is_quoted = false;
                     let value = self.parse_scalar(
@@ -621,6 +656,7 @@ impl Inline {
                     if let Value::String(s) = &value
                         && !is_quoted
                         && contains(s, b": ")
+                        && contains(&sequence[offset..*i], b": ")
                     {
                         // embedded mapping, whose value can be a collection that spans several scalars
                         let mut embedded = [b"{", s.as_bytes()].concat();
@@ -641,11 +677,7 @@ impl Inline {
                 references.insert(anchor.clone(), value.clone());
                 state.set_anchor_node_count(anchor.clone(), node_count);
             }
-            let value = match &tag {
-                Some(tag) if !tag.is_empty() => tagged(tag, value),
-                _ => value,
-            };
-            push(&mut output, value)?;
+            push(&mut output, maybe_tagged(tag.as_deref(), value))?;
             last_token = Some("value");
             *i += 1;
         }
@@ -886,11 +918,7 @@ impl Inline {
                     state.anchor_node_counts.insert(anchor.clone(), 0);
                     if !is_merge_key {
                         if allow_overwrite || !isset(&output, &key) {
-                            let value = match &tag {
-                                Some(tag) => tagged(tag, value),
-                                None => value,
-                            };
-                            set(&mut output, &key, value)?;
+                            set(&mut output, &key, maybe_tagged(tag.as_deref(), value))?;
                         } else {
                             return Err(self.duplicate_key(&key, mapping));
                         }
@@ -935,11 +963,7 @@ impl Inline {
                                 }
                             }
                         } else if allow_overwrite || !isset(&output, &key) {
-                            let value = match &tag {
-                                Some(tag) => tagged(tag, value),
-                                None => value,
-                            };
-                            set(&mut output, &key, value)?;
+                            set(&mut output, &key, maybe_tagged(tag.as_deref(), value))?;
                         } else {
                             return Err(self.duplicate_key(&key, mapping));
                         }
@@ -954,23 +978,22 @@ impl Inline {
                         if is_merge_key {
                             output.union(&to_array(&value));
                         } else if allow_overwrite || !isset(&output, &key) {
-                            let value = match &tag {
-                                Some(tag) => tagged(tag, value),
-                                None => value,
-                            };
-                            set(&mut output, &key, value)?;
+                            set(&mut output, &key, maybe_tagged(tag.as_deref(), value))?;
                         } else {
                             return Err(self.duplicate_key(&key, mapping));
                         }
                     }
                     _ => {
+                        let evaluate = tag
+                            .as_ref()
+                            .is_none_or(|tag| should_evaluate_tagged_scalar(tag, mapping[*i]));
                         let mut is_value_quoted = false;
                         let value = self.parse_scalar(
                             mapping,
                             flags,
                             Some(MAPPING_DELIMITERS),
                             i,
-                            tag.is_none(),
+                            evaluate,
                             references,
                             &mut is_value_quoted,
                             Some(state),
@@ -993,11 +1016,7 @@ impl Inline {
                             };
                             output.union(&merged);
                         } else if allow_overwrite || !isset(&output, &key) {
-                            let value = match &tag {
-                                Some(tag) => tagged(tag, value),
-                                None => value,
-                            };
-                            set(&mut output, &key, value)?;
+                            set(&mut output, &key, maybe_tagged(tag.as_deref(), value))?;
                         } else {
                             return Err(self.duplicate_key(&key, mapping));
                         }
@@ -1081,7 +1100,15 @@ impl Inline {
         }
 
         if scalar[0] == b'!' {
-            return self.evaluate_tagged_scalar(scalar, flags, is_quoted_string);
+            // a tag can be separated from its value by several spaces or tabs
+            let (tag, rest) = scalar.split_at(strcspn(scalar, b" \t", 0));
+            let value = ltrim_chars(rest, b" \t");
+            let scalar = if rest.is_empty() {
+                tag.to_vec()
+            } else {
+                [tag, value].join(&b' ')
+            };
+            return self.evaluate_tagged_scalar(&scalar, is_quoted_string);
         }
 
         if let Some(c) = OCTAL.captures(scalar) {
@@ -1123,7 +1150,7 @@ impl Inline {
                 });
             }
             let lower = scalar.to_ascii_lowercase();
-            if lower == b".inf" {
+            if lower == b".inf" || POSITIVE_INFINITY_WITH_SIGN.contains(&scalar.as_slice()) {
                 return Ok(Value::Float(f64::INFINITY));
             }
             if lower == b".nan" {
@@ -1174,7 +1201,6 @@ impl Inline {
     fn evaluate_tagged_scalar(
         &mut self,
         scalar: &[u8],
-        _flags: Flags,
         is_quoted_string: &mut bool,
     ) -> Result<Value, ParseException> {
         if scalar == b"!!str" || scalar == b"!!binary" {
@@ -1199,7 +1225,7 @@ impl Inline {
                 if scalar.len() <= 12 {
                     return Err(self.error("Missing value for tag \"!php/object\".", Some(scalar)));
                 }
-                let serialized = self.parse_scalar_simple(&scalar[12..], Flags::NONE, true)?;
+                let serialized = self.parse_php_tag_argument(scalar, 12, true)?;
                 let Some(serialized) = scalar_string(&serialized) else {
                     return Err(self.error(
                         format!(
@@ -1235,7 +1261,7 @@ impl Inline {
                 if scalar.len() <= 11 {
                     return Err(self.error("Missing value for tag \"!php/const\".", Some(scalar)));
                 }
-                let constant = self.parse_scalar_simple(&scalar[11..], Flags::NONE, false)?;
+                let constant = self.parse_php_tag_argument(scalar, 11, false)?;
                 let Some(constant) = scalar_string(&constant) else {
                     return Err(self.error(
                         format!(
@@ -1275,7 +1301,7 @@ impl Inline {
                 if scalar.len() <= 11 {
                     return Err(self.error("Missing value for tag \"!php/enum\".", Some(scalar)));
                 }
-                let enum_name = self.parse_scalar_simple(&scalar[10..], Flags::NONE, false)?;
+                let enum_name = self.parse_php_tag_argument(scalar, 10, false)?;
                 let Some(enum_name) = scalar_string(&enum_name) else {
                     return Err(self.error(
                         format!(
@@ -1495,7 +1521,7 @@ impl Inline {
         let mut next_offset = *i + tag_length + 1;
         next_offset += value[next_offset..]
             .iter()
-            .take_while(|&&b| b == b' ')
+            .take_while(|&&b| matches!(b, b' ' | b'\t'))
             .count();
 
         if tag.is_empty() && matches!(value.get(next_offset), None | Some(b']' | b'}' | b',')) {
@@ -1801,6 +1827,20 @@ fn tagged(tag: &str, value: Value) -> Value {
     Value::Object(Arc::new(TaggedValue::new(tag, value)))
 }
 
+/// `null !== $tag && '' !== $tag ? new TaggedValue($tag, $value) : $value`
+fn maybe_tagged(tag: Option<&str>, value: Value) -> Value {
+    match tag {
+        Some(tag) if !tag.is_empty() => tagged(tag, value),
+        _ => value,
+    }
+}
+
+/// `shouldEvaluateTaggedScalar()`.
+fn should_evaluate_tagged_scalar(tag: &str, first_char: u8) -> bool {
+    // A tag without a value holds an empty string. Do not resolve a second tag or an alias.
+    !tag.is_empty() && !b",]}\n!*".contains(&first_char)
+}
+
 fn push(output: &mut PhpArray, value: Value) -> Result<(), ParseException> {
     output
         .push(value)
@@ -1951,7 +1991,7 @@ fn dump_string(value: &PhpString, flags: Flags) -> PhpString {
     if requires_double_quoting(bytes) || flags.contains(Flags::DUMP_FORCE_DOUBLE_QUOTES_ON_VALUES) {
         return PhpString::from(escape_with_double_quotes(bytes));
     }
-    if requires_single_quoting(bytes) {
+    if POSITIVE_INFINITY_WITH_SIGN.contains(&bytes) || requires_single_quoting(bytes) {
         let single_quoted = escape_with_single_quotes(bytes);
         if !bytes.contains(&b'\'') {
             return PhpString::from(single_quoted);

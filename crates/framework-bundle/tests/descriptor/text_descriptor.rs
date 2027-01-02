@@ -4,20 +4,28 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Console/Descriptor/TextDescriptorTest.php
 
-use php2rs_compatibility_tools::value::Value;
+use std::sync::Mutex;
+
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
 use php2rs_rustfony_framework_bundle::console::descriptor::descriptor::{
-    Describable, DescribeOptions,
+    Describable, DescribeOptions, DescriptorOutput, describe,
 };
 use php2rs_rustfony_framework_bundle::console::descriptor::text_descriptor::{
     TextDescriptor, register_method_location,
 };
+use rstest::rstest;
+use symfony_console::input::input::Input;
+use symfony_console::output::output::{BufferedOutput, VERBOSITY_NORMAL};
+use symfony_console::style::symfony_style::SymfonyStyle;
+use symfony_dependency_injection::Definition;
+use symfony_dependency_injection::parameter_bag::ParameterBag;
 use symfony_error_handler::error_renderer::file_link_formatter::FileLinkFormatter;
-use symfony_routing::route::Route;
+use symfony_routing::route::{Arguments, Route};
 use symfony_routing::route_collection::RouteCollection;
 
 use super::{
-    describe_with, fixture, raw_text, route_collections, route_collections_by_http_method, routes,
-    trim,
+    container_builder, describe_with, fixture, raw_text, route_collections,
+    route_collections_by_http_method, routes, trim,
 };
 
 const FORMAT: &str = "txt";
@@ -31,7 +39,7 @@ const FILE: &str =
     "upstream/symfony/framework-bundle/Tests/Console/Descriptor/TextDescriptorTest.php";
 
 /// The start line of `MyController::__invoke()`.
-const LINE: i64 = 112;
+const LINE: i64 = 173;
 
 /// `normalizeOutput($output)`: `\e[NX\e[NC` as N spaces.
 fn normalize_output(output: &str) -> String {
@@ -277,6 +285,127 @@ fn testDescribeContainerBuilderWithTaggedItemPriorityTags() {
         FORMAT,
         assert_container_description,
     );
+}
+
+#[test]
+fn testDescribeTaggedServicesWithScalarAttributes() {
+    let mut builder = container_builder();
+    builder
+        .register("service_1", Some("Full\\Qualified\\Class1"))
+        .unwrap()
+        .add_tag(
+            "tag1",
+            php_array!["true" => true, "false" => false, "null" => Value::Null, "int" => 0],
+        );
+    builder
+        .register("service_2", Some("Full\\Qualified\\Class2"))
+        .unwrap()
+        .add_tag("tag1", php_array!["string" => "foo"]);
+
+    assert_container_description(
+        &fixture("builder_scalar_attributes_tag1.txt"),
+        Describable::ContainerBuilder(&mut builder),
+        DescribeOptions {
+            tag: Some("tag1"),
+            ..DescribeOptions::default()
+        },
+    );
+}
+
+/// `describeAsText($object, $options)`: a plain buffer under a style.
+fn describe_as_text(object: Describable<'_>, options: &DescribeOptions<'_>) -> String {
+    let mut output = BufferedOutput::new(Some(VERBOSITY_NORMAL), false, None);
+    let input = Input::array(PhpArray::new(), None).unwrap();
+    let mut io = SymfonyStyle::new(&input, &mut output).unwrap();
+    describe(
+        &mut TextDescriptor::new(None),
+        &mut DescriptorOutput::WithStyle(&mut io),
+        object,
+        options,
+    )
+    .unwrap();
+    drop(io);
+    output.fetch()
+}
+
+#[test]
+fn testDescribeRouteKeepsTextThatLooksLikeStyleTags() {
+    let route = Route::with(
+        "/post/{comment}",
+        Arguments {
+            defaults: php_array!["title" => "<info>x</info>"],
+            requirements: php_array!["comment" => r"\d+"],
+            host: PhpString::from("{info}.example.com"),
+            condition: PhpString::from(r#"request.getHost() matches "/(?<error>a)/""#),
+            ..Arguments::default()
+        },
+    )
+    .unwrap();
+
+    let output = describe_as_text(
+        Describable::Route(&route),
+        &DescribeOptions {
+            name: Some("post_comment"),
+            ..DescribeOptions::default()
+        },
+    );
+
+    assert!(output.contains(r"(?P<comment>\d+)"), "{output}");
+    assert!(output.contains(r"(?P<info>[^\.]++)"), "{output}");
+    assert!(output.contains("title: <info>x</info>"), "{output}");
+    assert!(
+        output.contains(r#"request.getHost() matches "/(?<error>a)/""#),
+        "{output}"
+    );
+}
+
+#[test]
+fn testDescribeContainerKeepsTextThatLooksLikeStyleTags() {
+    let parameters = ParameterBag::new(&php_array!["foo" => "<info>foo</info>"]).unwrap();
+    let output = describe_as_text(
+        Describable::ParameterBag(&parameters),
+        &DescribeOptions::default(),
+    );
+    assert!(output.contains("<info>foo</info>"), "{output}");
+
+    let definition = Definition::with_class("Foo");
+    definition
+        .set_arguments(php_array!["<info>argument</info>", "</error>"])
+        .add_tag("tag", php_array!["attribute" => "<info>attribute</info>"]);
+    let output = describe_as_text(
+        Describable::Definition(&definition),
+        &DescribeOptions::default(),
+    );
+
+    assert!(output.contains("<info>argument</info>"), "{output}");
+    assert!(output.contains("</error>"), "{output}");
+    assert!(
+        output.contains("attribute: <info>attribute</info>"),
+        "{output}"
+    );
+}
+
+#[rstest]
+#[case::all(None)]
+#[case::name(Some("FOO"))]
+fn testDescribeContainerEnvVarsKeepsTextThatLooksLikeStyleTags(#[case] name: Option<&str>) {
+    let mut builder = container_builder();
+    builder
+        .set_parameter(".debug.container.env_vars", php_array!["FOO"])
+        .unwrap();
+    builder
+        .set_parameter("env(FOO)", "<info>foo</info>")
+        .unwrap();
+
+    let output = describe_as_text(
+        Describable::SharedContainerBuilder(&Mutex::new(builder)),
+        &DescribeOptions {
+            env_vars: true,
+            name,
+            ..DescribeOptions::default()
+        },
+    );
+    assert!(output.contains("<info>foo</info>"), "{output}");
 }
 
 #[test]

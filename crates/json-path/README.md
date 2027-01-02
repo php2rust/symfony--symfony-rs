@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # symfony-json-path
 
-Port of [symfony/json-path](https://github.com/symfony/json-path) v8.2.2
-(`d75bd12f`): crawl a JSON document with an RFC 9535 JSONPath query.
+Port of [symfony/json-path](https://github.com/symfony/json-path) v8.2.3
+(`fa98b40b`): crawl a JSON document with an RFC 9535 JSONPath query.
 
 | PHP | Rust |
 | --- | --- |
@@ -31,7 +31,7 @@ Port of [symfony/json-path](https://github.com/symfony/json-path) v8.2.2
   The regular expressions of `match()` and `search()` run on php-pcre,
   whose engine runs patterns without lookaround or backreferences in linear
   time: such a pattern never reaches a backtracking limit, so upstream's
-  three tests of pathological patterns (`(a+)+$`, `(a?){11}[^a]`) are n/a.
+  three tests of pathological patterns (`(a+)+[^a!]`, `(a?){11}[^a]`) are n/a.
 - A query is a `str`: a query holding bytes that are not UTF-8 cannot be
   written (one dataset of `testUtf8InvalidPropertyName` is not replayed).
 

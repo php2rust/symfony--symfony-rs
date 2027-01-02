@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/serializer Encoder/CsvEncoder.php
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_php_call_stack::with_room;
@@ -233,17 +233,19 @@ fn extract_headers(data: &[PhpArray]) -> Vec<Key> {
     headers
 }
 
-/// `array_merge(array_values($headers),
-/// array_diff($this->extractHeaders($data), $headers))`.
+/// `array_unique(array_merge(array_values($headers),
+/// $this->extractHeaders($data)))`.
 fn merge_headers(user_headers: &PhpArray, rows: &[PhpArray]) -> Result<Vec<Value>> {
-    let user_strings = user_headers
+    let mut seen = HashSet::new();
+    let mut headers: Vec<Value> = Vec::new();
+    let own = extract_headers(rows);
+    for header in user_headers
         .values()
-        .map(to_bytes)
-        .collect::<Result<Vec<_>>>()?;
-    let mut headers: Vec<Value> = user_headers.values().cloned().collect();
-    for header in extract_headers(rows) {
-        if !user_strings.iter().any(|s| *s == *header.bytes()) {
-            headers.push(header.to_value());
+        .cloned()
+        .chain(own.iter().map(Key::to_value))
+    {
+        if seen.insert(to_bytes(&header)?) {
+            headers.push(header);
         }
     }
     Ok(headers)
@@ -297,10 +299,22 @@ fn read_rows(
 }
 
 /// A part of a header: a name, or the column's index for an empty name.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 enum HeaderPart {
     Name(Vec<u8>),
     Index(i64),
+}
+
+impl HeaderPart {
+    /// The key of this part in the header at `index`: the index for an
+    /// empty name.
+    fn key(&self, index: i64) -> Key {
+        match self {
+            Self::Name(name) if name.is_empty() => Key::Int(index),
+            Self::Name(name) => Key::from_bytes(name),
+            Self::Index(index) => Key::Int(*index),
+        }
+    }
 }
 
 /// `explode($separator, $string, $limit)` with a positive limit.
@@ -329,22 +343,43 @@ fn too_deep() -> Error {
     Error::not_encodable("CSV headers are nested too deeply for the size of the data.")
 }
 
+fn is_empty_string(value: &Value) -> bool {
+    matches!(value, Value::String(s) if s.is_empty())
+}
+
 /// `$arr = &$item; ... $arr[$headerName] = $value` along `path`, with the
-/// array budget.
-fn assign(array: &mut PhpArray, path: &[Key], value: Value, array_budget: &mut i64) -> Result<()> {
+/// array budget. The result is how much of the path names a column that is
+/// both an empty value and a nested array, if any.
+fn assign(
+    array: &mut PhpArray,
+    path: &[Key],
+    value: Value,
+    array_budget: &mut i64,
+) -> Result<Option<usize>> {
     let Some((key, rest)) = path.split_first() else {
-        return Ok(());
+        return Ok(None);
     };
-    let current = array.get(key).filter(|v| !v.is_null());
-    if current.is_some_and(|v| rest.is_empty() == matches!(v, Value::Array(_))) {
-        return Err(Error::not_encodable(format!(
-            "CSV header \"{}\" cannot be both a value and a nested array.",
-            String::from_utf8_lossy(&key.bytes())
-        )));
+    let mut current = array.get(key).filter(|v| !v.is_null());
+    let mut empty_parent = None;
+    if let Some(own) = current
+        && rest.is_empty() == matches!(own, Value::Array(_))
+    {
+        if !is_empty_string(if rest.is_empty() { &value } else { own }) {
+            return Err(Error::not_encodable(format!(
+                "CSV header \"{}\" cannot be both a value and a nested array.",
+                String::from_utf8_lossy(&key.bytes())
+            )));
+        }
+        // the encoder writes both columns when the value is null in some rows and nested in others
+        empty_parent = Some(1);
+        if rest.is_empty() {
+            return Ok(empty_parent);
+        }
+        current = None;
     }
     if rest.is_empty() {
         array.insert(key.clone(), value);
-        return Ok(());
+        return Ok(None);
     }
     if current.is_none() {
         *array_budget -= 1;
@@ -354,8 +389,35 @@ fn assign(array: &mut PhpArray, path: &[Key], value: Value, array_budget: &mut i
         array.insert(key.clone(), Value::Array(PhpArray::new()));
     }
     match array.get_mut(key) {
-        Some(Value::Array(inner)) => assign(inner, rest, value, array_budget),
-        _ => Ok(()),
+        Some(Value::Array(inner)) => {
+            let deeper = assign(inner, rest, value, array_budget)?;
+            Ok(deeper.map(|length| length + 1).or(empty_parent))
+        }
+        _ => Ok(empty_parent),
+    }
+}
+
+/// Whether every value is an empty string, as `array_walk_recursive()`
+/// reads them.
+fn is_empty(array: &PhpArray) -> bool {
+    array.values().all(|value| match value {
+        Value::Array(inner) => is_empty(inner),
+        value => is_empty_string(value),
+    })
+}
+
+/// Sets the nested array at `path` to an empty string when it holds only
+/// empty strings.
+fn empty_parent(array: &mut PhpArray, path: &[Key]) {
+    let Some((key, rest)) = path.split_first() else {
+        return;
+    };
+    if let Some(Value::Array(inner)) = array.get_mut(key) {
+        if !rest.is_empty() {
+            empty_parent(inner, rest);
+        } else if is_empty(inner) {
+            array.insert(key.clone(), Value::from(""));
+        }
     }
 }
 
@@ -370,7 +432,12 @@ impl EncoderInterface for CsvEncoder {
             let pairs = php::iterate(data).map_err(Error::php)?;
             let mut array = PhpArray::new();
             for (key, value) in pairs {
-                array.insert(Key::from_value(&key).unwrap_or(Key::Int(0)), value);
+                let key = Key::from_value(&key).unwrap_or(Key::Int(0));
+                if matches!(data, Value::Array(_)) {
+                    array.insert(key, value);
+                } else {
+                    php::insert_item(&mut array, key, value);
+                }
             }
             // Sequential arrays of arrays are considered as collections
             let collection = array.iter().enumerate().all(|(i, (key, value))| {
@@ -487,6 +554,8 @@ impl DecoderInterface for CsvEncoder {
         let no_headers = self.option(context, NO_HEADERS_KEY).is_truthy();
 
         let mut headers: Vec<Vec<HeaderPart>> = Vec::new();
+        // the keys of the headers, shared by all the rows
+        let mut paths: Vec<Vec<Key>> = Vec::new();
         let mut is_first = true;
         let mut header_width = 0;
         let mut result: Vec<Value> = Vec::new();
@@ -533,26 +602,34 @@ impl DecoderInterface for CsvEncoder {
                 is_first = false;
             }
 
+            for (i, header) in headers.iter().enumerate().skip(paths.len()) {
+                let index = i64::try_from(i).unwrap_or(i64::MAX);
+                paths.push(header.iter().map(|part| part.key(index)).collect());
+            }
+
             let mut item = PhpArray::new();
+            let mut empty_parents: Vec<(Vec<&HeaderPart>, &[Key])> = Vec::new();
             for (i, col) in cols.iter().enumerate().take(header_width) {
                 let header = &headers[i];
                 level_budget -= i64::try_from(header.len()).unwrap_or(i64::MAX);
                 if level_budget < 0 {
                     return Err(too_deep());
                 }
-                let index = i64::try_from(i).unwrap_or(i64::MAX);
-                let path: Vec<Key> = header
-                    .iter()
-                    .map(|part| match part {
-                        HeaderPart::Name(name) if name.is_empty() => Key::Int(index),
-                        HeaderPart::Name(name) => Key::from_bytes(name),
-                        HeaderPart::Index(index) => Key::Int(*index),
-                    })
-                    .collect();
+                let path = &paths[i];
                 let value = col
                     .as_ref()
                     .map_or(Value::Null, |c| Value::String(PhpString::from(c.clone())));
-                assign(&mut item, &path, value, &mut array_budget)?;
+                if let Some(length) = assign(&mut item, path, value, &mut array_budget)? {
+                    let names: Vec<&HeaderPart> = header.iter().take(length).collect();
+                    let path = &path[..length];
+                    match empty_parents.iter_mut().find(|(own, _)| *own == names) {
+                        Some((_, own)) => *own = path,
+                        None => empty_parents.push((names, path)),
+                    }
+                }
+            }
+            for (_, path) in &empty_parents {
+                empty_parent(&mut item, path);
             }
 
             result.push(Value::Array(item));

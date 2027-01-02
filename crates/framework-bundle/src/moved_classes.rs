@@ -171,4 +171,9 @@ pub fn register_aliases(registry: &mut ClassRegistry) {
     for (name, replacement) in MOVED {
         registry.add_class_alias(replacement, &format!("{NAMESPACE}{name}"));
     }
+    // HttpKernel's alias of the interface, which `ErrorDumpCommand` names.
+    registry.add_class_alias(
+        "Symfony\\Component\\DependencyInjection\\ServicesResetterInterface",
+        "Symfony\\Component\\HttpKernel\\DependencyInjection\\ServicesResetterInterface",
+    );
 }

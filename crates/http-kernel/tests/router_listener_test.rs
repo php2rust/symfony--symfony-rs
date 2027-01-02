@@ -1,4 +1,4 @@
-//! RouterListenerTest.php at symfony/http-kernel v8.2.2. Names and
+//! RouterListenerTest.php at symfony/http-kernel v8.2.3. Names and
 //! assertions are PHPUnit's; a data provider's sets run in one test.
 //! PHPUnit's stubs and mocks are small structs that count their calls.
 //!
@@ -468,15 +468,13 @@ fn testNoRoutingConfigurationResponse() {
     for _ in 0..2 {
         let response = kernel.handle(&request, 1, true).unwrap();
         assert_eq!(404, response.with(Response::get_status_code));
+        let content = response.with(|r| r.get_content().cloned().unwrap_or_default());
+        let content = content.to_string_lossy();
+        assert!(content.contains("Welcome"));
         assert!(
-            response
-                .with(|r| r
-                    .get_content()
-                    .cloned()
-                    .unwrap_or_default()
-                    .to_string_lossy()
-                    .into_owned())
-                .contains("Welcome")
+            content.contains(
+                r#"<meta name="viewport" content="width=device-width,initial-scale=1" />"#
+            )
         );
     }
     assert_eq!(2, request_matcher.calls());

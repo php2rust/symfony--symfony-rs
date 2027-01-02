@@ -54,7 +54,7 @@ impl NoSuspiciousCharacters {
         (Self::RESTRICTION_LEVEL_ERROR, "RESTRICTION_LEVEL_ERROR"),
         (Self::INVISIBLE_ERROR, "INVISIBLE_ERROR"),
         (Self::MIXED_NUMBERS_ERROR, "MIXED_NUMBERS_ERROR"),
-        (Self::HIDDEN_OVERLAY_ERROR, "INVALID_CASE_ERROR"),
+        (Self::HIDDEN_OVERLAY_ERROR, "HIDDEN_OVERLAY_ERROR"),
     ];
 
     /// Invisible characters, or the same nonspacing mark twice in a row.

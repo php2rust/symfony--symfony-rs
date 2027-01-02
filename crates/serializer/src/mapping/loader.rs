@@ -76,6 +76,11 @@ pub trait LoaderChainAwareInterface: LoaderInterface {
     /// `prepareLoading($metadata)`.
     fn prepare_loading(&self, metadata: &ClassMetadata);
 
+    /// A loader of the chain failed, so `finalizeLoading($metadata)` will
+    /// not run: forgets the metadata, as PHP's `\WeakMap` does when it is
+    /// destroyed.
+    fn cancel_loading(&self, _metadata: &ClassMetadata) {}
+
     /// `finalizeLoading($metadata)`.
     ///
     /// # Errors
@@ -149,6 +154,22 @@ impl LoaderChain {
     }
 }
 
+/// Runs the loaders and finishes the ones that deferred work.
+fn load_all(
+    loaders: &[&Arc<dyn LoaderInterface>],
+    class_metadata: &mut ClassMetadata,
+) -> Result<bool> {
+    let mut success = false;
+    for loader in loaders {
+        success = loader.load_class_metadata(class_metadata)? || success;
+    }
+
+    for loader in loaders.iter().filter_map(|l| l.as_chain_aware()) {
+        loader.finalize_loading(class_metadata)?;
+    }
+    Ok(success)
+}
+
 impl LoaderInterface for LoaderChain {
     fn load_class_metadata(&self, class_metadata: &mut ClassMetadata) -> Result<bool> {
         let class = class_metadata.get_name();
@@ -168,15 +189,13 @@ impl LoaderInterface for LoaderChain {
             loader.prepare_loading(class_metadata);
         }
 
-        let mut success = false;
-        for loader in &loaders {
-            success = loader.load_class_metadata(class_metadata)? || success;
+        let result = load_all(&loaders, class_metadata);
+        if result.is_err() {
+            for loader in loaders.iter().filter_map(|l| l.as_chain_aware()) {
+                loader.cancel_loading(class_metadata);
+            }
         }
-
-        for loader in loaders.iter().filter_map(|l| l.as_chain_aware()) {
-            loader.finalize_loading(class_metadata)?;
-        }
-        Ok(success)
+        result
     }
 
     fn chained_loaders(&self) -> Option<&[Arc<dyn LoaderInterface>]> {

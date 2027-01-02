@@ -34,6 +34,15 @@ pub const DAY_POINT_TYPE_CLASS: &str = "Symfony\\Bridge\\Doctrine\\Types\\DayPoi
 /// `TimePointType::class`.
 pub const TIME_POINT_TYPE_CLASS: &str = "Symfony\\Bridge\\Doctrine\\Types\\TimePointType";
 
+/// `DatePointType::NAME`.
+pub const DATE_POINT: &str = "date_point";
+
+/// `DayPointType::NAME`.
+pub const DAY_POINT: &str = "day_point";
+
+/// `TimePointType::NAME`.
+pub const TIME_POINT: &str = "time_point";
+
 /// A type of `DatePoint` objects over a DBAL immutable date type.
 #[derive(Debug)]
 pub struct DatePointDbalType {
@@ -47,7 +56,7 @@ pub struct DatePointDbalType {
 pub fn date_point_type() -> DatePointDbalType {
     DatePointDbalType {
         class: DATE_POINT_TYPE_CLASS,
-        name: "date_point",
+        name: DATE_POINT,
         parent: Arc::new(DateTimeImmutableType),
     }
 }
@@ -57,7 +66,7 @@ pub fn date_point_type() -> DatePointDbalType {
 pub fn day_point_type() -> DatePointDbalType {
     DatePointDbalType {
         class: DAY_POINT_TYPE_CLASS,
-        name: "day_point",
+        name: DAY_POINT,
         parent: Arc::new(DateImmutableType),
     }
 }
@@ -67,7 +76,7 @@ pub fn day_point_type() -> DatePointDbalType {
 pub fn time_point_type() -> DatePointDbalType {
     DatePointDbalType {
         class: TIME_POINT_TYPE_CLASS,
-        name: "time_point",
+        name: TIME_POINT,
         parent: Arc::new(TimeImmutableType),
     }
 }

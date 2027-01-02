@@ -407,6 +407,11 @@ fn recording(test_case: &str, root_config: &str) -> Option<&'static Json> {
     if test_case == "Session" && SESSION_NATIVE["kernels"].get(file_name).is_some() {
         return Some(&SESSION_NATIVE);
     }
+    // The configuration of `ApiAttributesTest` with one more service: the
+    // classes are the same.
+    if test_case == "ApiAttributesWithAppNormalizerTest" {
+        return data("ApiAttributesTest");
+    }
     data(test_case)
 }
 
@@ -494,7 +499,11 @@ static ROOT: LazyLock<Option<String>> = LazyLock::new(|| {
     ));
     let project = dir.join("project");
     // `templates`: Twig's default path (`%kernel.project_dir%/templates`).
-    for name in ["config", "templates"].into_iter().chain(TEST_CASES) {
+    for name in ["config", "templates"]
+        .into_iter()
+        .chain(TEST_CASES)
+        .chain(["ApiAttributesWithAppNormalizerTest"])
+    {
         copy_dir(&source.join(name), &project.join(name));
     }
     // `../../Bundle/TestBundle/Workflow/`, which `Workflow` loads.
@@ -581,13 +590,21 @@ fn validator_files(root: &str, data: &Json) {
 
 /// The PHP files of `TestBundle` (upstream's, as installed), which
 /// `debug:translation` extracts messages from (`TransDebug`'s services
-/// and controller, by their recorded files).
+/// and controller, by their recorded files), and the translations of the
+/// tests, which `lint:xliff` reads.
 fn test_bundle_files(root: &str) {
-    let source = Path::new(UPSTREAM_APP).join("../Bundle/TestBundle");
-    let target =
-        format!("{root}/vendor/symfony/framework-bundle/Tests/Functional/Bundle/TestBundle");
-    if source.is_dir() && !Path::new(&target).is_dir() {
-        copy_dir(&source, Path::new(&target));
+    for (source, target) in [
+        ("../Bundle/TestBundle", "Functional/Bundle/TestBundle"),
+        (
+            "../../DependencyInjection/translations",
+            "DependencyInjection/translations",
+        ),
+    ] {
+        let source = Path::new(UPSTREAM_APP).join(source);
+        let target = format!("{root}/vendor/symfony/framework-bundle/Tests/{target}");
+        if source.is_dir() && !Path::new(&target).is_dir() {
+            copy_dir(&source, Path::new(&target));
+        }
     }
 }
 
@@ -1034,13 +1051,32 @@ impl KernelSubclass for AppKernelSubclass {
                 format!("The bundles file \"{filename}\" does not exist."),
             ));
         }
-        let contents = std::fs::read_to_string(&filename)
+        let mut contents = std::fs::read_to_string(&filename)
             .map_err(|e| Error::logic(format!("{filename}: {e}")))?;
+        // `return require __DIR__.'/../<test case>/bundles.php';`
+        let required = contents
+            .lines()
+            .find_map(|line| line.strip_prefix("return require __DIR__.'"))
+            .and_then(|line| line.strip_suffix("';"));
+        if let Some(required) = required {
+            let file = format!("{}/{}{required}", kernel.project_dir()?, self.test_case);
+            contents =
+                std::fs::read_to_string(&file).map_err(|e| Error::logic(format!("{file}: {e}")))?;
+        }
         contents
             .lines()
             .filter_map(|line| line.trim().strip_prefix("new "))
             .map(|bundle| -> Result<Arc<dyn BundleInterface>> {
                 match bundle.trim_end_matches(',') {
+                    // `lint:xliff` reads the directory of the bundle, which
+                    // is inside the program otherwise.
+                    "FrameworkBundle()" if self.test_case == "TransDebug" => {
+                        let root = ROOT.as_deref().unwrap_or_default();
+                        Ok(Arc::new(
+                            FrameworkBundle::new(platform(self.data))
+                                .with_path(format!("{root}/vendor/symfony/framework-bundle")),
+                        ))
+                    }
                     "FrameworkBundle()" => Ok(Arc::new(FrameworkBundle::new(platform(self.data)))),
                     "TestBundle()" => Ok(Arc::new(TestBundle::bundle())),
                     "SecurityBundle()" => Ok(Arc::new(SecurityBundle::new())),

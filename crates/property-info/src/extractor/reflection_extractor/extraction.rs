@@ -10,10 +10,13 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::Value;
-use php2rs_compatibility_tools::value::reflection::{ClassInfo, MethodInfo, Visibility};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, ParameterKind, Visibility,
+};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_type_info::class_table::{self, ClassEntry, ClassKind};
 use symfony_type_info::reflection::{Function, Subject};
+use symfony_type_info::ty::Identifier;
 use symfony_type_info::type_context_factory::TypeContextFactory;
 use symfony_type_info::type_resolver::{
     REFLECTION_FUNCTION_ABSTRACT, REFLECTION_PARAMETER, REFLECTION_PROPERTY, REFLECTION_TYPE,
@@ -30,7 +33,7 @@ use crate::attribute::WithAccessors;
 use crate::{
     ConstructorArgumentTypeExtractor, Context, PropertyAccessExtractor,
     PropertyInitializableExtractor, PropertyListExtractor, PropertyNameExtractor,
-    PropertyTypeExtractor,
+    PropertyTypeExtractor, WriteType,
 };
 
 /// The type resolver the constructor builds: the four reflection
@@ -235,18 +238,27 @@ impl ReflectionExtractor {
             return self.extract_type_from_accessors(ref_class, property, &accessors);
         }
 
-        if let Some((mutator_reflection, prefix)) = self.mutator_method(ref_class, property)
-            && let Some(subject) = first_parameter(mutator_reflection)
-            && let Some(mut ty) = try_resolve(&self.type_resolver, &subject)?
-        {
-            if ty.as_collection().is_none() && self.array_mutator_prefixes.contains(&prefix) {
-                ty = if is_nullable_property(ref_class, property) {
-                    Type::nullable(Type::list(Some(ty))?)?
-                } else {
-                    Type::list(Some(ty))?
-                };
+        if let Some((mutator_reflection, prefix)) = self.mutator_method(ref_class, property) {
+            let is_array_mutator = self.array_mutator_prefixes.contains(&prefix);
+
+            if is_array_mutator
+                && let Some(ty) = self.non_collection_write_type(ref_class, property)?
+            {
+                return Ok(Some(ty));
             }
-            return Ok(Some(ty));
+
+            if let Some(subject) = first_parameter(mutator_reflection)
+                && let Some(mut ty) = try_resolve(&self.type_resolver, &subject)?
+            {
+                if ty.as_collection().is_none() && is_array_mutator {
+                    ty = if is_nullable_property(ref_class, property) {
+                        Type::nullable(Type::list(Some(ty))?)?
+                    } else {
+                        Type::list(Some(ty))?
+                    };
+                }
+                return Ok(Some(ty));
+            }
         }
 
         let allowed_prefixes: Vec<&String> = self
@@ -322,6 +334,48 @@ impl ReflectionExtractor {
         }
 
         Ok(Some(ty))
+    }
+
+    /// `getNonCollectionWriteType()`: the type of the setter or of the
+    /// property that is used to write the value, when this type cannot hold
+    /// a collection.
+    fn non_collection_write_type(
+        &self,
+        class: &ClassInfo,
+        property: &str,
+    ) -> Result<Option<Type>, Exception> {
+        let context = Context {
+            enable_constructor_extraction: Some(false),
+            enable_magic_methods_extraction: Some(super::DISALLOW_MAGIC_METHODS),
+            ..Context::default()
+        };
+        let write_info = self.write_info(class, property, &context)?;
+
+        let target = match write_info.get_type() {
+            WriteType::Method => class
+                .get_method(write_info.get_name().map_err(Exception::Thrown)?)
+                .and_then(first_parameter),
+            WriteType::Property => class.get_property(property).map(Subject::Property),
+            _ => None,
+        };
+        let Some(target) = target else {
+            return Ok(None);
+        };
+        if let Subject::Parameter { parameter, .. } = &target
+            && ParameterKind::Variadic == parameter.kind
+        {
+            return Ok(None);
+        }
+
+        let ty = try_resolve(&self.type_resolver, &target)?;
+        let Some(ty) = ty else {
+            return Ok(None);
+        };
+        let is_collection = ty
+            .accepts(&Value::Array(PhpArray::new()))
+            .map_err(Exception::Thrown)?
+            || ty.is_identified_by(&[Identifier::Name("Traversable")]);
+        Ok((!is_collection).then_some(ty))
     }
 
     /// `getTypeFromConstructor()`: the type of the constructor parameter

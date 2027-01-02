@@ -10,6 +10,7 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::exception::Result;
+use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_console::helper::command_invocation::{Invoked, format_escaped};
 use symfony_console::helper::dumper::Dumper;
 use symfony_console::helper::table::Row;
@@ -91,7 +92,7 @@ impl CommandHandler for SecretsListCommand {
             if v.is_null() {
                 "******".to_owned()
             } else {
-                dumper.dump(v)
+                OutputFormatter::escape(&dumper.dump(v))
             }
         };
 

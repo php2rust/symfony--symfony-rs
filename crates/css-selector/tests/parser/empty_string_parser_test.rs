@@ -13,6 +13,7 @@ fn testParse() {
 
     let selector = &selectors[0];
     assert_eq!(b"Element[*]".to_vec(), selector.get_tree().to_php_string());
+    assert_eq!(0, selector.get_specificity().get_value());
 
     let selectors = parser.parse(b"this will produce an empty array").unwrap();
     assert_eq!(0, selectors.len());

@@ -1,4 +1,4 @@
-//! PoFileLoaderTest.php at symfony/translation v8.2.2. Names and
+//! PoFileLoaderTest.php at symfony/translation v8.2.3. Names and
 //! assertions are PHPUnit's; the fixtures are upstream's, copied to
 //! tests/fixtures.
 //!
@@ -88,6 +88,7 @@ fn testSkipFuzzyTranslations() {
     let messages = load("fuzzy-translations.po").all(Some(b"domain1"));
     assert!(messages.get(&Key::from("foo1")).is_some());
     assert!(messages.get(&Key::from("foo2")).is_none());
+    assert!(messages.get(&Key::from("Hello %s")).is_none());
     assert!(messages.get(&Key::from("foo3")).is_some());
 }
 
@@ -95,7 +96,11 @@ fn testSkipFuzzyTranslations() {
 fn testSkipFuzzyTranslationsWithoutBlankLines() {
     assert_eq!(
         load("fuzzy-translations-no-blank-lines.po").all(Some(b"domain1")),
-        messages(&[("foo2", "bar2"), ("foo3", "bar3")])
+        messages(&[
+            ("foo2", "bar2"),
+            ("foo3", "bar3"),
+            ("after obsolete", "bar")
+        ])
     );
 }
 
@@ -176,6 +181,29 @@ msgstr "text""#;
             ("empty", ""),
             ("normal", "text")
         ]),
+        load_contents(&PoFileLoader, contents.as_bytes())
+    );
+}
+
+#[test]
+fn testLoadWithUtf8Bom() {
+    let catalogue = load("utf8-bom.po");
+
+    assert_eq!(
+        messages(&[("foo", "bar"), ("bar", "foo")]),
+        catalogue.all(Some(b"domain1"))
+    );
+}
+
+#[test]
+fn testLiteralPipesInPluralForms() {
+    let contents = r#"msgid "file | view"
+msgid_plural "files | view"
+msgstr[0] "one | view"
+msgstr[1] "many | view""#;
+
+    assert_eq!(
+        messages(&[("file || view|files || view", "one || view|many || view")]),
         load_contents(&PoFileLoader, contents.as_bytes())
     );
 }

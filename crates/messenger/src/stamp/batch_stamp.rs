@@ -14,6 +14,7 @@ use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 
 use super::{StampInterface, stamp_instance_of};
 use crate::Envelope;
+use crate::exception::{Result, Throwable};
 use crate::transport::batch_collector::BatchCollector;
 use crate::transport::sender::Senders;
 
@@ -50,6 +51,17 @@ impl BatchStamp {
     ) -> bool {
         self.collector
             .defer(self.id, envelope, senders, event_dispatcher)
+    }
+
+    /// `onFailure($callback)`: registers what to do when the message is
+    /// deferred but not sent in the end. The callback gets the exception of
+    /// the sending, or `None` when the batch was dropped before. What it
+    /// throws is ignored.
+    pub fn on_failure(
+        &self,
+        callback: impl FnOnce(Option<&Throwable>) -> Result<()> + Send + 'static,
+    ) {
+        self.collector.on_failure(self.id, Box::new(callback));
     }
 }
 

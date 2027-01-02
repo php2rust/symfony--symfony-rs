@@ -1351,3 +1351,137 @@ fn an_own_exception_starts_the_sign_in(#[case] parent: &str) {
     listener.on_kernel_exception(&mut event).unwrap();
     assert_eq!("OK", content(event.get_response().unwrap()));
 }
+
+/// `(new Response($content))->setPublic()`.
+fn public_response(content: &str) -> Response {
+    let mut response = response(content, 200);
+    response.set_public().unwrap();
+    response
+}
+
+/// The event has the public response of the test, now private.
+fn assert_private(event: &ExceptionEvent, expected_content: &str) {
+    let response = event.get_response().unwrap();
+    assert_eq!(expected_content, content(response));
+    let directives = response
+        .with(|r| ["private", "public"].map(|name| r.headers().has_cache_control_directive(name)));
+    assert_eq!([true, false], directives);
+}
+
+#[test]
+fn testResponseOfTheEntryPointIsPrivate() {
+    let mut event = create_event(&shared(authentication_exception("")), kernel());
+    let listener = create_exception_listener(Arguments {
+        authentication_entry_point: Some(create_entry_point(Some(public_response("Login")))),
+        ..Arguments::default()
+    });
+    listener.on_kernel_exception(&mut event).unwrap();
+
+    assert_private(&event, "Login");
+}
+
+struct PublicAccessDeniedHandler;
+
+impl AccessDeniedHandlerInterface for PublicAccessDeniedHandler {
+    fn handle(&self, _: &RequestHandle, _: &Error) -> Result<Option<Response>, Throwable> {
+        Ok(Some(public_response("Denied")))
+    }
+}
+
+#[test]
+fn testResponseOfTheAccessDeniedHandlerIsPrivate() {
+    let mut event = create_event(&shared(access_denied_exception("")), kernel());
+    let listener = create_exception_listener(Arguments {
+        trust_resolver: Some(create_trust_resolver(true)),
+        access_denied_handler: Some(Arc::new(PublicAccessDeniedHandler)),
+        ..Arguments::default()
+    });
+    listener.on_kernel_exception(&mut event).unwrap();
+
+    assert_private(&event, "Denied");
+}
+
+struct PublicKernel;
+
+impl HttpKernelInterface for PublicKernel {
+    fn handle(&self, _: &RequestHandle, _: i64, _: bool) -> Result<ResponseHandle, Throwable> {
+        Ok(Handle::new(public_response("Denied")))
+    }
+}
+
+#[test]
+fn testResponseOfTheErrorPageIsPrivate() {
+    let mut event = create_event(&shared(access_denied_exception("")), Arc::new(PublicKernel));
+    let listener = create_exception_listener(Arguments {
+        trust_resolver: Some(create_trust_resolver(true)),
+        error_page: Some("/error".to_owned()),
+        ..Arguments::default()
+    });
+    listener.on_kernel_exception(&mut event).unwrap();
+
+    assert_private(&event, "Denied");
+}
+
+#[test]
+fn testResponseOfTheLazyFirewallIsPrivate() {
+    let response = Handle::new(public_response("Login"));
+    let mut event = create_event(&shared(Error::lazy_response(response.clone())), kernel());
+    let listener = create_exception_listener(Arguments::default());
+    listener.on_kernel_exception(&mut event).unwrap();
+
+    assert!(event.get_response().unwrap().same(&response));
+    assert_private(&event, "Login");
+}
+
+/// `createMock(ReAuthenticationEntryPointInterface::class)` whose
+/// `startReAuthentication()` gives this result.
+struct ReAuthenticationAnswer<F>(F);
+
+impl<F: Fn() -> Result<Response, Throwable> + Send + Sync> ReAuthenticationEntryPointInterface
+    for ReAuthenticationAnswer<F>
+{
+    fn class(&self) -> &'static str {
+        "ReAuthenticationAnswer"
+    }
+
+    fn start_re_authentication(
+        &self,
+        _: &RequestHandle,
+        _: &TokenRef,
+    ) -> Result<Response, Throwable> {
+        (self.0)()
+    }
+}
+
+/// The event of a denied `IS_AUTHENTICATED_RECENTLY`, after the listener
+/// with a re-authentication entry point that gives `answer`.
+fn re_authentication_event(
+    answer: impl Fn() -> Result<Response, Throwable> + Send + Sync + 'static,
+) -> ExceptionEvent {
+    let mut event = create_event(&decide(IS_AUTHENTICATED_RECENTLY, &[]), kernel());
+    let listener = create_exception_listener(Arguments {
+        token_storage: Some(storage_of(Some(full_token()))),
+        trust_resolver: Some(create_trust_resolver(true)),
+        re_authentication_entry_point: Some(Arc::new(ReAuthenticationAnswer(answer))),
+        ..Arguments::default()
+    });
+    listener.on_kernel_exception(&mut event).unwrap();
+    event
+}
+
+#[test]
+fn testResponseOfTheReAuthenticationEntryPointIsPrivate() {
+    let event = re_authentication_event(|| Ok(public_response("Confirm your password")));
+
+    assert_private(&event, "Confirm your password");
+}
+
+#[test]
+fn testAnExceptionOfTheReAuthenticationEntryPointIsHandled() {
+    let exception = shared(authentication_exception("The provider cannot be reached."));
+    let thrown = Arc::clone(&exception);
+    let event = re_authentication_event(move || Err(Arc::clone(&thrown)));
+
+    assert!(event.get_response().is_none());
+    assert!(same(&exception, event.get_throwable()));
+}

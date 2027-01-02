@@ -15,8 +15,8 @@ use symfony_mailer::exception::{Error, Result};
 use symfony_mailer::header::MetadataHeader;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::transport::api_support::{
-    ResponseError, at, attachment_body, attachment_filename, html_body, status_and_array, string,
-    text, text_body,
+    ResponseError, at, attachment_body, attachment_filename, html_body, inline_content_id,
+    is_inline, status_and_array, string, text, text_body,
 };
 use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
 use symfony_mailer::{EnvelopeRef, RemoteTemplateEmailExt as _, SentMessage, SharedMessage};
@@ -209,12 +209,20 @@ impl ResendApiTransport {
     fn prepare_attachments(email: &Email) -> Result<PhpArray> {
         let mut attachments = Vec::new();
         for attachment in email.get_attachments() {
+            let filename = attachment_filename(&attachment)?;
             let mut att = PhpArray::new();
-            att.insert(
-                "filename",
-                attachment_filename(&attachment)?.map_or(Value::Null, string),
-            );
+            att.insert("filename", filename.clone().map_or(Value::Null, string));
             att.insert("content", string(attachment_body(&attachment)?));
+
+            if is_inline(&attachment)? {
+                // Resend requires content ids to be shorter than 128 characters
+                let content_id = if filename.is_some_and(|filename| filename.len() >= 128) {
+                    attachment.get_content_id()?.into_bytes()
+                } else {
+                    inline_content_id(&attachment)?
+                };
+                att.insert("content_id", string(content_id));
+            }
             attachments.push(Value::Array(att));
         }
 

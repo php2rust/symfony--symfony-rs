@@ -211,22 +211,22 @@ impl InputDefinition {
                 )));
             }
         }
-        let negatable = option.is_negatable();
-        match self.options.iter_mut().find(|o| o.get_name() == name) {
-            Some(existing) => *existing = option,
-            None => self.options.push(option),
-        }
-        for shortcut in shortcuts {
-            set(&mut self.shortcuts, shortcut, name.clone());
-        }
-        if negatable {
+        if option.is_negatable() {
             let negated = format!("no-{name}");
             if self.has_option(&negated) {
                 return Err(ConsoleError::Logic(format!(
                     "An option named \"{negated}\" already exists."
                 )));
             }
-            set(&mut self.negations, negated, name);
+            set(&mut self.negations, negated, name.clone());
+        }
+
+        match self.options.iter_mut().find(|o| o.get_name() == name) {
+            Some(existing) => *existing = option,
+            None => self.options.push(option),
+        }
+        for shortcut in shortcuts {
+            set(&mut self.shortcuts, shortcut, name.clone());
         }
         Ok(())
     }

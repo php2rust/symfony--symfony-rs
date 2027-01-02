@@ -61,7 +61,7 @@ fn class_map(
     let exclude = argument.exclude();
     let tag = argument.tag();
     let mut resources: Vec<Found> = Vec::new();
-    let mut class_by_id: IdMap<Option<String>> = IdMap::new();
+    let mut classes_by_id: IdMap<Vec<String>> = IdMap::new();
     let mut constrained = false;
 
     let tagged = container.find_tagged_resource_ids(&tag, false)?;
@@ -80,7 +80,7 @@ fn class_map(
         let mut default_priority: Option<Value> = None;
         let mut default_before: Option<Value> = None;
         let mut default_after: Option<Value> = None;
-        class_by_id.insert(resource_id, class.clone());
+        classes_by_id.insert(resource_id, class.iter().cloned().collect());
 
         let mut php_attributes: Vec<Value> = Vec::new();
         if definition.is_autoconfigured()
@@ -167,7 +167,7 @@ fn class_map(
     });
 
     if constrained {
-        resources = apply_constraints(resources, &class_by_id, &tag, container)?;
+        resources = apply_constraints(resources, &classes_by_id, &tag, container)?;
     }
 
     let mut map = PhpArray::new();

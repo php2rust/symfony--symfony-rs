@@ -8,7 +8,7 @@
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_config::Error as ConfigError;
 
-use super::{bytes_of, key_of};
+use super::{AliasesByTarget, add_localized_aliases, bytes_of, has_localized_path, key_of};
 use crate::loader::{cfg, invalid_argument};
 use crate::route_collection::RouteCollection;
 
@@ -29,18 +29,25 @@ pub fn add_host(routes: &mut RouteCollection, hosts: &Value) -> Result<(), Confi
         }
     };
 
+    let aliases = AliasesByTarget::of(routes);
     let all: Vec<(PhpString, crate::route::Route)> = routes
         .all()
         .into_iter()
         .map(|(n, r)| (n.clone(), r.clone()))
         .collect();
-    for (name, route) in all {
+    for (name, route) in all.iter().cloned() {
         match route.default_value(b"_locale").filter(|l| !l.is_null()) {
             None => {
                 let priority = routes.priority(&name).unwrap_or(0);
                 routes.remove(&name);
+                let route_aliases = aliases.of_route(&name);
                 for (locale, host) in hosts.iter() {
                     let locale_bytes = key_of(locale);
+                    let localized_name = [name.as_bytes(), b".", &locale_bytes].concat();
+                    if has_localized_path(&all, &localized_name, &name) {
+                        add_localized_aliases(routes, &route_aliases, &locale_bytes)?;
+                        continue;
+                    }
                     let mut localized = route.clone();
                     localized
                         .set_default(b"_locale", locale.to_value())
@@ -55,10 +62,8 @@ pub fn add_host(routes: &mut RouteCollection, hosts: &Value) -> Result<(), Confi
                         .set_default(b"_canonical_route", Value::String(name.clone()))
                         .map_err(cfg)?;
                     localized.set_host(bytes_of(host)).map_err(cfg)?;
-                    let mut localized_name = name.to_vec();
-                    localized_name.push(b'.');
-                    localized_name.extend_from_slice(&locale_bytes);
                     routes.add(localized_name, localized, priority);
+                    add_localized_aliases(routes, &route_aliases, &locale_bytes)?;
                 }
             }
             Some(locale) => {

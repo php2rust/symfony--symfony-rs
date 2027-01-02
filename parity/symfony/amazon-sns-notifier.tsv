@@ -1,4 +1,4 @@
-# symfony/amazon-sns-notifier at 7d3b28587c8c37eaee13ec82308b2265c741ae5d: upstream test	method	status	rust test
+# symfony/amazon-sns-notifier at 644965e5e62a054166eb77324c71acf8df39b9ef: upstream test	method	status	rust test
 Tests/AmazonSnsOptionsTest.php	AmazonSnsOptionsTest::testGetRecipientId	ported	crates/amazon-sns-notifier/tests/amazon_sns_options_test.rs::testGetRecipientId
 Tests/AmazonSnsOptionsTest.php	AmazonSnsOptionsTest::testToArray	ported	crates/amazon-sns-notifier/tests/amazon_sns_options_test.rs::testToArray
 Tests/AmazonSnsTransportFactoryTest.php	AmazonSnsTransportFactoryTest::testCreate	ported	crates/amazon-sns-notifier/tests/amazon_sns_transport_factory_test.rs::testCreate

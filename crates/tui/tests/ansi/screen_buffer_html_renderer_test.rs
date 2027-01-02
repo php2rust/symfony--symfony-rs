@@ -87,6 +87,12 @@ fn color_code_mapping_provider() -> Vec<(String, String)> {
         ("\x1b[38;5;232mX\x1b[0m", "color: #080808"),
         ("\x1b[38;5;255mX\x1b[0m", "color: #eeeeee"),
         ("\x1b[38;5;240mX\x1b[0m", "color: #585858"),
+        // Colors written with colons
+        ("\x1b[38:5:196mX\x1b[0m", "color: #ff0000"),
+        ("\x1b[48:5:21mX\x1b[0m", "background-color: #0000ff"),
+        ("\x1b[38:2::255:128:0mX\x1b[0m", "color: #ff8000"),
+        ("\x1b[38:2:1:255:128:0mX\x1b[0m", "color: #ff8000"),
+        ("\x1b[48:2:255:128:0mX\x1b[0m", "background-color: #ff8000"),
     ] {
         cases.push((ansi.to_owned(), css.to_owned()));
     }
@@ -96,7 +102,7 @@ fn color_code_mapping_provider() -> Vec<(String, String)> {
 #[test]
 fn testColorCodeMapping() {
     let cases = color_code_mapping_provider();
-    assert_eq!(40, cases.len());
+    assert_eq!(45, cases.len());
     for (ansi, expected_css) in cases {
         let html = convert(&ansi);
 
@@ -133,6 +139,7 @@ fn testReverseVideoWithCustomDefaults() {
 
 #[rstest]
 #[case::italic("\x1b[3mHello\x1b[0m", "font-style: italic")]
+#[case::double_underline("\x1b[21mHello\x1b[0m", "text-decoration: underline")]
 #[case::underline("\x1b[4mHello\x1b[0m", "text-decoration: underline")]
 #[case::line_through("\x1b[9mHello\x1b[0m", "text-decoration: line-through")]
 #[case::dim("\x1b[2mHello\x1b[0m", "opacity: 0.7")]
@@ -225,6 +232,8 @@ fn testWideCharactersRenderedCorrectly() {
 #[rstest]
 #[case::_256_color("\x1b[4;58;5;196mHello\x1b[0m", "#ff0000")]
 #[case::truecolor("\x1b[4;58;2;255;128;0mHello\x1b[0m", "#ff8000")]
+#[case::_256_color_with_colons("\x1b[4;58:5:196mHello\x1b[0m", "#ff0000")]
+#[case::truecolor_with_colons("\x1b[4:3;58:2::255:128:0mHello\x1b[0m", "#ff8000")]
 fn testUnderlineColor(#[case] ansi: &str, #[case] expected_decoration_color: &str) {
     let html = convert(ansi);
 
@@ -249,6 +258,8 @@ fn testUnderlineColorResetWithCode59() {
 #[case::background_palette_index_above_255("\x1b[48;5;300m")]
 #[case::rgb_component_above_255("\x1b[38;2;300;0;0m")]
 #[case::underline_color_out_of_range("\x1b[58;5;300m")]
+#[case::palette_index_above_255_with_colons("\x1b[38:5:999m")]
+#[case::rgb_component_above_255_with_colons("\x1b[38:2::300:0:0m")]
 fn testAnOutOfRangeExtendedColorIsSkipped(#[case] sequence: &str) {
     let mut screen = ScreenBuffer::new(10, 2);
     screen.write(format!("{sequence}X").as_bytes());
@@ -267,5 +278,21 @@ fn testAnInRangeExtendedColorStillRenders() {
     assert_eq!(
         b"<span style=\"color: #87ff87;\">X</span>",
         &ScreenBufferHtmlRenderer::default().convert(&screen)[..]
+    );
+}
+
+#[rstest]
+#[case::background("\x1b[41m", "background-color: #cd0000;")]
+#[case::background_with_colons("\x1b[48:5:21m", "background-color: #0000ff;")]
+#[case::reverse("\x1b[7m", "color: #1e1e1e; background-color: #d4d4d4;")]
+#[case::underline("\x1b[4m", "text-decoration: underline;")]
+#[case::strikethrough("\x1b[9m", "text-decoration: line-through;")]
+fn testTheLastRowsWhoseSpacesShowAreKept(#[case] style: &str, #[case] expected_css: &str) {
+    let mut screen = ScreenBuffer::new(5, 4);
+    screen.write(format!("a\r\n\r\n{style}   \x1b[0m\r\n \x1b[1m \x1b[0m").as_bytes());
+
+    assert_eq!(
+        format!("a\n\n<span style=\"{expected_css}\">   </span>").as_bytes(),
+        ScreenBufferHtmlRenderer::default().convert(&screen)
     );
 }

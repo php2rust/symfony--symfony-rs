@@ -606,8 +606,13 @@ fn testCollectionTypeKeepAsListOptionFalse() -> Result {
     assert!(authors.has("3"));
     assert!(!contains("data.authors[3].firstName"));
 
-    // As result, root form contain errors
-    assert_eq!(1, form.get_errors(false, true)?.count());
+    // The errors are mapped to the entries that hold the invalid authors
+    assert_eq!(0, form.get_errors(false, true)?.count());
+
+    for name in ["0", "2", "3"] {
+        let first_name = authors.get(name)?.get("firstName")?;
+        assert_eq!(1, first_name.get_errors(false, true)?.count(), "{name}");
+    }
     Ok(())
 }
 

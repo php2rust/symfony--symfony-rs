@@ -64,7 +64,7 @@ impl UrlPackage {
         let index = if self.base_urls.len() == 1 {
             0
         } else {
-            self.choose_base_url(path)
+            self.choose_base_url(path.split(|&b| b == b'#').next().unwrap_or_default())
         };
         self.base_urls.get(index).cloned().unwrap_or_default()
     }

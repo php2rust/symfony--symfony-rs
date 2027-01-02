@@ -6,7 +6,9 @@ use rstest::rstest;
 use symfony_http_client::MockBody;
 use symfony_http_client::mock_http_client::ResponseFactory;
 use symfony_notifier::message::SharedMessage;
-use symfony_notifier::test::http::{Returned, callback_client, mock_client, mock_response};
+use symfony_notifier::test::http::{
+    Returned, at, callback_client, get, mock_client, mock_response, recording_client,
+};
 use symfony_notifier::test::messages::{chat, dummy, options, sms, sms_with};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
@@ -174,4 +176,15 @@ fn testSendFailureDoesNotExposeCredentials(#[case] case: &str) {
         assert!(!e.to_string().contains("secretToken"), "{e}");
         current = e.source();
     }
+}
+
+#[test]
+fn testSendMessageEqualToZero() {
+    let (client, requests) = recording_client(|_, _, _| mock_response(r"[]", 200));
+
+    create_transport(Some(client))
+        .send(&sms("+33612345678", "0"))
+        .unwrap();
+
+    assert!(Value::from("0").identical(get(at(&requests.options(), "query"), "msg")));
 }

@@ -85,6 +85,7 @@ impl AbstractRequestParserTestCase for SweegoRequestParserTest {
 #[case::hard_bounce("hard_bounce.json")]
 #[case::list_unsub("list_unsub.json")]
 #[case::soft_bounce("soft-bounce.json")]
+#[case::soft_bounce_underscore("soft_bounce.json")]
 fn testParse(#[case] name: &str) {
     let fixture = recorded_fixture(fixtures(), name);
 

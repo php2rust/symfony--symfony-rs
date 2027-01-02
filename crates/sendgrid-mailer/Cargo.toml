@@ -1,7 +1,7 @@
 [package]
 name = "php2rs-rustfony-sendgrid-mailer"
 # This crate's own version, then the version of symfony/sendgrid-mailer it ports.
-version = "0.1.0+8.2.0"
+version = "0.1.0+8.2.3"
 edition = "2024"
 license = "MIT"
 # Not published before the owner's decision.
@@ -53,6 +53,7 @@ dependency-injection = [
 
 [dev-dependencies]
 rstest = "0.26.1"
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", path = "../event-dispatcher" }
 symfony-webhook = { package = "php2rs-rustfony-webhook", path = "../webhook", features = ["fixtures"] }
 
 [lints]

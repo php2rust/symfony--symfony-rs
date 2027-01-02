@@ -18,6 +18,7 @@ use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable, message_of};
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::TokenRef;
+use symfony_security_core::exception::Class;
 
 use crate::common::request;
 
@@ -256,4 +257,85 @@ fn testTheCollectorIsOnlyPresentDuringSupports() {
             .is_some()
     );
     assert!(!has_collector(&request));
+}
+
+/// `createStub(AuthenticatorInterface::class)` whose `supports()` answers
+/// `true` the first time and `false` the second time.
+struct SupportsOnce {
+    supports_calls: AtomicUsize,
+    passport: Passport,
+}
+
+impl AuthenticatorInterface for SupportsOnce {
+    fn class(&self) -> &str {
+        MOCK_CLASS
+    }
+
+    fn supports(&self, _request: &RequestHandle) -> Result<Option<bool>, Throwable> {
+        Ok(Some(
+            self.supports_calls.fetch_add(1, Ordering::SeqCst) == 0,
+        ))
+    }
+
+    fn authenticate(&self, _request: &RequestHandle) -> Result<Passport, Throwable> {
+        Ok(self.passport.clone())
+    }
+
+    fn create_token(
+        &self,
+        _passport: &mut Passport,
+        _firewall_name: &str,
+    ) -> Result<TokenRef, Throwable> {
+        unreachable!("not expected")
+    }
+
+    fn on_authentication_success(
+        &self,
+        _request: &RequestHandle,
+        _token: &TokenRef,
+        _firewall_name: &str,
+    ) -> Result<Option<ResponseHandle>, Throwable> {
+        unreachable!("not expected")
+    }
+
+    fn on_authentication_failure(
+        &self,
+        _request: &RequestHandle,
+        _exception: &Error,
+    ) -> Result<Option<ResponseHandle>, Throwable> {
+        Ok(None)
+    }
+}
+
+#[test]
+fn testGetInfoForgetsThePreviousRequest() {
+    let passport = Passport::self_validating(
+        UserBadge::with_loader("robin", |_, _| Ok(None)).unwrap(),
+        Vec::new(),
+    );
+    let traceable = TraceableAuthenticator::new(Arc::new(SupportsOnce {
+        supports_calls: AtomicUsize::new(0),
+        passport,
+    }));
+    let first = request();
+    traceable.supports(&first).unwrap();
+    traceable.authenticate(&first).unwrap();
+    let exception = Error::new(Class::BadCredentials, "");
+    traceable
+        .on_authentication_failure(&first, &exception)
+        .unwrap();
+
+    let info = traceable.get_info();
+    assert_eq!(Some(false), info.authenticated);
+    assert!(info.exception.unwrap().is_a("BadCredentialsException"));
+
+    traceable.supports(&request()).unwrap();
+    let info = traceable.get_info();
+
+    assert_eq!(Some(false), info.supports);
+    assert!(info.passport.is_none());
+    assert_eq!(None, info.duration);
+    assert_eq!(None, info.authenticated);
+    assert_eq!(Vec::<(String, bool)>::new(), info.badges);
+    assert!(info.exception.is_none());
 }

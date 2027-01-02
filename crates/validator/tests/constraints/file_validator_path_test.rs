@@ -9,6 +9,7 @@ use php2rs_compatibility_tools::value::{PhpString, Value};
 use php2rs_rustfony_validator::constraints::file::{File, FileOptions, FileValidator};
 use php2rs_rustfony_validator::exception::Error;
 use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
+use rstest::rstest;
 
 use crate::constraints::file_validator_test_case::{self as case, GetFile};
 
@@ -180,4 +181,25 @@ fn testUploadedFileNotFoundUsesClientOriginalName() -> Result<(), Error> {
 #[test]
 fn testExtensionsAndMimeTypesAreCheckedIndependently() -> Result<(), Error> {
     case::extensions_and_mime_types_are_checked_independently()
+}
+
+#[rstest]
+#[case::valid_utf8_codepoints_with_ascii_internal_encoding("café.txt".as_bytes(), File::FILENAME_COUNT_CODEPOINTS, true)]
+#[case::valid_utf8_graphemes_with_ascii_internal_encoding("café.txt".as_bytes(), File::FILENAME_COUNT_GRAPHEMES, true)]
+#[case::invalid_utf8_codepoints_with_latin1_internal_encoding(
+    b"\x80\xFF.txt",
+    File::FILENAME_COUNT_CODEPOINTS,
+    false
+)]
+#[case::invalid_utf8_graphemes_with_latin1_internal_encoding(
+    b"\x80\xFF.txt",
+    File::FILENAME_COUNT_GRAPHEMES,
+    false
+)]
+fn testDefaultFilenameCharsetIgnoresMbInternalEncoding(
+    #[case] filename: &[u8],
+    #[case] count_unit: &str,
+    #[case] is_valid: bool,
+) -> Result<(), Error> {
+    case::default_filename_charset_ignores_mb_internal_encoding(filename, count_unit, is_valid)
 }

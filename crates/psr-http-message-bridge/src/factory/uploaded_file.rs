@@ -4,8 +4,8 @@
 //!
 //! Upstream: symfony/psr-http-message-bridge Factory/UploadedFile.php
 
-use std::fmt;
 use std::sync::Arc;
+use std::{fmt, fs};
 
 use php2rs_compatibility_tools::value::Value;
 use psr_http_message::UploadedFile as PsrUploadedFile;
@@ -19,6 +19,16 @@ use crate::error::Result;
 /// `Symfony\Bridge\PsrHttpMessage\Factory\UploadedFile`.
 pub struct UploadedFile {
     psr_uploaded_file: PsrUploadedFile,
+    temporary_path: Option<Vec<u8>>,
+}
+
+impl Drop for UploadedFile {
+    /// `__destruct()`: removes the temporary file, unless it was moved.
+    fn drop(&mut self) {
+        if let Some(path) = &self.temporary_path {
+            let _ = fs::remove_file(String::from_utf8_lossy(path).as_ref());
+        }
+    }
 }
 
 impl fmt::Debug for UploadedFile {
@@ -50,6 +60,7 @@ impl UploadedFile {
         let error = psr_uploaded_file.get_error();
         let mut path = Vec::new();
         let mut test = false;
+        let mut temporary_path = None;
 
         if error == UPLOAD_ERR_OK {
             path = match psr_uploaded_file.get_stream()?.get_metadata(Some(b"uri")) {
@@ -60,6 +71,7 @@ impl UploadedFile {
             test = !is_uploaded_file(&path);
             if test {
                 path = get_temporary_path();
+                temporary_path = Some(path.clone());
                 psr_uploaded_file.move_to(&path)?;
             }
         }
@@ -67,7 +79,10 @@ impl UploadedFile {
         let original_name = psr_uploaded_file.get_client_filename().unwrap_or_default();
         let mime_type = psr_uploaded_file.get_client_media_type();
         let file = BaseUploadedFile::new(path, original_name, mime_type, Some(error), test)?;
-        Ok(file.with_subclass(Arc::new(Self { psr_uploaded_file })))
+        Ok(file.with_subclass(Arc::new(Self {
+            psr_uploaded_file,
+            temporary_path,
+        })))
     }
 }
 

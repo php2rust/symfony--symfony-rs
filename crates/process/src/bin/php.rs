@@ -194,7 +194,52 @@ fn run_code(code: &str, args: &[String]) -> ExitCode {
                 b"STDOUT is not a TTY"
             });
         }
-        "exit(0);" => {}
+        "exit(0);" | "stream_get_contents(STDIN);" => {
+            if code != "exit(0);" {
+                let _ = read_all_stdin();
+            }
+        }
+        "echo \"ok\";" => echo(b"ok"),
+        "echo \"done\";" => echo(b"done"),
+        "echo \"result\"; fwrite(STDERR, \"warning\");" => {
+            echo(b"result");
+            echo_err(b"warning");
+        }
+        "echo strlen(stream_get_contents(STDIN, 2097153));" => {
+            let mut input = Vec::new();
+            let _ = std::io::stdin().take(2_097_153).read_to_end(&mut input);
+            echo(input.len().to_string().as_bytes());
+        }
+        "echo \"ready\"; touch(getenv(\"MARKER\"));" => {
+            echo(b"ready");
+            touch(std::env::var_os("MARKER"));
+        }
+        "while (file_exists(getenv(\"MARKER\"))) { clearstatcache(); usleep(1000); } echo \"ready\"; touch(getenv(\"MARKER\"));" =>
+        {
+            let marker = std::env::var_os("MARKER").unwrap_or_default();
+            while std::path::Path::new(&marker).exists() {
+                usleep(1000);
+            }
+            echo(b"ready");
+            touch(Some(marker));
+        }
+        "echo \"a\"; usleep(300000); echo \"b\"; usleep(300000); echo \"c\"; usleep(300000);" => {
+            for data in [b"a", b"b", b"c"] {
+                echo(data);
+                usleep(300_000);
+            }
+        }
+        "pcntl_sigprocmask(SIG_BLOCK, [SIGUSR2]); pcntl_signal(SIGUSR1, SIG_IGN); echo \"ready\"; fgets(STDIN); pcntl_sigprocmask(SIG_UNBLOCK, [SIGUSR2]); sleep(34);" =>
+        {
+            // a shell cannot block a signal: it notes it, then gives it to itself
+            return exec_shell(
+                "trap ':' USR2; trap '' USR1; printf ready; until read -r line; do :; done; trap - USR2; kill -USR2 $$; sleep 34",
+            );
+        }
+        "stream_copy_to_stream(STDIN, STDOUT); fwrite(STDERR, str_repeat(\"e\", 131072));" => {
+            copy_stdin_to_stdout();
+            echo_err(&vec![b'e'; 131_072]);
+        }
         "exit(123);" => return ExitCode::from(123),
         "echo getmypid();" => echo(std::process::id().to_string().as_bytes()),
         "throw new \\Exception('BOUM');" => return uncaught("Exception", "BOUM"),

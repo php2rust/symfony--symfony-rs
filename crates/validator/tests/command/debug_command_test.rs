@@ -5,8 +5,15 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_rustfony_validator::Error;
 use php2rs_rustfony_validator::command::DebugCommand;
-use php2rs_rustfony_validator::mapping::factory::LazyLoadingMetadataFactory;
+use php2rs_rustfony_validator::constraints::Common;
+use php2rs_rustfony_validator::constraints::not_null::NotNull;
+use php2rs_rustfony_validator::mapping::MetadataRef;
+use php2rs_rustfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
+use php2rs_rustfony_validator::mapping::factory::{
+    LazyLoadingMetadataFactory, MetadataFactoryInterface,
+};
 use php2rs_rustfony_validator::mapping::loader::AttributeLoader;
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 
@@ -204,6 +211,66 @@ fn testOutputWithInvalidClassArgument() -> TestResult {
     assert!(
         display
             .contains(r#"Neither class nor path were found with "App\NotFoundResource" argument."#),
+        "{display}"
+    );
+    Ok(())
+}
+
+#[test]
+fn testOutputWithPathArgumentAndClassInComment() -> TestResult {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../upstream/symfony/validator/Tests/Command/../Fixtures/DebugCommand");
+    if !dir.is_dir() {
+        eprintln!("skipped: upstream/ is not fetched (scripts/fetch-upstream.sh)");
+        return Ok(());
+    }
+    let mut tester = command_tester()?;
+    let status = tester.execute(class_input(&dir.to_string_lossy()), undecorated())?;
+
+    assert_eq!(status, 0);
+    let display = tester.get_display(true)?;
+    assert!(
+        display.contains(
+            "Symfony\\Component\\Validator\\Tests\\Fixtures\\DebugCommand\\DocumentedClass\n"
+        ),
+        "{display}"
+    );
+    assert!(
+        display.contains("| name     | Symfony\\Component\\Validator\\Constraints\\NotBlank   | Default, DocumentedClass |"),
+        "{display}"
+    );
+    Ok(())
+}
+
+/// A factory that gives one metadata.
+struct StubFactory(MetadataRef);
+
+impl MetadataFactoryInterface for StubFactory {
+    fn get_metadata_for(&self, _value: &Value) -> Result<MetadataRef, Error> {
+        Ok(self.0.clone())
+    }
+
+    fn has_metadata_for(&self, _value: &Value) -> bool {
+        false
+    }
+}
+
+#[test]
+fn testOutputKeepsTextThatLooksLikeStyleTags() -> TestResult {
+    crate::class_def::declare_fixtures();
+    let mut metadata = ClassMetadata::new(DUMMY_CLASS_ONE);
+    metadata.add_property_constraint(
+        "code",
+        Arc::new(NotNull::new(Some("<info>foo</info>"), Common::default())),
+    )?;
+
+    let factory = StubFactory(SharedClassMetadata::new(metadata));
+    let mut tester = CommandTester::new(DebugCommand::command(Arc::new(factory))?);
+    tester.execute(class_input(DUMMY_CLASS_ONE), undecorated())?;
+
+    let display = tester.get_display(true)?;
+    assert!(
+        display.contains(r#""message" => "<info>foo</info>""#),
         "{display}"
     );
     Ok(())

@@ -130,7 +130,12 @@ impl Image {
         (File::EMPTY_ERROR, "EMPTY_ERROR"),
         (File::TOO_LARGE_ERROR, "TOO_LARGE_ERROR"),
         (File::INVALID_MIME_TYPE_ERROR, "INVALID_MIME_TYPE_ERROR"),
+        (File::INVALID_EXTENSION_ERROR, "INVALID_EXTENSION_ERROR"),
         (File::FILENAME_TOO_LONG, "FILENAME_TOO_LONG"),
+        (
+            File::FILENAME_INVALID_CHARACTERS,
+            "FILENAME_INVALID_CHARACTERS",
+        ),
         (Self::SIZE_NOT_DETECTED_ERROR, "SIZE_NOT_DETECTED_ERROR"),
         (Self::TOO_WIDE_ERROR, "TOO_WIDE_ERROR"),
         (Self::TOO_NARROW_ERROR, "TOO_NARROW_ERROR"),
@@ -339,6 +344,21 @@ impl Constraint for Image {
 /// digits can be matched in one way only and a number followed by something
 /// unexpected is rejected without trying every split of its digits.
 const SVG_NUMBER: &str = r"-?(?:[0-9]*+\.)?[0-9]++(?:e[+-]?[0-9]++)?";
+
+/// The unit of `ImageValidator::SVG_LENGTH`.
+const SVG_UNIT: &str = "(?i:px|in|cm|mm|pt|pc|q)?";
+
+/// `ImageValidator::SVG_ROOT`: skips what can come before the root element,
+/// so that only its own attributes are read.
+const SVG_ROOT: &str = r"\A(?:\xEF\xBB\xBF)?(?:\s++|<\?(?:[^?]++|\?(?!>))*+\?>|<!--(?:[^-]++|-(?!->))*+-->|<!DOCTYPE[^\[>]*+(?:\[[^\]]*+\])?\s*+>)*+<svg(?::svg)?";
+
+/// The rest of `ImageValidator::SVG_ATTRIBUTE`: skips complete attributes,
+/// so that text inside their values cannot be read as a size.
+const SVG_ATTRIBUTE: &str =
+    r#"(?=[^<>]++>)(?:\s++[^\s=<>]++\s*+=\s*+(?:"[^"<>]*+"|'[^'<>]*+'))*?\s++"#;
+
+/// `ImageValidator::SVG_SEPARATOR`.
+const SVG_SEPARATOR: &str = r"(?:\s*+,\s*+|\s++)";
 
 /// `ImageValidator`.
 #[derive(Debug, Clone, Copy, Default)]
@@ -697,31 +717,46 @@ fn svg_size(
         PhpString::from(content)
     };
     let content = content.as_bytes();
-    let svg_length = format!("{SVG_NUMBER}(?i:px|in|cm|mm|pt|pc|q)?");
 
-    // The lookaheads check once per tag that it is closed, instead of once
-    // per attribute found in it
-    let mut width = first_group(
-        &format!("/<svg(?=[^<>]++>)[^<>]+width=\"(?<width>{svg_length})\"/"),
-        content,
-    )?
-    .map(|w| convert_svg_length_to_pixels(&w));
-
-    let mut height = first_group(
-        &format!("/<svg(?=[^<>]++>)[^<>]+height=\"(?<height>{svg_length})\"/"),
-        content,
-    )?
-    .map(|h| convert_svg_length_to_pixels(&h));
+    let length = |name: &str| -> Result<Option<Number>, Error> {
+        let pattern = format!(
+            "/{SVG_ROOT}{SVG_ATTRIBUTE}{name}\\s*+=\\s*+(?<quote>[\"'])(?<{name}>{SVG_NUMBER}{SVG_UNIT})\\k<quote>/"
+        );
+        Ok(groups(&pattern, content)?.and_then(|groups| {
+            groups
+                .get(1)
+                .map(|length| convert_svg_length_to_pixels(length))
+        }))
+    };
+    let mut width = length("width")?;
+    let mut height = length("height")?;
 
     let view_box = format!(
-        "/<svg(?=[^<>]++>)[^<>]+viewBox=\"{SVG_NUMBER} {SVG_NUMBER} (?<width>{SVG_NUMBER}) (?<height>{SVG_NUMBER})\"/"
+        "/{SVG_ROOT}{SVG_ATTRIBUTE}viewBox\\s*+=\\s*+(?<quote>[\"'])\\s*+{SVG_NUMBER}{SVG_SEPARATOR}{SVG_NUMBER}{SVG_SEPARATOR}(?<width>{SVG_NUMBER}){SVG_SEPARATOR}(?<height>{SVG_NUMBER})\\s*+\\k<quote>/"
     );
-    if let Some(groups) = groups(&view_box, content)? {
-        if width.is_none() {
-            width = groups.first().map(|w| convert_svg_length_to_pixels(w));
-        }
-        if height.is_none() {
-            height = groups.get(1).map(|h| convert_svg_length_to_pixels(h));
+    if let Some([_, view_box_width, view_box_height]) = groups(&view_box, content)?.as_deref() {
+        let view_box_width = convert_svg_length_to_pixels(view_box_width);
+        let view_box_height = convert_svg_length_to_pixels(view_box_height);
+        let (ratio_width, ratio_height) = (as_f64(view_box_width), as_f64(view_box_height));
+
+        // Like browsers, compute a missing dimension from the aspect ratio
+        // of the viewBox
+        if 0.0 < ratio_width && 0.0 < ratio_height {
+            match (width, height) {
+                (Some(width), None) => {
+                    height = Some(round_svg_pixels(as_f64(width) * ratio_height / ratio_width));
+                }
+                (None, Some(height)) => {
+                    width = Some(round_svg_pixels(
+                        as_f64(height) * ratio_width / ratio_height,
+                    ));
+                }
+                (None, None) => {
+                    width = Some(view_box_width);
+                    height = Some(view_box_height);
+                }
+                (Some(_), Some(_)) => {}
+            }
         }
     }
 
@@ -752,10 +787,6 @@ fn groups(pattern: &str, subject: &[u8]) -> Result<Option<Vec<Vec<u8>>>, Error> 
     ))
 }
 
-fn first_group(pattern: &str, subject: &[u8]) -> Result<Option<Vec<u8>>, Error> {
-    Ok(groups(pattern, subject)?.and_then(|g| g.into_iter().next()))
-}
-
 /// `convertSvgLengthToPixels($length)`.
 fn convert_svg_length_to_pixels(length: &[u8]) -> Number {
     let text = Value::String(PhpString::from(length.to_vec()));
@@ -784,6 +815,11 @@ fn convert_svg_length_to_pixels(length: &[u8]) -> Number {
         _ => value,
     };
 
+    round_svg_pixels(value)
+}
+
+/// `roundSvgPixels($value)`.
+fn round_svg_pixels(value: f64) -> Number {
     let rounded = round(value, 0);
 
     if (value - rounded).abs() < 1e-10 {

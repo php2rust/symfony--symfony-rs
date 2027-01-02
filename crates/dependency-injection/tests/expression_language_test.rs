@@ -1,5 +1,5 @@
 //! Tests/ExpressionLanguageTest.php at symfony/dependency-injection
-//! v8.2.2. `StringBackedEnum` is an enum of the constants registry.
+//! v8.2.3. `StringBackedEnum` is an enum of the constants registry.
 //!
 //! Upstream: symfony/dependency-injection Tests/ExpressionLanguageTest.php
 

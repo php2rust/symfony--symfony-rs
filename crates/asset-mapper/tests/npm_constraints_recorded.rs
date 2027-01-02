@@ -1,8 +1,7 @@
 //! `ImportMapVersionChecker::convertNpmConstraint()` against PHP's
 //! (`tests/data/npm_constraints.json`, recorded by
 //! `oracle/recorders/asset_mapper_npm_constraints.php`), past the cases
-//! of the upstream test: odd tilde, hyphen and whitespace forms, and the
-//! `TypeError` of `~X.Y` with a two-digit major.
+//! of the upstream test: odd tilde, hyphen and whitespace forms.
 //!
 //! Upstream: none
 

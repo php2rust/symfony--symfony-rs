@@ -3,32 +3,27 @@
 //! HTTP proxy, the proxy resolves the hosts of the requests itself, so it
 //! must block private destinations on its own.
 //!
-//! PHP's `$dnsCache` is an `\ArrayObject` that a clone shares; here it is
-//! an `Arc`. `gethostbynamel()` and `dns_get_record($host, DNS_AAAA)` are
-//! the IPv4 and IPv6 addresses the native client's resolver finds (the
-//! hosts of `native_http_client::with_mocked_hosts()` when some are
-//! mocked, as the PHPUnit bridge's `DnsMock` does); `STREAM_PF_INET6` is
-//! defined.
+//! Host names are checked by the decorated client, which calls
+//! `extra.pre_connect` with each address before it connects to it.
+//! `STREAM_PF_INET6` is defined, as in PHP with IPv6.
 //!
 //! Upstream: symfony/http-client NoPrivateNetworkHttpClient.php
 
-use std::collections::HashMap;
-use std::net::IpAddr;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 
 use php2rs_compatibility_tools::value::filter::{
     FILTER_FLAG_IPV4, FILTER_FLAG_IPV6, FILTER_FLAG_NO_PRIV_RANGE, FILTER_FLAG_NO_RES_RANGE,
 };
-use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, numeric};
 use symfony_http_foundation::ip_utils::{self, PRIVATE_SUBNETS};
 
+use crate::async_decorator_trait;
 use crate::callback::{self, Callback};
 use crate::contracts::{HttpClientInterface, Response, ResponseStream};
-use crate::exception::{Exception, Result};
-use crate::http_client_trait::HttpClientTrait;
+use crate::exception::{Exception, Kind, Result};
+use crate::http_client_trait::{HttpClientTrait, pre_connect_option};
 use crate::internal::filter_ip;
-use crate::internal::follow_redirects_trait::{OnRedirect, follow_redirects, prepare};
-use crate::{async_decorator_trait, native_http_client};
+use crate::internal::follow_redirects_trait::{OnRedirect, edit_extra, follow_redirects, prepare};
 
 const CLASS: &str = "Symfony\\Component\\HttpClient\\NoPrivateNetworkHttpClient";
 
@@ -41,7 +36,6 @@ pub struct NoPrivateNetworkHttpClient<C> {
     subnets: Option<Vec<String>>,
     allow_list: Vec<String>,
     ip_flags: i64,
-    dns_cache: Arc<Mutex<HashMap<Vec<u8>, Vec<u8>>>>,
     trait_: HttpClientTrait,
 }
 
@@ -84,7 +78,6 @@ impl<C: HttpClientInterface + 'static> NoPrivateNetworkHttpClient<C> {
             subnets,
             allow_list: allow_list.iter().map(|&s| s.to_owned()).collect(),
             ip_flags,
-            dns_cache: Arc::default(),
             trait_: HttpClientTrait::new(CLASS),
         }
     }
@@ -117,86 +110,6 @@ fn is_valid_ip(ip: &[u8], flags: i64) -> bool {
 fn check_ip(ip: &[u8], subnets: &[&str]) -> Result<bool> {
     ip_utils::check_ip(&String::from_utf8_lossy(ip), subnets)
         .map_err(|e| Exception::other(e.class().name(), e.message().clone()))
-}
-
-/// `$options['resolve'][$host] ?? null`.
-fn resolved(options: &PhpArray, host: &[u8]) -> Option<Vec<u8>> {
-    match get(options, "resolve") {
-        Value::Array(resolve) => resolve
-            .get(&Key::from(
-                php2rs_compatibility_tools::value::PhpString::from(host),
-            ))
-            .filter(|ip| !ip.is_null())
-            .map(|ip| ip.to_php_string().unwrap_or_default().as_bytes().to_vec()),
-        _ => None,
-    }
-}
-
-/// `$options['resolve'][$host] = $ip`.
-fn set_resolved(options: &mut PhpArray, host: &[u8], ip: &[u8]) {
-    let mut resolve = match get(options, "resolve") {
-        Value::Array(resolve) => resolve,
-        _ => PhpArray::new(),
-    };
-    resolve.insert(
-        php2rs_compatibility_tools::value::PhpString::from(host),
-        Value::String(ip.into()),
-    );
-    options.insert("resolve", Value::Array(resolve));
-}
-
-/// `dnsResolve($dnsCache, $host, $ipFlags, $options)`: the IP to check for
-/// `host`, or `host` itself when none was found.
-fn dns_resolve(
-    dns_cache: &Mutex<HashMap<Vec<u8>, Vec<u8>>>,
-    host: &[u8],
-    ip_flags: i64,
-    options: &mut PhpArray,
-) -> Vec<u8> {
-    let ip = without_zone(host);
-    if is_valid_ip(ip, 0) {
-        return ip.to_vec();
-    }
-    if let Some(ip) = resolved(options, host).filter(|ip| !ip.is_empty() && b"0" != ip.as_slice()) {
-        return ip;
-    }
-
-    let mut cache = dns_cache.lock().unwrap_or_else(PoisonError::into_inner);
-    if let Some(ip) = cache.get(host) {
-        set_resolved(options, host, ip);
-        return ip.clone();
-    }
-
-    let name = String::from_utf8_lossy(host);
-    let addresses = native_http_client::lookup(&name);
-
-    let v4 = addresses.iter().find(|ip| ip.is_ipv4());
-    if 0 != FILTER_FLAG_IPV4 & ip_flags
-        && let Some(ip) = v4
-    {
-        let ip = ip.to_string().into_bytes();
-        set_resolved(options, host, &ip);
-        cache.insert(host.to_vec(), ip.clone());
-        return ip;
-    }
-
-    if 0 == FILTER_FLAG_IPV6 & ip_flags {
-        return host.to_vec();
-    }
-
-    let ip = match addresses.iter().find(|ip| ip.is_ipv6()) {
-        Some(ip) => ip.to_string().into_bytes(),
-        None if b"localhost" == host || b"localhost." == host => {
-            IpAddr::from(std::net::Ipv6Addr::LOCALHOST)
-                .to_string()
-                .into_bytes()
-        }
-        None => return host.to_vec(),
-    };
-
-    set_resolved(options, host, &ip);
-    cache.insert(host.to_vec(), ip.clone());
-    ip
 }
 
 /// The address of an IPv6 literal, or `host` itself. The zone identifier
@@ -241,7 +154,8 @@ fn ip_check(ip: &[u8], rules: &Rules, host: Option<&[u8]>, url: &[u8]) -> Result
         None => ("IP", ip),
     };
 
-    Err(Exception::transport(
+    Err(Exception::new(
+        Kind::BlockedHost,
         [
             kind.as_bytes(),
             b" \"",
@@ -267,24 +181,59 @@ impl<C: HttpClientInterface + 'static> HttpClientInterface for NoPrivateNetworkH
             &options,
             &self.default_options,
             &self.configured_options,
+            &["headers", "normalized_headers", "body", "max_redirects"],
         )?;
 
-        let dns_cache = Arc::clone(&self.dns_cache);
         let rules = Rules {
             subnets: self.subnets.clone(),
             allow_list: self.allow_list.clone(),
             ip_flags: self.ip_flags,
         };
 
+        // Host names are checked when the decorated client calls "pre_connect"
         let check_host: OnRedirect = {
             let rules = rules.clone();
-            Arc::new(move |host: &[u8], url: &[u8], options: &mut PhpArray| {
-                let ip = dns_resolve(&dns_cache, host, rules.ip_flags, options);
-                ip_check(&ip, &rules, Some(host), url)
+            Arc::new(move |host: &[u8], url: &[u8], _options: &mut PhpArray| {
+                let ip = without_zone(host);
+                if is_valid_ip(ip, 0) {
+                    ip_check(ip, &rules, Some(host), url)?;
+                }
+
+                Ok(())
             })
         };
 
         check_host(&prepared.host, &prepared.url, &mut prepared.options)?;
+
+        // Clients that support the "pre_connect" option call it with the IP of the host, and with the IP of the proxy if any, before they connect
+        let previous_pre_connect = pre_connect_option(&prepared.options);
+        let pre_connect = {
+            let rules = rules.clone();
+            Callback::object(move |arguments: &[Value]| {
+                let argument = |i: usize| {
+                    arguments
+                        .get(i)
+                        .and_then(Value::to_php_string)
+                        .unwrap_or_default()
+                };
+                let (ip, host, url) = (argument(0), argument(1), argument(3));
+                ip_check(ip.as_bytes(), &rules, Some(host.as_bytes()), url.as_bytes())?;
+
+                if let Some(pre_connect) = &previous_pre_connect {
+                    callback::call(pre_connect, arguments)?;
+                }
+
+                Ok(Value::Null)
+            })
+        };
+        let max_redirects = numeric::int_cast(&get(&prepared.options, "max_redirects"));
+        edit_extra(&mut prepared.options, |extra| {
+            extra.insert("pre_connect", pre_connect);
+            if 0 < max_redirects {
+                // Transports that support "pre_connect" follow redirects when they can check each connection, other clients return them to be followed here
+                extra.insert("pre_connect_max_redirects", Value::Int(max_redirects));
+            }
+        });
 
         let on_progress = get(&prepared.options, "on_progress");
         let last_primary_ip = Mutex::new(Vec::<u8>::new());
@@ -343,26 +292,15 @@ impl<C: HttpClientInterface + 'static> HttpClientInterface for NoPrivateNetworkH
             subnets: self.subnets.clone(),
             allow_list: self.allow_list.clone(),
             ip_flags: self.ip_flags,
-            dns_cache: Arc::clone(&self.dns_cache),
             trait_: self.trait_.clone(),
         })
     }
 
     fn reset(&self) {
-        self.dns_cache
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clear();
-
         self.client.reset();
     }
 
     fn shutdown(&self) {
-        self.dns_cache
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clear();
-
         self.client.shutdown();
     }
 }

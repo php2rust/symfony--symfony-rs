@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony WebProfilerBundle
 
-Private workspace crate: a port of `symfony/web-profiler-bundle` v8.2.2
-(`a1262cba`). MIT; Symfony source and tests copyright Fabien Potencier. No
+Private workspace crate: a port of `symfony/web-profiler-bundle` v8.2.3
+(`9b77bade`). MIT; Symfony source and tests copyright Fabien Potencier. No
 PHP source code is used. Unofficial, not affiliated with or endorsed by
 Symfony or PHP.
 

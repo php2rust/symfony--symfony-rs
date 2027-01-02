@@ -1,4 +1,4 @@
-//! MessagePartTest.php at symfony/mime v8.2.2. testSerialize uses
+//! MessagePartTest.php at symfony/mime v8.2.3. testSerialize uses
 //! `php2rs_rustfony_mime::serialization`.
 //!
 //! Upstream: symfony/mime Tests/Part/MessagePartTest.php

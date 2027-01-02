@@ -10,12 +10,16 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::{fmt, fs};
 
+use php2rs_compatibility_tools::value::php_array;
 use php2rs_rustfony_mailer::envelope::Recipient;
 use php2rs_rustfony_mailer::transport::smtp::SmtpTransport;
+use php2rs_rustfony_mailer::transport::smtp::stream::{ProcessStream, Stream as _};
 use php2rs_rustfony_mailer::transport::{SendmailTransport, TransportInterface};
 use php2rs_rustfony_mailer::{Envelope, EnvelopeRef, Result, SentMessage, SharedMessage};
 use symfony_mime::Email;
 use symfony_mime::part::Body;
+use symfony_rate_limiter::RateLimiterFactory;
+use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
 
 use crate::smtp::dummy_stream::DummyStream;
 use crate::support::{address, interactive_sendmail};
@@ -148,6 +152,62 @@ fn testRecipientsAreUsedWhenSet() {
     );
 }
 
+/// The exception of `$stream->terminate()` after the command `script`.
+fn failure_of(script: &str, input: &[u8], with_temporary_file: bool) -> String {
+    let mut stream = ProcessStream::new();
+    stream.set_command(script);
+    if !with_temporary_file {
+        stream.set_without_temporary_file();
+    }
+    stream.initialize().expect("initialized");
+    stream.write(input, true).expect("written");
+    let error = stream.terminate().expect_err("the process fails");
+    assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\TransportException"));
+    error.message().to_owned()
+}
+
+#[test]
+fn testNonInteractiveProcessCanWriteOutputBeforeReadingTheMessage() {
+    if skip_on_windows() {
+        return;
+    }
+    let message = failure_of(
+        "head -c 2097152 /dev/zero | tr '\\0' x; cat > /dev/null; printf 'end of diagnostics'; exit 42",
+        &vec![b'a'; 2_097_152],
+        true,
+    );
+    assert!(message.ends_with("end of diagnostics"));
+}
+
+#[test]
+fn testLargeStandardErrorIsFullyCaptured() {
+    if skip_on_windows() {
+        return;
+    }
+    let message = failure_of(
+        "cat > /dev/null; head -c 2097152 /dev/zero | tr '\\0' x >&2; printf 'end of diagnostics' >&2; exit 42",
+        b"",
+        true,
+    );
+    assert!(message.len() > 2_097_152);
+    assert!(message.ends_with("end of diagnostics"));
+}
+
+#[test]
+fn testStandardErrorIsCapturedWithoutTemporaryFile() {
+    if skip_on_windows() {
+        return;
+    }
+    assert_eq!(
+        "Process failed with exit code 42: diagnostics",
+        failure_of(
+            "cat > /dev/null; printf diagnostics >&2; exit 42",
+            b"",
+            false
+        )
+    );
+}
+
 #[test]
 fn testThrowsTransportExceptionOnFailure() {
     if skip_on_windows() {
@@ -251,4 +311,26 @@ fn testStopStopsTheInteractiveTransport() {
 
     sendmail_transport.send(&mail, Some(&envelope)).unwrap();
     assert!(!stream.is_closed());
+}
+
+#[test]
+fn testRateLimiterAppliesToTheInteractiveTransport() {
+    let (mail, envelope) = default_mail_and_envelope();
+
+    let sendmail_transport = interactive_sendmail(&DummyStream::default());
+    let config = php_array![
+        "id" => "sendmail",
+        "policy" => "fixed_window",
+        "limit" => 1i64,
+        "interval" => "1 hour",
+    ];
+    let factory =
+        RateLimiterFactory::new(&config, Arc::new(InMemoryStorage::new())).expect("a factory");
+    sendmail_transport.set_rate_limiter_factory(Arc::new(factory));
+    sendmail_transport.send(&mail, Some(&envelope)).unwrap();
+
+    let error = sendmail_transport
+        .send(&mail, Some(&envelope))
+        .expect_err("over the limit");
+    assert!(error.is_a("Symfony\\Component\\RateLimiter\\Exception\\RateLimitExceededException"));
 }

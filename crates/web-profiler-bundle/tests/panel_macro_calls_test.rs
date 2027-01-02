@@ -12,6 +12,7 @@
     reason = "Twig environments and extensions are Rc"
 )]
 
+use std::collections::HashSet;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex, PoisonError};
 
@@ -36,6 +37,8 @@ use symfony_web_profiler_bundle::controller::profiler_controller::collector_valu
 use symfony_web_profiler_bundle::twig::web_profiler_extension::WebProfilerExtension;
 use symfony_web_profiler_bundle::views::{ViewsLoader, declare_constants};
 use twig::{Environment, EnvironmentOptions};
+
+use crate::mailer_panel_test::names;
 
 /// `renderPanel($template, $collector)`.
 fn render_panel(template: &str, collector: Box<dyn ProfiledCollector>) -> String {
@@ -133,4 +136,38 @@ fn testTranslationPanelRendersTheDefinedFallbackAndMissingMessages() {
     assert!(panel.contains("defined_message"));
     assert!(panel.contains("fallback_message"));
     assert!(panel.contains("missing_message"));
+}
+
+#[test]
+fn testTranslationPanelTogglesTheParametersOfTheRightMessage() {
+    let translator = Translator::new("en", None, None, false, PhpArray::new()).unwrap();
+    translator.add_loader("array", Arc::new(ArrayLoader));
+    let resource = Value::Array(php_array!["defined_message" => "Defined"]);
+    translator
+        .add_resource("array", resource, "en", None)
+        .unwrap();
+
+    let translator = Arc::new(DataCollectorTranslator::new(Arc::new(translator)));
+    for (id, parameters) in [
+        ("defined_message", php_array!["%name%" => "Jane"]),
+        ("missing_message", php_array!["%count%" => 3]),
+    ] {
+        translator
+            .trans(Some(id.as_bytes()), &parameters, None, None)
+            .unwrap();
+    }
+
+    let mut collector = TranslationDataCollector::new(translator);
+    LateDataCollectorInterface::late_collect(&mut collector);
+
+    let panel = render_panel(
+        "@WebProfiler/Collector/translation.html.twig",
+        Box::new(collector),
+    );
+
+    let selectors = names(&panel, "data-toggle-selector=\"#", "parameters-");
+    let ids = names(&panel, "id=\"", "parameters-");
+
+    assert_eq!(2, ids.iter().collect::<HashSet<_>>().len());
+    assert_eq!(ids, selectors);
 }

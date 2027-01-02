@@ -1,4 +1,4 @@
-//! TranslatorCacheTest.php at symfony/translation v8.2.2. Names and
+//! TranslatorCacheTest.php at symfony/translation v8.2.3. Names and
 //! assertions are PHPUnit's.
 //!
 //! The test resource classes are registered with the cache factory, as

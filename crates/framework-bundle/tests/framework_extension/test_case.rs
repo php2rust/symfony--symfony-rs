@@ -1103,6 +1103,34 @@ pub fn testFormsCanBeEnabledWithoutCsrfProtection(t: &Case) {
     );
 }
 
+pub fn testFormsCanBeEnabledWithoutValidation(_t: &Case) {
+    for validation in [true, false] {
+        let container = create_container_from_closure(move |container| {
+            container.register_extension(extension_of(
+                &symfony_validator::bundle::ValidationBundle::bundle(),
+            ));
+            container.load_from_extension(
+                "framework",
+                Some(php_array![
+                    "form" => php_array!["csrf_protection" => false],
+                    "validation" => validation,
+                ]),
+            )?;
+            Ok(())
+        });
+
+        assert!(container.has_definition("form.factory"));
+        assert_eq!(
+            validation,
+            container.has_definition("form.type_extension.form.validator")
+        );
+        assert_eq!(
+            validation,
+            container.has_definition("form.type_guesser.validator")
+        );
+    }
+}
+
 pub fn testFormCsrfFieldAttr(t: &Case) {
     let container = t.create_container_from_file("form_csrf_field_attr");
 

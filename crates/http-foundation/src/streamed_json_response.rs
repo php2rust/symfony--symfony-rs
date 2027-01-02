@@ -12,11 +12,9 @@
 //! (`php2rs_compatibility_tools::value::json`), at its default depth.
 //!
 //! The output is PHP's, quirks included: the structure around the objects
-//! is encoded with each object replaced by the placeholder
-//! `"__symfony_json__"` and split there, and the objects are streamed
-//! between the parts. A placeholder already in the structure, as a value
-//! or as a key, is written back as itself; one inside a longer string is
-//! not split. An iterable is a JSON list when its first key is `0`,
+//! is encoded with each object replaced by a random placeholder and split
+//! there, and the objects are streamed between the parts. An iterable that
+//! is streamed inside itself is a `\JsonException` (recursion). An iterable is a JSON list when its first key is `0`,
 //! otherwise (or with `JSON_FORCE_OBJECT`) an object, whatever its later
 //! keys.
 //!
@@ -28,6 +26,7 @@
 //!
 //! Upstream: symfony/http-foundation StreamedJsonResponse.php
 
+use std::cell::RefCell;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::json::{
@@ -40,13 +39,11 @@ use crate::generator::Generator;
 use crate::header_bag::{HeaderValues, ResponseHeaderBag};
 use crate::json_response::{JsonResponseError, json_exception};
 use crate::response::Response;
+use crate::session::storage::mock_array_session_storage::random_hex;
 use crate::streamed_response::{CallbackOrChunks, Subclass, Throwable, echo, new_subclass};
 
 /// `StreamedJsonResponse::class`.
 pub const CLASS: &str = "Symfony\\Component\\HttpFoundation\\StreamedJsonResponse";
-
-/// `self::PLACEHOLDER`.
-const PLACEHOLDER: &str = "__symfony_json__";
 
 /// `json_encode()`'s default depth.
 const DEPTH: usize = 512;
@@ -74,7 +71,8 @@ pub fn new<K: AsRef<[u8]>, V: Into<HeaderValues>>(
         ));
     }
     let data = Arc::new(data);
-    let callback = Arc::new(move || stream(&data, encoding_options));
+    let placeholder = placeholder()?;
+    let callback = Arc::new(move || stream(&data, &placeholder, encoding_options));
     let mut response = new_subclass(
         CallbackOrChunks::Callback(callback),
         status,
@@ -90,6 +88,17 @@ pub fn new<K: AsRef<[u8]>, V: Into<HeaderValues>>(
     Ok(response)
 }
 
+/// `$this->placeholder`: random, so that no string of the data can be
+/// mistaken for a placeholder.
+fn placeholder() -> Result<String> {
+    Ok(format!("__symfony_json_{}__", random_hex(16)?))
+}
+
+/// `new \JsonException('Recursion detected', \JSON_ERROR_RECURSION)`.
+fn recursion() -> Error {
+    json_exception(JsonError::Recursion)
+}
+
 /// `is_iterable($data)`.
 fn is_iterable(data: &Value) -> bool {
     match data {
@@ -99,134 +108,147 @@ fn is_iterable(data: &Value) -> bool {
     }
 }
 
+/// The stream of one `sendContent()`.
+struct Stream<'a> {
+    /// `$this->placeholder`.
+    placeholder: &'a str,
+    json_options: i64,
+    key_options: i64,
+    /// `$this->activeIterables`.
+    active_iterables: RefCell<Vec<Arc<dyn PhpObject>>>,
+}
+
 /// `stream()`, the callback.
-fn stream(data: &Value, encoding_options: i64) -> std::result::Result<(), Throwable> {
-    let json_options = JSON_THROW_ON_ERROR | encoding_options;
-    let key_options = json_options & !JSON_NUMERIC_CHECK;
-    stream_data(data, json_options, key_options)
-}
-
-fn stream_data(
+fn stream(
     data: &Value,
-    json_options: i64,
-    key_options: i64,
+    placeholder: &str,
+    encoding_options: i64,
 ) -> std::result::Result<(), Throwable> {
-    match data {
-        Value::Array(array) => stream_array(array, json_options, key_options),
-        Value::Object(object)
-            if object.instance_of("Traversable") && !object.instance_of("JsonSerializable") =>
-        {
-            stream_iterable(object.as_ref(), json_options, key_options)
-        }
-        other => {
-            echo(json_encode(other, json_options)?);
-            Ok(())
-        }
-    }
-}
-
-/// `prepareArray($data, $generators, $depth)`: each object leaf replaced by
-/// the placeholder, and what will be streamed in the placeholders' places
-/// collected in order.
-fn prepare_array(
-    array: &PhpArray,
-    streamed: &mut Vec<Value>,
-    depth: usize,
-) -> std::result::Result<PhpArray, Throwable> {
-    if DEPTH < depth {
-        return Err(Arc::new(json_exception(JsonError::Depth)));
-    }
-
-    let mut out = PhpArray::new();
-    for (key, item) in array.iter() {
-        if key.bytes().as_ref() == PLACEHOLDER.as_bytes() {
-            streamed.push(Value::string(PLACEHOLDER));
-        }
-        let item = match item {
-            Value::Array(inner) => Value::Array(prepare_array(inner, streamed, depth + 1)?),
-            Value::Object(_) => {
-                streamed.push(item.clone());
-                Value::string(PLACEHOLDER)
-            }
-            Value::String(s) if s.as_bytes() == PLACEHOLDER.as_bytes() => {
-                streamed.push(item.clone());
-                item.clone()
-            }
-            _ => item.clone(),
-        };
-        out.insert(key.clone(), item);
-    }
-    Ok(out)
-}
-
-fn stream_array(
-    array: &PhpArray,
-    json_options: i64,
-    key_options: i64,
-) -> std::result::Result<(), Throwable> {
-    let mut streamed = Vec::new();
-    let structure = prepare_array(array, &mut streamed, 1)?;
-    let json = json_encode(&Value::Array(structure), json_options)?;
-    let parts = split_placeholders(json.as_bytes());
-
-    for (index, item) in streamed.iter().enumerate() {
-        // A part PHP lacks is null, which echoes nothing.
-        echo(parts.get(index).copied().unwrap_or_default());
-        stream_data(item, json_options, key_options)?;
-    }
-    echo(parts.last().copied().unwrap_or_default());
-    Ok(())
-}
-
-fn stream_iterable(
-    iterable: &dyn PhpObject,
-    json_options: i64,
-    key_options: i64,
-) -> std::result::Result<(), Throwable> {
-    let mut is_first_item = true;
-    let mut start_tag = if json_options & JSON_FORCE_OBJECT == 0 {
-        b'['
-    } else {
-        b'{'
+    let json_options = JSON_THROW_ON_ERROR | encoding_options;
+    let stream = Stream {
+        placeholder,
+        json_options,
+        key_options: json_options & !JSON_NUMERIC_CHECK,
+        active_iterables: RefCell::default(),
     };
-    let mut item = |key: Value, value: Value| -> std::result::Result<(), Throwable> {
-        if is_first_item {
-            is_first_item = false;
-            // A list or a map, by the first key alone.
-            if !matches!(key, Value::Int(0)) {
-                start_tag = b'{';
+    stream.stream_data(data)
+}
+
+impl Stream<'_> {
+    fn stream_data(&self, data: &Value) -> std::result::Result<(), Throwable> {
+        match data {
+            Value::Array(array) => self.stream_array(array),
+            Value::Object(object)
+                if object.instance_of("Traversable") && !object.instance_of("JsonSerializable") =>
+            {
+                let mut active = self.active_iterables.borrow_mut();
+                if active.iter().any(|active| Arc::ptr_eq(active, object)) {
+                    return Err(Arc::new(recursion()));
+                }
+                active.push(Arc::clone(object));
+                drop(active);
+                let streamed = self.stream_iterable(object.as_ref());
+                self.active_iterables.borrow_mut().pop();
+                streamed
             }
-            echo(PhpString::from(vec![start_tag]));
+            other => {
+                echo(json_encode(other, self.json_options)?);
+                Ok(())
+            }
+        }
+    }
+
+    /// `prepareArray($data, $generators, $depth)`: each object leaf replaced by
+    /// the placeholder, and what will be streamed in the placeholders' places
+    /// collected in order.
+    fn prepare_array(
+        &self,
+        array: &PhpArray,
+        streamed: &mut Vec<Value>,
+        depth: usize,
+    ) -> std::result::Result<PhpArray, Throwable> {
+        if DEPTH < depth {
+            return Err(Arc::new(json_exception(JsonError::Depth)));
+        }
+
+        let mut out = PhpArray::new();
+        for (key, item) in array.iter() {
+            let item = match item {
+                Value::Array(inner) => {
+                    Value::Array(self.prepare_array(inner, streamed, depth + 1)?)
+                }
+                Value::Object(_) => {
+                    streamed.push(item.clone());
+                    Value::string(self.placeholder)
+                }
+                _ => item.clone(),
+            };
+            out.insert(key.clone(), item);
+        }
+        Ok(out)
+    }
+
+    fn stream_array(&self, array: &PhpArray) -> std::result::Result<(), Throwable> {
+        let mut streamed = Vec::new();
+        let structure = self.prepare_array(array, &mut streamed, 1)?;
+        let json = json_encode(&Value::Array(structure), self.json_options)?;
+        let placeholder = format!("\"{}\"", self.placeholder);
+        let parts: Vec<&str> = json.split(placeholder.as_str()).collect();
+
+        for (index, item) in streamed.iter().enumerate() {
+            echo(parts.get(index).copied().unwrap_or_default());
+            self.stream_data(item)?;
+        }
+        echo(parts.last().copied().unwrap_or_default());
+        Ok(())
+    }
+
+    fn stream_iterable(&self, iterable: &dyn PhpObject) -> std::result::Result<(), Throwable> {
+        let mut is_first_item = true;
+        let mut start_tag = if self.json_options & JSON_FORCE_OBJECT == 0 {
+            b'['
         } else {
-            echo(",");
-        }
-        if start_tag == b'{' {
-            let key = Value::String(key_string(&key)?);
-            let mut written = json_encode(&key, key_options)?.into_bytes();
-            written.push(b':');
-            echo(written);
-        }
-        stream_data(&value, json_options, key_options)
-    };
+            b'{'
+        };
+        let mut item = |key: Value, value: Value| -> std::result::Result<(), Throwable> {
+            if is_first_item {
+                is_first_item = false;
+                // A list or a map, by the first key alone.
+                if !matches!(key, Value::Int(0)) {
+                    start_tag = b'{';
+                }
+                echo(PhpString::from(vec![start_tag]));
+            } else {
+                echo(",");
+            }
+            if start_tag == b'{' {
+                let key = Value::String(key_string(&key)?);
+                let mut written = json_encode(&key, self.key_options)?.into_bytes();
+                written.push(b':');
+                echo(written);
+            }
+            self.stream_data(&value)
+        };
 
-    if let Some(generator) = iterable.downcast_ref::<Generator>() {
-        generator.for_each(&mut item, |thrown| -> Throwable { Arc::new(thrown) })?;
-    } else {
-        let pairs = iterable
-            .traverse()
-            .unwrap_or_else(|| Ok(Vec::new()))
-            .map_err(|thrown| -> Throwable { Arc::new(thrown) })?;
-        for (key, value) in pairs {
-            item(key, value)?;
+        if let Some(generator) = iterable.downcast_ref::<Generator>() {
+            generator.for_each(&mut item, |thrown| -> Throwable { Arc::new(thrown) })?;
+        } else {
+            let pairs = iterable
+                .traverse()
+                .unwrap_or_else(|| Ok(Vec::new()))
+                .map_err(|thrown| -> Throwable { Arc::new(thrown) })?;
+            for (key, value) in pairs {
+                item(key, value)?;
+            }
         }
-    }
 
-    if is_first_item {
-        // The iterable was empty.
-        echo(PhpString::from(vec![start_tag]));
+        if is_first_item {
+            // The iterable was empty.
+            echo(PhpString::from(vec![start_tag]));
+        }
+        echo(if start_tag == b'[' { "]" } else { "}" });
+        Ok(())
     }
-    echo(if start_tag == b'[' { "]" } else { "}" });
-    Ok(())
 }
 
 /// `(string) $key`.
@@ -265,48 +287,5 @@ fn json_encode(value: &Value, options: i64) -> std::result::Result<String, Throw
             exception: json_exception(error),
             previous: Box::new(previous),
         })),
-    }
-}
-
-/// `preg_split('/(?<!\\\\)"'.self::PLACEHOLDER.'"/', $json)`: a quote after a
-/// backslash belongs to a string that contains the placeholder text, not
-/// to a placeholder.
-fn split_placeholders(json: &[u8]) -> Vec<&[u8]> {
-    let placeholder = format!("\"{PLACEHOLDER}\"");
-    let mut parts = Vec::new();
-    let mut start = 0;
-    let mut at = 0;
-    while at < json.len() {
-        if json[at..].starts_with(placeholder.as_bytes()) && (at == 0 || json[at - 1] != b'\\') {
-            parts.push(&json[start..at]);
-            at += placeholder.len();
-            start = at;
-        } else {
-            at += 1;
-        }
-    }
-    parts.push(&json[start..]);
-    parts
-}
-
-#[cfg(test)]
-mod tests {
-    use super::split_placeholders;
-
-    #[test]
-    fn splits_as_preg_split() {
-        assert_eq!(split_placeholders(b""), [&b""[..]]);
-        assert_eq!(
-            split_placeholders(br#"[1,"__symfony_json__",2]"#),
-            [&b"[1,"[..], b",2]"]
-        );
-        assert_eq!(
-            split_placeholders(br#""__symfony_json__""__symfony_json__""#),
-            [&b""[..], b"", b""]
-        );
-        assert_eq!(
-            split_placeholders(br#"["a\"__symfony_json__"]"#),
-            [&br#"["a\"__symfony_json__"]"#[..]]
-        );
     }
 }

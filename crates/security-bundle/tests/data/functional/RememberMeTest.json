@@ -2,19 +2,19 @@
     "versions": {
         "symfony/security-bundle": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/framework-bundle": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/form": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/validator": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/security-csrf": {
             "dev_requirement": false,
@@ -22,23 +22,23 @@
         },
         "symfony/asset": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/browser-kit": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/yaml": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/expression-language": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/clock": {
             "dev_requirement": false,
-            "version": "8.2.0.0"
+            "version": "8.2.3.0"
         },
         "psr/clock-implementation": {
             "dev_requirement": false,
@@ -46,11 +46,11 @@
         },
         "symfony/config": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/dependency-injection": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "psr/container-implementation": {
             "dev_requirement": false,
@@ -78,7 +78,7 @@
         },
         "symfony/http-kernel": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "psr/log-implementation": {
             "dev_requirement": false,
@@ -86,7 +86,7 @@
         },
         "symfony/http-foundation": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/password-hasher": {
             "dev_requirement": false,
@@ -94,11 +94,11 @@
         },
         "symfony/security-core": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/security-http": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/service-contracts": {
             "dev_requirement": false,
@@ -106,7 +106,7 @@
         },
         "symfony/cache": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "psr/cache-implementation": {
             "dev_requirement": true,
@@ -122,15 +122,15 @@
         },
         "symfony/error-handler": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/filesystem": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/finder": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/polyfill-mbstring": {
             "dev_requirement": false,
@@ -146,7 +146,7 @@
         },
         "symfony/routing": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/var-exporter": {
             "dev_requirement": false,
@@ -158,15 +158,15 @@
         },
         "symfony/property-access": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/property-info": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/type-info": {
             "dev_requirement": false,
-            "version": "8.2.1.0"
+            "version": "8.2.3.0"
         },
         "symfony/translation-contracts": {
             "dev_requirement": true,
@@ -174,7 +174,7 @@
         },
         "symfony/dom-crawler": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "psr/clock": {
             "dev_requirement": false,
@@ -210,11 +210,11 @@
         },
         "symfony/var-dumper": {
             "dev_requirement": false,
-            "version": "8.2.1.0"
+            "version": "8.2.3.0"
         },
         "symfony/string": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "psr/event-dispatcher": {
             "dev_requirement": false,
@@ -22107,6 +22107,30 @@
                         "bool",
                         false
                     ]
+                },
+                {
+                    "name": "isMetaRefresh",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        false
+                    ]
+                },
+                {
+                    "name": "isRefererSetByUser",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        false
+                    ]
                 }
             ],
             "constants": []
@@ -29039,6 +29063,36 @@
                     "attributes": []
                 },
                 {
+                    "name": "prependExtension",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "configurator",
+                            "type": "Symfony\\Component\\DependencyInjection\\Loader\\Configurator\\ContainerConfigurator",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "loadExtension",
                     "returns": null,
                     "visibility": "public",
@@ -30610,6 +30664,36 @@
                     ],
                     "return": "string|int|null",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "unwrapTagAwarePools",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "tagAwarePools",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Pools that support tags natively must not be wrapped in a TagAwareAdapter: they'd read the tag versions it generates as tags.\n     *\n     * @param array<string, true> $tagAwarePools\n     */",
                     "attributes": []
                 }
             ],
@@ -39855,7 +39939,7 @@
                         }
                     ],
                     "return": "string",
-                    "doc": "/**\n     * Returns the type of the array shape of a node, accepting the booleans that the node turns into an empty array.\n     */",
+                    "doc": "/**\n     * Returns the type of the array shape of a node, including the booleans accepted by the node.\n     */",
                     "attributes": []
                 },
                 {
@@ -49090,6 +49174,36 @@
                     "attributes": []
                 },
                 {
+                    "name": "matchesCombinedType",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "type",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "resolveAlias",
                     "returns": null,
                     "visibility": "private",
@@ -52382,7 +52496,7 @@
                             "attributes": []
                         },
                         {
-                            "name": "classById",
+                            "name": "classesById",
                             "type": "array",
                             "default": null,
                             "optional": false,
@@ -52410,7 +52524,7 @@
                         }
                     ],
                     "return": "array",
-                    "doc": "/**\n     * @param array<array{0: int, 1: int, 2: string|null, 3: string, 4: string|null, 5: array, 6: int|null}> $services\n     * @param array<string, string|null>                                                                     $classById\n     *\n     * @return list<array{0: int, 1: int, 2: string|null, 3: string, 4: string|null, 5: array, 6: int|null}>\n     */",
+                    "doc": "/**\n     * @param array<array{0: int, 1: int, 2: string|null, 3: string, 4: string|null, 5: array, 6: int|null}> $services\n     * @param array<string, string|list<string|null>|null>                                                   $classesById The class of each service, followed by the ones it decorates\n     *\n     * @return list<array{0: int, 1: int, 2: string|null, 3: string, 4: string|null, 5: array, 6: int|null}>\n     */",
                     "attributes": []
                 },
                 {
@@ -54487,7 +54601,7 @@
             "constants": []
         },
         {
-            "name": "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveEnvPlaceholdersPass@anonymous\u0000/work/upstream/symfony/framework-bundle/DependencyInjection/Compiler/ContainerBuilderDebugDumpPass.php:113$202",
+            "name": "Symfony\\Component\\DependencyInjection\\Compiler\\ResolveEnvPlaceholdersPass@anonymous\u0000/work/upstream/symfony/framework-bundle/DependencyInjection/Compiler/ContainerBuilderDebugDumpPass.php:113$203",
             "kind": "class",
             "internal": false,
             "file": "ROOT/vendor/symfony/framework-bundle/DependencyInjection/Compiler/ContainerBuilderDebugDumpPass.php",
@@ -64216,6 +64330,15 @@
                             "attributes": []
                         },
                         {
+                            "name": "target",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
                             "name": "id",
                             "type": "Symfony\\Component\\DependencyInjection\\Alias",
                             "default": null,
@@ -68569,7 +68692,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * This class provides array-shapes for configuring the services and bundles of an application.\n *\n * Services declared with the config() method below are autowired and autoconfigured by default.\n *\n * This is for apps only. Bundles SHOULD NOT use it.\n *\n * Example:\n *\n *     ```php\n *     // config/services.php\n *     namespace Symfony\\Component\\DependencyInjection\\Loader\\Configurator;\n *\n *     return App::config([\n *         'services' => [\n *             'App\\\\' => [\n *                 'resource' => '../src/',\n *             ],\n *         ],\n *     ]);\n *     ```\n *\n * @psalm-type ImportsConfig = list<string|array{\n *     resource: string,\n *     type?: string|null,\n *     ignore_errors?: bool|'not_found',\n * }>\n * @psalm-type ParametersConfig = array<string, scalar|\\UnitEnum|array<scalar|\\UnitEnum|array<mixed>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>\n * @psalm-type ArgumentsType = list<mixed>|array<string, mixed>\n * @psalm-type CallType = array<string, ArgumentsType>|array{0:string, 1?:ArgumentsType, 2?:bool}|array{method:string, arguments?:ArgumentsType, returns_clone?:bool}\n * @psalm-type TagsType = list<string|array<string, array<string, mixed>>> // arrays inside the list must have only one element, with the tag name as the key\n * @psalm-type CallbackType = string|array{0:string|ReferenceConfigurator,1:string}|\\Closure|ReferenceConfigurator|ExpressionConfigurator\n * @psalm-type DeprecationType = array{package: string, version: string, message?: string}\n * @psalm-type DefaultsType = array{\n *     public?: bool,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n * }\n * @psalm-type InstanceofType = array{\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     factory?: CallbackType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type DefinitionType = array{\n *     class?: string,\n *     file?: string,\n *     parent?: string,\n *     shared?: bool,\n *     synthetic?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     configurator?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n *     from_callable?: CallbackType,\n * }\n * @psalm-type AliasType = string|array{\n *     alias: string,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n * }\n * @psalm-type PrototypeType = array{\n *     resource: string,\n *     namespace?: string,\n *     exclude?: string|list<string>,\n *     parent?: string,\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type StackType = array{\n *     stack: list<DefinitionType|AliasType|PrototypeType|array<class-string, ArgumentsType|null>>,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n * }\n * @psalm-type ServicesConfig = array{\n *     _defaults?: DefaultsType,\n *     _instanceof?: array<class-string, InstanceofType>,\n *     ...<string, DefinitionType|AliasType|PrototypeType|StackType|ArgumentsType|null>\n * }\n * @psalm-type ExtensionType = array<mixed>|scalar|\\UnitEnum|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null\n * @psalm-type ConfigType = array{\n *     imports?: ImportsConfig,\n *     parameters?: ParametersConfig,\n *     services?: ServicesConfig,\n *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias\n *         imports?: ImportsConfig,\n *         parameters?: ParametersConfig,\n *         services?: ServicesConfig,\n *         ...<string, ExtensionType>,\n *     }>\n * }\n */",
+            "doc": "/**\n * This class provides array-shapes for configuring the services and bundles of an application.\n *\n * Services declared with the config() method below are autowired and autoconfigured by default.\n *\n * This is for apps only. Bundles SHOULD NOT use it.\n *\n * Example:\n *\n *     ```php\n *     // config/services.php\n *     namespace Symfony\\Component\\DependencyInjection\\Loader\\Configurator;\n *\n *     return App::config([\n *         'services' => [\n *             'App\\\\' => [\n *                 'resource' => '../src/',\n *             ],\n *         ],\n *     ]);\n *     ```\n *\n * @psalm-type ImportsConfig = list<string|array{\n *     resource: string,\n *     type?: string|null,\n *     ignore_errors?: bool|'not_found',\n * }>\n * @psalm-type ParametersConfig = array<string, scalar|\\UnitEnum|array<scalar|\\UnitEnum|array<mixed>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>\n * @psalm-type ArgumentsType = list<mixed>|array<string, mixed>\n * @psalm-type CallType = array<string, ArgumentsType>|array{0:string, 1?:ArgumentsType, 2?:bool}|array{method:string, arguments?:ArgumentsType, returns_clone?:bool}\n * @psalm-type TagsType = list<string|array<string, array<string, mixed>>> // arrays inside the list must have only one element, with the tag name as the key\n * @psalm-type CallbackType = string|array{0:string|ReferenceConfigurator,1:string}|\\Closure|ReferenceConfigurator|ExpressionConfigurator\n * @psalm-type DeprecationType = array{package: string, version: string, message?: string}\n * @psalm-type DefaultsType = array{\n *     public?: bool,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n * }\n * @psalm-type InstanceofType = array{\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     factory?: CallbackType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type DefinitionType = array{\n *     class?: string,\n *     file?: string,\n *     parent?: string,\n *     shared?: bool,\n *     synthetic?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     configurator?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n *     from_callable?: CallbackType,\n * }\n * @psalm-type AliasType = string|ReferenceConfigurator|array{\n *     alias: string,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n * }\n * @psalm-type PrototypeType = array{\n *     resource: string,\n *     namespace?: string,\n *     exclude?: string|list<string>,\n *     parent?: string,\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type StackType = array{\n *     stack: list<DefinitionType|AliasType|PrototypeType|array<class-string, ArgumentsType|null>>,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n * }\n * @psalm-type ServicesConfig = array{\n *     _defaults?: DefaultsType,\n *     _instanceof?: array<class-string, InstanceofType>,\n *     ...<string, DefinitionType|AliasType|PrototypeType|StackType|ArgumentsType|null>\n * }\n * @psalm-type ExtensionType = array<mixed>|scalar|\\UnitEnum|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null\n * @psalm-type ConfigType = array{\n *     imports?: ImportsConfig,\n *     parameters?: ParametersConfig,\n *     services?: ServicesConfig,\n *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias\n *         imports?: ImportsConfig,\n *         parameters?: ParametersConfig,\n *         services?: ServicesConfig,\n *         ...<string, ExtensionType>,\n *     }>\n * }\n */",
             "attributes": [],
             "methods": [
                 {
@@ -68607,7 +68730,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * This class provides array-shapes for configuring the services and bundles of an application.\n *\n * Services declared with the config() method below are autowired and autoconfigured by default.\n *\n * This is for apps only. Bundles SHOULD NOT use it.\n *\n * Example:\n *\n *     ```php\n *     // config/services.php\n *     namespace Symfony\\Component\\DependencyInjection\\Loader\\Configurator;\n *\n *     return App::config([\n *         'services' => [\n *             'App\\\\' => [\n *                 'resource' => '../src/',\n *             ],\n *         ],\n *     ]);\n *     ```\n *\n * @psalm-type ImportsConfig = list<string|array{\n *     resource: string,\n *     type?: string|null,\n *     ignore_errors?: bool|'not_found',\n * }>\n * @psalm-type ParametersConfig = array<string, scalar|\\UnitEnum|array<scalar|\\UnitEnum|array<mixed>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>\n * @psalm-type ArgumentsType = list<mixed>|array<string, mixed>\n * @psalm-type CallType = array<string, ArgumentsType>|array{0:string, 1?:ArgumentsType, 2?:bool}|array{method:string, arguments?:ArgumentsType, returns_clone?:bool}\n * @psalm-type TagsType = list<string|array<string, array<string, mixed>>> // arrays inside the list must have only one element, with the tag name as the key\n * @psalm-type CallbackType = string|array{0:string|ReferenceConfigurator,1:string}|\\Closure|ReferenceConfigurator|ExpressionConfigurator\n * @psalm-type DeprecationType = array{package: string, version: string, message?: string}\n * @psalm-type DefaultsType = array{\n *     public?: bool,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n * }\n * @psalm-type InstanceofType = array{\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     factory?: CallbackType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type DefinitionType = array{\n *     class?: string,\n *     file?: string,\n *     parent?: string,\n *     shared?: bool,\n *     synthetic?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     configurator?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n *     from_callable?: CallbackType,\n * }\n * @psalm-type AliasType = string|array{\n *     alias: string,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n * }\n * @psalm-type PrototypeType = array{\n *     resource: string,\n *     namespace?: string,\n *     exclude?: string|list<string>,\n *     parent?: string,\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type StackType = array{\n *     stack: list<DefinitionType|AliasType|PrototypeType|array<class-string, ArgumentsType|null>>,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n * }\n * @psalm-type ServicesConfig = array{\n *     _defaults?: DefaultsType,\n *     _instanceof?: array<class-string, InstanceofType>,\n *     ...<string, DefinitionType|AliasType|PrototypeType|StackType|ArgumentsType|null>\n * }\n * @psalm-type ExtensionType = array<mixed>|scalar|\\UnitEnum|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null\n * @psalm-type ConfigType = array{\n *     imports?: ImportsConfig,\n *     parameters?: ParametersConfig,\n *     services?: ServicesConfig,\n *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias\n *         imports?: ImportsConfig,\n *         parameters?: ParametersConfig,\n *         services?: ServicesConfig,\n *         ...<string, ExtensionType>,\n *     }>\n * }\n */",
+            "doc": "/**\n * This class provides array-shapes for configuring the services and bundles of an application.\n *\n * Services declared with the config() method below are autowired and autoconfigured by default.\n *\n * This is for apps only. Bundles SHOULD NOT use it.\n *\n * Example:\n *\n *     ```php\n *     // config/services.php\n *     namespace Symfony\\Component\\DependencyInjection\\Loader\\Configurator;\n *\n *     return App::config([\n *         'services' => [\n *             'App\\\\' => [\n *                 'resource' => '../src/',\n *             ],\n *         ],\n *     ]);\n *     ```\n *\n * @psalm-type ImportsConfig = list<string|array{\n *     resource: string,\n *     type?: string|null,\n *     ignore_errors?: bool|'not_found',\n * }>\n * @psalm-type ParametersConfig = array<string, scalar|\\UnitEnum|array<scalar|\\UnitEnum|array<mixed>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>\n * @psalm-type ArgumentsType = list<mixed>|array<string, mixed>\n * @psalm-type CallType = array<string, ArgumentsType>|array{0:string, 1?:ArgumentsType, 2?:bool}|array{method:string, arguments?:ArgumentsType, returns_clone?:bool}\n * @psalm-type TagsType = list<string|array<string, array<string, mixed>>> // arrays inside the list must have only one element, with the tag name as the key\n * @psalm-type CallbackType = string|array{0:string|ReferenceConfigurator,1:string}|\\Closure|ReferenceConfigurator|ExpressionConfigurator\n * @psalm-type DeprecationType = array{package: string, version: string, message?: string}\n * @psalm-type DefaultsType = array{\n *     public?: bool,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n * }\n * @psalm-type InstanceofType = array{\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     factory?: CallbackType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type DefinitionType = array{\n *     class?: string,\n *     file?: string,\n *     parent?: string,\n *     shared?: bool,\n *     synthetic?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     configurator?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n *     from_callable?: CallbackType,\n * }\n * @psalm-type AliasType = string|ReferenceConfigurator|array{\n *     alias: string,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n * }\n * @psalm-type PrototypeType = array{\n *     resource: string,\n *     namespace?: string,\n *     exclude?: string|list<string>,\n *     parent?: string,\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type StackType = array{\n *     stack: list<DefinitionType|AliasType|PrototypeType|array<class-string, ArgumentsType|null>>,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n * }\n * @psalm-type ServicesConfig = array{\n *     _defaults?: DefaultsType,\n *     _instanceof?: array<class-string, InstanceofType>,\n *     ...<string, DefinitionType|AliasType|PrototypeType|StackType|ArgumentsType|null>\n * }\n * @psalm-type ExtensionType = array<mixed>|scalar|\\UnitEnum|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null\n * @psalm-type ConfigType = array{\n *     imports?: ImportsConfig,\n *     parameters?: ParametersConfig,\n *     services?: ServicesConfig,\n *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias\n *         imports?: ImportsConfig,\n *         parameters?: ParametersConfig,\n *         services?: ServicesConfig,\n *         ...<string, ExtensionType>,\n *     }>\n * }\n */",
             "attributes": [],
             "methods": [
                 {
@@ -72835,6 +72958,18 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "when",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                ""
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "void",
@@ -72982,7 +73117,7 @@
                         },
                         {
                             "name": "service",
-                            "type": "array|string|null",
+                            "type": "Symfony\\Component\\DependencyInjection\\Reference|array|string|null",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -74935,6 +75070,18 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "when",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                ""
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "void",
@@ -75082,7 +75229,7 @@
                         },
                         {
                             "name": "service",
-                            "type": "array|string|null",
+                            "type": "Symfony\\Component\\DependencyInjection\\Reference|array|string|null",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -76542,6 +76689,18 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "when",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                ""
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "void",
@@ -76689,7 +76848,7 @@
                         },
                         {
                             "name": "service",
-                            "type": "array|string|null",
+                            "type": "Symfony\\Component\\DependencyInjection\\Reference|array|string|null",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -81732,6 +81891,15 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "alias",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "void",
@@ -81911,6 +82079,137 @@
                     "default": null
                 }
             ],
+            "constants": []
+        },
+        {
+            "name": "Symfony\\Component\\DomCrawler\\UriResolver",
+            "kind": "class",
+            "internal": false,
+            "file": "ROOT/vendor/symfony/dom-crawler/UriResolver.php",
+            "abstract": false,
+            "final": false,
+            "parent": null,
+            "interfaces": [],
+            "traits": [],
+            "doc": "/**\n * The UriResolver class takes an URI (relative, absolute, fragment, etc.)\n * and turns it into an absolute URI against another given base URI.\n *\n * @author Fabien Potencier <fabien@symfony.com>\n * @author Grégoire Pineau <lyrixx@lyrixx.info>\n */",
+            "attributes": [],
+            "methods": [
+                {
+                    "name": "resolve",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "uri",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "baseUri",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Resolves a URI according to a base URI.\n     *\n     * For example if $uri=/foo/bar and $baseUri=https://symfony.com it will\n     * return https://symfony.com/foo/bar\n     *\n     * If the $uri is not absolute you must pass an absolute $baseUri\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "canonicalizePath",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Returns the canonicalized URI path (see RFC 3986, section 5.2.4).\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "cleanupUri",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "uri",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Removes the query string and the anchor from the given uri.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "cleanupQuery",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "uri",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Removes the query string from the uri.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "cleanupAnchor",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "uri",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Removes the anchor from the uri.\n     */",
+                    "attributes": []
+                }
+            ],
+            "properties": [],
             "constants": []
         },
         {
@@ -83897,6 +84196,27 @@
                     "attributes": []
                 },
                 {
+                    "name": "shortenTrace",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "trace",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Drops the middle of a long trace (e.g. an infinite recursion), keeping the original keys.\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "showExceptionProperties",
                     "returns": null,
                     "visibility": "private",
@@ -84619,6 +84939,20 @@
                     [
                         "string",
                         "TTExMS4zNjgyNDIyNjM3OTM5NSw4Ljk2OTEwODU4MTU0Mjk2OSBMMTE4LjY5MTc1MTQ4MDEwMjU0LDguOTY5MTA4NTgxNTQyOTY5IEwxMTguNjkxNzUxNDgwMTAyNTQsMS42NDU1NzkzMzgwNzM3MzA1IEwxMjYuMjA0Mjk0MjA0NzExOTEsMS42NDU1NzkzMzgwNzM3MzA1IEwxMjYuMjA0Mjk0MjA0NzExOTEsOC45NjkxMDg1ODE1NDI5NjkgTDEzMy41Mjc4MTEwNTA0MTUwNCw4Ljk2OTEwODU4MTU0Mjk2OSBMMTMzLjUyNzgxMTA1MDQxNTA0LDE2LjQ4MTYzMDMyNTMxNzM4MyBMMTI2LjIwNDI5NDIwNDcxMTkxLDE2LjQ4MTYzMDMyNTMxNzM4MyBMMTI2LjIwNDI5NDIwNDcxMTkxLDIzLjgwNTE1ODYxNTExMjMwNSBMMTE4LjY5MTc1MTQ4MDEwMjU0LDIzLjgwNTE1ODYxNTExMjMwNSBMMTE4LjY5MTc1MTQ4MDEwMjU0LDE2LjQ4MTYzMDMyNTMxNzM4MyBMMTExLjM2ODI0MjI2Mzc5Mzk1LDE2LjQ4MTYzMDMyNTMxNzM4MyB6"
+                    ]
+                ],
+                [
+                    "MAX_FRAMES",
+                    [
+                        "int",
+                        1000
+                    ]
+                ],
+                [
+                    "MAX_EDGE_FRAMES",
+                    [
+                        "int",
+                        100
                     ]
                 ]
             ]
@@ -86501,6 +86835,19 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "visited",
+                            "type": "SplObjectStorage",
+                            "default": [
+                                "object",
+                                "SplObjectStorage",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "void",
@@ -86519,6 +86866,19 @@
                             "type": "Symfony\\Component\\ExpressionLanguage\\Node\\Node",
                             "default": null,
                             "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "visited",
+                            "type": "SplObjectStorage",
+                            "default": [
+                                "object",
+                                "SplObjectStorage",
+                                []
+                            ],
+                            "optional": true,
                             "variadic": false,
                             "reference": false,
                             "attributes": []
@@ -86591,7 +86951,116 @@
                     "default": null
                 }
             ],
-            "constants": []
+            "constants": [
+                [
+                    "RESERVED_VARIABLES",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "string",
+                                    "dGhpcw=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    1
+                                ],
+                                [
+                                    "string",
+                                    "R0xPQkFMUw=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    2
+                                ],
+                                [
+                                    "string",
+                                    "X0dFVA=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    3
+                                ],
+                                [
+                                    "string",
+                                    "X1BPU1Q="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    4
+                                ],
+                                [
+                                    "string",
+                                    "X1NFUlZFUg=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    5
+                                ],
+                                [
+                                    "string",
+                                    "X0NPT0tJRQ=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    6
+                                ],
+                                [
+                                    "string",
+                                    "X0VOVg=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    7
+                                ],
+                                [
+                                    "string",
+                                    "X0ZJTEVT"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    8
+                                ],
+                                [
+                                    "string",
+                                    "X1JFUVVFU1Q="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    9
+                                ],
+                                [
+                                    "string",
+                                    "X1NFU1NJT04="
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
         },
         {
             "name": "Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider",
@@ -87804,27 +88273,6 @@
                     "attributes": []
                 },
                 {
-                    "name": "isReadable",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "filename",
-                            "type": "string",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "bool",
-                    "doc": "/**\n     * Tells whether a file exists and is readable.\n     *\n     * @throws IOException When windows path is longer than 258 characters\n     */",
-                    "attributes": []
-                },
-                {
                     "name": "symlink",
                     "returns": null,
                     "visibility": "public",
@@ -88247,6 +88695,57 @@
                     ],
                     "return": "array",
                     "doc": "/**\n     * Gets a 2-tuple of scheme (may be null) and hierarchical part of a filename (e.g. file:///tmp -> [file, tmp]).\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isSameFile",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "file1",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "file2",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "isFullyRead",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "content",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * @param string|resource $content\n     */",
                     "attributes": []
                 },
                 {
@@ -93979,6 +94478,17 @@
                 },
                 {
                     "name": "viewData",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "mixed",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "guessedNormData",
                     "visibility": "private",
                     "static": false,
                     "readonly": false,
@@ -101368,6 +101878,29 @@
                     ]
                 },
                 {
+                    "name": "indexedFormats",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "?array",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "formatsByMimeType",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
                     "name": "isIisRewrite",
                     "visibility": "private",
                     "static": false,
@@ -103057,7 +103590,7 @@
                         }
                     ],
                     "return": "void",
-                    "doc": "/**\n     * Checks if we need to remove Cache-Control for SSL encrypted downloads when using IE < 9.\n     *\n     * @see http://support.microsoft.com/kb/323308\n     *\n     * @final\n     */",
+                    "doc": "/**\n     * Checks if we need to replace Cache-Control for SSL encrypted downloads when using IE < 9.\n     *\n     * @see http://support.microsoft.com/kb/323308\n     *\n     * @final\n     */",
                     "attributes": []
                 }
             ],
@@ -111642,6 +112175,27 @@
                     ],
                     "return": "array",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "isStaged",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "argument",
+                            "type": "Symfony\\Component\\HttpKernel\\ControllerMetadata\\ArgumentMetadata",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Tells whether the value of the argument is left to the resolvers that follow.\n     */",
                     "attributes": []
                 }
             ],
@@ -122239,6 +122793,57 @@
                     "return": "mixed",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "getRealMethod",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "objectOrClass",
+                            "type": "object|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "method",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "ReflectionMethod",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getRealClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "objectOrClass",
+                            "type": "object|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -125472,14 +126077,14 @@
                     "VERSION",
                     [
                         "string",
-                        "OC4yLjI="
+                        "OC4yLjM="
                     ]
                 ],
                 [
                     "VERSION_ID",
                     [
                         "int",
-                        80202
+                        80203
                     ]
                 ],
                 [
@@ -125500,7 +126105,7 @@
                     "RELEASE_VERSION",
                     [
                         "int",
-                        2
+                        3
                     ]
                 ],
                 [
@@ -129097,6 +129702,36 @@
                     "attributes": []
                 },
                 {
+                    "name": "isReferenceable",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "object",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns whether an array held by a property can be modified through a reference from outside the class.\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "readProperty",
                     "returns": null,
                     "visibility": "private",
@@ -131601,6 +132236,36 @@
                     ],
                     "return": "bool",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getNonCollectionWriteType",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "class",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "property",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?Symfony\\Component\\TypeInfo\\Type",
+                    "doc": "/**\n     * Returns the type of the setter or of the property that is used to write the value, when this type cannot hold a collection.\n     */",
                     "attributes": []
                 },
                 {
@@ -135267,6 +135932,36 @@
                     "attributes": []
                 },
                 {
+                    "name": "generateUrl",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "route",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "attributes",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "getHostParameters",
                     "returns": null,
                     "visibility": "private",
@@ -135420,6 +136115,27 @@
                     ],
                     "return": "Symfony\\Component\\HttpFoundation\\Response",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getUrlHost",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "url",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Returns the host of a generated URL, byte for byte.\n     *\n     * parse_url() is not used because it replaces control characters, and more bytes depending on the locale.\n     */",
                     "attributes": []
                 }
             ],
@@ -135591,6 +136307,36 @@
                     "attributes": []
                 },
                 {
+                    "name": "generateUrl",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "route",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "attributes",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "getHostParameters",
                     "returns": null,
                     "visibility": "private",
@@ -135744,6 +136490,27 @@
                     ],
                     "return": "Symfony\\Component\\HttpFoundation\\Response",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getUrlHost",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "url",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Returns the host of a generated URL, byte for byte.\n     *\n     * parse_url() is not used because it replaces control characters, and more bytes depending on the locale.\n     */",
                     "attributes": []
                 }
             ],
@@ -153582,6 +154349,17 @@
                     "attributes": []
                 },
                 {
+                    "name": "getReachableRolesOfHierarchy",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": "/**\n     * Returns the roles that each role named in the hierarchy reaches, placeholders included.\n     *\n     * The placeholders themselves are left out: they are patterns, not roles anyone can hold.\n     *\n     * @return array<string, array<string, true>>\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "addRolesMatchingPlaceholders",
                     "returns": null,
                     "visibility": "private",
@@ -153965,10 +154743,27 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "secret",
+                            "type": "?string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": [
+                                [
+                                    "SensitiveParameter",
+                                    [
+                                        "array",
+                                        []
+                                    ]
+                                ]
+                            ]
                         }
                     ],
                     "return": "string",
-                    "doc": "/**\n     * Hashes the signature properties and the extra parameters, the part of the hash that does not depend on the secret.\n     */",
+                    "doc": "/**\n     * Hashes the signature properties and the extra parameters, the second half of the hash.\n     *\n     * Without a secret, it computes the unkeyed hash of older versions.\n     */",
                     "attributes": []
                 },
                 {
@@ -162518,6 +163313,30 @@
             "attributes": [],
             "methods": [
                 {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "invalidate",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                true
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param bool $invalidate Set to false to keep the attributes of the session and only change its id\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "onLogout",
                     "returns": null,
                     "visibility": "public",
@@ -162564,7 +163383,17 @@
                     "attributes": []
                 }
             ],
-            "properties": [],
+            "properties": [
+                {
+                    "name": "invalidate",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
             "constants": []
         },
         {
@@ -165500,6 +166329,28 @@
                     "default": null
                 },
                 {
+                    "name": "tokenFromSession",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\Security\\Core\\Authentication\\Token\\TokenInterface",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "tokenSessionId",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?string",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
                     "name": "tokenStorage",
                     "visibility": "private",
                     "static": false,
@@ -165911,6 +166762,27 @@
                         }
                     ],
                     "return": "never",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "makePrivate",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "response",
+                            "type": "Symfony\\Component\\HttpFoundation\\Response",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\HttpFoundation\\Response",
                     "doc": null,
                     "attributes": []
                 },
@@ -167729,6 +168601,36 @@
                     "return": "mixed",
                     "doc": "/**\n     * Returns a request \"parameter\" value.\n     *\n     * Paths like foo[bar] will be evaluated to find deeper items in nested data structures.\n     *\n     * @throws InvalidArgumentException when the given path is malformed\n     */",
                     "attributes": []
+                },
+                {
+                    "name": "readPath",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -168165,6 +169067,27 @@
                     ],
                     "return": "?string",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getDigest",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "tokenValue",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Returns the digest of a token value that has the format written by this class, or null for any other value.\n     *\n     * The digest is empty when the value was written without one.\n     */",
                     "attributes": []
                 },
                 {
@@ -173833,7 +174756,7 @@
                                             ],
                                             [
                                                 "string",
-                                                "L142MjIoMTJbNi05XXwxWzMtOV1bMC05XXxbMi04XVswLTldWzAtOV18OTFbMC05XXw5MlswLTVdKVswLTldezEwfSQvRA=="
+                                                "L142MjIoMTJbNi05XXwxWzMtOV1bMC05XXxbMi04XVswLTldWzAtOV18OVswMV1bMC05XXw5MlswLTVdKVswLTldezEwfSQvRA=="
                                             ]
                                         ]
                                     ]
@@ -175156,7 +176079,7 @@
                     "PATTERN_RGBA",
                     [
                         "string",
-                        "L15yZ2JhXChccyooMHwyNTV8MjVbMC00XXwyWzAtNF1cZHwxXGRcZHwwP1xkP1xkKSxccyooMHwyNTV8MjVbMC00XXwyWzAtNF1cZHwxXGRcZHwwP1xkP1xkKSxccyooMHwyNTV8MjVbMC00XXwyWzAtNF1cZHwxXGRcZHwwP1xkP1xkKSxccyooMHwwP1wuXGQrfDEoXC4wKT8pXHMqXCkkL2lE"
+                        "L15yZ2JhXChccyooMHwyNTV8MjVbMC00XXwyWzAtNF1cZHwxXGRcZHwwP1xkP1xkKSxccyooMHwyNTV8MjVbMC00XXwyWzAtNF1cZHwxXGRcZHwwP1xkP1xkKSxccyooMHwyNTV8MjVbMC00XXwyWzAtNF1cZHwxXGRcZHwwP1xkP1xkKSxccyooMHwwP1wuXGQrfDEoXC4wKyk/KVxzKlwpJC9pRA=="
                     ]
                 ],
                 [
@@ -175170,7 +176093,7 @@
                     "PATTERN_HSLA",
                     [
                         "string",
-                        "L15oc2xhXChccyooMHwzNjB8MzVcZHwzWzAtNF1cZHxbMTJdXGRcZHwwP1xkP1xkKSxccyooMHwxMDB8XGR7MSwyfSklLFxzKigwfDEwMHxcZHsxLDJ9KSUsXHMqKDB8MD9cLlxkK3wxKFwuMCk/KVxzKlwpJC9pRA=="
+                        "L15oc2xhXChccyooMHwzNjB8MzVcZHwzWzAtNF1cZHxbMTJdXGRcZHwwP1xkP1xkKSxccyooMHwxMDB8XGR7MSwyfSklLFxzKigwfDEwMHxcZHsxLDJ9KSUsXHMqKDB8MD9cLlxkK3wxKFwuMCspPylccypcKSQvaUQ="
                     ]
                 ],
                 [
@@ -175275,7 +176198,7 @@
                                 ],
                                 [
                                     "string",
-                                    "L15yZ2JhXChccyooMHwyNTV8MjVbMC00XXwyWzAtNF1cZHwxXGRcZHwwP1xkP1xkKSxccyooMHwyNTV8MjVbMC00XXwyWzAtNF1cZHwxXGRcZHwwP1xkP1xkKSxccyooMHwyNTV8MjVbMC00XXwyWzAtNF1cZHwxXGRcZHwwP1xkP1xkKSxccyooMHwwP1wuXGQrfDEoXC4wKT8pXHMqXCkkL2lE"
+                                    "L15yZ2JhXChccyooMHwyNTV8MjVbMC00XXwyWzAtNF1cZHwxXGRcZHwwP1xkP1xkKSxccyooMHwyNTV8MjVbMC00XXwyWzAtNF1cZHwxXGRcZHwwP1xkP1xkKSxccyooMHwyNTV8MjVbMC00XXwyWzAtNF1cZHwxXGRcZHwwP1xkP1xkKSxccyooMHwwP1wuXGQrfDEoXC4wKyk/KVxzKlwpJC9pRA=="
                                 ]
                             ],
                             [
@@ -175295,7 +176218,7 @@
                                 ],
                                 [
                                     "string",
-                                    "L15oc2xhXChccyooMHwzNjB8MzVcZHwzWzAtNF1cZHxbMTJdXGRcZHwwP1xkP1xkKSxccyooMHwxMDB8XGR7MSwyfSklLFxzKigwfDEwMHxcZHsxLDJ9KSUsXHMqKDB8MD9cLlxkK3wxKFwuMCk/KVxzKlwpJC9pRA=="
+                                    "L15oc2xhXChccyooMHwzNjB8MzVcZHwzWzAtNF1cZHxbMTJdXGRcZHwwP1xkP1xkKSxccyooMHwxMDB8XGR7MSwyfSklLFxzKigwfDEwMHxcZHsxLDJ9KSUsXHMqKDB8MD9cLlxkK3wxKFwuMCspPylccypcKSQvaUQ="
                                 ]
                             ]
                         ]
@@ -178100,6 +179023,27 @@
                     "return": "int|float",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "roundSvgPixels",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "int|float",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "int|float",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [],
@@ -178116,6 +179060,27 @@
                     [
                         "string",
                         "LT8oPzpbMC05XSorXC4pP1swLTldKysoPzplWystXT9bMC05XSsrKT8oP2k6cHh8aW58Y218bW18cHR8cGN8cSk/"
+                    ]
+                ],
+                [
+                    "SVG_ROOT",
+                    [
+                        "string",
+                        "XEEoPzpceEVGXHhCQlx4QkYpPyg/OlxzKyt8PFw/KD86W14/XSsrfFw/KD8hPikpKitcPz58PCEtLSg/OlteLV0rK3wtKD8hLT4pKSorLS0+fDwhRE9DVFlQRVteXFs+XSorKD86XFtbXlxdXSorXF0pP1xzKis+KSorPHN2Zyg/OjpzdmcpPw=="
+                    ]
+                ],
+                [
+                    "SVG_ATTRIBUTE",
+                    [
+                        "string",
+                        "XEEoPzpceEVGXHhCQlx4QkYpPyg/OlxzKyt8PFw/KD86W14/XSsrfFw/KD8hPikpKitcPz58PCEtLSg/OlteLV0rK3wtKD8hLT4pKSorLS0+fDwhRE9DVFlQRVteXFs+XSorKD86XFtbXlxdXSorXF0pP1xzKis+KSorPHN2Zyg/OjpzdmcpPyg/PVtePD5dKys+KSg/OlxzKytbXlxzPTw+XSsrXHMqKz1ccyorKD86IlteIjw+XSorInwnW14nPD5dKisnKSkqP1xzKys="
+                    ]
+                ],
+                [
+                    "SVG_SEPARATOR",
+                    [
+                        "string",
+                        "KD86XHMqKyxccyorfFxzKysp"
                     ]
                 ]
             ]
@@ -179830,7 +180795,7 @@
                                 ],
                                 [
                                     "string",
-                                    "SU5WQUxJRF9DQVNFX0VSUk9S"
+                                    "SElEREVOX09WRVJMQVlfRVJST1I="
                                 ]
                             ]
                         ]
@@ -181909,7 +182874,7 @@
                     "PATTERN",
                     [
                         "string",
-                        "e14KICAgICglcyk6Ly8gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIHByb3RvY29sCiAgICAoKD86W1xwTFxwTlwtLl9+ISQmJygpKissOz1dfCUlWzAtOUEtRmEtZl17Mn0pKysoPzo6KD86WzpccExccE5cLS5ffiEkJicoKSorLDs9XXwlJVswLTlBLUZhLWZdezJ9KSorKT9AKT8gICMgYmFzaWMgYXV0aAogICAgKAogICAgICAgICg/OgogICAgICAgICAgICAoPzoKICAgICAgICAgICAgICAgICg/OltccExccE5ccFNccE1cLVxfXSsrXC4pKwogICAgICAgICAgICAgICAgKD86CiAgICAgICAgICAgICAgICAgICAgKD86eG4tLVthLXowLTktXSsrKSAgICAgIyBwdW55Y29kZSBpbiB0bGQKICAgICAgICAgICAgICAgICAgICB8CiAgICAgICAgICAgICAgICAgICAgKD86W1xwTFxwTlxwTV0rKykgICAgICAgIyBubyBwdW55Y29kZSBpbiB0bGQKICAgICAgICAgICAgICAgICkKICAgICAgICAgICAgKSAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIGEgbXVsdGktbGV2ZWwgZG9tYWluIG5hbWUKICAgICAgICAgICAgICAgIHwKICAgICAgICAgICAgW2EtejAtOVwtXF9dKysgICAgICAgICAgICAgICAgICAjIGEgc2luZ2xlLWxldmVsIGRvbWFpbiBuYW1lCiAgICAgICAgKVwuPwogICAgICAgICAgICB8ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgb3IKICAgICAgICBcZHsxLDN9XC5cZHsxLDN9XC5cZHsxLDN9XC5cZHsxLDN9ICAjIGFuIElQIGFkZHJlc3MKICAgICAgICAgICAgfCAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIG9yCiAgICAgICAgXFsKICAgICAgICAgICAgKD86KD86KD86KD86KD86KD86KD86WzAtOWEtZl17MSw0fSkpOil7Nn0pKD86KD86KD86KD86KD86WzAtOWEtZl17MSw0fSkpOig/Oig/OlswLTlhLWZdezEsNH0pKSl8KD86KD86KD86KD86KD86MjVbMC01XXwoPzpbMS05XXwxWzAtOV18MlswLTRdKT9bMC05XSkpXC4pezN9KD86KD86MjVbMC01XXwoPzpbMS05XXwxWzAtOV18MlswLTRdKT9bMC05XSkpKSkpKSl8KD86KD86OjooPzooPzooPzpbMC05YS1mXXsxLDR9KSk6KXs1fSkoPzooPzooPzooPzooPzpbMC05YS1mXXsxLDR9KSk6KD86KD86WzAtOWEtZl17MSw0fSkpKXwoPzooPzooPzooPzooPzoyNVswLTVdfCg/OlsxLTldfDFbMC05XXwyWzAtNF0pP1swLTldKSlcLil7M30oPzooPzoyNVswLTVdfCg/OlsxLTldfDFbMC05XXwyWzAtNF0pP1swLTldKSkpKSkpKXwoPzooPzooPzooPzooPzpbMC05YS1mXXsxLDR9KSkpPzo6KD86KD86KD86WzAtOWEtZl17MSw0fSkpOil7NH0pKD86KD86KD86KD86KD86WzAtOWEtZl17MSw0fSkpOig/Oig/OlswLTlhLWZdezEsNH0pKSl8KD86KD86KD86KD86KD86MjVbMC01XXwoPzpbMS05XXwxWzAtOV18MlswLTRdKT9bMC05XSkpXC4pezN9KD86KD86MjVbMC01XXwoPzpbMS05XXwxWzAtOV18MlswLTRdKT9bMC05XSkpKSkpKSl8KD86KD86KD86KD86KD86KD86WzAtOWEtZl17MSw0fSkpOil7MCwxfSg/Oig/OlswLTlhLWZdezEsNH0pKSk/OjooPzooPzooPzpbMC05YS1mXXsxLDR9KSk6KXszfSkoPzooPzooPzooPzooPzpbMC05YS1mXXsxLDR9KSk6KD86KD86WzAtOWEtZl17MSw0fSkpKXwoPzooPzooPzooPzooPzoyNVswLTVdfCg/OlsxLTldfDFbMC05XXwyWzAtNF0pP1swLTldKSlcLil7M30oPzooPzoyNVswLTVdfCg/OlsxLTldfDFbMC05XXwyWzAtNF0pP1swLTldKSkpKSkpKXwoPzooPzooPzooPzooPzooPzpbMC05YS1mXXsxLDR9KSk6KXswLDJ9KD86KD86WzAtOWEtZl17MSw0fSkpKT86Oig/Oig/Oig/OlswLTlhLWZdezEsNH0pKTopezJ9KSg/Oig/Oig/Oig/Oig/OlswLTlhLWZdezEsNH0pKTooPzooPzpbMC05YS1mXXsxLDR9KSkpfCg/Oig/Oig/Oig/Oig/OjI1WzAtNV18KD86WzEtOV18MVswLTldfDJbMC00XSk/WzAtOV0pKVwuKXszfSg/Oig/OjI1WzAtNV18KD86WzEtOV18MVswLTldfDJbMC00XSk/WzAtOV0pKSkpKSkpfCg/Oig/Oig/Oig/Oig/Oig/OlswLTlhLWZdezEsNH0pKTopezAsM30oPzooPzpbMC05YS1mXXsxLDR9KSkpPzo6KD86KD86WzAtOWEtZl17MSw0fSkpOikoPzooPzooPzooPzooPzpbMC05YS1mXXsxLDR9KSk6KD86KD86WzAtOWEtZl17MSw0fSkpKXwoPzooPzooPzooPzooPzoyNVswLTVdfCg/OlsxLTldfDFbMC05XXwyWzAtNF0pP1swLTldKSlcLil7M30oPzooPzoyNVswLTVdfCg/OlsxLTldfDFbMC05XXwyWzAtNF0pP1swLTldKSkpKSkpKXwoPzooPzooPzooPzooPzooPzpbMC05YS1mXXsxLDR9KSk6KXswLDR9KD86KD86WzAtOWEtZl17MSw0fSkpKT86OikoPzooPzooPzooPzooPzpbMC05YS1mXXsxLDR9KSk6KD86KD86WzAtOWEtZl17MSw0fSkpKXwoPzooPzooPzooPzooPzoyNVswLTVdfCg/OlsxLTldfDFbMC05XXwyWzAtNF0pP1swLTldKSlcLil7M30oPzooPzoyNVswLTVdfCg/OlsxLTldfDFbMC05XXwyWzAtNF0pP1swLTldKSkpKSkpKXwoPzooPzooPzooPzooPzooPzpbMC05YS1mXXsxLDR9KSk6KXswLDV9KD86KD86WzAtOWEtZl17MSw0fSkpKT86OikoPzooPzpbMC05YS1mXXsxLDR9KSkpfCg/Oig/Oig/Oig/Oig/Oig/OlswLTlhLWZdezEsNH0pKTopezAsNn0oPzooPzpbMC05YS1mXXsxLDR9KSkpPzo6KSkpKQogICAgICAgIFxdICAjIGFuIElQdjYgYWRkcmVzcwogICAgKQogICAgKDpbMC05XSspPyAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgYSBwb3J0IChvcHRpb25hbCkKICAgICg/Oi8gKD86W1xwTFxwTlxwU1xwTVwtLl9+ISQmJygpKissOz06QF18JSVbMC05QS1GYS1mXXsyfSkqICkqICAjIGEgcGF0aAogICAgKD86XD8gKD86W1xwTFxwTlwtLl9+ISQmJygpKissOz06QC8/W1xdXXwlJVswLTlBLUZhLWZdezJ9KSogKT8gICMgYSBxdWVyeSAob3B0aW9uYWwpCiAgICAoPzpcIyAoPzpbXHBMXHBOXC0uX34hJCYnKCkqKyw7PTpALz9cI118JSVbMC05QS1GYS1mXXsyfSkqICk/ICAgIyBhIGZyYWdtZW50IChvcHRpb25hbCkKJH1peHVE"
+                        "e14KICAgICglcyk6Ly8gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAjIHByb3RvY29sCiAgICAoKD86W1xwTFxwTlwtLl9+ISQmJygpKissOz1dfCUlWzAtOUEtRmEtZl17Mn0pKysoPzo6KD86WzpccExccE5cLS5ffiEkJicoKSorLDs9XXwlJVswLTlBLUZhLWZdezJ9KSorKT9AKT8gICMgYmFzaWMgYXV0aAogICAgKAogICAgICAgICg/OgogICAgICAgICAgICAoPzoKICAgICAgICAgICAgICAgICg/Oig/OltccExccE5ccE1cLVxfXXxbXlxQUzw+XmB8XSkrK1wuKSsgICMgc3ltYm9scyBhcmUgYWxsb3dlZCwgZXhjZXB0IHRoZSBvbmVzIHRoYXQgYXJlIGludmFsaWQgaW4gYSBob3N0CiAgICAgICAgICAgICAgICAoPzoKICAgICAgICAgICAgICAgICAgICAoPzp4bi0tW2EtejAtOS1dKyspICAgICAjIHB1bnljb2RlIGluIHRsZAogICAgICAgICAgICAgICAgICAgIHwKICAgICAgICAgICAgICAgICAgICAoPzpbXHBMXHBOXHBNXSsrKSAgICAgICAjIG5vIHB1bnljb2RlIGluIHRsZAogICAgICAgICAgICAgICAgKQogICAgICAgICAgICApICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgYSBtdWx0aS1sZXZlbCBkb21haW4gbmFtZQogICAgICAgICAgICAgICAgfAogICAgICAgICAgICBbYS16MC05XC1cX10rKyAgICAgICAgICAgICAgICAgICMgYSBzaW5nbGUtbGV2ZWwgZG9tYWluIG5hbWUKICAgICAgICApXC4/CiAgICAgICAgICAgIHwgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyBvcgogICAgICAgIFxkezEsM31cLlxkezEsM31cLlxkezEsM31cLlxkezEsM30gICMgYW4gSVAgYWRkcmVzcwogICAgICAgICAgICB8ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICMgb3IKICAgICAgICBcWwogICAgICAgICAgICAoPzooPzooPzooPzooPzooPzooPzpbMC05YS1mXXsxLDR9KSk6KXs2fSkoPzooPzooPzooPzooPzpbMC05YS1mXXsxLDR9KSk6KD86KD86WzAtOWEtZl17MSw0fSkpKXwoPzooPzooPzooPzooPzoyNVswLTVdfCg/OlsxLTldfDFbMC05XXwyWzAtNF0pP1swLTldKSlcLil7M30oPzooPzoyNVswLTVdfCg/OlsxLTldfDFbMC05XXwyWzAtNF0pP1swLTldKSkpKSkpKXwoPzooPzo6Oig/Oig/Oig/OlswLTlhLWZdezEsNH0pKTopezV9KSg/Oig/Oig/Oig/Oig/OlswLTlhLWZdezEsNH0pKTooPzooPzpbMC05YS1mXXsxLDR9KSkpfCg/Oig/Oig/Oig/Oig/OjI1WzAtNV18KD86WzEtOV18MVswLTldfDJbMC00XSk/WzAtOV0pKVwuKXszfSg/Oig/OjI1WzAtNV18KD86WzEtOV18MVswLTldfDJbMC00XSk/WzAtOV0pKSkpKSkpfCg/Oig/Oig/Oig/Oig/OlswLTlhLWZdezEsNH0pKSk/OjooPzooPzooPzpbMC05YS1mXXsxLDR9KSk6KXs0fSkoPzooPzooPzooPzooPzpbMC05YS1mXXsxLDR9KSk6KD86KD86WzAtOWEtZl17MSw0fSkpKXwoPzooPzooPzooPzooPzoyNVswLTVdfCg/OlsxLTldfDFbMC05XXwyWzAtNF0pP1swLTldKSlcLil7M30oPzooPzoyNVswLTVdfCg/OlsxLTldfDFbMC05XXwyWzAtNF0pP1swLTldKSkpKSkpKXwoPzooPzooPzooPzooPzooPzpbMC05YS1mXXsxLDR9KSk6KXswLDF9KD86KD86WzAtOWEtZl17MSw0fSkpKT86Oig/Oig/Oig/OlswLTlhLWZdezEsNH0pKTopezN9KSg/Oig/Oig/Oig/Oig/OlswLTlhLWZdezEsNH0pKTooPzooPzpbMC05YS1mXXsxLDR9KSkpfCg/Oig/Oig/Oig/Oig/OjI1WzAtNV18KD86WzEtOV18MVswLTldfDJbMC00XSk/WzAtOV0pKVwuKXszfSg/Oig/OjI1WzAtNV18KD86WzEtOV18MVswLTldfDJbMC00XSk/WzAtOV0pKSkpKSkpfCg/Oig/Oig/Oig/Oig/Oig/OlswLTlhLWZdezEsNH0pKTopezAsMn0oPzooPzpbMC05YS1mXXsxLDR9KSkpPzo6KD86KD86KD86WzAtOWEtZl17MSw0fSkpOil7Mn0pKD86KD86KD86KD86KD86WzAtOWEtZl17MSw0fSkpOig/Oig/OlswLTlhLWZdezEsNH0pKSl8KD86KD86KD86KD86KD86MjVbMC01XXwoPzpbMS05XXwxWzAtOV18MlswLTRdKT9bMC05XSkpXC4pezN9KD86KD86MjVbMC01XXwoPzpbMS05XXwxWzAtOV18MlswLTRdKT9bMC05XSkpKSkpKSl8KD86KD86KD86KD86KD86KD86WzAtOWEtZl17MSw0fSkpOil7MCwzfSg/Oig/OlswLTlhLWZdezEsNH0pKSk/OjooPzooPzpbMC05YS1mXXsxLDR9KSk6KSg/Oig/Oig/Oig/Oig/OlswLTlhLWZdezEsNH0pKTooPzooPzpbMC05YS1mXXsxLDR9KSkpfCg/Oig/Oig/Oig/Oig/OjI1WzAtNV18KD86WzEtOV18MVswLTldfDJbMC00XSk/WzAtOV0pKVwuKXszfSg/Oig/OjI1WzAtNV18KD86WzEtOV18MVswLTldfDJbMC00XSk/WzAtOV0pKSkpKSkpfCg/Oig/Oig/Oig/Oig/Oig/OlswLTlhLWZdezEsNH0pKTopezAsNH0oPzooPzpbMC05YS1mXXsxLDR9KSkpPzo6KSg/Oig/Oig/Oig/Oig/OlswLTlhLWZdezEsNH0pKTooPzooPzpbMC05YS1mXXsxLDR9KSkpfCg/Oig/Oig/Oig/Oig/OjI1WzAtNV18KD86WzEtOV18MVswLTldfDJbMC00XSk/WzAtOV0pKVwuKXszfSg/Oig/OjI1WzAtNV18KD86WzEtOV18MVswLTldfDJbMC00XSk/WzAtOV0pKSkpKSkpfCg/Oig/Oig/Oig/Oig/Oig/OlswLTlhLWZdezEsNH0pKTopezAsNX0oPzooPzpbMC05YS1mXXsxLDR9KSkpPzo6KSg/Oig/OlswLTlhLWZdezEsNH0pKSl8KD86KD86KD86KD86KD86KD86WzAtOWEtZl17MSw0fSkpOil7MCw2fSg/Oig/OlswLTlhLWZdezEsNH0pKSk/OjopKSkpCiAgICAgICAgXF0gICMgYW4gSVB2NiBhZGRyZXNzCiAgICApCiAgICAoOlswLTldKyk/ICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIyBhIHBvcnQgKG9wdGlvbmFsKQogICAgKD86LyAoPzpbXHBMXHBOXHBTXHBNXC0uX34hJCYnKCkqKyw7PTpAXSsrfCUlWzAtOUEtRmEtZl17Mn0pKisgKSorICAgICMgYSBwYXRoCiAgICAoPzpcPyAoPzpbXHBMXHBOXHBNXC0uX34hJCYnKCkqKyw7PTpALz9bXF1dKyt8JSVbMC05QS1GYS1mXXsyfSkqKyApPyAgIyBhIHF1ZXJ5IChvcHRpb25hbCkKICAgICg/OlwjICg/OltccExccE5ccE1cLS5ffiEkJicoKSorLDs9OkAvP1wjXSsrfCUlWzAtOUEtRmEtZl17Mn0pKisgKT8gICAjIGEgZnJhZ21lbnQgKG9wdGlvbmFsKQokfWl4dUQ="
                     ]
                 ]
             ]
@@ -193609,17 +194574,6 @@
                     ]
                 },
                 {
-                    "name": "prevErrorHandler",
-                    "visibility": "private",
-                    "static": false,
-                    "readonly": false,
-                    "type": null,
-                    "attributes": [],
-                    "default": [
-                        "null"
-                    ]
-                },
-                {
                     "name": "classInfo",
                     "visibility": "private",
                     "static": false,
@@ -198059,6 +199013,36 @@
                     "return": "Symfony\\Component\\Yaml\\Exception\\ParseException",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "shouldEvaluateTaggedScalar",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "tag",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firstChar",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -198147,6 +199131,44 @@
                     [
                         "int",
                         131072
+                    ]
+                ],
+                [
+                    "POSITIVE_INFINITY_WITH_SIGN",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "string",
+                                    "Ky5pbmY="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    1
+                                ],
+                                [
+                                    "string",
+                                    "Ky5JbmY="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    2
+                                ],
+                                [
+                                    "string",
+                                    "Ky5JTkY="
+                                ]
+                            ]
+                        ]
                     ]
                 ]
             ]
@@ -198604,7 +199626,7 @@
                         }
                     ],
                     "return": "string",
-                    "doc": "/**\n     * Returns the text of a nested block, or only its first line that is neither empty nor a comment.\n     */",
+                    "doc": "/**\n     * Returns the text of a nested block, or only its first line that is neither empty, nor a comment, nor an anchor.\n     */",
                     "attributes": []
                 },
                 {
@@ -198741,6 +199763,27 @@
                     ],
                     "return": "mixed",
                     "doc": "/**\n     * Parses a YAML value.\n     *\n     * @param string $value   A YAML value\n     * @param int    $flags   A bit field of Yaml::PARSE_* constants to customize the YAML parser behavior\n     * @param string $context The parser context (either sequence or mapping)\n     *\n     * @throws ParseException When reference does not exist\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "containsMappingIndicator",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "line",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns whether a line of a multi-line unquoted scalar contains a colon followed by a space, outside of its comment.\n     */",
                     "attributes": []
                 },
                 {
@@ -199019,6 +200062,69 @@
                     ],
                     "return": "string",
                     "doc": "/**\n     * Turns \"!tag &anchor value\" into \"&anchor !tag value\", as both orders are allowed.\n     *\n     * Built-in tags are left alone: \"!!str &foo\" is the \"&foo\" string, as in flow collections.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "extractBlockAnchor",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "line",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Removes the anchor of a nested block from its first line, and remembers it.\n     *\n     * The line is left alone when the anchor belongs to the first key of a mapping.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "startsBlockCollection",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "line",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Tells whether a line starts with a sequence item or a mapping key.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "unindentScalar",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "line",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Removes the indentation of a line that follows the anchor of a nested block, unless it starts a collection.\n     */",
                     "attributes": []
                 },
                 {
@@ -199598,6 +200704,17 @@
                     ]
                 },
                 {
+                    "name": "blockAnchor",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?string",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
                     "name": "state",
                     "visibility": "private",
                     "static": false,
@@ -200048,7 +201165,16 @@
                     "parameters": [
                         {
                             "name": "c",
-                            "type": "int",
+                            "type": "int|float",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "value",
+                            "type": "string",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -200057,7 +201183,7 @@
                         }
                     ],
                     "return": "string",
-                    "doc": "/**\n     * Get the UTF-8 character for the given code point.\n     */",
+                    "doc": "/**\n     * Get the UTF-8 character for the given code point.\n     *\n     * hexdec() returns a float for \\U values above PHP_INT_MAX on 32-bit platforms.\n     */",
                     "attributes": []
                 }
             ],
@@ -200067,7 +201193,7 @@
                     "REGEX_ESCAPED_CHARACTER",
                     [
                         "string",
-                        "XFwoeFswLTlhLWZBLUZdezJ9fHVbMC05YS1mQS1GXXs0fXxVWzAtOWEtZkEtRl17OH18Lik="
+                        "XFwoeFswLTlhLWZBLUZdezJ9fHVbZERdWzg5YWJBQl1bMC05YS1mQS1GXXsyfVxcdVtkRF1bYy1mQy1GXVswLTlhLWZBLUZdezJ9fHVbMC05YS1mQS1GXXs0fXxVWzAtOWEtZkEtRl17OH18Lik="
                     ]
                 ]
             ]
@@ -206342,7 +207468,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953496:JavFvp78paZOY5trdLhcyxLD3Ij4twbH0hIEaEFGeT0~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830430168:O-ZWRn81OwofzBxN0lSbIPnCU48hkD5w-uAMGUTTdAM~UjxhT4g_Ngk890WlEVlMKvmGqGnoff3Y2HpvLj5fwNY~",
                         "/",
                         null,
                         false,
@@ -206351,7 +207477,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "1a04c4237492825ea1c501c7319c6c3a",
+                        "5a50b067c3f15cd50cf6c4f8a0dfe5e9",
                         "/",
                         "",
                         false,
@@ -206360,7 +207486,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"72fd48\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"c06f1d\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -206393,7 +207519,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953496:JavFvp78paZOY5trdLhcyxLD3Ij4twbH0hIEaEFGeT0~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830430168:O-ZWRn81OwofzBxN0lSbIPnCU48hkD5w-uAMGUTTdAM~UjxhT4g_Ngk890WlEVlMKvmGqGnoff3Y2HpvLj5fwNY~",
                         "/",
                         null,
                         false,
@@ -206402,7 +207528,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "892ce95fb2a807167f733130106a7e10",
+                        "397d4b348d0499beb829273eb8feb9ff",
                         "/",
                         "",
                         false,
@@ -206436,7 +207562,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"fb8207\",\"route\":\"logout\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"7eb199\",\"route\":\"logout\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -206455,7 +207581,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953496:Xz0cvtkxbjSQ5e0AeepTXXnsoaz2MNM1gw11tauUU-_x:y641IN3D3rKZwGNMwnFZ2a1znq038pBOLTzx-dnj3H1c.VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COK",
+                        ":am9oYW5uZXM~:1830430168:SWaOpHZQqDrd5Dq5Z4WJp2G0GoSHuzPKxk9nm8F4TEcV:EC3evq47dwDtak1GvdtCGC2zfID7eUu3CCs0AsqVJojV.VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COK",
                         "/",
                         null,
                         false,
@@ -206464,7 +207590,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "43b41dd7bd77563ae5d58d043240889e",
+                        "4bc5c13306d7b1f1b7086ceeeb197a63",
                         "/",
                         "",
                         false,
@@ -206473,7 +207599,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"d91707\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"149049\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -206506,7 +207632,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "6e0986274f04b2a9225c3d54612bb498",
+                        "5028927e5d58bf743b7f7f3a20a5f8da",
                         "/",
                         "",
                         false,
@@ -206540,7 +207666,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"c9dee8\",\"route\":\"logout\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"c9f570\",\"route\":\"logout\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -206559,7 +207685,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "f2abd6fddaf31089185d409f82ef42fe",
+                        "3dd6d7354d7c825102ed63c0476631a0",
                         "/",
                         "",
                         false,
@@ -206568,7 +207694,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"0d020e\",\"route\":\"profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"2cd280\",\"route\":\"profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -206590,7 +207716,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "ef3135362e6f1090155b49f4b3b1b78c",
+                        "79d0aae8881391f79109ff622859f843",
                         "/",
                         "",
                         false,
@@ -206599,7 +207725,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"a6206f\",\"route\":\"profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"39b104\",\"route\":\"profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -206622,7 +207748,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:2145916800:yRPpkaDSGGpW1wF1-oH_lqMOwyD_kxTz76m-kTJkmGU~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:2145916800:JhWxY3W4lY31EGoYg6058uR9wn7NAFk4vrpLPoyUhuE~UjxhT4g_Ngk890WlEVlMKvmGqGnoff3Y2HpvLj5fwNY~",
                         "/",
                         null,
                         false,
@@ -206631,7 +207757,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "2d5c677a1058df894a15871ef27ccf84",
+                        "bfa2219ff9e0bd7da365f42a8da3134c",
                         "/",
                         "",
                         false,
@@ -206640,7 +207766,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"ceda85\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"52d2fc\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -206657,7 +207783,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:2145916800:yRPpkaDSGGpW1wF1-oH_lqMOwyD_kxTz76m-kTJkmGU~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:2145916800:JhWxY3W4lY31EGoYg6058uR9wn7NAFk4vrpLPoyUhuE~UjxhT4g_Ngk890WlEVlMKvmGqGnoff3Y2HpvLj5fwNY~",
                         "/",
                         null,
                         false,
@@ -206666,7 +207792,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "db5aa3a17db41de1d4b4b347320628cf",
+                        "dad008d2cd10e525ce8aff10ba5aeea8",
                         "/",
                         "",
                         false,
@@ -206702,7 +207828,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "d177a461caebedee10a18b006662298c",
+                        "1f73d48ba8ae76113eea4a1bd7d3eb3e",
                         "/",
                         "",
                         false,
@@ -206711,7 +207837,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"b5a4ba\",\"route\":\"profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"a7e378\",\"route\":\"profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -206729,7 +207855,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953497:2bIDhiXHoVRMrpH4VYBD3pqK61Hpvbk1mzdTnXqF3w0~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830430168:O-ZWRn81OwofzBxN0lSbIPnCU48hkD5w-uAMGUTTdAM~UjxhT4g_Ngk890WlEVlMKvmGqGnoff3Y2HpvLj5fwNY~",
                         "/",
                         null,
                         false,
@@ -206738,7 +207864,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "cb5f5982dcf9b2a5959c261cc73feb74",
+                        "7bc1a669ee305600644aad213ab2e416",
                         "/",
                         "",
                         false,
@@ -206747,7 +207873,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"2d2bcd\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"a9f805\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -206774,7 +207900,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"5c2cd1\",\"route\":\"profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"ac73bf\",\"route\":\"profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -206801,7 +207927,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"9103b4\",\"route\":\"profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"fe4807\",\"route\":\"profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -206819,7 +207945,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953497:2bIDhiXHoVRMrpH4VYBD3pqK61Hpvbk1mzdTnXqF3w0~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830430168:O-ZWRn81OwofzBxN0lSbIPnCU48hkD5w-uAMGUTTdAM~UjxhT4g_Ngk890WlEVlMKvmGqGnoff3Y2HpvLj5fwNY~",
                         "/",
                         null,
                         false,
@@ -206828,7 +207954,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "3773170cedf7c27e1acfd9ee9a9a6cae",
+                        "1f38c48cf9b379b4bb7ff7b1ada5a36c",
                         "/",
                         "",
                         false,
@@ -206837,7 +207963,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"bdbe68\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"fcd521\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -206865,7 +207991,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "9b524f28148dd97ce6c176d3c0b65bca",
+                        "ca04e6c33adfd7469c6eced22a8a9c1e",
                         "/",
                         "",
                         false,
@@ -206874,7 +208000,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"45d332\",\"route\":\"profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"5881aa\",\"route\":\"profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -206893,7 +208019,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953497:4KVhN0da5c-uenKq4wbp7IkWi1um36N-f7baDFzrbDJO:rqmGNGGXAx7ViFJ6hVUX5IvhtLHpBxXSWzHbUmuG-QhB.VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COK",
+                        ":am9oYW5uZXM~:1830430168:nOUGA16mZFwQ7xa4j15Wd3819Eybt-b4SMPSyhsKbVbm:DMLrmIFiQ98ovj6YYRE3hYItC_PvWCgIVOnB14ZAfAaj.VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COK",
                         "/",
                         null,
                         false,
@@ -206902,7 +208028,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "2bcf99b2ac3f4645e624b2ac26e97213",
+                        "d94fdef461298a55cf50c01eef3be282",
                         "/",
                         "",
                         false,
@@ -206911,7 +208037,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"76c55c\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"bbe450\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -206939,7 +208065,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "9049f40fdb279aec98b72642075bfa2b",
+                        "81bc482c10c6a62bba1c4bc5da7f1a27",
                         "/",
                         "",
                         false,
@@ -206948,7 +208074,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"e13b21\",\"route\":\"profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"858691\",\"route\":\"profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -206967,7 +208093,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953497:J7rf3h6Gp0haXQIqUFhss0v1ZNhHZK2Nzh-z5Hkpm3OC:Qh4XrN2pHfcmG1dLVJCP6EpGxJiJJlJRP13ZXOEyWt2H.VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COK",
+                        ":am9oYW5uZXM~:1830430168:BO-20Xb2jq7hbTnCtMXEOsSEPPcaNwVXWAiGUBGDlLwj:kfOR8yPmKuQA-qA20ZyCn7O7rL4OfYXYrBP03lZiQ5DF.VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COK",
                         "/",
                         null,
                         false,
@@ -206976,7 +208102,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "fa1ce644dd2da2ce8b4ba77718359612",
+                        "a610bc7a1170c2b37d6e29b569c6b85d",
                         "/",
                         "",
                         false,
@@ -206985,7 +208111,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"900005\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"7f2fc3\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -207013,7 +208139,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "530a7435d26bd755d4ddfbe206392a82",
+                        "5da3506657eff53e6d2d5918fc47133f",
                         "/",
                         "",
                         false,
@@ -207022,7 +208148,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"6a679c\",\"route\":\"profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"32043f\",\"route\":\"profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -207041,7 +208167,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953497:2bIDhiXHoVRMrpH4VYBD3pqK61Hpvbk1mzdTnXqF3w0~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830430169:nR8GfYCkVZDAXHQhpxP0HcOCM0EKTDddYA4T2o2J0OY~UjxhT4g_Ngk890WlEVlMKvmGqGnoff3Y2HpvLj5fwNY~",
                         "/",
                         null,
                         false,
@@ -207050,7 +208176,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "eb58bf45fa183f02bafae8d90548688f",
+                        "7f41bbfb2f61bd1a1615f0e6700fd4bc",
                         "/",
                         "",
                         false,
@@ -207059,7 +208185,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"8f199d\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"1f342a\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -207092,7 +208218,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"697d86\",\"route\":\"logout\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"9a0be5\",\"route\":\"logout\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -207111,7 +208237,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953497:DtgcJiCa86H0Adwx5FTMiT4yyQCKC7OFQJtxhQSXf8l2:FCLBVd-lpkkqc4ojaEZ4DxcUD1ISUd-LXSi115fqrdHP.MfoUjenkXP9YlMeAZvNWCUNoZ44pvTfx",
+                        ":am9oYW5uZXM~:1830430169:JKWwjxWmUl02yO-AlHs_wVCWD7VIWRSk2ZVxPtL8cLhI:NgQI_ZvjsTHe6_cOF2gmy8oZgvR-xVJ_SW2novMppSVS.MfoUjenkXP9YlMeAZvNWCUNoZ44pvTfx",
                         "/",
                         null,
                         false,
@@ -207120,7 +208246,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "f925ba932b6d36e7dd5fefb37fa15d39",
+                        "cffb77fbc1af752934ee3f78d36c8418",
                         "/",
                         "",
                         false,
@@ -207129,7 +208255,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"1fb7e7\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"94a2ca\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -207156,7 +208282,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "b44b6e4f179988154dba36241d9cbf21",
+                        "0dd2c571fbe9bf065f70fbeb967d2d82",
                         "/",
                         "",
                         false,
@@ -207183,7 +208309,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953497:UXg-RheI_RXMcADItDcQ9D_xRKrf9wMLUIjjl3IKIKeD:D8ow2KIiLzLug0pSQq1HgTXx6o2ha-KNOnArfRBPPA5E.N51cQ_grV13GN_pn9bguVqyeOIj0G1Yg",
+                        ":am9oYW5uZXM~:1830430169:gadRuWx9achFDNhgyUdYnI5t7KEiJXIYWoYTE512mWZZ:Pqa4gKl8CX-nMM8iiAGCH_5w5ULniYakefhNNQLWOKVj.N51cQ_grV13GN_pn9bguVqyeOIj0G1Yg",
                         "/",
                         null,
                         false,
@@ -207192,7 +208318,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "7b814310489e2aed998863a917b77940",
+                        "f6361dca65bfc4d4e7fa1fb8e3ef54f8",
                         "/",
                         "",
                         false,
@@ -207201,7 +208327,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"7fbb7a\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"0c1de8\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -207219,7 +208345,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "39bb0d9dd5e2d35025132469bf205430",
+                        "6e7f223e01969c8e84352aa79021e51b",
                         "/",
                         "",
                         false,
@@ -207254,7 +208380,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "7b013ef068ac7e4bec4203b6bfbfe482",
+                        "9e1144081bf22c87795ad5136789328c",
                         "/",
                         "",
                         false,
@@ -207272,7 +208398,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953497:g8yK6k0_8EpOFGFleWnPF3QbqS-LNJJmVAYswsBOyFM~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830430169:-1--iJvCoQ9ro0sxbWiVGT-1rOQhJA_56ZU14RHTXnw~4K3l1kQdUdWtPNmF3QHKRqsAZrO_dc0DhrmW8ioHWPs~",
                         "/",
                         null,
                         false,
@@ -207281,7 +208407,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "f2abe9eeef275eea99e48d46f020a782",
+                        "7781f7d475cb84cb474e648d94f9269d",
                         "/",
                         "",
                         false,
@@ -207290,7 +208416,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"c1629e\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"bb618b\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -207308,7 +208434,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953497:g8yK6k0_8EpOFGFleWnPF3QbqS-LNJJmVAYswsBOyFM~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830430169:-1--iJvCoQ9ro0sxbWiVGT-1rOQhJA_56ZU14RHTXnw~4K3l1kQdUdWtPNmF3QHKRqsAZrO_dc0DhrmW8ioHWPs~",
                         "/",
                         null,
                         false,
@@ -207317,7 +208443,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "778ceb190601c89a7463ebabd6871b90",
+                        "f07532ac994823b497f83d6e047b342a",
                         "/",
                         "",
                         false,
@@ -207352,7 +208478,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "4d2cd938ceceb1d7b5c3922a66d202ee",
+                        "5f8cf7bbe62695133bb9dbe947c9e0ee",
                         "/",
                         "",
                         false,
@@ -207370,7 +208496,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953497:tA5coUsgEY1xllNpgsMjSSmBpeHUAtyHPjJcsKvFlBPt:PRq2cOiWT8RgYeHnKwlGG2S_nIUl9EGP_90RqTgTkA8y.N51cQ_grV13GN_pn9bguVqyeOIj0G1Yg",
+                        ":am9oYW5uZXM~:1830430169:qUuN0_zrnZ43fuaauKBRowKPsqs61_LRfMLqPn5OyQ1u:LiJ-rmPkQCfjqCp-7hTWCSSn2SBPrgJlH-YBZ2YedlP0.N51cQ_grV13GN_pn9bguVqyeOIj0G1Yg",
                         "/",
                         null,
                         false,
@@ -207379,7 +208505,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "b806408d0e10bb66e2e95f033bfd7ca0",
+                        "3d9a00ea0699a23142ddf6d57872727b",
                         "/",
                         "",
                         false,
@@ -207388,7 +208514,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"166b7b\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"849dd5\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -207406,7 +208532,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "2ec05398c6b8274698a1eead0aa4dff9",
+                        "fc825596105cc4c8e05d5395b11bd208",
                         "/",
                         "",
                         false,
@@ -207432,7 +208558,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "70e72bfbe597e615cfa4b59c16cf1512",
+                        "9f24bdd625937f0e2cae99e0d8b19ba3",
                         "/",
                         "",
                         false,
@@ -207441,7 +208567,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"4c228b\",\"route\":\"admin_profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"f3a8df\",\"route\":\"admin_profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -207459,7 +208585,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953497:g8yK6k0_8EpOFGFleWnPF3QbqS-LNJJmVAYswsBOyFM~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830430169:-1--iJvCoQ9ro0sxbWiVGT-1rOQhJA_56ZU14RHTXnw~4K3l1kQdUdWtPNmF3QHKRqsAZrO_dc0DhrmW8ioHWPs~",
                         "/",
                         null,
                         false,
@@ -207468,7 +208594,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "6b4b1359174a5e250c7a99eef44fec66",
+                        "a30c152c1b56400f97e54f80f2cdb4cf",
                         "/",
                         "",
                         false,
@@ -207477,7 +208603,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"d0db75\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"e53c1f\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -207495,7 +208621,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953497:g8yK6k0_8EpOFGFleWnPF3QbqS-LNJJmVAYswsBOyFM~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830430169:-1--iJvCoQ9ro0sxbWiVGT-1rOQhJA_56ZU14RHTXnw~4K3l1kQdUdWtPNmF3QHKRqsAZrO_dc0DhrmW8ioHWPs~",
                         "/",
                         null,
                         false,
@@ -207504,7 +208630,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "84fa29f489ece57af1f855b751188c20",
+                        "1256a4216bf0336e9ffcec904099e74f",
                         "/",
                         "",
                         false,
@@ -207530,7 +208656,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953497:g8yK6k0_8EpOFGFleWnPF3QbqS-LNJJmVAYswsBOyFM~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830430169:-1--iJvCoQ9ro0sxbWiVGT-1rOQhJA_56ZU14RHTXnw~4K3l1kQdUdWtPNmF3QHKRqsAZrO_dc0DhrmW8ioHWPs~",
                         "/",
                         null,
                         false,
@@ -207539,7 +208665,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "f8b750d25ec130651c825b3f6a90d423",
+                        "7b390378dde33167ce672c012b62a0f3",
                         "/",
                         "",
                         false,
@@ -207548,7 +208674,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"583104\",\"route\":\"admin_profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"39ab51\",\"route\":\"admin_profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -207566,7 +208692,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953498:rSmxmQdiukTwESeoYMON9-8CNh_ZrblV7nfgBeVrFKE~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830430169:-1--iJvCoQ9ro0sxbWiVGT-1rOQhJA_56ZU14RHTXnw~4K3l1kQdUdWtPNmF3QHKRqsAZrO_dc0DhrmW8ioHWPs~",
                         "/",
                         null,
                         false,
@@ -207575,7 +208701,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "a4ea42c4d088b4c3ab3cfc31e224261a",
+                        "947a40ae29fc5218e48a31808821c73b",
                         "/",
                         "",
                         false,
@@ -207584,7 +208710,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"cf6c37\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"d685ae\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -207602,7 +208728,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953498:rSmxmQdiukTwESeoYMON9-8CNh_ZrblV7nfgBeVrFKE~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830430169:-1--iJvCoQ9ro0sxbWiVGT-1rOQhJA_56ZU14RHTXnw~4K3l1kQdUdWtPNmF3QHKRqsAZrO_dc0DhrmW8ioHWPs~",
                         "/",
                         null,
                         false,
@@ -207611,7 +208737,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "6a625a8230a299acb7ef791ad3289fc5",
+                        "73fa154bffb54900205d138bdb31fd1b",
                         "/",
                         "",
                         false,
@@ -207637,7 +208763,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953498:rSmxmQdiukTwESeoYMON9-8CNh_ZrblV7nfgBeVrFKE~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830430169:-1--iJvCoQ9ro0sxbWiVGT-1rOQhJA_56ZU14RHTXnw~4K3l1kQdUdWtPNmF3QHKRqsAZrO_dc0DhrmW8ioHWPs~",
                         "/",
                         null,
                         false,
@@ -207646,7 +208772,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "99d747e411624be67873a3df3ef118d1",
+                        "f26f6b120ff9339ee3a7703ea6cbc9f9",
                         "/",
                         "",
                         false,
@@ -207655,7 +208781,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"ff9187\",\"route\":\"admin_profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"03c08f\",\"route\":\"admin_profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -207673,7 +208799,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953498:oZIC-lsK676ollw1tjIh5PRGD13JcL23pdYn6GixJlM~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830430169:nR8GfYCkVZDAXHQhpxP0HcOCM0EKTDddYA4T2o2J0OY~UjxhT4g_Ngk890WlEVlMKvmGqGnoff3Y2HpvLj5fwNY~",
                         "/",
                         null,
                         false,
@@ -207682,7 +208808,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "03b7f8c866ef3b3a5855d7f3b0bd7160",
+                        "5e68ee1ae3a0fc12b5f7779f8274f64a",
                         "/",
                         "",
                         false,
@@ -207691,7 +208817,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"1670e6\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"31f2d9\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -207726,7 +208852,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"fec7b3\",\"route\":\"admin_logout\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"1ead43\",\"route\":\"admin_logout\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -207743,7 +208869,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "190f996b4d6d61629afed5f139160ee6",
+                        "f1d5540c00cf45069e9d4f8b6175255a",
                         "/",
                         "",
                         false,
@@ -207752,7 +208878,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"052068\",\"route\":\"profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"8526f2\",\"route\":\"profile\",\"method\":\"GET\",\"controller\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\RememberMeBundle\\\\Controller\\\\ProfileController\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -207770,7 +208896,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953498:oZIC-lsK676ollw1tjIh5PRGD13JcL23pdYn6GixJlM~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830430169:nR8GfYCkVZDAXHQhpxP0HcOCM0EKTDddYA4T2o2J0OY~UjxhT4g_Ngk890WlEVlMKvmGqGnoff3Y2HpvLj5fwNY~",
                         "/",
                         null,
                         false,
@@ -207779,7 +208905,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "9f12b71a0efa47eab8a206ec85638d19",
+                        "e30c9cd597f05cf93f9587c722c681ff",
                         "/",
                         "",
                         false,
@@ -207788,7 +208914,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"4e07b3\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"d8cba5\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -207835,7 +208961,7 @@
                 [
                     [
                         "default_deauth_profile_token",
-                        "5b5b6e",
+                        "ffb7e1",
                         "/",
                         null,
                         false,
@@ -207860,7 +208986,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953498:oZIC-lsK676ollw1tjIh5PRGD13JcL23pdYn6GixJlM~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830430169:nR8GfYCkVZDAXHQhpxP0HcOCM0EKTDddYA4T2o2J0OY~UjxhT4g_Ngk890WlEVlMKvmGqGnoff3Y2HpvLj5fwNY~",
                         "/",
                         null,
                         false,
@@ -207869,7 +208995,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "3d7602dbd387fcfbc60f66d4f7bbf074",
+                        "b9b5d276706f90e280756169fc75b1d2",
                         "/",
                         "",
                         false,
@@ -207878,7 +209004,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"33080f\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"5d2c88\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -207887,7 +209013,7 @@
                     ],
                     [
                         "default_auth_profile_token",
-                        "33080f",
+                        "5d2c88",
                         "/",
                         null,
                         false,
@@ -207931,7 +209057,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953498:oZIC-lsK676ollw1tjIh5PRGD13JcL23pdYn6GixJlM~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830430169:nR8GfYCkVZDAXHQhpxP0HcOCM0EKTDddYA4T2o2J0OY~UjxhT4g_Ngk890WlEVlMKvmGqGnoff3Y2HpvLj5fwNY~",
                         "/",
                         null,
                         false,
@@ -207940,7 +209066,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "ab5247210175c7fdfa14cfb71936b8fd",
+                        "45cae438b4601ab9e17bc6a66b887175",
                         "/",
                         "",
                         false,
@@ -207949,7 +209075,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"667f00\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"e853a4\",\"route\":\"login\",\"method\":\"POST\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -207958,7 +209084,7 @@
                     ],
                     [
                         "default_auth_profile_token",
-                        "667f00",
+                        "e853a4",
                         "/",
                         null,
                         false,
@@ -208010,7 +209136,7 @@
                 [
                     [
                         "REMEMBERME",
-                        ":am9oYW5uZXM~:1829953498:oZIC-lsK676ollw1tjIh5PRGD13JcL23pdYn6GixJlM~VzIQ66Dh-n6ozTHnmQWpTe8baqIW-COKNxVP9oX62QU~",
+                        ":am9oYW5uZXM~:1830430169:nR8GfYCkVZDAXHQhpxP0HcOCM0EKTDddYA4T2o2J0OY~UjxhT4g_Ngk890WlEVlMKvmGqGnoff3Y2HpvLj5fwNY~",
                         "/",
                         null,
                         false,
@@ -208019,7 +209145,7 @@
                     ],
                     [
                         "MOCKSESSID",
-                        "e201405abf254c4391708cdd27f8f675",
+                        "4f6ff3198d639b20207fdf8c9fc0dea8",
                         "/",
                         "",
                         false,

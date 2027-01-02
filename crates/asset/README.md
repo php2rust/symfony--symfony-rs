@@ -6,7 +6,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Asset
 
-Private workspace crate: a port of `symfony/asset` v8.2.2 (`14a8a3f6`), as
+Private workspace crate: a port of `symfony/asset` v8.2.3 (`2ae757f4`), as
 installed by symfony/demo: asset packages (plain, path and URL), the
 named-package registry, the version strategies (none, static, JSON
 manifest) and the request contexts. MIT; Symfony source and tests

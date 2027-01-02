@@ -11,6 +11,7 @@
 )]
 
 mod cache_storage_test;
+mod calendar_aligned_window_test;
 mod compound_limiter_test;
 mod compound_rate_limiter_factory_test;
 mod fixed_window_limiter_test;

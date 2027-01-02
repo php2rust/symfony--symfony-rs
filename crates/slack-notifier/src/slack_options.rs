@@ -4,6 +4,8 @@
 //!
 //! Upstream: symfony/slack-notifier SlackOptions.php
 
+use std::borrow::Cow;
+
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::transport::http_support::text;
@@ -11,6 +13,7 @@ use symfony_notifier::{Error, Notification, Result};
 
 use crate::block::{SlackBlockInterface, SlackDividerBlock, SlackSectionBlock};
 
+const MAX_SECTION_TEXT_LENGTH: usize = 3000;
 const MAX_BLOCKS: usize = 50;
 
 /// `class SlackOptions implements MessageOptionsInterface`, and its
@@ -78,19 +81,19 @@ impl SlackOptions {
         // At most three blocks: the limit cannot be reached.
         let mut options = Self::default().icon_emoji(&notification.get_emoji());
         let mut subject = SlackSectionBlock::new();
-        subject.text(&notification.get_subject(), true, true, false);
+        subject.text(&truncate(&notification.get_subject()), true, true, false);
         options.push_block(&subject);
         let content = notification.get_content();
         if !content.is_empty() && content != "0" {
             let mut block = SlackSectionBlock::new();
-            block.text(&content, true, true, false);
+            block.text(&truncate(&content), true, true, false);
             options.push_block(&block);
         }
         let exception = notification.get_exception_as_string();
         if !exception.is_empty() && exception != "0" {
             options.push_block(&SlackDividerBlock::new());
             let mut block = SlackSectionBlock::new();
-            block.text(&exception, true, true, false);
+            block.text(&truncate(&exception), true, true, false);
             options.push_block(&block);
         }
 
@@ -222,4 +225,14 @@ impl MessageOptionsInterface for SlackOptions {
             Self::CLASS.to_owned()
         }
     }
+}
+
+/// `truncate($text)`: at most [`MAX_SECTION_TEXT_LENGTH`] characters.
+fn truncate(text: &str) -> Cow<'_, str> {
+    if text.chars().count() <= MAX_SECTION_TEXT_LENGTH {
+        return Cow::Borrowed(text);
+    }
+    let mut truncated: String = text.chars().take(MAX_SECTION_TEXT_LENGTH - 1).collect();
+    truncated.push('…');
+    Cow::Owned(truncated)
 }

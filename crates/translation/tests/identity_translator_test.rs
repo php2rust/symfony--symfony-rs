@@ -1,4 +1,4 @@
-//! IdentityTranslatorTest.php at symfony/translation v8.2.2: it extends
+//! IdentityTranslatorTest.php at symfony/translation v8.2.3: it extends
 //! the contracts' `TranslatorTest` (`Symfony\Contracts\Translation\Test`)
 //! with `getTranslator()` giving an `IdentityTranslator`; the tests are
 //! that class's, as symfony-translation-contracts ports them, on

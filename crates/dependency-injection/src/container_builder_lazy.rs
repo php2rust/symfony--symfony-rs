@@ -210,18 +210,20 @@ pub(super) fn service_closure(shared: Handle, reference: Value) -> Value {
     })
 }
 
-/// `new EnvClosure(fn () => $this->resolveEnvPlaceholders($expr, true),
-/// $default)`: the object when `stringable`, else its `__invoke(...)`.
+/// `new EnvClosure(fn () =>
+/// $this->getParameterBag()->unescapeValue($this->resolveEnvPlaceholders($expr,
+/// true)), $default)`: the object when `stringable`, else its `__invoke(...)`.
 pub(super) fn env_closure(shared: Handle, expr: String, default: Value, stringable: bool) -> Value {
     let env_closure = crate::argument::EnvClosure::new(
         move || {
             let builder = upgrade(&shared)?;
             with_locked(&builder, |builder| {
-                builder.resolve_env_placeholders(
+                let value = builder.resolve_env_placeholders(
                     Value::from(expr.as_str()),
                     &crate::container_builder::EnvFormat::Resolve,
                     None,
-                )
+                )?;
+                Ok(builder.get_parameter_bag().unescape_value(&value))
             })
         },
         default,

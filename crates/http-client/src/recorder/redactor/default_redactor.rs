@@ -3,8 +3,12 @@
 //!
 //! Upstream: symfony/http-client Recorder/Redactor/DefaultRedactor.php
 
+use std::sync::LazyLock;
+
+use php2rs_compatibility_tools::regex::Pcre;
 use php2rs_compatibility_tools::value::json::decode_assoc;
 use php2rs_compatibility_tools::value::{PhpArray, Value, url as php_url};
+use symfony_php_call_stack::with_room;
 
 use crate::recorder::redactor::RedactorInterface;
 
@@ -85,6 +89,10 @@ const DEFAULT_BODY_FIELDS: [&str; 23] = [
 /// plus common non-standard names (`api_key`, `x-api-key`, `x-auth-token`,
 /// `secret`, `key`). See
 /// <https://www.iana.org/assignments/oauth-parameters/oauth-parameters.xhtml>.
+///
+/// Bodies are masked when they are forms (urlencoded or multipart), JSON
+/// documents, JSON lines or server-sent events with JSON data. Any other
+/// format is recorded as is.
 #[derive(Debug, Clone)]
 #[expect(
     clippy::struct_field_names,
@@ -94,6 +102,7 @@ pub struct DefaultRedactor {
     header_deny_list: Vec<String>,
     query_param_deny_list: Vec<String>,
     body_field_deny_list: Vec<String>,
+    form_field_deny_list: Vec<String>,
 }
 
 impl Default for DefaultRedactor {
@@ -108,7 +117,7 @@ impl DefaultRedactor {
     /// built-in lists; `except` are names never masked, removed from the
     /// lists. Both are case-insensitive.
     pub fn new(names: &[&str], except: &[&str]) -> Self {
-        let list = |defaults: &[&str]| {
+        let list = |defaults: &[&str]| -> Vec<String> {
             defaults
                 .iter()
                 .chain(names)
@@ -117,17 +126,22 @@ impl DefaultRedactor {
                 .collect()
         };
 
+        let query_param_deny_list = list(&DEFAULT_QUERY_PARAMS);
+        let body_field_deny_list = list(&DEFAULT_BODY_FIELDS);
+
         Self {
             header_deny_list: list(&DEFAULT_HEADERS),
-            query_param_deny_list: list(&DEFAULT_QUERY_PARAMS),
-            body_field_deny_list: list(&DEFAULT_BODY_FIELDS),
+            form_field_deny_list: [body_field_deny_list.as_slice(), &query_param_deny_list]
+                .concat(),
+            query_param_deny_list,
+            body_field_deny_list,
         }
     }
 
     /// `maskJson($json)`: masks deny-listed members in place, so that
     /// everything else stays byte-identical: decoding and re-encoding would
     /// turn `{}` into `[]`, `1.0` into `1` and lose the precision of big
-    /// integers. The body must be valid JSON; it is scanned once.
+    /// integers. The document must be valid JSON; it is scanned once.
     fn mask_json(&self, json: &[u8]) -> Vec<u8> {
         let mut redacted = Vec::new();
         let mut copy_from = 0;
@@ -187,30 +201,171 @@ impl DefaultRedactor {
         redacted
     }
 
-    /// `redactFormEncodedBody($body)`: the pattern
-    /// `/^(?:[^=&\s]+=[^&\s]*)(?:&[^=&\s]+=[^&\s]*)*$/`.
+    /// `redactMultipartBody($body, $boundary, $eol)`: masks the content of
+    /// the parts that have a deny-listed name. The other ones are redacted
+    /// as a body of their own.
+    fn redact_multipart_body(&self, body: &[u8], boundary: &[u8], eol: &[u8]) -> Vec<u8> {
+        let separator = [eol, b"--", boundary].concat();
+        let blank_line = eol.repeat(2);
+        let body = [eol, body].concat();
+
+        let parts: Vec<Vec<u8>> = explode(&separator, &body)
+            .into_iter()
+            .enumerate()
+            .map(|(i, part)| {
+                let Some(content_at) = find(part, &blank_line).filter(|_| 0 != i) else {
+                    return part.to_vec();
+                };
+                let (headers, content) = part.split_at(content_at + blank_line.len());
+                let content = if part_name(headers)
+                    .is_some_and(|name| is_name_denied(&self.form_field_deny_list, name))
+                {
+                    MASK.to_vec()
+                } else {
+                    with_room(|| self.redact_body(content))
+                };
+                [headers, &content].concat()
+            })
+            .collect();
+
+        parts.join(separator.as_slice()).split_off(eol.len())
+    }
+
+    /// `redactJsonLines($body)`: masks the JSON documents found on lines of
+    /// their own (JSON lines) and in the data of server-sent events.
+    fn redact_json_lines(&self, body: &[u8]) -> Vec<u8> {
+        let mut redacted: Vec<Vec<u8>> = Vec::new();
+        let mut lines = body.split(|&b| b == b'\n').peekable();
+
+        while let Some(line) = lines.next() {
+            let (prefix, line) = match line.strip_prefix(b"data:") {
+                Some(data) => (b"data:".as_slice(), data),
+                None => (b"".as_slice(), line),
+            };
+            let mut json = vec![line];
+
+            // the data of an event can span several lines
+            while !prefix.is_empty()
+                && let Some(data) = lines.peek().and_then(|line| line.strip_prefix(prefix))
+            {
+                json.push(data);
+                lines.next();
+            }
+
+            let document = json.join(&b'\n');
+            let json: Vec<Vec<u8>> = if is_json(&document) {
+                self.mask_json(&document)
+                    .split(|&b| b == b'\n')
+                    .map(<[u8]>::to_vec)
+                    .collect()
+            } else {
+                json.into_iter()
+                    .map(|line| {
+                        if is_json(line) {
+                            self.mask_json(line)
+                        } else {
+                            line.to_vec()
+                        }
+                    })
+                    .collect()
+            };
+
+            redacted.extend(json.iter().map(|line| [prefix, line].concat()));
+        }
+
+        redacted.join(&b'\n')
+    }
+
+    /// `redactFormEncodedBody($body)`.
     fn redact_form_encoded_body(&self, body: &[u8]) -> Vec<u8> {
-        // `$` also matches before a last newline
-        let form = body.strip_suffix(b"\n").unwrap_or(body);
-        let is_form = !form.iter().any(|b| b" \t\n\r\x0B\x0C".contains(b))
-            && form.split(|&b| b == b'&').all(|pair| {
-                pair.iter()
-                    .position(|&b| b == b'=')
-                    .is_some_and(|eq| 0 < eq)
-            });
-        if !is_form {
+        let end = body
+            .iter()
+            .rposition(|b| !b"\r\n".contains(b))
+            .map_or(0, |last| last + 1);
+        let (form, newlines) = body.split_at(end);
+
+        // a text with URLs in it, e.g. an HTML page, is not a form: everything up to the next "&" would be masked
+        if !is_form(form) {
             return body.to_vec();
         }
 
-        mask_pairs(
-            body,
-            &[
-                self.body_field_deny_list.as_slice(),
-                &self.query_param_deny_list,
-            ]
-            .concat(),
-        )
+        [
+            mask_pairs(form, &self.form_field_deny_list),
+            newlines.to_vec(),
+        ]
+        .concat()
     }
+}
+
+/// `isJson($body)`.
+fn is_json(body: &[u8]) -> bool {
+    matches!(body.get(space(body, 0)), Some(b'{' | b'[')) && decode_assoc(body, 512, false).is_ok()
+}
+
+/// The pattern `/^(?:[^=&\s<>(){}"']*+[=&]|\S++$)/D`.
+fn is_form(form: &[u8]) -> bool {
+    let is_space = |b: &u8| b" \t\n\r\x0B\x0C".contains(b);
+    let name = form
+        .iter()
+        .take_while(|b| !is_space(b) && !b"=&<>(){}\"'".contains(b))
+        .count();
+    matches!(form.get(name), Some(b'=' | b'&')) || (!form.is_empty() && !form.iter().any(is_space))
+}
+
+/// The boundary and the end of line of a multipart body: the pattern
+/// `/^--([^\r\n]++)(\r?\n)(?=[\w-]++:|\r?\n)/`.
+fn match_multipart(body: &[u8]) -> Option<(&[u8], &[u8])> {
+    let rest = body.strip_prefix(b"--")?;
+    let (boundary, rest) = rest.split_at(until(rest, 0, b"\r\n"));
+    let eol: &[u8] = if rest.starts_with(b"\r\n") {
+        b"\r\n"
+    } else {
+        b"\n"
+    };
+    let rest = rest.strip_prefix(eol)?;
+    let name = rest
+        .iter()
+        .take_while(|&&b| b.is_ascii_alphanumeric() || b"_-".contains(&b))
+        .count();
+    let is_header = 0 < name && Some(&b':') == rest.get(name);
+    (!boundary.is_empty() && (is_header || rest.starts_with(b"\n") || rest.starts_with(b"\r\n")))
+        .then_some((boundary, eol))
+}
+
+/// The name of a multipart part, from its headers.
+fn part_name(headers: &[u8]) -> Option<&[u8]> {
+    static NAME: LazyLock<Option<Pcre>> = LazyLock::new(|| {
+        let pattern =
+            r#"/^Content-Disposition:[^\r\n]*?;\s*+name=(?:"([^"\r\n]*+)"|([^\s;]++))/im"#;
+        Pcre::new(pattern.as_bytes()).ok()
+    });
+    let groups = NAME.as_ref()?.captures_from(headers, 0).ok()??;
+    let (start, end) = groups.into_iter().skip(1).flatten().next()?;
+    headers.get(start..end)
+}
+
+/// `strpos($text, $needle)`.
+fn find(text: &[u8], needle: &[u8]) -> Option<usize> {
+    text.windows(needle.len())
+        .position(|window| window == needle)
+}
+
+/// `explode($separator, $text)`.
+fn explode<'a>(separator: &[u8], mut text: &'a [u8]) -> Vec<&'a [u8]> {
+    let mut parts = Vec::new();
+    while let Some(at) = find(text, separator) {
+        parts.push(&text[..at]);
+        text = &text[at + separator.len()..];
+    }
+    parts.push(text);
+    parts
+}
+
+/// `isDenied($name, $denyList)`: a nested name like `user[password]` is
+/// deny-listed when any of its segments is.
+fn is_name_denied(deny_list: &[String], name: &[u8]) -> bool {
+    name.split(|b| b"[]".contains(b))
+        .any(|segment| is_denied(deny_list, segment))
 }
 
 fn is_denied(deny_list: &[String], name: &[u8]) -> bool {
@@ -281,8 +436,7 @@ fn skip_value(json: &[u8], mut i: usize) -> usize {
 /// `maskPairs($pairs, $denyList)`: masks the values of deny-listed
 /// `name=value` pairs in place, so that everything else stays
 /// byte-identical: parsing and rebuilding would merge repeated names,
-/// rename `a.b` to `a_b` and turn `flag` into `flag=`. A nested name like
-/// `user[password]` is masked when any of its segments is deny-listed.
+/// rename `a.b` to `a_b` and turn `flag` into `flag=`.
 fn mask_pairs(pairs: &[u8], deny_list: &[String]) -> Vec<u8> {
     let masked: Vec<Vec<u8>> = pairs
         .split(|&b| b == b'&')
@@ -292,10 +446,7 @@ fn mask_pairs(pairs: &[u8], deny_list: &[String]) -> Vec<u8> {
             };
 
             let name = php_url::urldecode(&pair[..eq]);
-            if name
-                .split(|b| b"[]".contains(b))
-                .any(|segment| is_denied(deny_list, segment))
-            {
+            if is_name_denied(deny_list, &name) {
                 [&pair[..=eq], &php_url::urlencode(MASK)[..]].concat()
             } else {
                 pair.to_vec()
@@ -397,12 +548,14 @@ impl RedactorInterface for DefaultRedactor {
             return Vec::new();
         }
 
-        if !matches!(body.get(space(body, 0)), Some(b'{' | b'['))
-            || decode_assoc(body, 512, false).is_err()
-        {
-            return self.redact_form_encoded_body(body);
+        if is_json(body) {
+            return self.mask_json(body);
         }
 
-        self.mask_json(body)
+        if let Some((boundary, eol)) = match_multipart(body) {
+            return self.redact_multipart_body(body, boundary, eol);
+        }
+
+        self.redact_form_encoded_body(&self.redact_json_lines(body))
     }
 }

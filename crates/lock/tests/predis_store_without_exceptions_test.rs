@@ -55,6 +55,14 @@ fn testSaveWithDifferentKeysOnSameResources() {
 }
 
 #[test]
+fn testAnotherKeyCannotRefreshTheLock() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    base::another_key_cannot_refresh_the_lock(&CASE.store(), CLASS);
+}
+
+#[test]
 fn testSaveTwice() {
     let Some(_guard) = setup() else {
         return;
@@ -164,4 +172,12 @@ fn testPutOffExpirationOnFreshKeyThrows() {
         return;
     };
     expiring::put_off_expiration_on_fresh_key_throws(&CASE.store(), CLASS);
+}
+
+#[test]
+fn testStoreWorksWhenTheScriptCommandIsNotAvailable() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    redis::store_works_when_the_script_command_is_not_available(&CASE);
 }

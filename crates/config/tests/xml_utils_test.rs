@@ -1,4 +1,4 @@
-//! XmlUtilsTest.php at symfony/config v8.2.2. Names and assertions are
+//! XmlUtilsTest.php at symfony/config v8.2.3. Names and assertions are
 //! PHPUnit's; provider rows are upstream's, written as literals. The
 //! fixtures are upstream's Tests/Fixtures, copied to tests/fixtures.
 //!
@@ -26,9 +26,10 @@ use common::{TestResult, expect_exception};
 use php2rs_compatibility_tools::dom::{
     Document, LibxmlError, libxml_use_internal_errors, load_xml,
 };
-use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use php2rs_rustfony_config::util::Validation;
 use php2rs_rustfony_config::{Class, Error, XmlUtils};
+use rstest::rstest;
 
 use crate::common;
 
@@ -461,4 +462,68 @@ fn testParseDoesNotResolveExternalEntities() {
         Ok(_) => panic!("An exception should have been raised."),
         Err(e) => assert_eq!("Document types are not allowed.", message(&e)),
     }
+}
+
+#[test]
+fn testConvertDomToArrayWithConsecutiveCdataSections() -> TestResult {
+    let sections = "<![CDATA[ a[b[0]]]]><![CDATA[> 1 ]]>";
+    let source = format!("<root><foo>{sections}</foo><bar baz=\"1\">{sections}</bar></root>");
+    let dom = load_xml(
+        source.as_bytes(),
+        php2rs_compatibility_tools::dom::LoadOptions::default(),
+    )?
+    .document
+    .ok_or("loadXML() failed")?;
+    let element = dom.document_element().ok_or("no document element")?;
+
+    assert_eq!(
+        Value::Array(php_array![
+            "foo" => "a[b[0]]> 1",
+            "bar" => Value::Array(php_array!["baz" => 1, "value" => "a[b[0]]> 1"]),
+        ]),
+        XmlUtils::convert_dom_element_to_array(&dom, element, true)?
+    );
+    Ok(())
+}
+
+/// What `pack('v*', ...)` or `pack('n*', ...)` makes of an ASCII text.
+fn utf16(text: &str, unit: fn(u16) -> [u8; 2]) -> Vec<u8> {
+    text.bytes().flat_map(|b| unit(u16::from(b))).collect()
+}
+
+const WITH_DOC_TYPE: &str = "<!DOCTYPE root [<!BOGUS>]><root/>";
+
+#[rstest]
+#[case::without_declaration(WITH_DOC_TYPE.into())]
+#[case::after_prolog_content(
+    format!("\u{feff}<?xml version=\"1.0\"?><!-- comment --><?example value?>{WITH_DOC_TYPE}").into()
+)]
+#[case::utf_16le_with_bom(
+    [
+        b"\xFF\xFE".to_vec(),
+        utf16(&format!("<?xml version=\"1.0\" encoding=\"UTF-16\"?>{WITH_DOC_TYPE}"), u16::to_le_bytes),
+    ]
+    .concat()
+)]
+#[case::utf_16be_with_declaration(
+    utf16(&format!("<?xml version=\"1.0\" encoding=\"UTF-16\"?>{WITH_DOC_TYPE}"), u16::to_be_bytes)
+)]
+fn testParseRefusesDocumentTypesBeforeLoadingThem(#[case] content: Vec<u8>) {
+    expect_exception(
+        XmlUtils::parse(&content, None).map(|_| ()),
+        Class::XmlParsing,
+        "Document types are not allowed.",
+    );
+}
+
+#[test]
+fn testParseAllowsDocumentTypesInText() -> TestResult {
+    let dom = XmlUtils::parse(
+        b"<!-- <!DOCTYPE root> --><root><![CDATA[<!DOCTYPE root>]]></root>",
+        None,
+    )?;
+
+    let element = dom.document_element().ok_or("no document element")?;
+    assert_eq!("<!DOCTYPE root>", dom.text_content(element));
+    Ok(())
 }

@@ -6,8 +6,7 @@
 //!
 //! Like the rest of this port, it behaves as on Linux on every system:
 //! the Windows paths (`hiddeninput.exe`, code pages, the Ctrl+Z hint) are
-//! not taken. Not ported: question constraints
-//! and the event dispatcher (symfony/validator), and non-blocking streams (every stream here blocks).
+//! not taken. Not ported: non-blocking streams (every stream here blocks).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -126,9 +125,12 @@ fn lossy(bytes: &[u8]) -> String {
     String::from_utf8_lossy(bytes).into_owned()
 }
 
-/// `mostRecentlyEnteredValue($entered)`.
-fn most_recently_entered_value(entered: &[u8]) -> &[u8] {
-    // Determine the most recent value that the user entered
+/// `mostRecentlyEnteredValue($question, $entered)`.
+fn most_recently_entered_value<'a>(question: &Question, entered: &'a [u8]) -> &'a [u8] {
+    // only the answers to a multiselect question are separated by commas
+    if !question.as_choice().is_some_and(Choice::is_multiselect) {
+        return entered;
+    }
     let Some(last_comma_pos) = entered.iter().rposition(|&b| b == b',') else {
         return entered;
     };
@@ -155,20 +157,21 @@ fn count(array: &PhpArray) -> i64 {
 impl QuestionHelper {
     /// `new QuestionHelper()`.
     pub fn new() -> Self {
-        Self::with_style(PromptStyle::Default)
+        Self::with_style(PromptStyle::Default, None)
     }
 
     /// `new QuestionHelper($dispatcher)`.
     pub fn with_dispatcher(dispatcher: Arc<dyn EventDispatcherInterface>) -> Self {
-        let mut helper = Self::new();
-        helper.dispatcher = Some(dispatcher);
-        helper
+        Self::with_style(PromptStyle::Default, Some(dispatcher))
     }
 
-    pub(crate) fn with_style(style: PromptStyle) -> Self {
+    pub(crate) fn with_style(
+        style: PromptStyle,
+        dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
+    ) -> Self {
         Self {
             style,
-            dispatcher: None,
+            dispatcher,
             has_formatter: Mutex::new(false),
         }
     }
@@ -276,7 +279,7 @@ impl QuestionHelper {
             _ => {
                 let mut ret = None;
                 if question.is_hidden() {
-                    match Self::get_hidden_response(output, input_stream, question.is_trimmable()) {
+                    match self.get_hidden_response(output, input_stream, question.is_trimmable()) {
                         Ok(hidden_response) => {
                             ret = Some(if question.is_trimmable() {
                                 string::trim(&hidden_response).to_vec()
@@ -421,6 +424,14 @@ impl QuestionHelper {
         Ok(messages)
     }
 
+    /// `getHelperSet()?->has('formatter')`.
+    fn has_formatter(&self) -> bool {
+        *self
+            .has_formatter
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
     /// `writeError($output, $error)`.
     fn write_error(&self, output: &mut dyn OutputInterface, error: &ConsoleError) -> Result<()> {
         if self.style == PromptStyle::Symfony
@@ -430,11 +441,7 @@ impl QuestionHelper {
             return style.error(&[error.message()]);
         }
 
-        let message = if *self
-            .has_formatter
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-        {
+        let message = if self.has_formatter() {
             FormatterHelper::new().format_block(&[error.message()], "error", false)
         } else {
             format!(
@@ -447,28 +454,13 @@ impl QuestionHelper {
     }
 
     /// `autocomplete($output, $question, $inputStream, $autocomplete)`.
-    #[expect(
-        clippy::too_many_lines,
-        reason = "one upstream method, kept whole to follow it line by line"
-    )]
     fn autocomplete(
         output: &mut dyn OutputInterface,
         question: &Question,
         input_stream: &InputStream,
         autocomplete: &AutocompleterCallback,
     ) -> Result<Vec<u8>> {
-        // a cursor on the output, as upstream's $cursor
-        fn cursor<'a>(output: &'a mut dyn OutputInterface, stream: &InputStream) -> Cursor<'a> {
-            Cursor::new(output, Some(stream.clone()))
-        }
-
-        let mut full_choice: Vec<u8> = Vec::new();
-        let mut ret: Vec<u8> = Vec::new();
-
-        let mut i: i64 = 0;
-        let mut ofs: i64 = -1;
-        let mut matches = autocomplete(&ret)?;
-        let mut num_matches = count(&matches);
+        let matches = autocomplete(b"")?;
         let mut input_helper = TerminalInputHelper::new(input_stream, true)?;
 
         // Disable icanon (so we can fread each keypress) and echo (we'll do echoing here instead)
@@ -480,6 +472,45 @@ impl QuestionHelper {
             OutputFormatterStyle::new(Some("black"), Some("white"), &[])?,
         );
 
+        let full_choice = Self::read_keypresses(
+            output,
+            question,
+            input_stream,
+            autocomplete,
+            matches,
+            &input_helper,
+        );
+        // Restore the terminal so it behaves normally again
+        input_helper.finish();
+
+        full_choice
+    }
+
+    /// The `try` block of `autocomplete()`.
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one upstream loop, kept whole to follow it line by line"
+    )]
+    fn read_keypresses(
+        output: &mut dyn OutputInterface,
+        question: &Question,
+        input_stream: &InputStream,
+        autocomplete: &AutocompleterCallback,
+        mut matches: PhpArray,
+        input_helper: &TerminalInputHelper,
+    ) -> Result<Vec<u8>> {
+        // a cursor on the output, as upstream's $cursor
+        fn cursor<'a>(output: &'a mut dyn OutputInterface, stream: &InputStream) -> Cursor<'a> {
+            Cursor::new(output, Some(stream.clone()))
+        }
+
+        let mut full_choice: Vec<u8> = Vec::new();
+        let mut ret: Vec<u8> = Vec::new();
+
+        let mut i: i64 = 0;
+        let mut ofs: i64 = -1;
+        let mut num_matches = count(&matches);
+
         // Read a keypress
         while !input_stream.feof()? {
             input_helper.wait_for_input();
@@ -489,8 +520,6 @@ impl QuestionHelper {
             let Some(mut c) =
                 c.filter(|c| !(ret.is_empty() && c.is_empty() && question.get_default().is_null()))
             else {
-                // Restore the terminal so it behaves normally again
-                input_helper.finish();
                 return Err(ConsoleError::MissingInput(format!(
                     "Aborted while asking: {}",
                     question.get_question()
@@ -527,8 +556,7 @@ impl QuestionHelper {
                 if c.get(1) == Some(&b'[') {
                     while c.last().is_some_and(|o| (0x20..=0x3f).contains(o)) {
                         let next = input_stream.fread(1)?.unwrap_or_default();
-                        // !$next: "" and "0" are false
-                        if next.is_empty() || next == b"0" {
+                        if next.is_empty() {
                             break;
                         }
                         c.extend(next);
@@ -553,9 +581,11 @@ impl QuestionHelper {
                     if num_matches > 0 && ofs != -1 {
                         ret = match_text(matches.get(&Key::Int(ofs)))?;
                         // Echo out remaining chars for current match
-                        let remaining_characters =
-                            byte_substr(&ret, most_recently_entered_value(&full_choice).len())
-                                .to_vec();
+                        let remaining_characters = byte_substr(
+                            &ret,
+                            most_recently_entered_value(question, &full_choice).len(),
+                        )
+                        .to_vec();
                         output.write(&lossy(&remaining_characters))?;
                         full_choice.extend(&remaining_characters);
                         i = match std::str::from_utf8(&full_choice) {
@@ -608,7 +638,7 @@ impl QuestionHelper {
                 i += 1;
 
                 let temp_ret = if question.as_choice().is_some_and(Choice::is_multiselect) {
-                    most_recently_entered_value(&full_choice).to_vec()
+                    most_recently_entered_value(question, &full_choice).to_vec()
                 } else {
                     ret.clone()
                 };
@@ -630,7 +660,7 @@ impl QuestionHelper {
             if num_matches > 0 && ofs != -1 {
                 cursor(output, input_stream).save_position()?;
                 // Write highlighted text, complete the partially entered response
-                let characters_entered = most_recently_entered_value(&full_choice).len();
+                let characters_entered = most_recently_entered_value(question, &full_choice).len();
                 let completion = match_text(matches.get(&Key::Int(ofs)))?;
                 output.write(&format!(
                     "<hl>{}</hl>",
@@ -643,14 +673,12 @@ impl QuestionHelper {
             }
         }
 
-        // Restore the terminal so it behaves normally again
-        input_helper.finish();
-
         Ok(full_choice)
     }
 
     /// `getHiddenResponse($output, $inputStream, $trimmable)`.
     fn get_hidden_response(
+        &self,
         output: &mut dyn OutputInterface,
         input_stream: &InputStream,
         trimmable: bool,
@@ -666,25 +694,23 @@ impl QuestionHelper {
             ));
         }
 
-        let mut value = Self::do_read_input(input_stream, None)?;
-
-        if value.len() == 4095 {
-            let warning = "The value was possibly truncated by your shell or terminal emulator";
-            match output.as_symfony_style() {
-                Some(style) => style.warning(&[warning])?,
-                // $errOutput->warning(): an OutputInterface has no such method
-                None => {
-                    return Err(ConsoleError::Other {
-                        class: "Error".to_owned(),
-                        message: "Call to undefined method warning()".to_owned(),
-                    });
-                }
-            }
-        }
-
+        let value = Self::do_read_input(input_stream, None);
         // Restore the terminal so it behaves normally again
         if let Some(input_helper) = &mut input_helper {
             input_helper.finish();
+        }
+        let mut value = value?;
+
+        if value.len() == 4095 {
+            let message = "The value was possibly truncated by your shell or terminal emulator";
+            if let Some(style) = output.as_symfony_style() {
+                style.warning(&[message])?;
+            } else if self.has_formatter() {
+                let block = FormatterHelper::new().format_block(&[message], "comment", false);
+                output.writeln(&block)?;
+            } else {
+                output.writeln(&format!("<comment>{message}</comment>"))?;
+            }
         }
 
         if trimmable {
@@ -746,7 +772,13 @@ impl QuestionHelper {
 
             let result = self
                 .do_ask(input_stream, output, question)
-                .and_then(|value| {
+                .and_then(|mut value| {
+                    // The validator of a choice question turns the typed text into the selected choices
+                    let is_choice = question.as_choice().is_some();
+                    if is_choice && let Some(validated) = question.validate(value.clone()) {
+                        value = validated?;
+                    }
+
                     let constraints = question.get_constraints();
                     if !constraints.is_empty() {
                         match &value {
@@ -758,6 +790,9 @@ impl QuestionHelper {
                             }
                             value => self.validate_constraints(value, constraints)?,
                         }
+                    }
+                    if is_choice {
+                        return Ok(value);
                     }
                     question.validate(value.clone()).unwrap_or(Ok(value))
                 });
@@ -858,6 +893,10 @@ impl QuestionHelper {
     fn do_read_input(input_stream: &InputStream, exit_char: Option<u8>) -> Result<Vec<u8>> {
         let mut ret = Vec::new();
         let helper = TerminalInputHelper::new(input_stream, false)?;
+
+        if input_stream.feof()? {
+            return Err(ConsoleError::MissingInput("Aborted.".to_owned()));
+        }
 
         while !input_stream.feof()? {
             helper.wait_for_input();

@@ -175,6 +175,14 @@ fn testNamespaces() {
     cases::test_namespaces::<Case>();
 }
 
+#[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_delete_items_keeps_deferred_items_when_a_key_is_invalid::<Case>();
+}
+
 /// `testClearWithPrefix()` of AbstractRedisAdapterTestCase.php.
 #[test]
 fn testClearWithPrefix() {
@@ -285,6 +293,14 @@ fn host_and_port() -> (String, i64) {
     }
 }
 
+/// `array_intersect_key($array, $keys)`.
+fn only_keys_of(keys: &PhpArray, array: &PhpArray) -> PhpArray {
+    let pairs = array.iter().filter(|(key, _)| keys.get(key).is_some());
+    pairs
+        .map(|(key, value)| (key.clone(), value.clone()))
+        .collect()
+}
+
 /// `testCreateConnection`, which PredisTagAwareAdapterTest.php inherits.
 pub fn create_connection() {
     let (host, port) = host_and_port();
@@ -305,6 +321,9 @@ pub fn create_connection() {
         ("tcp_nodelay", Value::Bool(true)),
         ("database", Value::from("1")),
     ]);
+    // Predis adds its own default connection parameters, which vary by
+    // version.
+    let parameters = only_keys_of(&expected, &parameters);
     assert_same_array(&expected, &parameters);
 }
 
@@ -387,6 +406,9 @@ pub fn create_ssl_connection() {
         ("tcp_nodelay", Value::Bool(true)),
         ("database", Value::from("1")),
     ]);
+    // Predis adds its own default connection parameters, which vary by
+    // version.
+    let parameters = only_keys_of(&expected, &parameters);
     assert_same_array(&expected, &parameters);
 }
 

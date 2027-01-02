@@ -1,7 +1,7 @@
 [package]
 name = "php2rs-rustfony-mailer"
 # This crate's own version, then the version of symfony/mailer it ports.
-version = "0.1.0+8.2.2"
+version = "0.1.0+8.2.3"
 edition = "2024"
 license = "MIT"
 # Not published before the owner's decision.
@@ -37,6 +37,8 @@ getrandom = "0.4"
 php2rs-compatibility-tools = { workspace = true, features = ["http-stream", "regex", "value"] }
 md-5 = "0.11.0"
 socket2 = "0.6.5"
+# tmpfile() for the errors of a sendmail command.
+tempfile = "3"
 # The message bus path (feature `messenger`): SendEmailMessage,
 # MessageHandler, the stamps of MessageEvent (symfony/messenger is in
 # upstream's require-dev only).

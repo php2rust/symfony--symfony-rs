@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # php2rs-rustfony-deprecation-contracts
 
-A port of `symfony/deprecation-contracts` v3.7.1
-(`f3202fa1`). MIT; Symfony source copyright Fabien Potencier. Unofficial,
+A port of `symfony/deprecation-contracts` v3.8.1
+(`feb1edf4`). MIT; Symfony source copyright Fabien Potencier. Unofficial,
 not affiliated with or endorsed by Symfony.
 
 | Contract | Source | Evidence |

@@ -19,7 +19,7 @@ use symfony_mailer::header::TrackingHeader;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::transport::api_support::{
     ResponseError, at, attachment_filename, get, html_body, status_and_array, string, text,
-    text_body, truthy,
+    text_body,
 };
 use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
 use symfony_mailer::{
@@ -237,7 +237,10 @@ impl MailjetApiTransport {
             }
         };
 
-        if 200 != status_code {
+        let status = get(get(at(&result, "Messages"), 0), "Status");
+        if 200 != status_code
+            || matches!(status, Value::String(status) if status.as_bytes() == b"error")
+        {
             let error_message = get(
                 get(get(get(at(&result, "Messages"), 0), "Errors"), 0),
                 "ErrorMessage",
@@ -333,10 +336,10 @@ impl MailjetApiTransport {
             }
             message.insert("ReplyTo", Self::format_address(reply_to));
         }
-        if let Some(text) = text_body(email).filter(|text| truthy(text)) {
+        if let Some(text) = text_body(email) {
             message.insert("TextPart", string(text));
         }
-        if let Some(html) = html.filter(|html| truthy(html)) {
+        if let Some(html) = html {
             message.insert("HTMLPart", string(html));
         }
 

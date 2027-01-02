@@ -11,7 +11,7 @@ use std::sync::Arc;
 
 use php2rs_rustfony_cache::{ArrayAdapter, FilesystemAdapter, ProxyAdapter};
 
-use crate::adapter_test_case as cases;
+use crate::{adapter_test_case as cases, proxy_adapter_test as proxy_cases};
 
 /// `createCachePool($defaultLifetime, $testMethod)`.
 struct Case;
@@ -106,6 +106,11 @@ fn testNamespaces() {
 }
 
 #[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    cases::test_delete_items_keeps_deferred_items_when_a_key_is_invalid::<Case>();
+}
+
+#[test]
 fn testDefaultLifeTime() {
     cases::test_default_life_time::<Case>();
 }
@@ -114,4 +119,29 @@ fn testDefaultLifeTime() {
 #[should_panic(expected = "OK bar")]
 fn testProxyfiedItem() {
     crate::proxy_adapter_test::proxyfied_item();
+}
+
+#[test]
+fn testGetAppliesDefaultLifetime() {
+    proxy_cases::get_applies_default_lifetime();
+}
+
+#[test]
+fn testSavingAnItemInAnotherNamespaceDoesNotOverwriteTheSource() {
+    proxy_cases::saving_an_item_in_another_namespace_does_not_overwrite_the_source();
+}
+
+#[test]
+fn testSubNamespacesOfExternalPoolDoNotShareIdsWithOtherKeys() {
+    proxy_cases::sub_namespaces_of_external_pool_do_not_share_ids_with_other_keys();
+}
+
+#[test]
+fn testKeysOfExternalPoolThatLookLikeSubNamespaces() {
+    proxy_cases::keys_of_external_pool_that_look_like_sub_namespaces();
+}
+
+#[test]
+fn testKeysOfExternalPoolWithoutSubNamespaceKeepTheirIds() {
+    proxy_cases::keys_of_external_pool_without_sub_namespace_keep_their_ids();
 }

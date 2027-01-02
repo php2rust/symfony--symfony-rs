@@ -53,7 +53,7 @@ impl FileLoader for CsvFileLoader {
             )
         })?;
         let mut messages = PhpArray::new();
-        let mut reader = CsvReader::new(&data);
+        let mut reader = CsvReader::new(data.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&data));
         while let Some(record) = reader.fgetcsv(self.delimiter, self.enclosure) {
             // empty lines are read as [null]
             if let [Some(id), Some(translation)] = record.as_slice()

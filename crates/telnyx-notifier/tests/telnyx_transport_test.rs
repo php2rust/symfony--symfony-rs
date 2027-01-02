@@ -3,7 +3,9 @@
 use php2rs_rustfony_telnyx_notifier::TelnyxTransport;
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
-use symfony_notifier::test::http::mock_client;
+use symfony_notifier::test::http::{
+    assert_transport_exception, mock_client, mock_response, responses_client,
+};
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::SharedHttpClient;
@@ -64,4 +66,17 @@ fn testCanSetCustomPort() {
 #[test]
 fn testCanSetCustomHostAndPort() {
     test_case::can_set_custom_host_and_port(&create_transport(None));
+}
+
+#[test]
+fn testSendWithErrorWithoutDetail() {
+    let client = responses_client(vec![mock_response(r#"{"errors":[{"code":"10015"}]}"#, 422)]);
+    let transport =
+        TelnyxTransport::new("api_key", "+12345678901", None, Some(client), None).unwrap();
+
+    assert_transport_exception(
+        "Unable to send the SMS: Unknown reason",
+        &transport,
+        &sms("+0611223344", "Hello!"),
+    );
 }

@@ -73,7 +73,10 @@ impl ConstraintViolationListNormalizer {
         format: Option<&str>,
         context: &Context,
     ) -> Result<String> {
-        if !property_path.contains('.') {
+        // "[key]" is a path in an array, but the brackets of "property[key]" are not part of the property name
+        if !property_path.contains('.')
+            && property_path.find('[').is_none_or(|position| position == 0)
+        {
             return name_converter.normalize(property_path, class, format, context);
         }
         let mut result = Vec::new();

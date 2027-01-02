@@ -1,4 +1,4 @@
-# symfony/serializer at 286dc817cb5224f8788d64649bebd22e63d4d650: upstream file	classes	code lines	status	rust files
+# symfony/serializer at 5e0d623dda57b23991523a3bb72925022ea4f3f7: upstream file	classes	code lines	status	rust files
 Attribute/Context.php	Context	23	ported	crates/serializer/src/attribute.rs
 Attribute/DiscriminatorMap.php	DiscriminatorMap	15	ported	crates/serializer/src/attribute.rs
 Attribute/DiscriminatorMapType.php	DiscriminatorMapType	17	ported	crates/serializer/src/attribute.rs
@@ -9,7 +9,7 @@ Attribute/MaxDepth.php	MaxDepth	13	ported	crates/serializer/src/attribute.rs
 Attribute/SerializedName.php	SerializedName	24	ported	crates/serializer/src/attribute.rs
 Attribute/SerializedPath.php	SerializedPath	27	ported	crates/serializer/src/attribute.rs
 CacheWarmer/SerializerCacheWarmer.php	SerializerCacheWarmer	73	ported	crates/serializer/src/cache_warmer/serializer_cache_warmer.rs
-Command/DebugCommand.php	DebugCommand	82	ported	crates/serializer/src/command/debug_command.rs
+Command/DebugCommand.php	DebugCommand	84	ported	crates/serializer/src/command/debug_command.rs
 Context/ContextBuilderInterface.php	ContextBuilderInterface	6	ported	crates/serializer/src/context.rs
 Context/ContextBuilderTrait.php	ContextBuilderTrait	24	ported	crates/serializer/src/context.rs
 Context/Encoder/CsvEncoderContextBuilder.php	CsvEncoderContextBuilder	51	ported	crates/serializer/src/context/encoder.rs
@@ -43,14 +43,14 @@ Encoder/ChainDecoder.php	ChainDecoder	42	ported	crates/serializer/src/encoder.rs
 Encoder/ChainEncoder.php	ChainEncoder	57	ported	crates/serializer/src/encoder.rs
 Encoder/ContextAwareDecoderInterface.php	ContextAwareDecoderInterface	5	ported	crates/serializer/src/encoder.rs
 Encoder/ContextAwareEncoderInterface.php	ContextAwareEncoderInterface	5	ported	crates/serializer/src/encoder.rs
-Encoder/CsvEncoder.php	CsvEncoder	269	ported	crates/serializer/src/encoder/csv_encoder.rs
+Encoder/CsvEncoder.php	CsvEncoder	306	ported	crates/serializer/src/encoder/csv_encoder.rs
 Encoder/DecoderInterface.php	DecoderInterface	7	ported	crates/serializer/src/component_methods.rs crates/serializer/src/encoder.rs
 Encoder/EncoderInterface.php	EncoderInterface	7	ported	crates/serializer/src/component_methods.rs crates/serializer/src/encoder.rs
 Encoder/JsonDecode.php	JsonDecode	50	ported	crates/serializer/src/encoder.rs
 Encoder/JsonEncode.php	JsonEncode	33	ported	crates/serializer/src/encoder.rs
 Encoder/JsonEncoder.php	JsonEncoder	34	ported	crates/serializer/src/encoder.rs
 Encoder/NormalizationAwareInterface.php	NormalizationAwareInterface	4	ported	crates/serializer/src/encoder.rs
-Encoder/XmlEncoder.php	XmlEncoder	447	ported	crates/serializer/src/encoder/document_type.rs crates/serializer/src/encoder/xml_encoder.rs
+Encoder/XmlEncoder.php	XmlEncoder	472	ported	crates/php-xml-document-type/src/lib.rs crates/serializer/src/encoder/xml_encoder.rs
 Encoder/YamlEncoder.php	YamlEncoder	62	ported	crates/serializer/src/encoder/yaml_encoder.rs
 Exception/BadMethodCallException.php	BadMethodCallException	4	ported	crates/serializer/src/exception.rs
 Exception/CircularReferenceException.php	CircularReferenceException	4	ported	crates/serializer/src/exception.rs
@@ -74,7 +74,7 @@ Internal/WeakSerializer.php	WeakSerializer	64	ported	crates/serializer/src/seria
 Mapping/AttributeMetadata.php	AttributeMetadata	212	ported	crates/serializer/src/mapping.rs
 Mapping/AttributeMetadataInterface.php	AttributeMetadataInterface	23	ported	crates/serializer/src/mapping.rs
 Mapping/ClassDiscriminatorFromClassMetadata.php	ClassDiscriminatorFromClassMetadata	50	ported	crates/serializer/src/mapping/class_discriminator.rs
-Mapping/ClassDiscriminatorMapping.php	ClassDiscriminatorMapping	60	ported	crates/serializer/src/mapping/class_discriminator.rs
+Mapping/ClassDiscriminatorMapping.php	ClassDiscriminatorMapping	66	ported	crates/serializer/src/mapping/class_discriminator.rs
 Mapping/ClassDiscriminatorResolverInterface.php	ClassDiscriminatorResolverInterface	7	ported	crates/serializer/src/mapping/class_discriminator.rs
 Mapping/ClassMetadata.php	ClassMetadata	55	ported	crates/serializer/src/mapping.rs
 Mapping/ClassMetadataInterface.php	ClassMetadataInterface	11	ported	crates/serializer/src/mapping.rs
@@ -84,7 +84,7 @@ Mapping/Factory/ClassMetadataFactoryInterface.php	ClassMetadataFactoryInterface	
 Mapping/Factory/ClassResolverTrait.php	ClassResolverTrait	15	ported	crates/serializer/src/mapping/factory.rs
 Mapping/Factory/SharedClassMetadataFactory.php	SharedClassMetadataFactory	20	ported	crates/serializer/src/mapping/factory.rs
 Mapping/Loader/AccessorCollisionResolverTrait.php	AccessorCollisionResolverTrait	72	ported	crates/serializer/src/mapping/loader/accessor_collision_resolver.rs
-Mapping/Loader/AttributeLoader.php	AttributeLoader	268	ported	crates/serializer/src/mapping/loader/attribute_loader.rs
+Mapping/Loader/AttributeLoader.php	AttributeLoader	266	ported	crates/serializer/src/mapping/loader/attribute_loader.rs
 Mapping/Loader/FileLoader.php	FileLoader	15	ported	crates/serializer/src/mapping/loader/file_loader.rs
 Mapping/Loader/LoaderChain.php	LoaderChain	50	ported	crates/serializer/src/mapping/loader.rs
 Mapping/Loader/LoaderChainAwareInterface.php	LoaderChainAwareInterface	7	ported	crates/serializer/src/mapping/loader.rs
@@ -92,18 +92,18 @@ Mapping/Loader/LoaderInterface.php	LoaderInterface	6	ported	crates/serializer/sr
 Mapping/Loader/XmlFileLoader.php	XmlFileLoader	136	ported	crates/serializer/src/mapping/loader/xml_file_loader.rs
 Mapping/Loader/YamlFileLoader.php	YamlFileLoader	145	ported	crates/serializer/src/mapping/loader/yaml_file_loader.rs
 NameConverter/CamelCaseToSnakeCaseNameConverter.php	CamelCaseToSnakeCaseNameConverter	41	ported	crates/serializer/src/name_converter.rs
-NameConverter/MetadataAwareNameConverter.php	MetadataAwareNameConverter	124	ported	crates/serializer/src/name_converter.rs
+NameConverter/MetadataAwareNameConverter.php	MetadataAwareNameConverter	127	ported	crates/serializer/src/name_converter.rs
 NameConverter/NameConverterInterface.php	NameConverterInterface	6	ported	crates/serializer/src/name_converter.rs
 NameConverter/SnakeCaseToCamelCaseNameConverter.php	SnakeCaseToCamelCaseNameConverter	33	ported	crates/serializer/src/name_converter.rs
-Normalizer/AbstractNormalizer.php	AbstractNormalizer	396	ported	crates/serializer/src/normalizer/abstract_normalizer.rs
-Normalizer/AbstractObjectNormalizer.php	AbstractObjectNormalizer	1198	ported	crates/serializer/src/normalizer/abstract_object_normalizer.rs crates/serializer/src/normalizer/collection_types.rs
+Normalizer/AbstractNormalizer.php	AbstractNormalizer	409	ported	crates/serializer/src/normalizer/abstract_normalizer.rs
+Normalizer/AbstractObjectNormalizer.php	AbstractObjectNormalizer	1241	ported	crates/serializer/src/normalizer/abstract_object_normalizer.rs crates/serializer/src/normalizer/collection_types.rs
 Normalizer/ArrayDenormalizer.php	ArrayDenormalizer	100	ported	crates/serializer/src/normalizer/array_denormalizer.rs
 Normalizer/BackedEnumNormalizer.php	BackedEnumNormalizer	60	ported	crates/serializer/src/normalizer/backed_enum_normalizer.rs
 Normalizer/ConstraintViolationListNormalizer.php	ConstraintViolationListNormalizer	115	ported	crates/serializer/src/normalizer/constraint_violation_list_normalizer.rs
 Normalizer/CustomNormalizer.php	CustomNormalizer	33	ported	crates/serializer/src/normalizer/custom_normalizer.rs
-Normalizer/DataUriNormalizer.php	DataUriNormalizer	104	ported	crates/serializer/src/normalizer/data_uri_normalizer.rs
+Normalizer/DataUriNormalizer.php	DataUriNormalizer	117	ported	crates/serializer/src/normalizer/data_uri_normalizer.rs
 Normalizer/DateIntervalNormalizer.php	DateIntervalNormalizer	77	ported	crates/serializer/src/normalizer/date_interval_normalizer.rs
-Normalizer/DateTimeNormalizer.php	DateTimeNormalizer	143	ported	crates/serializer/src/normalizer/date_time_normalizer.rs
+Normalizer/DateTimeNormalizer.php	DateTimeNormalizer	161	ported	crates/serializer/src/normalizer/date_time_normalizer.rs
 Normalizer/DateTimeZoneNormalizer.php	DateTimeZoneNormalizer	38	ported	crates/serializer/src/normalizer/date_time_zone_normalizer.rs
 Normalizer/DenormalizableInterface.php	DenormalizableInterface	5	ported	crates/serializer/src/normalizer/custom_normalizer.rs
 Normalizer/DenormalizerAwareInterface.php	DenormalizerAwareInterface	5	ported	crates/serializer/src/normalizer.rs
@@ -112,13 +112,13 @@ Normalizer/DenormalizerInterface.php	DenormalizerInterface	16	ported	crates/seri
 Normalizer/FormErrorNormalizer.php	FormErrorNormalizer	56	ported	crates/serializer/src/normalizer/form_error_normalizer.rs
 Normalizer/GetSetMethodNormalizer.php	GetSetMethodNormalizer	156	ported	crates/serializer/src/normalizer/get_set_method_normalizer.rs
 Normalizer/JsonSerializableNormalizer.php	JsonSerializableNormalizer	37	ported	crates/serializer/src/normalizer/json_serializable_normalizer.rs
-Normalizer/MimeMessageNormalizer.php	MimeMessageNormalizer	103	ported	crates/serializer/src/normalizer/mime_message_normalizer.rs
+Normalizer/MimeMessageNormalizer.php	MimeMessageNormalizer	153	ported	crates/serializer/src/normalizer/mime_message_normalizer.rs
 Normalizer/NormalizableInterface.php	NormalizableInterface	5	ported	crates/serializer/src/normalizer/custom_normalizer.rs
 Normalizer/NormalizerAwareInterface.php	NormalizerAwareInterface	5	ported	crates/serializer/src/normalizer.rs
 Normalizer/NormalizerAwareTrait.php	NormalizerAwareTrait	9	ported	crates/serializer/src/normalizer.rs
 Normalizer/NormalizerInterface.php	NormalizerInterface	11	ported	crates/serializer/src/component_methods.rs crates/serializer/src/normalizer.rs
 Normalizer/NumberNormalizer.php	NumberNormalizer	54	ported	crates/serializer/src/normalizer/number_normalizer.rs
-Normalizer/ObjectNormalizer.php	ObjectNormalizer	262	ported	crates/serializer/src/normalizer/object_normalizer.rs
+Normalizer/ObjectNormalizer.php	ObjectNormalizer	267	ported	crates/serializer/src/normalizer/object_normalizer.rs
 Normalizer/ObjectToPopulateTrait.php	ObjectToPopulateTrait	12	ported	crates/serializer/src/normalizer.rs
 Normalizer/ProblemNormalizer.php	ProblemNormalizer	96	ported	crates/serializer/src/normalizer/problem_normalizer.rs
 Normalizer/PropertyNormalizer.php	PropertyNormalizer	169	ported	crates/serializer/src/normalizer/property_normalizer.rs
@@ -127,7 +127,7 @@ Normalizer/UidNormalizer.php	UidNormalizer	58	ported	crates/serializer/src/norma
 Normalizer/UnwrappingDenormalizer.php	UnwrappingDenormalizer	39	ported	crates/serializer/src/normalizer/unwrapping_denormalizer.rs
 Resources/config/serializer.php	-	193	ported	crates/serializer/src/bundle/serializer_config.rs
 Resources/config/serializer_debug.php	-	21	ported	crates/serializer/src/bundle/serializer_debug.rs
-Serializer.php	Serializer	321	ported	crates/serializer/src/serializer.rs
+Serializer.php	Serializer	326	ported	crates/serializer/src/serializer.rs
 SerializerAwareInterface.php	SerializerAwareInterface	5	ported	crates/serializer/src/lib.rs
 SerializerAwareTrait.php	SerializerAwareTrait	9	ported	crates/serializer/src/lib.rs
 SerializerBundle.php	SerializerBundle	248	ported	crates/serializer/src/bundle/mod.rs

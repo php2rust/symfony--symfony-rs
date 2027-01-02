@@ -277,6 +277,14 @@ fn testNamespaces() {
     cases::test_namespaces::<Case>();
 }
 
+#[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    if !redis_available() {
+        return;
+    }
+    cases::test_delete_items_keeps_deferred_items_when_a_key_is_invalid::<Case>();
+}
+
 /// `AbstractRedisAdapterTestCase::testClearWithPrefix`: the pool of this
 /// test has `Redis::SCAN_PREFIX` set on its connection (its own here, as
 /// the other tests run at the same time).
@@ -624,4 +632,86 @@ fn testShutdownResetClosesTheLazyConnection() {
     assert!(!proxy.is_lazy_object_initialized());
 
     assert_eq!(Value::from("bar"), cache.get_item(b"foo").unwrap().get());
+}
+
+/// A connection of the test's own.
+fn own_redis(userinfo: &str) -> RedisConnection {
+    let dsn = format!("redis://{userinfo}{}", redis_host());
+    redis_trait::create_connection(&dsn, &PhpArray::new()).unwrap()
+}
+
+/// `testClearWithClientPrefixKeepsUnrelatedKeys`, which
+/// RedisTagAwareAdapterTest.php inherits.
+pub fn clear_with_client_prefix_keeps_unrelated_keys(test: &str) {
+    if !redis_available() {
+        return;
+    }
+    let other = format!("other:{test}");
+    let connection = own_redis("");
+    let admin = own_redis("");
+    let redis = redis_of(&admin);
+    redis.set(other.as_bytes(), b"pending").unwrap();
+    connection.set_option(
+        php_redis::OPT_PREFIX,
+        &Value::from(format!("cache:{test}:")),
+    );
+    let cache = RedisAdapter::create(connection, b"", 0, None).unwrap();
+    let mut item = cache.get_item(b"entry").unwrap();
+    item.set(Value::from("value"));
+    cache.save(&item);
+
+    assert!(cache.clear());
+    assert!(!cache.has_item(b"entry").unwrap());
+    assert_eq!(Value::from("pending"), redis.get(other.as_bytes()).unwrap());
+    redis.del(&[other.into_bytes()]).unwrap();
+}
+
+#[test]
+fn testClearWithClientPrefixKeepsUnrelatedKeys() {
+    clear_with_client_prefix_keeps_unrelated_keys("RedisAdapterTest");
+}
+
+/// `testClearReportsFailedDeletion`, which RedisTagAwareAdapterTest.php
+/// inherits: the pool's user may not delete keys, where upstream
+/// overrides `doDelete()`.
+pub fn clear_reports_failed_deletion(user: &str) {
+    if !redis_available() {
+        return;
+    }
+    let admin = own_redis("");
+    let acl = |args: &[&str]| {
+        let args = args.iter().map(|a| a.as_bytes().to_vec());
+        redis_of(&admin)
+            .command(&Command::raw("ACL", args))
+            .unwrap()
+    };
+    let rules = [
+        "SETUSER",
+        user,
+        "on",
+        ">password",
+        "allkeys",
+        "+@all",
+        "-del",
+        "-unlink",
+    ];
+    assert_eq!(Value::Bool(true), acl(&rules));
+    let namespace = format!("products-{user}");
+    let pool =
+        |connection| RedisAdapter::create(connection, namespace.as_bytes(), 0, None).unwrap();
+
+    let cache = pool(own_redis(&format!("{user}:password@")));
+    let mut item = cache.get_item(b"price").unwrap();
+    item.set(Value::Int(42));
+    assert!(cache.save(&item));
+
+    assert!(!cache.clear());
+    assert!(cache.has_item(b"price").unwrap());
+    assert!(pool(own_redis("")).clear());
+    assert_eq!(Value::Int(1), acl(&["DELUSER", user]));
+}
+
+#[test]
+fn testClearReportsFailedDeletion() {
+    clear_reports_failed_deletion("no-delete");
 }

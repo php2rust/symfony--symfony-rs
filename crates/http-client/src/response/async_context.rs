@@ -12,7 +12,7 @@ use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
 use php2rs_compatibility_tools::value::stream::Resource;
-use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, clock};
 
 use crate::callback::{self, Callback};
 use crate::chunk::DataChunk;
@@ -177,12 +177,12 @@ impl AsyncContext {
             let max_duration_expiry = self.lock().max_duration_expiry;
             if 0.0 != max_duration_expiry && max_duration_expiry <= now() + duration {
                 let left = (max_duration_expiry - now()).max(0.0);
-                std::thread::sleep(std::time::Duration::from_secs_f64(left));
+                sleep(left);
 
                 return Err(max_duration_reached(&self.get_info(Some("url"))));
             }
 
-            std::thread::sleep(std::time::Duration::from_secs_f64(duration));
+            sleep(duration);
         }
         Ok(())
     }
@@ -364,4 +364,14 @@ fn is_status_line(h: &[u8]) -> bool {
         && rest[1].is_ascii_digit()
         && rest[2].is_ascii_digit()
         && (rest.len() == 3 || rest[3] == b' ')
+}
+
+/// `time_nanosleep()` for `seconds`; a mocked clock moves instead.
+fn sleep(seconds: f64) {
+    if clock::is_mocked() {
+        #[expect(clippy::cast_possible_truncation, reason = "PHP's (int) cast")]
+        clock::usleep((1e6 * seconds) as i64);
+    } else {
+        std::thread::sleep(std::time::Duration::from_secs_f64(seconds));
+    }
 }

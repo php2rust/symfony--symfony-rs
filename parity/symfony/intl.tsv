@@ -1,4 +1,4 @@
-# symfony/intl at 5e80f100e89892c34a0234efd6020ade6b89cad2: upstream test	method	status	rust test
+# symfony/intl at 1d0a62ecfef4e7cbc7ec6b8fb45a0220e70effff: upstream test	method	status	rust test
 Tests/CountriesEnvVarTest.php	CountriesEnvVarTest::testWhenEnvVarNotSet	ported	crates/intl/tests/countries_env_var_test.rs::testWhenEnvVarNotSet
 Tests/CountriesEnvVarTest.php	CountriesEnvVarTest::testWhenEnvVarSetFalse	ported	crates/intl/tests/countries_env_var_test.rs::testWhenEnvVarSetFalse
 Tests/CountriesEnvVarTest.php	CountriesEnvVarTest::testWhenEnvVarSetTrue	ported	crates/intl/tests/countries_env_var_test.rs::testWhenEnvVarSetTrue
@@ -93,6 +93,7 @@ Tests/Data/Bundle/Reader/BundleEntryReaderTest.php	BundleEntryReaderTest::testFa
 Tests/Data/Bundle/Reader/BundleEntryReaderTest.php	BundleEntryReaderTest::testFollowLocaleAliases	ported	crates/intl/tests/bundle_entry_reader_test.rs::testFollowLocaleAliases
 Tests/Data/Bundle/Reader/BundleEntryReaderTest.php	BundleEntryReaderTest::testFollowLocaleParents	ported	crates/intl/tests/bundle_entry_reader_test.rs::testFollowLocaleParents
 Tests/Data/Bundle/Reader/BundleEntryReaderTest.php	BundleEntryReaderTest::testFollowLocaleParentsIfDefaultFallbackDisabled	ported	crates/intl/tests/bundle_entry_reader_test.rs::testFollowLocaleParentsIfDefaultFallbackDisabled
+Tests/Data/Bundle/Reader/BundleEntryReaderTest.php	BundleEntryReaderTest::testFollowParentOfHyphenatedLocaleIfDefaultFallbackDisabled	ported	crates/intl/tests/bundle_entry_reader_test.rs::testFollowParentOfHyphenatedLocaleIfDefaultFallbackDisabled
 Tests/Data/Bundle/Reader/BundleEntryReaderTest.php	BundleEntryReaderTest::testForwardCallToRead	ported	crates/intl/tests/bundle_entry_reader_test.rs::testForwardCallToRead
 Tests/Data/Bundle/Reader/BundleEntryReaderTest.php	BundleEntryReaderTest::testMergeDataWithFallbackData	ported	crates/intl/tests/bundle_entry_reader_test.rs::testMergeDataWithFallbackData
 Tests/Data/Bundle/Reader/BundleEntryReaderTest.php	BundleEntryReaderTest::testMergeExistingEntryWithExistingFallbackEntry	ported	crates/intl/tests/bundle_entry_reader_test.rs::testMergeExistingEntryWithExistingFallbackEntry
@@ -169,6 +170,7 @@ Tests/LocaleTest.php	LocaleTest::testGetFallback	ported	crates/intl/tests/locale
 Tests/LocaleTest.php	LocaleTest::testLongLocaleFallback	ported	crates/intl/tests/locale_test.rs::testLongLocaleFallback
 Tests/LocaleTest.php	LocaleTest::testNoDefaultFallback	ported	crates/intl/tests/locale_test.rs::testNoDefaultFallback
 Tests/LocalesTest.php	LocalesTest::testExists	ported	crates/intl/tests/locales_test.rs::testExists
+Tests/LocalesTest.php	LocalesTest::testExistsWithHyphenatedDefaultLocale	ported	crates/intl/tests/locales_test.rs::testExistsWithHyphenatedDefaultLocale
 Tests/LocalesTest.php	LocalesTest::testGetAliases	ported	crates/intl/tests/locales_test.rs::testGetAliases
 Tests/LocalesTest.php	LocalesTest::testGetLocales	ported	crates/intl/tests/locales_test.rs::testGetLocales
 Tests/LocalesTest.php	LocalesTest::testGetName	ported	crates/intl/tests/locales_test.rs::testGetName
@@ -182,6 +184,7 @@ Tests/LocalesTest.php	LocalesTest::testGetNameWithScriptAndRegion	ported	crates/
 Tests/LocalesTest.php	LocalesTest::testGetNames	ported	crates/intl/tests/locales_test.rs::testGetNames
 Tests/LocalesTest.php	LocalesTest::testGetNamesDefaultLocale	ported	crates/intl/tests/locales_test.rs::testGetNamesDefaultLocale
 Tests/LocalesTest.php	LocalesTest::testGetNamesSupportsAliases	ported	crates/intl/tests/locales_test.rs::testGetNamesSupportsAliases
+Tests/LocalesTest.php	LocalesTest::testGetNamesWithHyphenatedDisplayLocale	ported	crates/intl/tests/locales_test.rs::testGetNamesWithHyphenatedDisplayLocale
 Tests/PruneScriptTest.php	PruneScriptTest::testPrune	n/a: tests Resources/bin/prune, a PHP script that rewrites the PHP bundles of an installed package	
 Tests/PruneScriptTest.php	PruneScriptTest::testPruneFailsOnUnknownLocales	n/a: tests Resources/bin/prune, a PHP script that rewrites the PHP bundles of an installed package	
 Tests/PruneScriptTest.php	PruneScriptTest::testPruneFailsWithoutLocales	n/a: tests Resources/bin/prune, a PHP script that rewrites the PHP bundles of an installed package	
@@ -223,6 +226,7 @@ Tests/TimezonesTest.php	TimezonesTest::testGetRawOffsetWithUnknownTimezone	porte
 Tests/Util/GitRepositoryTest.php	GitRepositoryTest::testItCheckoutsToTheLastTag	n/a: GitRepository is for the data update only; not ported	
 Tests/Util/GitRepositoryTest.php	GitRepositoryTest::testItClonesTheRepository	n/a: GitRepository is for the data update only; not ported	
 Tests/Util/GitRepositoryTest.php	GitRepositoryTest::testItThrowsAnExceptionIfInitialisedWithNonGitDirectory	n/a: GitRepository is for the data update only; not ported	
+Tests/Util/GzipStreamWrapperTest.php	GzipStreamWrapperTest::testRequireRestoresTheFileWrapperWhenOpcacheServesACachedFile	n/a: GzipStreamWrapper is a PHP stream wrapper for require and OPcache; the data is read from compressed files without it	
 Tests/Util/IcuVersionTest.php	IcuVersionTest::testCompare	n/a: IcuVersion is for the data update only; not ported	
 Tests/Util/IcuVersionTest.php	IcuVersionTest::testNormalize	n/a: IcuVersion is for the data update only; not ported	
 Tests/Util/VersionTest.php	VersionTest::testCompare	n/a: Version is for the data update only; not ported	

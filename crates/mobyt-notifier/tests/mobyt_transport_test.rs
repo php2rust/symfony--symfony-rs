@@ -1,12 +1,13 @@
 //! Upstream: symfony/mobyt-notifier Tests/MobytTransportTest.php
 
+use php2rs_compatibility_tools::value::Value;
 use php2rs_rustfony_mobyt_notifier::{MobytOptions, MobytTransport};
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
-use symfony_notifier::test::http::mock_client;
+use symfony_notifier::test::http::{mock_client, mock_response, recording_client};
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
-use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient};
+use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient, TransportInterface};
 
 fn create_transport(client: Option<SharedHttpClient>, message_type: &str) -> MobytTransport {
     let transport = MobytTransport::new(
@@ -95,4 +96,15 @@ fn testCanSetCustomHostAndPort() {
         None,
         MobytOptions::MESSAGE_TYPE_QUALITY_LOW,
     ));
+}
+
+#[test]
+fn testSendMessageEqualToZero() {
+    let (client, requests) = recording_client(|_, _, _| mock_response(r#"{"order_id":"1"}"#, 201));
+
+    create_transport(Some(client), MobytOptions::MESSAGE_TYPE_QUALITY_LOW)
+        .send(&sms("+33612345678", "0"))
+        .unwrap();
+
+    assert!(Value::from("0").identical(&requests.json("message")));
 }

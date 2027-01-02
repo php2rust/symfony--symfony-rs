@@ -5,12 +5,14 @@
 //!
 //! Upstream: symfony/http-foundation Tests/Session/Storage/Handler/PredisSessionHandlerTest.php
 
-use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use php2rs_rustfony_cache::redis_trait::RedisConnection;
-use php2rs_rustfony_cache::session::redis_session_handler;
+use php2rs_rustfony_cache::session::redis_session_handler::{self, RedisSessionHandler};
 use php2rs_rustfony_cache::session::session_handler_factory::{Connection, create_handler};
 use rstest::rstest;
-use symfony_http_foundation::session::storage::handler::session_handler_factory as hf_factory;
+use symfony_http_foundation::session::storage::handler::{
+    SessionUpdateTimestampHandlerInterface, session_handler_factory as hf_factory,
+};
 
 use crate::abstract_redis_session_handler_test_case as base;
 use crate::redis_adapter_test::redis_host;
@@ -101,6 +103,12 @@ fn testGcSession() {
 fn testUpdateTimestamp() {
     let Some(case) = set_up() else { return };
     base::update_timestamp(&case);
+}
+
+#[test]
+fn testUpdateTimestampSucceedsForSessionDestroyedSinceRead() {
+    let Some(case) = set_up() else { return };
+    base::update_timestamp_succeeds_for_session_destroyed_since_read(&case);
 }
 
 #[test]
@@ -198,4 +206,20 @@ fn testReadFailure() {
     let read = handler.read(b"list");
     raw(&raw_client, "del", &["prefix_list"]);
     assert_eq!(None, read.unwrap());
+}
+
+/// The client's `Error` reply is Redis's own, for a time to live that is
+/// out of range, in place of a stub's.
+#[test]
+fn testUpdateTimestampFailure() {
+    let Some(_case) = set_up() else { return };
+    let client = predis::Client::new(
+        &Value::Array(host_parameters()),
+        &Value::Array(php_array!["exceptions" => false]),
+    )
+    .unwrap();
+    let options = php_array!["ttl" => i64::MAX];
+    let handler = RedisSessionHandler::new(RedisConnection::Predis(client), &options).unwrap();
+
+    assert!(!handler.update_timestamp(b"id", b"data").unwrap());
 }

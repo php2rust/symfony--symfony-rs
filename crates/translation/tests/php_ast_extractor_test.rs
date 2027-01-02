@@ -173,6 +173,10 @@ fn expected_catalogue() -> Catalogue {
             "switch-default",
             "variable-reused-first",
             "variable-reused-second",
+            "ternary-with-empty-else",
+            "0",
+            "nullsafe-method-call",
+            "translatable-short named-argument",
         ]
         .map(str::to_owned),
     );
@@ -191,6 +195,8 @@ fn expected_catalogue() -> Catalogue {
             "ternary-other-domain-else",
             "variable-assignation-ternary-if",
             "variable-assignation-ternary-else",
+            "nullsafe-method-call-with-named-arguments",
+            "translatable-short disordered-named-arguments",
         ]
         .map(str::to_owned),
     );
@@ -329,10 +335,10 @@ fn testExtraction(#[case] kind: &str) {
 
     let filename = format!("{dir}/../Fixtures/extractor-ast/translation.html.php");
     for (line, id) in [
-        (77, "ternary-duplicate"),
-        (80, "concat-dup"),
-        (91, "match-variable-draft"),
-        (173, "variable-reused-first"),
+        (79, "ternary-duplicate"),
+        (82, "concat-dup"),
+        (93, "match-variable-draft"),
+        (175, "variable-reused-first"),
     ] {
         assert_eq!(
             sources(&format!("{filename}:{line}")),

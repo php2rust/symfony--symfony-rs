@@ -1,4 +1,4 @@
-# symfony/rocket-chat-notifier at bded74b609de201d8a4ce115bd222d7139d7cf63: upstream file	classes	code lines	status	rust files
+# symfony/rocket-chat-notifier at 2cc60d7570a84c06225b41109fed287da449f9c3: upstream file	classes	code lines	status	rust files
 RocketChatOptions.php	RocketChatOptions	29	ported	crates/rocket-chat-notifier/src/rocket_chat_options.rs
-RocketChatTransport.php	RocketChatTransport	66	ported	crates/rocket-chat-notifier/src/rocket_chat_transport.rs
+RocketChatTransport.php	RocketChatTransport	63	ported	crates/rocket-chat-notifier/src/rocket_chat_transport.rs
 RocketChatTransportFactory.php	RocketChatTransportFactory	23	ported	crates/rocket-chat-notifier/src/rocket_chat_transport_factory.rs

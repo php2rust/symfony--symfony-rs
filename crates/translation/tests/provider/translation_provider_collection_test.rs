@@ -1,4 +1,4 @@
-//! TranslationProviderCollectionTest.php at symfony/translation v8.2.2.
+//! TranslationProviderCollectionTest.php at symfony/translation v8.2.3.
 //! Names and assertions are PHPUnit's; `assertSame()` on providers is
 //! `Arc::ptr_eq`.
 //!

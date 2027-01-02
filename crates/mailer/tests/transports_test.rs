@@ -132,3 +132,17 @@ fn testCloseStopsTheTransportsThatHoldAConnection() {
     transports.send(&message, Some(&envelope)).expect("sent");
     assert!(!smtp_stream.is_closed());
 }
+
+#[test]
+fn testRetryWithUnknownTransportDoesNotUseTheDefault() {
+    let default = MockTransport::new("default");
+    let transport =
+        Transports::new([("default".to_owned(), default.shared())]).expect("transports");
+    let email = message(Some("missing"));
+
+    for _ in 0..2 {
+        let error = transport.send(&email, None).expect_err("no such transport");
+        assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\InvalidArgumentException"));
+    }
+    assert_eq!(0, default.calls());
+}

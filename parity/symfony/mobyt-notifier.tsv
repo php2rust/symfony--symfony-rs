@@ -1,4 +1,4 @@
-# symfony/mobyt-notifier at 2b617c4b23f6e07a632e1adbf81b5291a7ab6b59: upstream test	method	status	rust test
+# symfony/mobyt-notifier at 8a7c5f905641fb0130e713b1c4db7265ac2af1d2: upstream test	method	status	rust test
 Tests/MobytOptionsTest.php	MobytOptionsTest::testCallingMessageTypeMethodWithUnknownTypeThrowsInvalidArgumentException	ported	crates/mobyt-notifier/tests/mobyt_options_test.rs::testCallingMessageTypeMethodWithUnknownTypeThrowsInvalidArgumentException
 Tests/MobytOptionsTest.php	MobytOptionsTest::testFromNotification	ported	crates/mobyt-notifier/tests/mobyt_options_test.rs::testFromNotification
 Tests/MobytOptionsTest.php	MobytOptionsTest::testFromNotificationDefaultLevel	ported	crates/mobyt-notifier/tests/mobyt_options_test.rs::testFromNotificationDefaultLevel
@@ -11,6 +11,7 @@ Tests/MobytTransportFactoryTest.php	MobytTransportFactoryTest::testUnsupportedSc
 Tests/MobytTransportTest.php	MobytTransportTest::testCanSetCustomHost	ported	crates/mobyt-notifier/tests/mobyt_transport_test.rs::testCanSetCustomHost
 Tests/MobytTransportTest.php	MobytTransportTest::testCanSetCustomHostAndPort	ported	crates/mobyt-notifier/tests/mobyt_transport_test.rs::testCanSetCustomHostAndPort
 Tests/MobytTransportTest.php	MobytTransportTest::testCanSetCustomPort	ported	crates/mobyt-notifier/tests/mobyt_transport_test.rs::testCanSetCustomPort
+Tests/MobytTransportTest.php	MobytTransportTest::testSendMessageEqualToZero	ported	crates/mobyt-notifier/tests/mobyt_transport_test.rs::testSendMessageEqualToZero
 Tests/MobytTransportTest.php	MobytTransportTest::testSupportedMessages	ported	crates/mobyt-notifier/tests/mobyt_transport_test.rs::testSupportedMessages
 Tests/MobytTransportTest.php	MobytTransportTest::testToString	ported	crates/mobyt-notifier/tests/mobyt_transport_test.rs::testToString
 Tests/MobytTransportTest.php	MobytTransportTest::testUnsupportedMessages	ported	crates/mobyt-notifier/tests/mobyt_transport_test.rs::testUnsupportedMessages

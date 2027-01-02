@@ -7,7 +7,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 # Symfony Cache
 
 Private workspace crate: a port of the in-memory part of `symfony/cache`
-v8.2.2 (`b3c06474`), and of its `PhpArrayAdapter`. MIT; Symfony source copyright Fabien Potencier.
+v8.2.3 (`f86aad5c`), and of its `PhpArrayAdapter`. MIT; Symfony source copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony.
 
 | Contract | Source | Evidence |
@@ -70,6 +70,13 @@ which php-value has not. PhpArrayAdapterWithFallbackTest
 (15 of 15 that upstream runs) is in `tests/php_array_adapter_with_fallback_test.rs`.
 
 `reset_with(true)` is PHP's `reset(true)` of 8.2 (`kernel.reset` at shutdown): a pool closes the connection that it opened from a DSN.
+
+Differences that 8.2.3 adds: `TagAwareAdapter::save()` and
+`save_deferred()` give `false` for a key that starts with the prefix of
+the tags, where PHP throws an `InvalidArgumentException`, because the
+trait's methods have no error; the APCu store is always enabled; and
+`PdoConnection::in_transaction()` knows the transactions begun through
+its own methods, not one begun with a statement.
 
 Not ported: the Relay connections (the relay extension of PHP). Use a Redis
 connection.

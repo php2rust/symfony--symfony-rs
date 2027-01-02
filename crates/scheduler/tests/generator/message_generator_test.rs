@@ -10,7 +10,9 @@ use php2rs_rustfony_scheduler::exception::{Class, Error};
 use php2rs_rustfony_scheduler::generator::{
     Checkpoint, CheckpointInterface, MessageGenerator, StateCache,
 };
-use php2rs_rustfony_scheduler::trigger::{DateInput, TimeZone, same_trigger};
+use php2rs_rustfony_scheduler::trigger::{
+    DateInput, MessageProvider, StaticMessageProvider, TimeZone, same_trigger,
+};
 use php2rs_rustfony_scheduler::{RecurringMessage, Schedule, ScheduleProviderInterface};
 use rstest::rstest;
 use symfony_cache::ArrayAdapter;
@@ -397,8 +399,10 @@ fn locked_generator(
     generator(&schedule, clock)
 }
 
-#[test]
-fn testRunsDueAtTheSameTimeAreLeftToTheWorkerThatTookTheExpiredLock() {
+#[rstest]
+fn testRunsDueAtTheSameTimeAreLeftToTheWorkerThatTookTheExpiredLock(
+    #[values(false, true)] release_before_resuming: bool,
+) {
     let clock = mock_clock(&make_date_time("22:12:00"));
     let first = object("first");
     let second = object("second");
@@ -432,9 +436,12 @@ fn testRunsDueAtTheSameTimeAreLeftToTheWorkerThatTookTheExpiredLock() {
         &messages(&mut generator2)
     ));
 
+    // `$generator2 = null`
+    let generator2 = (!release_before_resuming).then_some(generator2);
     assert!(iterator.next().is_none());
     drop(iterator);
 
+    drop(generator1);
     // the second worker restarts before the next run
     drop(generator2);
     clock.sleep(30).unwrap();
@@ -1007,4 +1014,212 @@ fn testRestartAfterARunWhenTheClocksGoForward() {
     let mut generator2 = generator(&schedule, &clock);
     clock.sleep(1800).unwrap();
     assert!(same_objects(&[later], &messages(&mut generator2)));
+}
+
+#[rstest]
+fn testLosingTheLockStopsTheCurrentMessageProvider(
+    #[values(false, true)] release_before_resuming: bool,
+) {
+    let clock = mock_clock(&make_date_time("22:12:00"));
+    let first = object("first");
+    let second = object("second");
+    let provider: MessageProvider = Arc::new(StaticMessageProvider::new(
+        vec![Arc::clone(&first), Arc::clone(&second)],
+        "batch",
+        "",
+    ));
+    let cache = ArrayAdapter::new();
+    let store = Arc::new(InMemoryStore::new());
+    let create_generator = |key: &Key| {
+        let schedule = Schedule::new(None);
+        schedule
+            .add([RecurringMessage::every("1 minute", Arc::clone(&provider), None, None).unwrap()])
+            .unwrap();
+        let store = Arc::clone(&store) as Arc<dyn PersistingStoreInterface>;
+        schedule
+            .lock(Arc::new(Lock::new(key.clone(), store, Some(300.0), true))
+                as Arc<dyn LockInterface>);
+        schedule.stateful(cache_of(&cache));
+        generator(&schedule, &clock)
+    };
+
+    let key = Key::new("scheduler");
+    let mut worker = create_generator(&key);
+    let mut other = create_generator(&Key::new("scheduler"));
+    assert!(messages(&mut worker).is_empty());
+
+    clock.sleep(60).unwrap();
+    let mut iterator = worker.get_messages();
+    let (_, current) = iterator.next().unwrap().unwrap();
+    assert!(same_objects(&[Arc::clone(&first)], &[current]));
+
+    store.delete(&key).unwrap();
+    key.reduce_lifetime(0.0);
+    assert!(same_objects(&[first, second], &messages(&mut other)));
+
+    // `$other = null`
+    let other = (!release_before_resuming).then_some(other);
+    assert!(iterator.next().is_none());
+    drop(other);
+}
+
+/// A schedule of messages that run every `seconds`.
+fn schedule_every(seconds: i64, list: &[&Object]) -> Arc<Schedule> {
+    let schedule = Schedule::new(None);
+    schedule
+        .add(list.iter().map(|message| {
+            RecurringMessage::every(seconds, Arc::clone(message), None, None).unwrap()
+        }))
+        .unwrap();
+    schedule
+}
+
+/// `createGenerator($clock, $cache, ...$messages)`.
+fn create_generator(
+    clock: &Arc<MockClock>,
+    cache: &ArrayAdapter,
+    list: &[&Object],
+) -> MessageGenerator {
+    let schedule = schedule_every(60, list);
+    schedule.stateful(cache_of(cache));
+    generator(&schedule, clock)
+}
+
+/// `$generator->getMessages()->current()`: the first message, and the
+/// PHP generator is destroyed.
+fn first_message(generator: &mut MessageGenerator) -> Object {
+    generator.get_messages().next().unwrap().unwrap().1
+}
+
+fn assert_messages(expected: &[&Object], actual: &[Object]) {
+    let expected: Vec<Object> = expected.iter().map(|o| Arc::clone(o)).collect();
+    assert!(same_objects(&expected, actual), "{actual:?}");
+}
+
+#[test]
+fn testScheduleChangeKeepsPendingMessagesAtTheSameTime() {
+    let clock = mock_clock(&make_date_time("22:12:00"));
+    let (first, second) = (object("1"), object("2"));
+    let schedule = schedule_every(30, &[&first, &second]);
+    let mut generator = generator(&schedule, &clock);
+    assert!(messages(&mut generator).is_empty());
+
+    clock.sleep(30).unwrap();
+    assert_messages(&[&first], &[first_message(&mut generator)]);
+
+    schedule
+        .add([RecurringMessage::every(30, object("3"), None, None).unwrap()])
+        .unwrap();
+    assert_messages(&[&second], &messages(&mut generator));
+}
+
+#[test]
+fn testRemovingAMessageKeepsPendingMessagesAtTheSameTime() {
+    let clock = mock_clock(&make_date_time("22:12:00"));
+    let (first, second, third) = (object("1"), object("2"), object("3"));
+    let schedule = schedule_every(30, &[&first, &second, &third]);
+    let recurring_message = schedule.get_recurring_messages()[0].clone();
+    let mut generator = generator(&schedule, &clock);
+    assert!(messages(&mut generator).is_empty());
+
+    clock.sleep(30).unwrap();
+    assert_messages(&[&first], &[first_message(&mut generator)]);
+
+    schedule.remove(&recurring_message);
+    assert_messages(&[&second, &third], &messages(&mut generator));
+}
+
+#[rstest]
+fn testInterruptedStaticBatchResumesAtTheNextMessage(#[values(false, true)] restart: bool) {
+    let clock = mock_clock(&make_date_time("22:12:00"));
+    let batch = vec![std_class(), std_class(), std_class()];
+    let provider: MessageProvider =
+        Arc::new(StaticMessageProvider::new(batch.clone(), "batch", ""));
+    let schedule = Schedule::new(None);
+    schedule.stateful(array_cache());
+    schedule
+        .add([RecurringMessage::every(60, provider, None, None).unwrap()])
+        .unwrap();
+    let mut worker = generator(&schedule, &clock);
+    assert!(messages(&mut worker).is_empty());
+    clock.sleep(60).unwrap();
+
+    for message in &batch {
+        assert_messages(&[message], &[first_message(&mut worker)]);
+        if restart {
+            worker = generator(&schedule, &clock);
+        }
+    }
+
+    assert!(messages(&mut worker).is_empty());
+    clock.sleep(60).unwrap();
+    assert!(same_objects(&batch, &messages(&mut worker)));
+}
+
+#[test]
+fn testRestartWithReorderedMessagesSkipsAllCompletedRuns() {
+    let clock = mock_clock(&make_date_time("22:12:00"));
+    let cache = ArrayAdapter::new();
+    let (a, b, c) = (object("1"), object("2"), object("3"));
+
+    let mut generator = create_generator(&clock, &cache, &[&a, &b, &c]);
+    assert!(messages(&mut generator).is_empty());
+    clock.sleep(60).unwrap();
+    assert_messages(&[&a], &[first_message(&mut generator)]);
+    let mut generator = create_generator(&clock, &cache, &[&b, &a, &c]);
+    assert_messages(&[&b], &[first_message(&mut generator)]);
+    let mut generator = create_generator(&clock, &cache, &[&c, &b, &a]);
+    assert_messages(&[&c], &messages(&mut generator));
+}
+
+#[test]
+fn testRestartWithNewMessagesDoesNotRepeatTheLastRuns() {
+    let clock = mock_clock(&make_date_time("22:12:00"));
+    let cache = ArrayAdapter::new();
+    let (a, b, first, last) = (object("1"), object("2"), object("3"), object("4"));
+
+    let mut generator = create_generator(&clock, &cache, &[&a, &b]);
+    assert!(messages(&mut generator).is_empty());
+    clock.sleep(60).unwrap();
+    assert_messages(&[&a, &b], &messages(&mut generator));
+
+    clock.sleep(10).unwrap();
+    let mut generator = create_generator(&clock, &cache, &[&first, &a, &b, &last]);
+    assert!(messages(&mut generator).is_empty());
+    clock.sleep(50).unwrap();
+    assert_messages(&[&first, &a, &b, &last], &messages(&mut generator));
+}
+
+#[test]
+fn testInterruptedRunResumesFromAnIndexOnlyCheckpoint() {
+    let clock = mock_clock(&make_date_time("22:12:00"));
+    let cache = ArrayAdapter::new();
+    let (a, b, c) = (object("1"), object("2"), object("3"));
+    let checkpoint = Checkpoint::new("scheduler_checkpoint_dummy", None, Some(cache_of(&cache)));
+    checkpoint.acquire(&shared(&clock).now()).unwrap();
+    clock.sleep(60).unwrap();
+    checkpoint.save(&shared(&clock).now(), 0).unwrap();
+
+    let mut generator = create_generator(&clock, &cache, &[&a, &b, &c]);
+    assert_messages(&[&b], &[first_message(&mut generator)]);
+    let mut generator = create_generator(&clock, &cache, &[&a, &b, &c]);
+    assert_messages(&[&c], &messages(&mut generator));
+}
+
+#[test]
+fn testWorkerTakingOverDoesTheRunsLeftAtTheCheckpoint() {
+    let clock = mock_clock(&make_date_time("22:12:00"));
+    let cache = ArrayAdapter::new();
+    let (a, b) = (object("1"), object("2"));
+
+    let mut worker = create_generator(&clock, &cache, &[&a, &b]);
+    let mut other_worker = create_generator(&clock, &cache, &[&a, &b]);
+    assert!(messages(&mut worker).is_empty());
+    assert!(messages(&mut other_worker).is_empty());
+
+    clock.sleep(60).unwrap();
+    assert_messages(&[&a, &b], &messages(&mut worker));
+    clock.sleep(60).unwrap();
+    assert_messages(&[&a], &[first_message(&mut worker)]);
+    assert_messages(&[&b], &messages(&mut other_worker));
 }

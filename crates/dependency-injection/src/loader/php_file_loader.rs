@@ -415,7 +415,7 @@ impl PhpFileLoader {
         content.insert("parameters", section("parameters", false)?);
         content.insert("services", section("services", true)?);
         self.content
-            .load_content(&self.file, &content, path)
+            .load_content(&self.file, &content, path, "")
             .map_err(super::di)
     }
 

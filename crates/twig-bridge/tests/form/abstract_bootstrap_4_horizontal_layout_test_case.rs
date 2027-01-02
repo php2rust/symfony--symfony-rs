@@ -10,7 +10,7 @@ use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use symfony_form::form_error::FormError;
 use symfony_translation::translatable_message::TranslatableMessage;
 
-use super::form_layout_test_case::{Case, FORM_TYPE, With};
+use super::form_layout_test_case::{Case, FORM_TYPE, With, view_child};
 
 pub fn testLabel(c: &Case) {
     let form = c
@@ -481,7 +481,7 @@ pub fn testCheckboxRowWithHelp(c: &Case) {
             php_array!["label" => "foo", "help" => "really helpful text"],
         )
         .unwrap();
-    c.assert_matches_xpath(&html, "/div\n    [@class=\"form-group row\"]\n    [\n        ./div[@class=\"col-sm-2\" or @class=\"col-sm-10\"]\n        /following-sibling::div[@class=\"col-sm-2\" or @class=\"col-sm-10\"]\n        [\n            ./small[text() = \"[trans]really helpful text[/trans]\"]\n        ]\n    ]\n", 1);
+    c.assert_matches_xpath(&html, "/div\n    [@class=\"form-group row\"]\n    [.//input[@aria-describedby=\"name_help\"]]\n    [\n        ./div[@class=\"col-sm-2\" or @class=\"col-sm-10\"]\n        /following-sibling::div[@class=\"col-sm-2\" or @class=\"col-sm-10\"]\n        [\n            ./small[text() = \"[trans]really helpful text[/trans]\"]\n        ]\n    ]\n", 1);
 }
 
 pub fn testRadioRowWithHelp(c: &Case) {
@@ -500,7 +500,7 @@ pub fn testRadioRowWithHelp(c: &Case) {
             php_array!["label" => "foo", "help" => "really helpful text"],
         )
         .unwrap();
-    c.assert_matches_xpath(&html, "/div\n    [@class=\"form-group row\"]\n    [\n        ./div[@class=\"col-sm-2\" or @class=\"col-sm-10\"]\n        /following-sibling::div[@class=\"col-sm-2\" or @class=\"col-sm-10\"]\n        [\n            ./small[text() = \"[trans]really helpful text[/trans]\"]\n        ]\n    ]\n", 1);
+    c.assert_matches_xpath(&html, "/div\n    [@class=\"form-group row\"]\n    [.//input[@aria-describedby=\"name_help\"]]\n    [\n        ./div[@class=\"col-sm-2\" or @class=\"col-sm-10\"]\n        /following-sibling::div[@class=\"col-sm-2\" or @class=\"col-sm-10\"]\n        [\n            ./small[text() = \"[trans]really helpful text[/trans]\"]\n        ]\n    ]\n", 1);
 }
 
 pub fn testLabelWithTranslatableMessage(c: &Case) {
@@ -543,4 +543,38 @@ pub fn testLabelOnForm(c: &Case) {
         .unwrap();
     let html = c.render_label(&view, Value::Null, PhpArray::new()).unwrap();
     c.assert_matches_xpath(&html, "/div\n    [@class=\"col-sm-2\"]\n    [./legend\n        [@class=\"col-form-label col-form-label required\"]\n        [.=\"[trans]Name[/trans]\"]\n    ]\n", 1);
+}
+
+pub fn testExpandedChoiceRowRendersErrorsOnce(c: &Case, label: Value) {
+    let form = c
+        .factory
+        .create_named_builder("form", FORM_TYPE, Value::Null, PhpArray::new())
+        .unwrap()
+        .with(
+            "name",
+            Some("Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType"),
+            php_array![
+                "label" => label,
+                "expanded" => true,
+                "choices" => php_array!["Choice&A" => "&a", "Choice&B" => "&b"],
+            ],
+        )
+        .unwrap()
+        .get_form()
+        .unwrap();
+    form.get("name")
+        .unwrap()
+        .add_error(FormError::message("[trans]Error![/trans]"))
+        .unwrap();
+    let view = form.create_view(None).unwrap();
+    let html = c
+        .render_row(&view_child(&view, "name"), PhpArray::new())
+        .unwrap();
+
+    c.assert_matches_xpath(
+        &html,
+        "//div[@class=\"col-sm-2\"]//span[.=\"[trans]Error![/trans]\"]",
+        1,
+    );
+    c.assert_matches_xpath(&html, "//span[@class=\"form-error-message\"]", 1);
 }

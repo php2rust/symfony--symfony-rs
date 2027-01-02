@@ -13,7 +13,9 @@ use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 
 use crate::exception::Result;
 use crate::metadata::Mapping;
-use crate::metadata::metadata_values::{flag, integer, list, mappings_of, text_keys};
+use crate::metadata::metadata_values::{
+    flag, integer, list, mappings_of, text, text_keys, text_value,
+};
 
 /// A parameter of the target's constructor.
 #[derive(Debug, Clone, PartialEq)]
@@ -23,12 +25,29 @@ use crate::metadata::metadata_values::{flag, integer, list, mappings_of, text_ke
 )]
 pub struct ConstructorParameterMetadata {
     pub has_default: bool,
-    /// The default value, `null` when there is none.
+    /// The default value, `null` when there is none or when
+    /// [`Self::default_creates_object`].
     pub default: Value,
+    /// Whether the default value holds a new object: each mapped object
+    /// needs its own instance.
+    pub default_creates_object: bool,
     /// Whether the target has a readonly property of that name.
     pub read_only: bool,
     pub variadic: bool,
     pub promoted: bool,
+    /// Whether the target declares a property with the name and type of
+    /// the parameter, or the nullable version of that type.
+    pub property_of_the_same_type: bool,
+    /// The class the parameter is typed with.
+    pub class: Option<String>,
+}
+
+impl ConstructorParameterMetadata {
+    /// Whether the argument is the value of a property: a promoted
+    /// parameter, or one with the name and type of a property.
+    pub const fn is_property(&self) -> bool {
+        self.promoted || self.property_of_the_same_type
+    }
 }
 
 /// The metadata of a source and target pair.
@@ -62,9 +81,18 @@ impl ClassMetadata {
             let mut values = PhpArray::new();
             values.insert("hasDefault", parameter.has_default.into());
             values.insert("default", parameter.default.clone());
+            values.insert(
+                "defaultCreatesObject",
+                parameter.default_creates_object.into(),
+            );
             values.insert("readOnly", parameter.read_only.into());
             values.insert("variadic", parameter.variadic.into());
             values.insert("promoted", parameter.promoted.into());
+            values.insert(
+                "propertyOfTheSameType",
+                parameter.property_of_the_same_type.into(),
+            );
+            values.insert("class", text_value(parameter.class.as_deref()));
             parameters.insert(name.as_str(), values.into());
         }
         let mut read_only = PhpArray::new();
@@ -102,9 +130,12 @@ impl ClassMetadata {
             Some(ConstructorParameterMetadata {
                 has_default: flag(values, "hasDefault")?,
                 default: values.get(&"default".into())?.clone(),
+                default_creates_object: flag(values, "defaultCreatesObject").unwrap_or(false),
                 read_only: flag(values, "readOnly")?,
                 variadic: flag(values, "variadic").unwrap_or(false),
                 promoted: flag(values, "promoted").unwrap_or(false),
+                property_of_the_same_type: flag(values, "propertyOfTheSameType").unwrap_or(false),
+                class: text(values, "class").flatten(),
             })
         };
         Some(Self {

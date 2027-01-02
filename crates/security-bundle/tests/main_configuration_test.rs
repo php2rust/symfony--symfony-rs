@@ -39,7 +39,7 @@ fn merged(config: &PhpArray) -> PhpArray {
 fn process(configs: Vec<PhpArray>) -> Result<PhpArray, ConfigError> {
     symfony_config::composer::set_installed_versions([(
         "symfony/security-bundle",
-        Some("8.2.2.0"),
+        Some("8.2.3.0"),
     )]);
     Processor::new().process_configuration(
         &MainConfiguration::new(vec![], vec![]),

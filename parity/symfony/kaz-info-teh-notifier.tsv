@@ -1,4 +1,4 @@
-# symfony/kaz-info-teh-notifier at 6777dc2a71525bdcaffe5b66bcca9e55ed38aced: upstream test	method	status	rust test
+# symfony/kaz-info-teh-notifier at cb507144fb9d75651b55581aed63338ef7d3ae22: upstream test	method	status	rust test
 Tests/KazInfoTehTransportFactoryTest.php	KazInfoTehTransportFactoryTest::testCreate	ported	crates/kaz-info-teh-notifier/tests/kaz_info_teh_transport_factory_test.rs::testCreate
 Tests/KazInfoTehTransportFactoryTest.php	KazInfoTehTransportFactoryTest::testIncompleteDsnException	ported	crates/kaz-info-teh-notifier/tests/kaz_info_teh_transport_factory_test.rs::testIncompleteDsnException
 Tests/KazInfoTehTransportFactoryTest.php	KazInfoTehTransportFactoryTest::testMissingRequiredOptionException	ported	crates/kaz-info-teh-notifier/tests/kaz_info_teh_transport_factory_test.rs::testMissingRequiredOptionException

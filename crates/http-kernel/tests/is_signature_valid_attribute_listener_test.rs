@@ -1,5 +1,5 @@
 //! IsSignatureValidAttributeListenerTest.php at symfony/http-kernel
-//! v8.2.2. Names and assertions are PHPUnit's. The `UriSigner` mock is a
+//! v8.2.3. Names and assertions are PHPUnit's. The `UriSigner` mock is a
 //! `RequestVerifier` that counts its `verify()` calls and records which
 //! request each got (`->with($request)`: the same request object here);
 //! the fixture controllers declare their `#[IsSignatureValid]`

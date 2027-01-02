@@ -1,4 +1,4 @@
-//! SessionValueResolverTest.php at symfony/http-kernel v8.2.2, on
+//! SessionValueResolverTest.php at symfony/http-kernel v8.2.3, on
 //! `SessionValueResolver`. Names and assertions are PHPUnit's; the
 //! resolved session is a `SessionObject`, compared by the session it
 //! holds (`assertSame()`).

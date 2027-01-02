@@ -3,11 +3,19 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Console/Descriptor/JsonDescriptorTest.php
 
-use php2rs_compatibility_tools::value::json::{JSON_PRETTY_PRINT, decode_object, encode};
+use php2rs_compatibility_tools::value::json::{
+    JSON_PRETTY_PRINT, decode_assoc, decode_object, encode,
+};
+use php2rs_compatibility_tools::value::{Key, Value, php_array};
 use php2rs_rustfony_framework_bundle::console::descriptor::descriptor::{
     Describable, DescribeOptions,
 };
 use php2rs_rustfony_framework_bundle::console::descriptor::json_descriptor::JsonDescriptor;
+use rstest::rstest;
+use symfony_dependency_injection::Definition;
+use symfony_dependency_injection::argument::IteratorArgument;
+use symfony_dependency_injection::reference::Parameter;
+use symfony_expression_language::Expression;
 
 use super::{
     describe_with, fixture, raw_text, route_collections, route_collections_by_http_method, routes,
@@ -143,4 +151,55 @@ fn testDescribeCallable() {
 #[test]
 fn testDescribeDeprecatedCallable() {
     super::describe_deprecated_callable(FORMAT, assert_description);
+}
+
+/// `new Parameter('kernel.secret')` and its description.
+fn parameter() -> (Value, Value) {
+    (
+        Value::from(Parameter::new("kernel.secret")),
+        php_array!["type" => "parameter", "id" => "kernel.secret"].into(),
+    )
+}
+
+/// `new Expression('service("foo").bar()')` and its description.
+fn expression() -> (Value, Value) {
+    let text = r#"service("foo").bar()"#;
+    (
+        Value::new_object(Expression::new(text)),
+        php_array!["type" => "expression", "text" => text].into(),
+    )
+}
+
+#[rstest]
+#[case::parameter(parameter().0, parameter().1)]
+#[case::expression(expression().0, expression().1)]
+#[case::array(
+    Value::from(php_array!["a" => parameter().0, "b" => expression().0]),
+    Value::from(php_array!["a" => parameter().1, "b" => expression().1]),
+)]
+#[case::iterator(
+    IteratorArgument::new(php_array![parameter().0, expression().0]).to_value(),
+    Value::from(php_array![parameter().1, expression().1]),
+)]
+#[case::string(Value::from("%env(FOO)%"), Value::from("%env(FOO)%"))]
+fn testDescribeDefinitionArgument(#[case] argument: Value, #[case] expected: Value) {
+    let definition = Definition::with_class("stdClass");
+    definition.set_arguments(php_array![argument]);
+
+    let output = describe_with(
+        &mut JsonDescriptor,
+        FORMAT,
+        Describable::Definition(&definition),
+        DescribeOptions::default(),
+    );
+
+    let decoded = decode_assoc(output.as_bytes(), 512, false).unwrap();
+    let arguments = decoded
+        .as_array()
+        .and_then(|a| a.get(&Key::from("arguments")))
+        .unwrap();
+    assert!(
+        Value::from(php_array![expected]).identical(arguments),
+        "{output}"
+    );
 }

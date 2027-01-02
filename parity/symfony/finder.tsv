@@ -1,4 +1,4 @@
-# symfony/finder at 56d63a0e663c8369e06d3a53db022426afc9246a: upstream test	method	status	rust test
+# symfony/finder at df0eafa2bb500673bbaf31f3ec1bc4a2f7c96752: upstream test	method	status	rust test
 Tests/Comparator/ComparatorTest.php	ComparatorTest::testInvalidOperator	ported	crates/finder/tests/comparator.rs::testInvalidOperator
 Tests/Comparator/ComparatorTest.php	ComparatorTest::testTestFails	ported	crates/finder/tests/comparator.rs::testTestFails
 Tests/Comparator/ComparatorTest.php	ComparatorTest::testTestSucceeds	ported	crates/finder/tests/comparator.rs::testTestSucceeds
@@ -159,3 +159,4 @@ Tests/Iterator/VcsIgnoredFilterIteratorTest.php	VcsIgnoredFilterIteratorTest::te
 Tests/Iterator/VcsIgnoredFilterIteratorTest.php	VcsIgnoredFilterIteratorTest::testIgnoreGitInfoExclude	ported	crates/finder/tests/vcs_ignored_filter_iterator.rs::testIgnoreGitInfoExclude
 Tests/Iterator/VcsIgnoredFilterIteratorTest.php	VcsIgnoredFilterIteratorTest::testNestedGitignoreRulesTakePrecedenceOverGitInfoExclude	ported	crates/finder/tests/vcs_ignored_filter_iterator.rs::testNestedGitignoreRulesTakePrecedenceOverGitInfoExclude
 Tests/Iterator/VcsIgnoredFilterIteratorTest.php	VcsIgnoredFilterIteratorTest::testRepositoryAtTheRootOfADrive	n/a: Windows only, on a drive that the subst command makes; upstream skips it on Linux	
+Tests/Iterator/VcsIgnoredFilterIteratorTest.php	VcsIgnoredFilterIteratorTest::testStreamWrapper	ported	crates/finder/tests/vcs_ignored_filter_iterator.rs::testStreamWrapper

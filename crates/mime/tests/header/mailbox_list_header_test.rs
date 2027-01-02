@@ -1,10 +1,11 @@
-//! MailboxListHeaderTest.php at symfony/mime v8.2.2.
+//! MailboxListHeaderTest.php at symfony/mime v8.2.3.
 //!
 //! Upstream: symfony/mime Tests/Header/MailboxListHeaderTest.php
 
 use php2rs_rustfony_mime::group::AddressListArg;
 use php2rs_rustfony_mime::header::{Header, HeaderBody, MailboxListHeader};
 use php2rs_rustfony_mime::{Address, AddressListEntry, Group};
+use rstest::rstest;
 
 use super::{text, to_string};
 
@@ -367,4 +368,20 @@ fn testAddAddressAcceptsAGroup() {
 
     let expected: Vec<AddressListEntry> = vec![chris.into(), group.into()];
     assert_eq!(expected, h.get_address_list());
+}
+
+#[rstest]
+#[case::in_the_middle(r#"Jane "JD" Doe"#, r#""Jane \"JD\" Doe""#)]
+#[case::at_the_end(r#"Restaurant "Adler""#, r#""Restaurant \"Adler\"""#)]
+#[case::at_the_start(r#""Adler" Restaurant"#, r#""\"Adler\" Restaurant""#)]
+#[case::at_both_ends(r#""Adler" and "Krone""#, r#""\"Adler\" and \"Krone\"""#)]
+fn testQuotedPartsOfNameAreKept(#[case] name: &str, #[case] expected: &str) {
+    let h = header("From", vec![address("jane@example.com", name)]);
+    assert_eq!(vec![format!("{expected} <jane@example.com>")], strings(&h));
+}
+
+#[test]
+fn testFullyQuotedNameIsNotQuotedAgain() {
+    let h = header("From", vec![address("jane@example.com", "\"Doe, Jane\"")]);
+    assert_eq!(vec!["\"Doe, Jane\" <jane@example.com>"], strings(&h));
 }

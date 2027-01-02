@@ -22,9 +22,9 @@ use super::{
 };
 use crate::ansi::AnsiUtils;
 use crate::php::mb_scrub;
-use crate::style::{Align, DefaultStyleSheet, Direction, Style, StyleSheet};
+use crate::style::{Align, Color, DefaultStyleSheet, Direction, Style, StyleSheet};
 use crate::widget::figlet::FontRegistry;
-use crate::widget::{ContainerWidget, Widget, WidgetRef};
+use crate::widget::{ContainerWidget, ParentInterface, Widget, WidgetRef, same_widget};
 use crate::{Exception, RenderException, Result};
 
 /// The width of a line, as an int.
@@ -41,6 +41,17 @@ struct CachedStyle {
     style: Rc<Style>,
 }
 
+/// The codes of the color and the background around a widget.
+type OuterColors = (Option<String>, Option<String>);
+
+/// The colors around each widget, by its address.
+type OuterColorsMap = HashMap<usize, (Weak<dyn Widget>, OuterColors)>;
+
+/// A widget's address: the key of the maps that stand for a `\WeakMap`.
+fn key(widget: &WidgetRef) -> usize {
+    Rc::as_ptr(widget).cast::<()>().addr()
+}
+
 /// `Renderer`.
 pub struct Renderer {
     style_sheet: RefCell<StyleSheet>,
@@ -51,6 +62,11 @@ pub struct Renderer {
     current_columns: Cell<Option<i64>>,
     /// The styles resolved in the current frame.
     style_cache: RefCell<HashMap<usize, CachedStyle>>,
+    /// The invalidations raised by `before_render()`, which the render that
+    /// follows takes into account.
+    sync_revisions: Cell<i64>,
+    /// The colors around each widget, which its border is drawn with.
+    outer_colors: RefCell<OuterColorsMap>,
 }
 
 impl Renderer {
@@ -93,6 +109,8 @@ impl Renderer {
                 position_tracker,
                 current_columns: Cell::new(None),
                 style_cache: RefCell::new(HashMap::new()),
+                sync_revisions: Cell::new(0),
+                outer_colors: RefCell::new(HashMap::new()),
             }
         })
     }
@@ -143,6 +161,9 @@ impl Renderer {
         );
         self.current_columns.set(Some(columns));
         self.style_cache.borrow_mut().clear();
+        self.outer_colors
+            .borrow_mut()
+            .retain(|_, (widget, _)| widget.strong_count() > 0);
         self.position_tracker.borrow_mut().reset();
         let result = self.render_widget_lines(root, &context)?;
 
@@ -214,8 +235,9 @@ impl Renderer {
         // The absolute offset of the content area.
         if self.position_tracker.borrow().is_active() {
             let (parent_row, parent_col) = self.position_tracker.borrow().current_offset();
-            let (chrome_top, chrome_left) =
-                self.chrome_applier.compute_chrome_offset(resolved_style);
+            let (chrome_top, chrome_left) = self
+                .chrome_applier
+                .compute_chrome_offset(resolved_style, columns);
             self.position_tracker
                 .borrow_mut()
                 .push(parent_row + chrome_top, parent_col + chrome_left);
@@ -294,9 +316,88 @@ impl Renderer {
             }
         }
 
+        if let Some(text_align) = resolved_style.get_text_align() {
+            // The lines are shifted when the chrome is applied
+            let text_align_offset = self.chrome_applier.compute_text_align_offset(
+                text_align,
+                child_lines.get_max_visible_width(),
+                inner_columns,
+            );
+            self.position_tracker.borrow_mut().shift_content_positions(
+                &children,
+                text_align_offset,
+                0,
+            );
+        }
+
         Ok(self
             .chrome_applier
             .apply(child_lines, columns, resolved_style, widget))
+    }
+
+    /// `syncWidget()`: the widget's `before_render()`, whose invalidations
+    /// do not count as changes of the ancestors being rendered.
+    fn sync_widget(&self, widget: &WidgetRef) {
+        let parent = widget.base().get_parent();
+        let revision = |parent: Option<&WidgetRef>| {
+            parent.map_or(0, |parent| parent.base().get_render_revision())
+        };
+        let revision_before = revision(parent.as_ref());
+        let sync_revisions = self.sync_revisions.get();
+
+        widget.before_render();
+
+        // The ancestors are rendering and get the same invalidations as the
+        // parent. One that the widget leaves must render again
+        let same_parent = match (&parent, &widget.base().get_parent()) {
+            (Some(before), Some(after)) => same_widget(before, after),
+            (None, None) => true,
+            _ => false,
+        };
+        self.sync_revisions.set(
+            sync_revisions
+                + if same_parent {
+                    revision(parent.as_ref()) - revision_before
+                } else {
+                    0
+                },
+        );
+    }
+
+    /// `refreshOuterColors()`: drop the render cache of the children that
+    /// were rendered inside other colors.
+    fn refresh_outer_colors(
+        &self,
+        widget: &WidgetRef,
+        parent: &dyn ParentInterface,
+        resolved_style: &Style,
+    ) {
+        let (color, background) = self
+            .outer_colors
+            .borrow()
+            .get(&key(widget))
+            .map_or_default(|(_, colors)| colors.clone());
+        let colors = (
+            resolved_style
+                .get_color()
+                .map(Color::to_foreground_code)
+                .or(color),
+            resolved_style
+                .get_background()
+                .map(Color::to_background_code)
+                .or(background),
+        );
+
+        for child in parent.all() {
+            let mut outer_colors = self.outer_colors.borrow_mut();
+            if outer_colors
+                .get(&key(&child))
+                .is_none_or(|(_, previous)| *previous != colors)
+            {
+                outer_colors.insert(key(&child), (Rc::downgrade(&child), colors.clone()));
+                child.base().clear_render_cache();
+            }
+        }
     }
 }
 
@@ -307,7 +408,7 @@ impl WidgetRendererInterface for Renderer {
         context: &RenderContext,
     ) -> Result<SharedLineBuffer> {
         // The widget syncs its state before rendering.
-        widget.before_render();
+        self.sync_widget(widget);
 
         // An unchanged widget at the same dimensions reuses its output,
         // skipping style resolution, layout, chrome and content.
@@ -316,6 +417,8 @@ impl WidgetRendererInterface for Renderer {
         if let Some(cached) = widget.base().get_render_cache(cache_columns, cache_rows) {
             return Ok(cached);
         }
+
+        let revision = widget.base().get_render_revision() - self.sync_revisions.get();
 
         // 1. The style: global, FQCN, state, then the widget's own.
         let resolved_style = self.resolve_style(widget);
@@ -327,6 +430,10 @@ impl WidgetRendererInterface for Renderer {
                 .base()
                 .set_render_cache(Rc::clone(&lines), cache_columns, cache_rows);
             return Ok(lines);
+        }
+
+        if let Some(parent) = widget.as_parent() {
+            self.refresh_outer_colors(widget, parent, &resolved_style);
         }
 
         // 2. The max columns.
@@ -366,16 +473,20 @@ impl WidgetRendererInterface for Renderer {
 
         validate_lines(widget, &*lines, context.get_columns())?;
 
-        widget
-            .base()
-            .set_render_cache(Rc::clone(&lines), cache_columns, cache_rows);
+        // Invalidated while it rendered, by itself or a descendant, the
+        // widget must be rendered again by the next frame.
+        if revision == widget.base().get_render_revision() - self.sync_revisions.get() {
+            widget
+                .base()
+                .set_render_cache(Rc::clone(&lines), cache_columns, cache_rows);
+        }
         self.position_tracker.borrow_mut().mark_rendered(widget);
 
         Ok(lines)
     }
 
     fn resolve_style(&self, widget: &WidgetRef) -> Rc<Style> {
-        let key = Rc::as_ptr(widget).cast::<()>().addr();
+        let key = key(widget);
         let revision = widget.base().get_render_revision();
         if let Some(cached) = self.style_cache.borrow().get(&key)
             && cached.revision == revision
@@ -463,7 +574,7 @@ impl WidgetRendererInterface for Renderer {
                 .with_style(Rc::clone(&resolved_style)),
                 &resolved_style,
             );
-            widget.before_render();
+            self.sync_widget(widget);
             let content_lines = widget.render(&inner_context)?;
             widget.base().clear_render_cache();
 

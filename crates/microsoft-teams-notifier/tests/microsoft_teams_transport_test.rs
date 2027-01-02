@@ -9,7 +9,9 @@ use symfony_http_client::mock_http_client::ResponseFactory;
 use symfony_http_client::{MockBody, MockHttpClient, MockResponse};
 use symfony_notifier::message::{ChatMessage, SharedMessage};
 use symfony_notifier::notification::Notification;
-use symfony_notifier::test::http::{Returned, callback_client, mock_client, responses_client};
+use symfony_notifier::test::http::{
+    Returned, assert_transport_exception, callback_client, mock_client, responses_client,
+};
 use symfony_notifier::test::messages::{chat, chat_with, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::http_support::{at, text};
@@ -295,4 +297,24 @@ fn testSendFailureDoesNotExposeCredentials(#[case] case: &str) {
         assert!(!e.to_string().contains("secretPath"), "{e}");
         current = e.source();
     }
+}
+
+#[test]
+fn testThrottledWebhookWithRequestIdThrows() {
+    let client = responses_client(vec![MockResponse::new(
+        "Microsoft Teams endpoint returned HTTP error 429",
+        PhpArray::from_iter([(
+            "response_headers",
+            Value::Array(PhpArray::from_iter([(
+                "request-id",
+                Value::Array(PhpArray::list([Value::from("testRequestId")])),
+            )])),
+        )]),
+    )]);
+
+    assert_transport_exception(
+        "Microsoft Teams endpoint returned HTTP error 429",
+        &create_transport(Some(client)),
+        &chat("testMessage"),
+    );
 }

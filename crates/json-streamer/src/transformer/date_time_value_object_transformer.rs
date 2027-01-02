@@ -8,8 +8,12 @@
 //!
 //! Upstream: symfony/json-streamer Transformer/DateTimeValueObjectTransformer.php
 
+use std::collections::BTreeMap;
+
 use php2rs_compatibility_tools::date::object::{date_of, zone_of};
-use php2rs_compatibility_tools::date::{DateError, DateTimeImmutable, DateTimeZone, FormatError};
+use php2rs_compatibility_tools::date::{
+    DateError, DateTimeImmutable, DateTimeZone, FormatError, date_parse,
+};
 use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use symfony_type_info::Type;
 
@@ -89,8 +93,11 @@ pub(crate) fn parse(
                 "Parsing datetime string \"{scalar}\" using format \"{format}\" failed: null bytes are not allowed."
             ));
         }
-        return match DateTimeImmutable::create_from_format(format, scalar, timezone) {
-            Ok(date) => Ok(date),
+        return match DateTimeImmutable::create_from_format_with_errors(format, scalar, timezone) {
+            Ok((_, errors)) if has_invalid_date(&errors.warnings) => Err(format!(
+                "Parsing datetime string \"{scalar}\" using format \"{format}\" failed: the date does not exist."
+            )),
+            Ok((date, _)) => Ok(date),
             Err(FormatError::Failed(errors)) => Err(format!(
                 "Parsing datetime string \"{scalar}\" using format \"{format}\" resulted in {} errors: \n{}",
                 errors.error_count,
@@ -99,14 +106,33 @@ pub(crate) fn parse(
             Err(FormatError::Date(error)) => Err(error.message().to_owned()),
         };
     }
-    DateTimeImmutable::new(scalar, timezone).map_err(|error| {
+    let date = DateTimeImmutable::new(scalar, timezone).map_err(|error| {
         let errors = constructor_errors(&error);
         format!(
             "Parsing datetime string \"{scalar}\" resulted in {} errors: \n{}",
             errors.len(),
             format_date_time_errors(errors.iter().map(|(p, m)| (p, m))).join("\n")
         )
-    })
+    })?;
+    // PHP gives the same warning for a date without a year ("last day of
+    // march") and for an ordinal date ("2020-060"), which it reads correctly.
+    let parsed = date_parse(scalar);
+    if has_invalid_date(&parsed.warnings)
+        && parsed.year.is_some()
+        && parsed.day.is_none_or(|day| day <= 31)
+    {
+        return Err(format!(
+            "Parsing datetime string \"{scalar}\" failed: the date does not exist."
+        ));
+    }
+    Ok(date)
+}
+
+/// `in_array('The parsed date was invalid', $warnings, true)`.
+fn has_invalid_date<M: AsRef<str>>(warnings: &BTreeMap<usize, M>) -> bool {
+    warnings
+        .values()
+        .any(|warning| warning.as_ref() == "The parsed date was invalid")
 }
 
 /// The errors `getLastErrors()` gives after `new \DateTimeImmutable()`

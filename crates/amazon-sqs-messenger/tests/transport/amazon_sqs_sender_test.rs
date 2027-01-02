@@ -13,7 +13,7 @@ use symfony_messenger::Envelope;
 use symfony_messenger::exception::{
     BatchSendFailedException, ExceptionClass, MessengerException, downcast,
 };
-use symfony_messenger::stamp::{DelayStamp, ReceivedStamp, stamp};
+use symfony_messenger::stamp::{DelayStamp, ReceivedStamp, RedeliveryStamp, stamp};
 use symfony_messenger::transport::in_memory::InMemoryTransport;
 use symfony_messenger::transport::outbox_sender::OutboxSender;
 use symfony_messenger::transport::receiver::ReceiverInterface;
@@ -54,6 +54,47 @@ fn testSend() {
 
     let sender = AmazonSqsSender::new(connection.connection(), serializer("..."));
     sender.send(envelope).unwrap();
+}
+
+#[test]
+fn testFifoRetriesHaveDistinctDeduplicationIds() {
+    let envelope = Envelope::new(
+        dummy("Oy"),
+        vec![stamp(AmazonSqsFifoStamp::new(
+            Some("orders".to_owned()),
+            Some("order-42".to_owned()),
+        ))],
+    );
+    let ids = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&ids);
+    let connection = MockConnection::new().on(
+        "send",
+        Expect::exactly(4).callback(move |args| {
+            assert_eq!(Some(&Value::from("orders")), args.get(3));
+            lock(&seen).push(args[4].clone());
+            Ok(Value::Null)
+        }),
+    );
+    let mut serializer = MockSerializer::new();
+    serializer.encode = Box::new(|_| Ok(map(vec![("body", Value::from("order"))])));
+    let sender = AmazonSqsSender::new(connection.connection(), Arc::new(serializer));
+
+    for retry in [0, 1, 1, 2] {
+        let envelope = if retry == 0 {
+            envelope.clone()
+        } else {
+            envelope
+                .clone()
+                .with(vec![stamp(RedeliveryStamp::new(retry, None))])
+        };
+        sender.send(envelope).unwrap();
+    }
+
+    let ids = lock(&ids);
+    assert_eq!(Value::from("order-42"), ids[0]);
+    assert_ne!(ids[0], ids[1]);
+    assert_eq!(ids[1], ids[2]);
+    assert_ne!(ids[2], ids[3]);
 }
 
 #[test]

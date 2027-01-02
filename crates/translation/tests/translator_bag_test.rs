@@ -1,4 +1,4 @@
-//! TranslatorBagTest.php at symfony/translation v8.2.2. Names and
+//! TranslatorBagTest.php at symfony/translation v8.2.3. Names and
 //! assertions are PHPUnit's.
 //!
 //! Upstream: symfony/translation Tests/TranslatorBagTest.php
@@ -136,6 +136,17 @@ fn testIntersect() {
             ("domain1", &[("foo", "foo")]),
             ("domain2", &[("baz", "baz")]),
         ]),
+        &bag_a.intersect(&bag_b).unwrap(),
+    );
+}
+
+#[rstest]
+fn testIntersectKeepsMessagesWithTheSameTextAsMessagesOfTheOtherBagOnly() {
+    let bag_a = bag(domains(&[("messages", &[("foo", "same")])]));
+    let bag_b = bag(domains(&[("messages", &[("foo", "old"), ("bar", "same")])]));
+
+    assert_en(
+        domains(&[("messages", &[("foo", "same")])]),
         &bag_a.intersect(&bag_b).unwrap(),
     );
 }

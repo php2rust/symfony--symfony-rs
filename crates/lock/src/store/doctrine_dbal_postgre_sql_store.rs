@@ -23,7 +23,9 @@ use crate::persisting_store_interface::{
 use crate::store::connection_registry::{
     ConnectionRegistry, finish, greater_than_zero, hashed_key,
 };
-use crate::store::doctrine_dbal_store::{DbalConnOrUrl, Platform, dbal_exception, run};
+use crate::store::doctrine_dbal_store::{
+    DbalConnOrUrl, Platform, dbal_exception, ensure_connected_to_primary, run,
+};
 use crate::store::in_memory_store::InMemoryStore;
 
 /// `DoctrineDbalPostgreSqlStore::class`.
@@ -142,19 +144,12 @@ impl DoctrineDbalPostgreSqlStore {
     /// `executeQuery($sql, ['key' => ...])->fetchOne()`; `None` for
     /// PHP's `false`.
     fn fetch_one(&self, sql: &str, key: &Key) -> Result<Option<Value>> {
+        ensure_connected_to_primary(&self.conn)?;
         let mut result =
             run(self
                 .conn
                 .execute_query(sql, &key_params(key), &ParameterTypes::new()))?;
         result.fetch_one().map_err(|e| dbal_exception(&e))
-    }
-
-    /// `executeQuery($sql, ['key' => ...])->rowCount()`.
-    fn row_count(&self, sql: &str, key: &Key) -> Result<i64> {
-        let result = run(self
-            .conn
-            .execute_query(sql, &key_params(key), &ParameterTypes::new()))?;
-        result.row_count().map_err(|e| dbal_exception(&e))
     }
 
     /// `executeStatement($sql, ['key' => ...])`.
@@ -168,8 +163,8 @@ impl DoctrineDbalPostgreSqlStore {
     /// `unlock($key)`.
     fn unlock(&self, key: &Key) -> Result<()> {
         loop {
-            let sql = "SELECT pg_advisory_unlock(objid::bigint) FROM pg_locks WHERE locktype='advisory' AND mode='ExclusiveLock' AND objid=:key AND pid=pg_backend_pid()";
-            if self.row_count(sql, key)? == 0 {
+            let sql = "SELECT pg_advisory_unlock(((classid::bigint << 32) | objid::bigint)) FROM pg_locks WHERE locktype='advisory' AND mode='ExclusiveLock' AND objsubid=1 AND ((classid::bigint << 32) | objid::bigint)=:key AND pid=pg_backend_pid()";
+            if self.fetch_one(sql, key)? != Some(Value::Bool(true)) {
                 return Ok(());
             }
         }
@@ -178,8 +173,8 @@ impl DoctrineDbalPostgreSqlStore {
     /// `unlockShared($key)`.
     fn unlock_shared(&self, key: &Key) -> Result<()> {
         loop {
-            let sql = "SELECT pg_advisory_unlock_shared(objid::bigint) FROM pg_locks WHERE locktype='advisory' AND mode='ShareLock' AND objid=:key AND pid=pg_backend_pid()";
-            if self.row_count(sql, key)? == 0 {
+            let sql = "SELECT pg_advisory_unlock_shared(((classid::bigint << 32) | objid::bigint)) FROM pg_locks WHERE locktype='advisory' AND mode='ShareLock' AND objsubid=1 AND ((classid::bigint << 32) | objid::bigint)=:key AND pid=pg_backend_pid()";
+            if self.fetch_one(sql, key)? != Some(Value::Bool(true)) {
                 return Ok(());
             }
         }
@@ -257,7 +252,7 @@ impl PersistingStoreInterface for DoctrineDbalPostgreSqlStore {
     }
 
     fn exists(&self, key: &Key) -> Result<bool> {
-        let sql = "SELECT count(*) FROM pg_locks WHERE locktype='advisory' AND objid=:key AND pid=pg_backend_pid()";
+        let sql = "SELECT count(*) FROM pg_locks WHERE locktype='advisory' AND objsubid=1 AND ((classid::bigint << 32) | objid::bigint)=:key AND pid=pg_backend_pid()";
         if self
             .fetch_one(sql, key)?
             .is_some_and(|count| greater_than_zero(&count))

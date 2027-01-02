@@ -9,9 +9,9 @@ use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::object::{ArrayIterator, ArrayObject, StdClass};
 use php2rs_compatibility_tools::value::reflection::{ClassInfo, Visibility, engine};
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value, php_array};
-use php2rs_rustfony_serializer::encoder::JsonEncoder;
 use php2rs_rustfony_serializer::encoder::csv_encoder::{AS_COLLECTION_KEY, CsvEncoder};
 use php2rs_rustfony_serializer::encoder::xml_encoder::XmlEncoder;
+use php2rs_rustfony_serializer::encoder::{JsonDecode, JsonEncoder};
 use php2rs_rustfony_serializer::mapping::factory::{
     ClassMetadataFactory, ClassMetadataFactoryInterface,
 };
@@ -51,7 +51,7 @@ use symfony_property_info::extractor::{PhpDocExtractor, ReflectionExtractor};
 
 use crate::declared::bodies::{CONSTRUCTED, NESTED_UNION_INSTANCES};
 use crate::declared::{self, assert_equals};
-use crate::fixtures;
+use crate::fixtures::{self, generator};
 use crate::normalizer::support::expect_error;
 
 /// `Tests\$name::class`, a class the test file declares.
@@ -456,6 +456,38 @@ fn testNormalizeTraversable() {
         &ctx(),
     );
     assert_eq!("{\"foo\":\"foo\",\"bar\":\"bar\"}", result);
+}
+
+/// `$serializer = new Serializer(); $serializer->normalize($pairs)`.
+fn normalize_generator(pairs: Vec<(Value, Value)>) -> Value {
+    new_serializer(Vec::new(), Vec::new())
+        .normalize(&generator(pairs), None, &ctx())
+        .unwrap()
+}
+
+#[test]
+fn testNormalizeGeneratorWithRepeatedKeys() {
+    let pairs = [(0, "a"), (1, "b"), (0, "c"), (1, "d"), (2, "e")]
+        .map(|(key, value)| (Value::Int(key), Value::from(value)));
+
+    let normalized = normalize_generator(pairs.into());
+
+    assert!(normalized.identical(&php_array!["a", "b", "c", "d", "e"].into()));
+}
+
+#[test]
+fn testNormalizeTraversableKeepsItsKeys() {
+    let pairs = [
+        (Value::Int(3), "a"),
+        (Value::from("foo"), "b"),
+        (Value::Int(0), "c"),
+        (Value::from("foo"), "d"),
+    ]
+    .map(|(key, value)| (key, Value::from(value)));
+
+    let normalized = normalize_generator(pairs.into());
+
+    assert!(normalized.identical(&php_array![3 => "a", "foo" => "d", 0 => "c"].into()));
 }
 
 #[test]
@@ -2664,8 +2696,8 @@ fn testCollectDenormalizationErrorsWithInvalidConstructorTypes() {
     assert!(object.instance_of(&class));
 
     assert_eq!(Value::from("some string"), declared::get(object, "string"));
-    assert_eq!(Value::Bool(true), declared::get(object, "bool"));
-    assert_eq!(Value::Int(1), declared::get(object, "int"));
+    assert_eq!(Value::Null, declared::get(object, "bool"));
+    assert_eq!(Value::Null, declared::get(object, "int"));
 
     assert_eq!(
         expected(&[
@@ -2686,6 +2718,138 @@ fn testCollectDenormalizationErrorsWithInvalidConstructorTypes() {
         ]),
         partial_errors(&th)
     );
+}
+
+/// `new Serializer([new ObjectNormalizer(null, null, null, new
+/// PropertyInfoExtractor([], [new ReflectionExtractor()]))], ['json' => new
+/// JsonEncoder()])`.
+fn reflection_json_serializer() -> Arc<Serializer> {
+    new_serializer(
+        vec![object_normalizer(ObjectNormalizerArgs {
+            property_type_extractor: Some(reflection_extractor()),
+            ..ObjectNormalizerArgs::default()
+        })],
+        vec![json()],
+    )
+}
+
+#[test]
+fn testCollectDenormalizationErrorsDoesNotPassInvalidArgumentsToTheConstructor() {
+    let serializer = reflection_json_serializer();
+    let class = local("ConstructorCallsDummy");
+    CONSTRUCTED.set(0);
+
+    let e = expect_error(
+        serializer.deserialize(
+            &Value::from(r#"{"sortOrder": 1.5, "name": "foo"}"#),
+            &class,
+            "json",
+            &collect_errors(),
+        ),
+        "PartialDenormalizationException",
+        None,
+    );
+
+    assert_eq!(0, CONSTRUCTED.get());
+    let errors: Vec<_> = partial_errors(&e)
+        .into_iter()
+        .map(|(current, _, path, _, _)| (path, current))
+        .collect();
+    assert_eq!(
+        vec![(Some("sortOrder".to_owned()), Some("float".to_owned()))],
+        errors
+    );
+
+    let object = partial_data(&e).as_object().unwrap();
+    assert_eq!(class, object.class());
+    assert_eq!(Value::from("foo"), declared::get(object, "name"));
+    assert_eq!(None, object.property_store().unwrap().get("sortOrder"));
+}
+
+#[test]
+fn testCollectDenormalizationErrorsChecksVariadicArguments() {
+    let serializer = reflection_json_serializer();
+    CONSTRUCTED.set(0);
+
+    let e = expect_error(
+        serializer.denormalize(
+            php_array!["ints" => php_array![1, 1.5, 3, true]].into(),
+            &local("VariadicIntDummy"),
+            None,
+            &collect_errors(),
+        ),
+        "PartialDenormalizationException",
+        None,
+    );
+
+    assert_eq!(0, CONSTRUCTED.get());
+    let errors: Vec<_> = partial_errors(&e)
+        .into_iter()
+        .map(|(current, _, path, _, _)| (path, current))
+        .collect();
+    assert_eq!(
+        vec![(Some("ints".to_owned()), Some("float".to_owned()))],
+        errors
+    );
+    assert!(
+        declared::get(partial_data(&e).as_object().unwrap(), "ints")
+            .identical(&php_array![0 => 1, 2 => 3].into())
+    );
+}
+
+#[test]
+fn testInvalidVariadicArgumentThrowsNotNormalizableValueException() {
+    let serializer = reflection_json_serializer();
+    let denormalize = |ints: PhpArray| {
+        serializer.denormalize(
+            php_array!["ints" => ints].into(),
+            &local("VariadicIntDummy"),
+            None,
+            &ctx(),
+        )
+    };
+
+    let object = denormalize(php_array![1, 2]).unwrap();
+    assert!(declared::get(object.as_object().unwrap(), "ints").identical(&php_array![1, 2].into()));
+
+    expect_error(
+        denormalize(php_array![1, "foo"]),
+        "NotNormalizableValueException",
+        None,
+    );
+}
+
+/// `new DummyPayment(new $class($value))`.
+fn payment(class: &str, value: &str) -> Value {
+    let method = declared::new(&local(class), &[Value::from(value)]);
+    Value::Object(declared::new(
+        &local("DummyPayment"),
+        &[Value::Object(method)],
+    ))
+}
+
+#[test]
+fn testAllTypesOfAUnionAreTriedWhenCollectingErrors() {
+    let serializer = reflection_json_serializer();
+    let deserialize = |data: &str, context: &Context| {
+        serializer.deserialize(&Value::from(data), &local("DummyPayment"), "json", context)
+    };
+    let mut objects = collect_errors();
+    objects.insert(JsonDecode::ASSOCIATIVE, Value::Bool(false));
+
+    let card = deserialize(r#"{"method":{"number":"42"}}"#, &collect_errors()).unwrap();
+    assert_equals(payment("DummyCard", "42"), &card);
+    for context in [collect_errors(), objects] {
+        let transfer = deserialize(r#"{"method":{"iban":"GB1"}}"#, &context).unwrap();
+        assert_equals(payment("DummyTransfer", "GB1"), &transfer);
+    }
+
+    let e = expect_error(
+        deserialize(r#"{"method":{"iban":1}}"#, &collect_errors()),
+        "PartialDenormalizationException",
+        None,
+    );
+    assert_eq!(vec!["method.number"], partial_paths(&e));
 }
 
 #[test]
@@ -3804,4 +3968,48 @@ fn testPartialDenormalizationDoesNotDenormalizeConstructorArgumentsTwice(
         declared::get(object.as_object().unwrap(), "name")
     );
     assert_eq!(expected_paths, partial_paths(&error));
+}
+
+#[test]
+fn testPartialDenormalizationDoesNotDenormalizeFailedConstructorArgumentsAgain() {
+    // each list fails at its last key, after the nested object it holds
+    let json_data = (0..10).fold(
+        r#"{"children":[],"name":"leaf"}"#.to_owned(),
+        |json_data, _| format!(r#"{{"children":{{"0":{json_data},"key":null}},"name":[]}}"#),
+    );
+    let serializer = new_serializer(
+        vec![
+            Arc::new(ArrayDenormalizer::default()),
+            object_normalizer(ObjectNormalizerArgs {
+                property_type_extractor: Some(phpdoc_reflection_extractor()),
+                ..ObjectNormalizerArgs::default()
+            }),
+        ],
+        vec![json()],
+    );
+    CONSTRUCTED.set(0);
+
+    let e = expect_error(
+        serializer.deserialize(
+            &Value::from(json_data),
+            &fixture("RecursiveListConstructorDummy"),
+            "json",
+            &collect_errors(),
+        ),
+        "PartialDenormalizationException",
+        None,
+    );
+
+    assert_eq!(1, CONSTRUCTED.get());
+    let data = partial_data(&e).as_object().unwrap();
+    assert_eq!(Value::Null, declared::get(data, "children"));
+    assert_eq!(Value::Null, declared::get(data, "name"));
+    let expected_paths: Vec<String> = (0..10)
+        .rev()
+        .flat_map(|depth| {
+            let parent = "children[0].".repeat(depth);
+            [format!("{parent}children[key]"), format!("{parent}name")]
+        })
+        .collect();
+    assert_eq!(expected_paths, partial_paths(&e));
 }

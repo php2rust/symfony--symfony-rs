@@ -38,6 +38,24 @@ impl FormField {
         }
     }
 
+    const fn state_mut(&mut self) -> &mut FormFieldState {
+        match self {
+            Self::Input(f) => &mut f.state,
+            Self::Textarea(f) => &mut f.state,
+            Self::File(f) => &mut f.state,
+            Self::Choice(f) => &mut f.state,
+        }
+    }
+
+    /// The field of the same name that this one replaced in the form.
+    pub(crate) fn previous(&self) -> Option<&Self> {
+        self.state().previous.as_deref()
+    }
+
+    pub(crate) fn set_previous(&mut self, previous: Self) {
+        self.state_mut().previous = Some(Box::new(previous));
+    }
+
     /// `getName()`.
     #[must_use]
     pub fn get_name(&self) -> &str {

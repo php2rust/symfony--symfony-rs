@@ -8,9 +8,11 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, base64, json, ops};
 use symfony_http_foundation::chain_request_matcher::ChainRequestMatcher;
+use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_matcher::method_request_matcher::MethodRequestMatcher;
 use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
+use symfony_http_foundation::response::Response;
 use symfony_mailer::exception::Error as MailerError;
 use symfony_mailer::transport::api_support::get;
 use symfony_remote_event::PayloadConverterInterface;
@@ -38,6 +40,11 @@ fn bytes_of(value: &Value) -> Vec<u8> {
 /// `isset($value[$key])`: set and not `null`.
 fn isset(value: &Value, key: impl Into<php2rs_compatibility_tools::value::Key>) -> bool {
     !get(value, key).is_null()
+}
+
+/// `new RejectWebhookException(200)`: a request without an event.
+fn answered() -> Exception {
+    Exception::reject(200, "")
 }
 
 impl MailchimpRequestParser {
@@ -137,6 +144,11 @@ impl AbstractRequestParser for MailchimpRequestParser {
         ]))
     }
 
+    /// Mailchimp sends the events again when the status code is not 200.
+    fn create_successful_response(&self, _request: Option<&Request>) -> Result<Response> {
+        Ok(Response::new(Some(""), 200, ResponseHeaderBag::empty())?)
+    }
+
     fn do_parse(&self, request: &mut Request, secret: &str) -> Result<Option<Parsed>> {
         if secret.is_empty() {
             let message = "A non-empty secret is required.";
@@ -164,33 +176,48 @@ impl AbstractRequestParser for MailchimpRequestParser {
         // Mailchimp sends an empty array to verify the webhook URL is reachable.
         let events = json::decode_assoc(events.as_bytes(), 512, false).unwrap_or(Value::Null);
         if matches!(&events, Value::Array(array) if array.is_empty()) {
-            return Ok(None);
+            return Err(answered().into());
         }
-
-        let first = get(&events, 0);
-        if !isset(first, "event") || !isset(first, "msg") {
-            return Err(Exception::reject(400, "Payload malformed.").into());
-        }
-
         let Value::Array(events) = events else {
             return Err(Exception::reject(400, "Payload malformed.").into());
         };
-        let mut converted = Vec::new();
+
+        let mut remote_events = Vec::new();
+        let mut exception = None;
+        let mut ignored = false;
         for event in events.values() {
-            let payload = match event {
-                Value::Array(payload) => payload.clone(),
-                _ => PhpArray::new(),
+            if !isset(event, "event") || !isset(get(event, "msg"), "_id") {
+                // Sync events have a "type" but no "event", and "msg" can be empty for an old open or click.
+                ignored = ignored || isset(event, "event") || isset(event, "type");
+
+                continue;
+            }
+            let Value::Array(payload) = event else {
+                continue;
             };
-            match self.converter.convert(&payload) {
-                Ok(event) => converted.push(event),
-                Err(e) => {
-                    return Err(Exception::reject(406, e.message())
-                        .with_previous(Arc::new(e))
-                        .into());
-                }
+
+            match self.converter.convert(payload) {
+                Ok(event) => remote_events.push(event),
+                Err(e) => exception = exception.or(Some(e)),
             }
         }
 
-        Ok(Some(Parsed::List(converted)))
+        if !remote_events.is_empty() {
+            return Ok(Some(Parsed::List(remote_events)));
+        }
+
+        if let Some(e) = exception {
+            return Err(Exception::reject(406, e.message())
+                .with_previous(Arc::new(e))
+                .into());
+        }
+
+        // Mailchimp doesn't send the next batches until this one is answered with a 200.
+        Err(if ignored {
+            answered()
+        } else {
+            Exception::reject(400, "Payload malformed.")
+        }
+        .into())
     }
 }

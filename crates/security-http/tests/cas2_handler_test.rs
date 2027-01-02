@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, Value, php_array};
 use php2rs_rustfony_security_http::access_token::AccessTokenHandlerInterface;
 use php2rs_rustfony_security_http::access_token::cas::Cas2Handler;
 use php2rs_rustfony_security_http::authenticator::passport::badge::UserBadge;
@@ -262,4 +262,40 @@ fn testRejectsSpoofedHost() {
     );
     let e = expect_error(cas2_handler.get_user_badge_from("ST-1856339"));
     assert!(e.is_a("Symfony\\Component\\HttpFoundation\\Exception\\SuspiciousOperationException"));
+}
+
+const TICKET: &str = "ST-1856339-secret";
+
+#[rstest]
+fn testTransportErrorsDoNotLeakTheTicket() {
+    let _tear_down = set_up();
+    let error = format!(
+        "Connection could not be established for \"https://www.example.com/cas?ticket={TICKET}&service=...\""
+    );
+    let response = MockResponse::new("", php_array!["error" => error]);
+    let stack = stack_with_query(&[("ticket", TICKET)]);
+
+    let cas2_handler = handler(stack, "cas", client(response));
+    let e = expect_error(cas2_handler.get_user_badge_from(TICKET));
+
+    assert!(e.is_authentication_exception());
+    assert_eq!("The CAS validation request failed.", e.message);
+    assert!(e.previous.is_none());
+}
+
+#[rstest]
+fn testHttpErrorsDoNotLeakTheTicket() {
+    let _tear_down = set_up();
+    let response = MockResponse::new("", php_array!["http_code" => 500]);
+    let stack = stack_with_query(&[("ticket", TICKET)]);
+
+    let cas2_handler = handler(stack, "cas", client(response));
+    let e = expect_error(cas2_handler.get_user_badge_from(TICKET));
+
+    assert!(e.is_authentication_exception());
+    assert_eq!(
+        "The CAS validation request failed with the HTTP status code 500.",
+        e.message
+    );
+    assert!(e.previous.is_none());
 }

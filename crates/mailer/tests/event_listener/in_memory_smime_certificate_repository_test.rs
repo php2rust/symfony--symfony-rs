@@ -22,6 +22,23 @@ fn testReturnsTheConfiguredCertificatePath() {
 }
 
 #[test]
+fn testIgnoresTheCaseOfTheAddress() {
+    let repository = InMemorySmimeCertificateRepository::new([
+        ("jane@example.com", "/path/to/jane.crt"),
+        ("John@example.com", "/path/to/john.crt"),
+    ]);
+
+    assert_eq!(
+        Some("/path/to/jane.crt"),
+        find(&repository, "Jane@Example.com").as_deref()
+    );
+    assert_eq!(
+        Some("/path/to/john.crt"),
+        find(&repository, "john@example.com").as_deref()
+    );
+}
+
+#[test]
 fn testReturnsNullForUnknownAddress() {
     let repository = InMemorySmimeCertificateRepository::default();
 

@@ -161,6 +161,13 @@ impl InfobipApiTransport {
         self
     }
 
+    /// `setPort($port)`.
+    #[must_use]
+    pub fn set_port(self, port: Option<i64>) -> Self {
+        self.api.http.set_port(port);
+        self
+    }
+
     fn do_send_api(
         &self,
         sent_message: &mut SentMessage,
@@ -232,6 +239,24 @@ impl InfobipApiTransport {
             }
             Err(e) => return Err(Error::from_throwable(Box::new(e))),
         };
+
+        if let Value::Array(messages) = at(&result, "messages")
+            && !messages.is_empty()
+            && messages.values().all(|message| {
+                matches!(get(get(message, "status"), "groupName"), Value::String(group) if group.as_bytes() == b"REJECTED")
+            })
+        {
+            let name = get(get(get(at(&result, "messages"), 0), "status"), "name");
+            let name = if name.is_null() {
+                "REJECTED".to_owned()
+            } else {
+                text(name)
+            };
+            return Err(Error::http_transport(
+                format!("Unable to send an email: {name}"),
+                response,
+            ));
+        }
 
         let message_id = get(get(at(&result, "messages"), 0), "messageId");
         if !message_id.is_null() {

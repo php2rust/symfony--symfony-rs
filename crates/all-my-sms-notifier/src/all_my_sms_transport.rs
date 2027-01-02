@@ -10,7 +10,7 @@ use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
 use symfony_notifier::transport::http_support::{
-    array, array_filter, at, auth_basic, nullable, request, status_code, str_or, text, to_array,
+    array, at, auth_basic, nullable, request, status_code, str_or, text, to_array, without_empty,
 };
 use symfony_notifier::transport::{
     AbstractTransport, SharedHttpClient, http_client, supports_with_options,
@@ -111,7 +111,7 @@ impl AllMySmsTransport {
             &endpoint,
             array([
                 ("auth_basic", auth_basic(&self.login, &self.api_key)),
-                ("json", Value::Array(array_filter(&options))),
+                ("json", Value::Array(without_empty(&options))),
             ]),
         )?;
 

@@ -40,7 +40,8 @@ use symfony_lock::store::in_memory_store::InMemoryStore;
 
 use crate::attribute_kernel::{
     SUB_REQUEST, arguments_event, controller_event, create, handle, handle_main, make_http_kernel,
-    null_controller, request_to, responding, response, set_attribute, subscribe_unloaded,
+    null_controller, request_to, responding, response, set_attribute, set_controller,
+    subscribe_unloaded,
 };
 use crate::event_fixtures::{MAIN_REQUEST, kernel};
 use crate::http_cache::content;
@@ -495,6 +496,33 @@ fn testKernelKeepsTheLockWhileStreamingTheResponse() {
     send_content(&response).unwrap();
 
     assert_eq!(Some(true), locked_while_streaming.get());
+    assert!(!test.is_locked("foo"));
+}
+
+#[rstest]
+#[case::head("HEAD", 200)]
+#[case::not_modified("GET", 304)]
+fn testKernelReleasesTheLockWhenTheStreamedContentIsNotSent(
+    #[case] method: &str,
+    #[case] status: i64,
+) {
+    let test = Test::default();
+    let controller = responding(move |_| {
+        let response = streamed(|| Ok(()));
+        response
+            .with_mut(|r| r.set_status_code(status, None).map(|_| ()))
+            .unwrap();
+        Ok(response)
+    });
+    let request = create("/", method, None);
+    set_controller(&request, locked_by(lock("foo"), controller));
+
+    let response = handle_main(&test.make_kernel(None), &request);
+    request
+        .with_mut(|request| response.with_mut(|r| r.prepare(request).map(|_| ())))
+        .unwrap();
+    response.with_mut(|r| r.send_content().map(|_| ())).unwrap();
+
     assert!(!test.is_locked("foo"));
 }
 

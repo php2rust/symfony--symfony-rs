@@ -111,3 +111,15 @@ pub fn case(registry: &Registry, name: &str) -> Value {
 pub fn fixture(class: &str) -> String {
     format!("{FIXTURES}\\{class}")
 }
+
+/// `implode($separator, $value)` of an array.
+pub fn implode(separator: &str, value: &Value) -> Value {
+    let pieces: Vec<String> = value
+        .as_array()
+        .into_iter()
+        .flat_map(php2rs_compatibility_tools::value::PhpArray::values)
+        .filter_map(Value::to_php_string)
+        .map(|piece| piece.to_string())
+        .collect();
+    Value::from(pieces.join(separator))
+}

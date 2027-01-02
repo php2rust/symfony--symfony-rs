@@ -153,5 +153,21 @@ fn testExistsReportsErrorReplies(#[from(connection)] case: Option<Case>) {
     let Some(case) = case else {
         return;
     };
-    reports_error_replies(&case, "testExistsReportsErrorReplies", "weight", true);
+    reports_error_replies(&case, "testExistsReportsErrorReplies", "time", true);
+}
+
+#[rstest]
+fn testStoreWorksWhenTheScriptCommandIsNotAvailable(#[from(connection)] case: Option<Case>) {
+    let Some(case) = case else {
+        return;
+    };
+    redis::store_works_when_the_script_command_is_not_available(&case);
+}
+
+#[rstest]
+fn testExpiredPermitDoesNotExistBeforeCleanup(#[from(connection)] case: Option<Case>) {
+    let Some(case) = case else {
+        return;
+    };
+    redis::expired_permit_does_not_exist_before_cleanup(&case);
 }

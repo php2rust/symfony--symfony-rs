@@ -29,6 +29,7 @@ pub struct ClassDef {
     pub info: ClassInfo,
     bodies: HashMap<String, Body>,
     get_hooks: HashMap<String, Body>,
+    set_hooks: HashMap<String, Body>,
 }
 
 impl fmt::Debug for ClassDef {
@@ -45,6 +46,7 @@ impl ClassDef {
             info,
             bodies: HashMap::new(),
             get_hooks: HashMap::new(),
+            set_hooks: HashMap::new(),
         }
     }
 
@@ -54,6 +56,7 @@ impl ClassDef {
             info: info.extends(&parent.info),
             bodies: parent.bodies.clone(),
             get_hooks: parent.get_hooks.clone(),
+            set_hooks: parent.set_hooks.clone(),
         }
     }
 
@@ -77,6 +80,17 @@ impl ClassDef {
         body: impl Fn(&This<'_>, &[Value]) -> Result<Value, Thrown> + Send + Sync + 'static,
     ) -> Self {
         self.get_hooks.insert(property.to_owned(), Arc::new(body));
+        self
+    }
+
+    /// The `set` hook of `property`.
+    #[must_use]
+    pub fn set_hook(
+        mut self,
+        property: &str,
+        body: impl Fn(&This<'_>, &[Value]) -> Result<Value, Thrown> + Send + Sync + 'static,
+    ) -> Self {
+        self.set_hooks.insert(property.to_owned(), Arc::new(body));
         self
     }
 
@@ -220,8 +234,9 @@ impl PhpObject for Fixture {
     }
 
     fn hook(&self, name: &str, value: Option<Value>) -> Option<Result<Value, Thrown>> {
-        if value.is_some() {
-            return None;
+        if let Some(value) = value {
+            let body = self.def.set_hooks.get(name)?;
+            return Some(body(&This(self), &[value]));
         }
         let body = self.def.get_hooks.get(name)?;
         Some(body(&This(self), &[]))
@@ -1145,4 +1160,47 @@ pub fn test_class_static_property_array_object(entries: PhpArray) -> Object {
         Ok(Value::Int(ArrayObject::ARRAY_AS_PROPS))
     })
     .new_object(&[Value::Array(entries)])
+}
+
+/// UnreferenceableArrays.php, without `withReferenceHook`: a `get` hook
+/// that returns by reference cannot be described.
+pub fn unreferenceable_arrays() -> ClassDef {
+    let array = || array(&[("foo", array(&[("bar", Value::Int(1))]))]);
+    let info = class("UnreferenceableArrays")
+        .property(
+            property("withSetter", Public)
+                .set_visibility(Private)
+                .typed("array")
+                .default_value(array()),
+        )
+        .property(
+            property("withSetHook", Public)
+                .typed("array")
+                .hooks(Hooks::Set)
+                .default_value(array()),
+        )
+        .property(
+            property("notWritable", Public)
+                .set_visibility(Private)
+                .typed("array")
+                .default_value(array()),
+        )
+        .method(method("setWithSetter(array withSetter)"));
+    ClassDef::new(info)
+        .body("setWithSetter", setter("withSetter"))
+        .set_hook("withSetHook", |this, args| {
+            // array_change_key_case($value)
+            let mut lower = PhpArray::new();
+            if let Value::Array(array) = &args[0] {
+                for (key, value) in array.iter() {
+                    let key = match key {
+                        Key::Str(key) => Key::from_bytes(&key.as_bytes().to_ascii_lowercase()),
+                        Key::Int(_) => key.clone(),
+                    };
+                    lower.insert(key, value.clone());
+                }
+            }
+            this.set("withSetHook", Value::Array(lower));
+            Ok(Value::Null)
+        })
 }

@@ -5,11 +5,21 @@
 use php2rs_compatibility_tools::value::Value;
 use php2rs_rustfony_validator::ConstraintRef;
 use php2rs_rustfony_validator::constraint::{Constraint, Target, Targets, get_error_name};
+use php2rs_rustfony_validator::constraints::audio::{Audio, AudioOptions};
+use php2rs_rustfony_validator::constraints::bic::{Bic, BicOptions};
+use php2rs_rustfony_validator::constraints::file::File;
+use php2rs_rustfony_validator::constraints::image::{Image, ImageOptions};
+use php2rs_rustfony_validator::constraints::no_suspicious_characters::{
+    NoSuspiciousCharacters, NoSuspiciousCharactersOptions,
+};
 use php2rs_rustfony_validator::constraints::regex::{Regex, RegexOptions};
+use php2rs_rustfony_validator::constraints::uuid::{Uuid, UuidOptions};
+use php2rs_rustfony_validator::constraints::video::{Video, VideoOptions};
 use php2rs_rustfony_validator::exception::Class;
 use php2rs_rustfony_validator::mapping::serialization::{
     serialize_constraint, unserialize_constraint,
 };
+use rstest::rstest;
 
 use crate::class_def::declare_fixtures;
 use crate::common::{TestResult, shared};
@@ -124,4 +134,24 @@ fn testChildConstraintCanSatisfyRequiredOptionsOfParent() -> TestResult {
     let constraint = custom_regex()?;
     assert_eq!(constraint.pattern, "/^xxxxx$/");
     Ok(())
+}
+
+/// Over `provideErrorCodes()`.
+#[rstest]
+#[case(&NoSuspiciousCharacters::new(NoSuspiciousCharactersOptions::default()), NoSuspiciousCharacters::HIDDEN_OVERLAY_ERROR, "HIDDEN_OVERLAY_ERROR")]
+#[case(&Bic::new(BicOptions::default()).unwrap(), Bic::INVALID_IBAN_COUNTRY_CODE_ERROR, "INVALID_IBAN_COUNTRY_CODE_ERROR")]
+#[case(&Uuid::new(UuidOptions::default()), Uuid::INVALID_TIME_BASED_VERSION_ERROR, "INVALID_TIME_BASED_VERSION_ERROR")]
+#[case(&Image::new(ImageOptions::default()).unwrap(), File::INVALID_EXTENSION_ERROR, "INVALID_EXTENSION_ERROR")]
+#[case(&Image::new(ImageOptions::default()).unwrap(), File::FILENAME_INVALID_CHARACTERS, "FILENAME_INVALID_CHARACTERS")]
+#[case(&Video::new(VideoOptions::default()).unwrap(), File::INVALID_EXTENSION_ERROR, "INVALID_EXTENSION_ERROR")]
+#[case(&Video::new(VideoOptions::default()).unwrap(), File::FILENAME_INVALID_CHARACTERS, "FILENAME_INVALID_CHARACTERS")]
+#[case(&Audio::new(AudioOptions::default()).unwrap(), File::INVALID_EXTENSION_ERROR, "INVALID_EXTENSION_ERROR")]
+#[case(&Audio::new(AudioOptions::default()).unwrap(), File::FILENAME_INVALID_CHARACTERS, "FILENAME_INVALID_CHARACTERS")]
+fn testGetErrorNameReturnsTheConstantName(
+    #[case] constraint: &dyn Constraint,
+    #[case] code: &str,
+    #[case] constant: &str,
+) {
+    let name = get_error_name(constraint.class(), constraint.error_names(), code).unwrap();
+    assert_eq!(name, constant);
 }

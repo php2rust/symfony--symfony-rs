@@ -1,5 +1,5 @@
 //! Tests/Loader/YamlFileLoaderTest.php at symfony/dependency-injection
-//! v8.2.2. Names and assertions are PHPUnit's; a data provider's rows
+//! v8.2.3. Names and assertions are PHPUnit's; a data provider's rows
 //! run in a loop. Fixture classes are class metadata
 //! (`loader_support::registry()` plus the few this file adds);
 //! `ProjectExtension` is a Rust extension. `FooUnitEnum` is an enum of
@@ -1106,37 +1106,63 @@ fn testParseEnvClosure() {
     load(&loader, "services_with_env_closure.yml").unwrap();
 
     let arguments = definition(&container, "foo").arguments();
-    let resolve = |value: &str| {
-        let resolved = container
-            .lock()
-            .unwrap()
-            .get_parameter_bag()
-            .resolve_value(&Value::from(value), &[])
-            .unwrap();
-        String::from_utf8_lossy(resolved.as_string().unwrap().as_bytes()).into_owned()
-    };
     let arg = |i: i64| arguments.get(&Key::Int(i)).unwrap().clone();
 
     assert_equals(
-        EnvClosureArgument::new(resolve("%env(FOO)%"), Value::Null, false).unwrap(),
+        EnvClosureArgument::new("%env(FOO)%", Value::Null, false).unwrap(),
         arg(0),
         "",
     );
     assert_equals(
-        EnvClosureArgument::new(resolve("%env(FOO)%"), Value::Null, true).unwrap(),
+        EnvClosureArgument::new("%env(FOO)%", Value::Null, true).unwrap(),
         arg(1),
         "",
     );
     assert_equals(
-        EnvClosureArgument::new(resolve("%env(BAR)%"), Value::from("def"), true).unwrap(),
+        EnvClosureArgument::new("%env(BAR)%", Value::from("def"), true).unwrap(),
         arg(2),
         "",
     );
     assert_equals(
-        EnvClosureArgument::new(resolve("%env(FOO)%"), Value::Int(42), false).unwrap(),
+        EnvClosureArgument::new("%env(FOO)%", Value::Int(42), false).unwrap(),
         arg(3),
         "",
     );
+}
+
+#[test]
+fn testEnvClosureParametersAreResolvedAtCompileTime() {
+    let Some((container, loader)) = set_up() else {
+        return;
+    };
+    load(&loader, "env_closure_with_parameters.yml").unwrap();
+    {
+        let mut container = container.lock().unwrap();
+        container
+            .set_parameter("overridden", "new-%env(FOO)%")
+            .unwrap();
+        container
+            .set_parameter("defined_later", "later-%env(FOO)%")
+            .unwrap();
+    }
+    compile(&container).unwrap();
+
+    let arguments = definition(&container, "foo").arguments();
+    let value = |i: i64| {
+        let argument =
+            EnvClosureArgument::from_value(arguments.get(&Key::Int(i)).unwrap()).unwrap();
+        container
+            .lock()
+            .unwrap()
+            .resolve_env_placeholders(
+                Value::from(argument.value()),
+                &php2rs_rustfony_dependency_injection::container_builder::EnvFormat::Placeholder,
+                None,
+            )
+            .unwrap()
+    };
+    assert!(Value::from("new-%env(FOO)%").identical(&value(0)));
+    assert!(Value::from("later-%env(FOO)%").identical(&value(1)));
 }
 
 #[test]
@@ -1699,6 +1725,32 @@ fn testAnonymousServicesInDifferentFilesWithSameNameDoNotConflict() {
     load(&loader2, "services.yml").unwrap();
 
     assert_eq!(5, container.lock().unwrap().get_definitions().len());
+}
+
+#[test]
+fn testAnonymousServicesInWhenEnvDoNotConflict() {
+    let Some(fixtures) = loader_support::fixtures() else {
+        return;
+    };
+    let container = container();
+    let loader = loader(&container, &format!("{fixtures}/yaml"), Some("some-env"));
+    load(&loader, "anonymous_services_when_env.yml").unwrap();
+
+    let anonymous_argument = |id: &str| {
+        let argument = definition(&container, id).argument(0).unwrap();
+        let anonymous = Reference::from_value(&argument).unwrap().to_string();
+        definition(&container, &anonymous).arguments()
+    };
+    assert_equals(
+        Value::Array(php_array!["default"]),
+        Value::Array(anonymous_argument("foo")),
+        "",
+    );
+    assert_equals(
+        Value::Array(php_array!["some-env"]),
+        Value::Array(anonymous_argument("baz")),
+        "",
+    );
 }
 
 #[test]

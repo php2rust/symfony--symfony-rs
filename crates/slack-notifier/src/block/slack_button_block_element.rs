@@ -41,7 +41,7 @@ impl SlackButtonBlockElement {
             // primary or danger
             options.insert("style", Value::from(style));
         }
-        if let Some(value) = truthy(value) {
+        if let Some(value) = value.filter(|value| !value.is_empty()) {
             options.insert("value", Value::from(value));
         }
         if let Some(confirm) = confirm.filter(|confirm| !confirm.is_empty()) {

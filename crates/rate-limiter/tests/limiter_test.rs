@@ -7,11 +7,13 @@ use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_rate_limiter::policy::fixed_window_limiter::FixedWindowLimiter;
 use php2rs_rustfony_rate_limiter::policy::token_bucket_limiter::TokenBucketLimiter;
 use php2rs_rustfony_rate_limiter::storage::storage_interface::StorageInterface;
-use php2rs_rustfony_rate_limiter::{Error, RateLimiterFactory, RateLimiterFactoryInterface, State};
+use php2rs_rustfony_rate_limiter::{
+    Error, RateLimit, RateLimiterFactory, RateLimiterFactoryInterface, Reservation, State, php,
+};
 use symfony_lock::LockFactory;
 use symfony_lock::store::InMemoryStore;
 
-use crate::support::assert_error;
+use crate::support::{assert_delta, assert_error, date, with_clock_mock};
 
 /// `createStub(StorageInterface::class)`.
 struct StorageStub;
@@ -88,4 +90,18 @@ fn testWrongInterval() {
         "LogicException",
         "Cannot parse interval \"1 minut\", please use a valid unit as described on https://php.net/datetime.formats#datetime.formats.relative",
     );
+}
+
+/// `Fixtures/reservation_clock.php`: the clock stays at 1000 and its
+/// `sleep()` and `usleep()` get 7200 and 500000. Here the mocked clock
+/// moves by their sum.
+#[test]
+fn testLongReservationWait() {
+    let _clock = with_clock_mock(1000.0);
+    let limit = RateLimit::new(0, date("now"), false, 1);
+    let reservation = Reservation::new(8200.5, limit);
+
+    reservation.wait();
+
+    assert_delta(8200.5, php::microtime(), 1e-9);
 }

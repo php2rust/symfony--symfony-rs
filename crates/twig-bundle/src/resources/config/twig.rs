@@ -199,7 +199,11 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
         .args(php_array![
             service("twig.profile"),
             service("debug.stopwatch").ignore_on_invalid()
-        ])?;
+        ])?
+        .tag(
+            "kernel.reset",
+            php_array!["method" => "reset", "on_invalid" => "ignore"],
+        )?;
     services.set(Some("twig.profile"), Some(PROFILE))?;
     services.set(Some("data_collector.twig"), Some(TWIG_DATA_COLLECTOR))?.args(php_array![service("twig.profile"), service("twig")])?.tag("data_collector", php_array!["template" => "@WebProfiler/Collector/twig.html.twig", "id" => "twig", "priority" => 257])?;
     services

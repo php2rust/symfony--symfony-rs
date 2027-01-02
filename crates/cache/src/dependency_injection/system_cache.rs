@@ -433,6 +433,16 @@ const INTERFACES: &[&str] = &[
     "Symfony\\Component\\Cache\\ResettableInterface",
 ];
 
+/// The interfaces that `AbstractTagAwareAdapter` and `TagAwareAdapter`
+/// both name: `CachePoolPass` finds a natively tag-aware pool by them.
+const TAG_AWARE_ADAPTER_INTERFACES: &[&str] = &[
+    "Symfony\\Component\\Cache\\Adapter\\TagAwareAdapterInterface",
+    "Symfony\\Contracts\\Cache\\TagAwareCacheInterface",
+    "Symfony\\Contracts\\Cache\\NamespacedPoolInterface",
+    "Psr\\Log\\LoggerAwareInterface",
+    "Symfony\\Component\\Cache\\ResettableInterface",
+];
+
 /// Registers `AbstractAdapter::createSystemCache()`,
 /// `PhpArrayAdapter::create()` and the constructors of `PhpFilesAdapter`,
 /// `ArrayAdapter`, `FilesystemAdapter`, `FilesystemTagAwareAdapter`,
@@ -491,10 +501,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         registry,
         TagAwareAdapter::CLASS,
         None,
-        &[
-            "Symfony\\Component\\Cache\\Adapter\\TagAwareAdapterInterface",
-            super::PRUNEABLE_INTERFACE,
-        ],
+        &[TAG_AWARE_ADAPTER_INTERFACES, &[super::PRUNEABLE_INTERFACE]].concat(),
         new_tag_aware_adapter,
     );
     add_constructor(registry, NullAdapter::CLASS, None, &[], new_null_adapter);
@@ -566,6 +573,10 @@ fn register_parents(registry: &mut ClassRegistry) {
         }
     }
     if registry.class(ABSTRACT_TAG_AWARE_ADAPTER).is_none() {
-        registry.add_class(ClassMetadata::class(ABSTRACT_TAG_AWARE_ADAPTER).with_abstract(true));
+        registry.add_class(
+            ClassMetadata::class(ABSTRACT_TAG_AWARE_ADAPTER)
+                .with_abstract(true)
+                .with_interfaces(TAG_AWARE_ADAPTER_INTERFACES),
+        );
     }
 }

@@ -28,6 +28,7 @@ use php2rs_rustfony_console::output::console_section_output::{
 };
 use php2rs_rustfony_console::output::output::{OutputInterface, StreamOutput, VERBOSITY_NORMAL};
 use php2rs_rustfony_console::output::test_output::MemoryStream;
+use rstest::rstest;
 
 use crate::common;
 
@@ -1624,5 +1625,75 @@ fn testSetEmptyPaddingChar() {
 fn testSetZeroPaddingChar() -> R {
     let mut style = TableStyle::new();
     assert_eq!("0", style.set_padding_char("0")?.get_padding_char());
+    Ok(())
+}
+
+#[test]
+fn testMixedLineEndingsInTableCell() -> R {
+    let cell = || {
+        Cell::Table(
+            TableCell::with_options("a\nb\r\nc", &[("rowspan", CellOption::Int(3))]).expect("cell"),
+        )
+    };
+    let horizontal = render(false, |table| {
+        table.set_rows(vec![
+            Row::cells([cell(), Cell::from("x")]),
+            row(&["y"]),
+            row(&["z"]),
+        ]);
+        Ok(())
+    })?;
+    assert_eq!(
+        "+---+---+\n| a | x |\n| b | y |\n| c | z |\n+---+---+\n",
+        horizontal
+    );
+
+    let vertical = render(false, |table| {
+        table
+            .set_vertical(true)
+            .set_headers(["Name"])
+            .set_rows(vec![Row::cells([cell()])]);
+        Ok(())
+    })?;
+    assert_eq!(
+        "+---------+\n| Name: a |\n|       b |\n|       c |\n+---------+\n",
+        vertical
+    );
+    Ok(())
+}
+
+#[rstest]
+#[case::decomposed_accents(
+    "re\u{301}sume\u{301}.pdf",
+    "rowspan",
+    2,
+    &["a"],
+    &["b"],
+    "+------------+---+\n| re\u{301}sume\u{301}.pdf | a |\n|            | b |\n+------------+---+\n"
+)]
+#[case::wide_characters_in_a_cell_that_spans_columns(
+    "日本語日本語日本語",
+    "colspan",
+    3,
+    &[],
+    &["a", "b", "c"],
+    "+--------------------------+\n| 日本語日本語日本語       |\n| a      | b      | c      |\n+--------+--------+--------+\n"
+)]
+fn testWidthOfTableCellWithGraphemes(
+    #[case] text: &str,
+    #[case] option: &str,
+    #[case] span: i64,
+    #[case] first_row: &[&str],
+    #[case] second_row: &[&str],
+    #[case] expected: &str,
+) -> R {
+    let content = render(false, |table| {
+        let cell = TableCell::with_options(text, &[(option, CellOption::Int(span))])?;
+        let mut first = vec![Cell::Table(cell)];
+        first.extend(first_row.iter().map(|text| Cell::from(*text)));
+        table.set_rows(vec![Row::cells(first), row(second_row)]);
+        Ok(())
+    })?;
+    assert_eq!(expected, content);
     Ok(())
 }

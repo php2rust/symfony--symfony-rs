@@ -14,7 +14,7 @@ use php2rs_rustfony_serializer::mapping::loader::{
     AttributeLoader, LoaderInterface, YamlFileLoader,
 };
 use php2rs_rustfony_serializer::name_converter::{
-    MetadataAwareNameConverter, NameConverterInterface,
+    CamelCaseToSnakeCaseNameConverter, MetadataAwareNameConverter, NameConverterInterface,
 };
 use php2rs_rustfony_serializer::{ClassOrObject, Context, Result};
 use rstest::rstest;
@@ -1002,5 +1002,24 @@ fn testNormalizeDoesNotCacheStdClassProperties() {
         );
     }
 
+    assert!(converter.normalize_cache_is_empty());
+}
+
+#[test]
+fn testNormalizeDoesNotCacheLongNames() {
+    let converter = converter_with(
+        AttributeLoader::default(),
+        Some(Arc::new(CamelCaseToSnakeCaseNameConverter::default())),
+    );
+    let name = "a".repeat(100_000);
+
+    assert_eq!(
+        format!("{name}_foo"),
+        normalize(
+            &converter,
+            &format!("{name}Foo"),
+            &other_serialized_name_dummy()
+        )
+    );
     assert!(converter.normalize_cache_is_empty());
 }

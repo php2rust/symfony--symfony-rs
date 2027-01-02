@@ -235,11 +235,8 @@ fn format_interval(fields: Fields) -> Result<String, Thrown> {
 
     let v = i.interval;
     if v.h != 0 || v.i != 0 || v.s != 0 || v.microsecond != 0 {
-        #[expect(clippy::cast_precision_loss, reason = "microseconds below 10^6")]
-        let f = float_to_string(v.microsecond as f64 / 1_000_000.0);
-        let us = f.get(2..).unwrap_or("");
         format.push_str("%H:%I:");
-        format.push_str(&format_seconds(v.s, us));
+        format.push_str(&format_seconds(v.s, &v.format("%F")));
     }
     if format == "%R " {
         "0s".clone_into(&mut format);

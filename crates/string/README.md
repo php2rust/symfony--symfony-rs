@@ -6,7 +6,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony String
 
-A port of `symfony/string` v8.2.2 (`ec5772c7`):
+A port of `symfony/string` v8.2.3 (`693fc199`):
 ByteString, CodePointString and UnicodeString with what AbstractString and
 AbstractUnicodeString give them, the `u()`, `b()` and `s()` functions, the
 PHP functions they call, LazyString, the English, French and Spanish

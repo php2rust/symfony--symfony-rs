@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony RateLimiter
 
-Private workspace crate: a port of `symfony/rate-limiter` v8.2.1
-(`d25e57f3`). MIT; Symfony source and tests copyright Fabien Potencier.
+Private workspace crate: a port of `symfony/rate-limiter` v8.2.3
+(`ed21df5e`). MIT; Symfony source and tests copyright Fabien Potencier.
 No PHP source code is used: the PHP built-ins in `src/php.rs` and the
 date arithmetic of php-date are written from PHP's documented and
 observed behaviour. Unofficial, not affiliated with or endorsed by Symfony

@@ -14,28 +14,21 @@ use crate::spl_file_info::SplFileInfo;
 pub struct DepthRangeFilterIterator<R> {
     iterator: RecursiveIteratorIterator<R>,
     min_depth: i64,
+    max_depth: i64,
     excluded_depths: Vec<NumberComparator>,
 }
 
 impl<R: RecursiveFileIterator> DepthRangeFilterIterator<R> {
-    pub fn new(
-        mut iterator: RecursiveIteratorIterator<R>,
-        min_depth: i64,
-        max_depth: i64,
-    ) -> Result<Self, Error> {
-        // setMaxDepth(-1) is no limit; below that SPL throws
-        let max = if max_depth == i64::MAX { -1 } else { max_depth };
-        if max < -1 {
-            return Err(Error::OutOfRange(
-                "RecursiveIteratorIterator::setMaxDepth(): Argument #1 ($maxDepth) must be greater than or equal to -1".into(),
-            ));
-        }
-        iterator.set_max_depth(usize::try_from(max).ok());
-        Ok(Self {
+    pub fn new(mut iterator: RecursiveIteratorIterator<R>, min_depth: i64, max_depth: i64) -> Self {
+        iterator.set_max_depth(
+            (max_depth != i64::MAX).then(|| usize::try_from(max_depth).unwrap_or_default()),
+        );
+        Self {
             iterator,
             min_depth,
+            max_depth,
             excluded_depths: Vec::new(),
-        })
+        }
     }
 
     /// The `\CallbackFilterIterator`s `Finder::searchInDirectory()` puts
@@ -55,7 +48,9 @@ impl<R: RecursiveFileIterator> Iterator for DepthRangeFilterIterator<R> {
             match self.iterator.next()? {
                 Ok((depth, f)) => {
                     let depth = i64::try_from(depth).unwrap_or(i64::MAX);
-                    if depth >= self.min_depth && self.excluded_depths.iter().all(|c| c.test(depth))
+                    if depth >= self.min_depth
+                        && depth <= self.max_depth
+                        && self.excluded_depths.iter().all(|c| c.test(depth))
                     {
                         return Some(Ok(f));
                     }

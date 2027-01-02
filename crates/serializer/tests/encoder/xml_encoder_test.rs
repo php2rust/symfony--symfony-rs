@@ -1973,3 +1973,151 @@ fn testEncodePrefixedNameAsElement() {
     );
     assert_equals(&decode(&encoder, &xml, &PhpArray::new()), &source);
 }
+
+#[rstest]
+#[case::text(php_array!["reference" => "order\0suffix"])]
+#[case::cdata(php_array!["reference" => "order&item\0suffix"])]
+#[case::attribute(php_array!["@reference" => "order\0suffix"])]
+fn testEncodeRejectsTruncatedXmlValues(#[case] data: PhpArray) {
+    let error = set_up()
+        .encoder
+        .encode(&data.into(), "xml", &PhpArray::new())
+        .unwrap_err();
+
+    assert!(
+        error.is_a("Symfony\\Component\\Serializer\\Exception\\NotEncodableValueException"),
+        "{error:?}"
+    );
+}
+
+#[test]
+fn testCdataSectionEndsAreKept() {
+    let encoder = set_up().encoder;
+    let none = PhpArray::new();
+    let data = php_array![
+        "body" => "if (a[b[0]]>1) {}",
+        "title" => php_array!["@lang" => "en", "#" => "<a>]]>]]>"],
+        "mixed" => php_array!["#" => "]]>", "b" => "two"],
+    ];
+
+    let xml = encode(&encoder, &data.into(), &none);
+
+    assert_eq!(
+        "<?xml version=\"1.0\"?>\n<response><body><![CDATA[if (a[b[0]]]]><![CDATA[>1) {}]]></body><title lang=\"en\"><![CDATA[<a>]]]]><![CDATA[>]]]]><![CDATA[>]]></title><mixed><![CDATA[]]]]><![CDATA[>]]><b>two</b></mixed></response>\n",
+        xml
+    );
+    assert_same(
+        &decode(&encoder, &xml, &none),
+        &php_array![
+            "body" => "if (a[b[0]]>1) {}",
+            "title" => php_array!["@lang" => "en", "#" => "<a>]]>]]>"],
+            "mixed" => php_array!["#cdata-section" => "]]>", "b" => "two"],
+        ],
+    );
+    assert_eq!(
+        Value::from("]]>"),
+        decode(
+            &encoder,
+            &encode(&encoder, &Value::from("]]>"), &none),
+            &none
+        )
+    );
+}
+
+#[test]
+fn testDecodeAdjacentCdataSections() {
+    let xml = "<root><a><![CDATA[one]]> <![CDATA[two]]></a><b><![CDATA[one]]><c/><![CDATA[two]]><![CDATA[three]]></b></root>";
+
+    assert_same(
+        &decode(&set_up().encoder, xml, &PhpArray::new()),
+        &php_array![
+            "a" => "onetwo",
+            "b" => php_array![
+                "#cdata-section" => php_array!["one", "twothree"],
+                "c" => "",
+            ],
+        ],
+    );
+}
+
+/// `new \stdClass()`.
+fn std_class() -> Value {
+    php2rs_compatibility_tools::value::object::StdClass::object(PhpArray::new())
+}
+
+#[rstest]
+#[case::root(std_class(), "buildXml")]
+#[case::element(php_array!["foo" => std_class()].into(), "selectNodeType")]
+#[case::attribute(
+    php_array!["foo" => php_array!["@bar" => std_class(), "#" => "Test"]].into(),
+    "buildXml"
+)]
+fn testEncodeObjectWithoutSerializer(#[case] data: Value, #[case] method: &str) {
+    let error = XmlEncoder::default()
+        .encode(&data, "xml", &PhpArray::new())
+        .unwrap_err();
+
+    assert!(error.is_a("Symfony\\Component\\Serializer\\Exception\\BadMethodCallException"));
+    assert_eq!(
+        format!(
+            "The serializer needs to be set to allow \"Symfony\\Component\\Serializer\\Encoder\\XmlEncoder::{method}()\" to be used with object data."
+        ),
+        error.get_message()
+    );
+}
+
+#[test]
+fn testEncodeSeveralDecodedComments() {
+    let none = PhpArray::new();
+    let encoder = XmlEncoder::new(&php_array![DECODER_IGNORED_NODE_TYPES => PhpArray::new()]);
+    let xml = "<?xml version=\"1.0\"?>\n<response><!-- foo --><!-- bar --><name>Benjamin</name></response>\n";
+
+    let data = decode(&encoder, xml, &none);
+
+    assert_same(
+        &data,
+        &php_array!["#comment" => php_array![" foo ", " bar "], "name" => "Benjamin"],
+    );
+    assert_eq!(xml, encode(&encoder, &data, &none));
+}
+
+#[test]
+fn testEncodeNullAttributeAsEmptyString() {
+    let expected =
+        "<?xml version=\"1.0\"?>\n<response><foo bar=\"\" baz=\"1\">Test</foo></response>\n";
+
+    let data: Value =
+        php_array!["foo" => php_array!["@bar" => Value::Null, "@baz" => 1, "#" => "Test"]].into();
+
+    let none = PhpArray::new();
+    assert_eq!(expected, encode(&set_up().encoder, &data, &none));
+    assert_eq!(expected, encode(&XmlEncoder::default(), &data, &none));
+}
+
+#[test]
+fn testEncodeDecodedEmptyDefaultNamespace() {
+    let encoder = set_up().encoder;
+    let none = PhpArray::new();
+    let data = decode(
+        &encoder,
+        "<response xmlns=\"\"><foo>1</foo></response>",
+        &none,
+    );
+
+    assert_same(&data, &php_array!["foo" => "1", "@xmlns" => Value::Null]);
+    assert_eq!(
+        "<?xml version=\"1.0\"?>\n<response xmlns=\"\"><foo>1</foo></response>\n",
+        encode(&encoder, &data, &none)
+    );
+}
+
+#[test]
+fn testNumericStringKeysSurviveXmlRoundTrip() {
+    let encoder = set_up().encoder;
+    let none = PhpArray::new();
+    let data = php_array!["1.1" => "first", "1.2" => "second", "1e2" => "third", 100 => "fourth"];
+
+    let xml = encode(&encoder, &data.clone().into(), &none);
+
+    assert_same(&decode(&encoder, &xml, &none), &data);
+}

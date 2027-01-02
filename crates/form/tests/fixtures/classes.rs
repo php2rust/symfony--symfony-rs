@@ -3,7 +3,7 @@
 //! `WriteTargetTypedProperties` and the case classes of
 //! `TypeInfoFormTypeGuesserTest`.
 //!
-//! Upstream: symfony/form Tests/Fixtures/ConstructorMapping/Account.php Tests/Fixtures/ConstructorMapping/OptionalArguments.php Tests/Fixtures/ConstructorMapping/PrivateReadonlyChild.php Tests/Fixtures/ConstructorMapping/PrivateReadonlyParent.php Tests/Fixtures/ConstructorMapping/ReadonlyAddress.php Tests/Fixtures/ConstructorMapping/ReadonlyChild.php Tests/Fixtures/ConstructorMapping/ReadonlyEntity.php Tests/Fixtures/ConstructorMapping/ReadonlyParent.php Tests/Fixtures/ConstructorMapping/ReadonlyPerson.php Tests/Fixtures/ConstructorMapping/ReadonlySignUp.php Tests/Fixtures/ConstructorMapping/ReadonlyWithWriteOnlyVirtual.php Tests/Fixtures/TypedProperties.php Tests/Fixtures/WriteTargetTypedProperties.php Tests/Fixtures/TypeInfoFormTypeGuesserCase.php Tests/Fixtures/TypeInfoFormTypeGuesserChildCase.php
+//! Upstream: symfony/form Tests/Fixtures/ConstructorMapping/Account.php Tests/Fixtures/ConstructorMapping/OptionalArguments.php Tests/Fixtures/ConstructorMapping/PrivateReadonlyChild.php Tests/Fixtures/ConstructorMapping/PrivateReadonlyParent.php Tests/Fixtures/ConstructorMapping/ReadonlyAddress.php Tests/Fixtures/ConstructorMapping/ReadonlyChild.php Tests/Fixtures/ConstructorMapping/ReadonlyEntity.php Tests/Fixtures/ConstructorMapping/ReadonlyParent.php Tests/Fixtures/ConstructorMapping/ReadonlyPerson.php Tests/Fixtures/ConstructorMapping/ReadonlySignUp.php Tests/Fixtures/ConstructorMapping/ReadonlyWithOptionalArguments.php Tests/Fixtures/ConstructorMapping/ReadonlyWithWriteOnlyVirtual.php Tests/Fixtures/TypedProperties.php Tests/Fixtures/WriteTargetTypedProperties.php Tests/Fixtures/TypeInfoFormTypeGuesserCase.php Tests/Fixtures/TypeInfoFormTypeGuesserChildCase.php
 
 #![allow(
     clippy::expect_used,
@@ -40,6 +40,8 @@ pub const READONLY_PERSON: &str =
     "Symfony\\Component\\Form\\Tests\\Fixtures\\ConstructorMapping\\ReadonlyPerson";
 pub const READONLY_SIGN_UP: &str =
     "Symfony\\Component\\Form\\Tests\\Fixtures\\ConstructorMapping\\ReadonlySignUp";
+pub const READONLY_WITH_OPTIONAL_ARGUMENTS: &str =
+    "Symfony\\Component\\Form\\Tests\\Fixtures\\ConstructorMapping\\ReadonlyWithOptionalArguments";
 pub const READONLY_WITH_WRITE_ONLY_VIRTUAL: &str =
     "Symfony\\Component\\Form\\Tests\\Fixtures\\ConstructorMapping\\ReadonlyWithWriteOnlyVirtual";
 pub const TYPED_PROPERTIES: &str = "Symfony\\Component\\Form\\Tests\\Fixtures\\TypedProperties";
@@ -202,6 +204,7 @@ fn setter_or_empty(property: &'static str) -> Body {
 static DECLARED: LazyLock<()> = LazyLock::new(|| {
     declare_mutable_classes();
     declare_readonly_classes();
+    declare_readonly_with_optional_arguments();
     declare_child_classes();
     declare_typed_properties();
     declare_write_targets();
@@ -249,16 +252,84 @@ fn declare_mutable_classes() {
         )
         .body("__construct", promoting())
         .body("getName", getter("name"))
+        .body("setName", set_upper_case_name()),
+        &["name"],
+    );
+}
+
+/// `$this->name = strtoupper($name);`.
+fn set_upper_case_name() -> Body {
+    Body::rust(|this, arguments| {
+        let name = arguments.first().and_then(Value::to_php_string);
+        let name = name.map_or_default(|name| name.as_bytes().to_ascii_uppercase());
+        this.set("name", Value::String(name.into()))?;
+        Ok(Value::Null)
+    })
+}
+
+/// `ReadonlyWithOptionalArguments`; its `$tags` is an `\ArrayObject`
+/// upstream, and an array here.
+fn declare_readonly_with_optional_arguments() {
+    let private = |name: &str, ty: &str| {
+        PropertyInfo::new(name)
+            .typed(ty)
+            .visibility(Visibility::Private)
+    };
+    let tag_method = |name: &str| {
+        MethodInfo::new(name)
+            .parameter(parameter("tag", "string"))
+            .returns("void")
+    };
+    let tags = |this: &Value| match this {
+        Value::Array(tags) => tags.clone(),
+        _ => PhpArray::new(),
+    };
+    declare(
+        UserClass::new(
+            ClassInfo::new(READONLY_WITH_OPTIONAL_ARGUMENTS)
+                .property(readonly("reference", "string"))
+                .property(private("tags", "array"))
+                .property(private("name", "string"))
+                .method(constructor([
+                    parameter("reference", "string").optional(Value::from("")),
+                    parameter("tags", "array").optional(Value::from(PhpArray::new())),
+                    parameter("name", "string").optional(Value::from("")),
+                ]))
+                .method(MethodInfo::new("getTags").returns("array"))
+                .method(tag_method("addTag"))
+                .method(tag_method("removeTag"))
+                .method(MethodInfo::new("getName").returns("string"))
+                .method(
+                    MethodInfo::new("setName")
+                        .parameter(parameter("name", "string"))
+                        .returns("void"),
+                ),
+        )
+        .body("__construct", promoting())
+        .body("getTags", getter("tags"))
         .body(
-            "setName",
-            Body::rust(|this, arguments| {
-                let name = arguments.first().and_then(Value::to_php_string);
-                let name = name.map_or_default(|name| name.as_bytes().to_ascii_uppercase());
-                this.set("name", Value::String(name.into()))?;
+            "addTag",
+            Body::rust(move |this, arguments| {
+                let mut all = tags(&this.get("tags")?);
+                all.push(arguments.first().cloned().unwrap_or_default())
+                    .expect("a free key");
+                this.set("tags", Value::Array(all))?;
                 Ok(Value::Null)
             }),
-        ),
-        &["name"],
+        )
+        .body(
+            "removeTag",
+            Body::rust(move |this, arguments| {
+                let tag = arguments.first().cloned().unwrap_or_default();
+                let all = tags(&this.get("tags")?);
+                let kept = all.values().filter(|other| **other != tag).cloned();
+                this.set("tags", Value::Array(PhpArray::list(kept)))?;
+                Ok(Value::Null)
+            }),
+        )
+        .body("getName", getter("name"))
+        .body("setName", set_upper_case_name()),
+        &["reference", "tags", "name"],
     );
 }
 
@@ -444,6 +515,7 @@ fn declare_write_targets() {
         )
         .property(typed("title", "?string", Value::Null).visibility(Visibility::Private))
         .property(typed("thing", "?string", Value::Null).visibility(Visibility::Private))
+        .property(typed("stock", "?int", Value::Null).visibility(Visibility::Private))
         .method(constructor([
             parameter("qty", "int").optional(Value::Int(0))
         ]))
@@ -457,6 +529,12 @@ fn declare_write_targets() {
         .method(
             MethodInfo::new("setTitle")
                 .parameter(parameter("title", "string"))
+                .returns("void"),
+        )
+        .method(MethodInfo::new("getStock").returns("?int"))
+        .method(
+            MethodInfo::new("setStock")
+                .parameter(parameter("stock", "int"))
                 .returns("void"),
         )
         .method(MethodInfo::new("getThing").returns("?string"))
@@ -503,6 +581,8 @@ fn declare_write_targets() {
             .body("setLabel", setter_or_empty("label"))
             .body("getTitle", getter("title"))
             .body("setTitle", setter("title"))
+            .body("getStock", getter("stock"))
+            .body("setStock", setter("stock"))
             .body("getThing", getter("thing"))
             .body("setThing", setter("thing")),
         ClassSource {

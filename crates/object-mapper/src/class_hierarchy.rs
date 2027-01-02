@@ -60,18 +60,23 @@ pub fn named_type(ty: &Type) -> Option<&Type> {
     }
 }
 
-/// `getPropertyClass()`: the class a property is typed with; `self` and
-/// `parent` are those of the class that declares the property.
+/// `getPropertyClass()`: the class a property is typed with.
 pub fn get_property_class(refl: &ClassInfo, name: &str) -> Option<String> {
     let property = get_property_from_hierarchy(refl, name)?;
-    let ty = property.ty.as_ref().and_then(named_type)?;
+    get_declared_class(property.ty.as_ref(), &property.class)
+}
+
+/// `getDeclaredClass()`: the class that the type of a property or a
+/// parameter names; `self` and `parent` are those of `declaring_class`.
+pub fn get_declared_class(ty: Option<&Type>, declaring_class: &str) -> Option<String> {
+    let ty = ty.and_then(named_type)?;
     let Type::Named(class) = ty else { return None };
     if class.eq_ignore_ascii_case("self") {
-        return Some(property.class);
+        return Some(declaring_class.to_owned());
     }
     if class.eq_ignore_ascii_case("parent") {
         let parent =
-            php::class_info(&property.class).and_then(|info| info.parent().map(str::to_owned));
+            php::class_info(declaring_class).and_then(|info| info.parent().map(str::to_owned));
         return Some(parent.unwrap_or_else(|| class.clone()));
     }
     (!ty.is_builtin()).then(|| class.clone())

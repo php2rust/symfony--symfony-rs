@@ -19,6 +19,7 @@ use php2rs_rustfony_lock::store::doctrine_dbal_store::DbalConnOrUrl;
 use php2rust_doctrine_dbal::schema::DefaultSchemaManagerFactory;
 use php2rust_doctrine_dbal::tools::DsnParser;
 use php2rust_doctrine_dbal::{Configuration, Connection, DriverManager, ParameterTypes};
+use rstest::rstest;
 
 use crate::support::method;
 use crate::{
@@ -115,6 +116,14 @@ fn testSaveWithDifferentKeysOnSameResources() {
         return;
     };
     base::save_with_different_keys_on_same_resources(&get_store(), CLASS);
+}
+
+#[test]
+fn testAnotherKeyCannotRefreshTheLock() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    base::another_key_cannot_refresh_the_lock(&get_store(), CLASS);
 }
 
 #[test]
@@ -587,4 +596,76 @@ fn testCloseKeepsAnInjectedConnection() {
     store.close();
 
     assert!(conn.is_connected());
+}
+
+#[test]
+fn testLockIsHeldOnThePrimaryServer() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    let conn = db::primary_read_replica_connection("pdo_pgsql", &create_postgre_sql_connection());
+    let store = store_on(&conn);
+
+    let key = Key::new(test_method("testLockIsHeldOnThePrimaryServer"));
+    store.save(&key).unwrap();
+    assert!(conn.is_connected_to_primary());
+
+    execute_statement(&conn, "SELECT 1");
+    assert!(store.exists(&key).unwrap());
+
+    store.delete(&key).unwrap();
+    assert!(!store.exists(&key).unwrap());
+}
+
+#[rstest]
+#[case::exclusive(false)]
+#[case::shared(true)]
+fn testDeleteLeavesTransactionLockOnTheSameKey(#[case] shared: bool) {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    let conn = create_postgre_sql_connection();
+    let store = store_on(&conn);
+    let key = Key::new(test_method("testDeleteLeavesTransactionLockOnTheSameKey"));
+    poll(conn.begin_transaction()).unwrap();
+    execute_statement(
+        &conn,
+        &format!(
+            "SELECT pg_advisory_xact_lock{}({})",
+            if shared { "_shared" } else { "" },
+            crc32fast::hash(key.resource().as_bytes())
+        ),
+    );
+    if shared {
+        store.save_read(&key).unwrap();
+    } else {
+        store.save(&key).unwrap();
+    }
+    store.delete(&key).unwrap();
+    assert!(!store.exists(&key).unwrap());
+    poll(conn.roll_back()).unwrap();
+}
+
+#[test]
+fn testDifferentAdvisoryKeyWithSameLowBitsDoesNotKeepLockAlive() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    let conn = create_postgre_sql_connection();
+    let store = store_on(&conn);
+    let key = Key::new(test_method(
+        "testDifferentAdvisoryKeyWithSameLowBitsDoesNotKeepLockAlive",
+    ));
+    store.save(&key).unwrap();
+
+    execute_statement(&conn, "SELECT pg_advisory_unlock_all()");
+    execute_statement(
+        &conn,
+        &format!(
+            "SELECT pg_advisory_lock(4294967296 + {})",
+            crc32fast::hash(key.resource().as_bytes())
+        ),
+    );
+
+    assert!(!store.exists(&key).unwrap());
 }

@@ -615,6 +615,19 @@ fn testGroupSequenceAcceptsTheClassConstantAsTheDefaultGroup() -> TestResult {
 }
 
 #[test]
+fn testGroupSequenceWithTheClassConstantKeepsCascadingTheCurrentGroup() -> TestResult {
+    let mut metadata = metadata();
+    let sequence = GroupSequence::new([class_name(), "Foo".to_owned()]);
+    metadata.set_group_sequence(sequence.with_cascade_current_group(true))?;
+
+    assert_eq!(
+        metadata.get_group_sequence(),
+        Some(&GroupSequence::new(["Entity", "Foo"]).with_cascade_current_group(true))
+    );
+    Ok(())
+}
+
+#[test]
 fn testGroupSequenceLeavesForeignClassNamesUntouched() {
     let mut metadata = metadata();
     let result = metadata.set_group_sequence(GroupSequence::new(["Foo", ConstraintA::CLASS]));

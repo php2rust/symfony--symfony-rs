@@ -206,8 +206,16 @@ impl SignatureHasher {
             return Err(expired("Signature has expired."));
         }
 
-        let fields_hash = self.compute_fields_hash(user, parameters)?;
-        if !hash_equals(fields_hash.as_bytes(), split_hash(hash).1)
+        let fields = self.fields(user, parameters)?;
+        let fields_hash = split_hash(hash).1;
+        // hashes made before the second half was keyed with the secret stay
+        // valid until they expire
+        if !self
+            .secrets
+            .iter()
+            .map(|secret| Some(secret.as_slice()))
+            .chain([None])
+            .any(|secret| hash_equals(hash_fields(&fields, secret).as_bytes(), fields_hash))
             || !self.has_valid_hmac(hash, expires, &user.get_user_identifier(), parameters)?
         {
             return Err(invalid());
@@ -251,20 +259,20 @@ impl SignatureHasher {
         expires: i64,
         parameters: &PhpArray,
     ) -> Result<String, Error> {
-        let fields_hash = self.compute_fields_hash(user, parameters)?;
-        let mut payload = fields_hash.clone().into_bytes();
-        payload.extend(format!(":{expires}:{}", user.get_user_identifier()).bytes());
-        payload.extend(squash_parameters(parameters)?);
         let secret = self.secrets.first().map_or(&[][..], Vec::as_slice);
+        let fields_hash = hash_fields(&self.fields(user, parameters)?, Some(secret));
+        let mut payload = fields_hash.clone().into_bytes();
+        payload.extend(squash_parameters(parameters)?);
+        payload.extend(format!(":{expires}:{}", user.get_user_identifier()).bytes());
 
         Ok(generate_hash(secret, &payload) + &fields_hash)
     }
 
-    /// `computeFieldsHash($user, $parameters)`: hashes the signature
-    /// properties and the extra parameters, the part of the hash that does
-    /// not depend on the secret.
-    fn compute_fields_hash(&self, user: &UserRef, parameters: &PhpArray) -> Result<String, Error> {
-        let mut fields_hash = Sha256::new();
+    /// The `$fields` of `computeFieldsHash($user, $parameters, $secret)`:
+    /// the signature properties and the extra parameters, which
+    /// [`hash_fields`] hashes.
+    fn fields(&self, user: &UserRef, parameters: &PhpArray) -> Result<Vec<u8>, Error> {
+        let mut fields = Vec::new();
         let user_value = user_value(user);
 
         for property in &self.signature_properties {
@@ -272,13 +280,12 @@ impl SignatureHasher {
                 .property_accessor
                 .get_value(&user_value, property.as_str().into())
                 .map_err(|e| Error::thrown(e.to_thrown()))?;
-            let value = field_value(value, property, user)?;
-            fields_hash.update(b":");
-            fields_hash.update(&value);
+            fields.push(b':');
+            fields.extend(field_value(value, property, user)?);
         }
-        fields_hash.update(squash_parameters(parameters)?);
+        fields.extend(squash_parameters(parameters)?);
 
-        Ok(url_safe_base64(&fields_hash.finalize()))
+        Ok(fields)
     }
 
     /// `hasValidHmac($hash, $expires, $userIdentifier, $parameters)`.
@@ -289,15 +296,33 @@ impl SignatureHasher {
         user_identifier: &str,
         parameters: &PhpArray,
     ) -> Result<bool, Error> {
+        // the expiry time and the identifier must not be able to move into
+        // the second half of the hash
+        if hash.len() != 88 {
+            return Ok(false);
+        }
+
         let (hmac, fields_hash) = split_hash(hash);
+        // the parameters come before the identifier, so that no identifier
+        // can be read as parameters
         let mut payload = fields_hash.to_vec();
-        payload.extend(format!(":{expires}:{user_identifier}").bytes());
         payload.extend(squash_parameters(parameters)?);
+        payload.extend(format!(":{expires}:{user_identifier}").bytes());
 
         Ok(self
             .secrets
             .iter()
             .any(|secret| hash_equals(generate_hash(secret, &payload).as_bytes(), hmac)))
+    }
+}
+
+/// The hash of `computeFieldsHash($user, $parameters, $secret)`: the second
+/// half of the hash. Without a secret it is the unkeyed hash of older
+/// versions.
+fn hash_fields(fields: &[u8], secret: Option<&[u8]>) -> String {
+    match secret {
+        Some(secret) => url_safe_base64(&hmac_sha256(fields, secret)),
+        None => url_safe_base64(&Sha256::digest(fields)),
     }
 }
 

@@ -102,9 +102,9 @@ const TRACKING: NativeTracking = NativeTracking {
     clicks_texts: ["HtmlAndText", "None"],
 };
 
-/// `addPostmarkHeaders()`, through `ReflectionMethod`.
+/// `addTrackingHeaders()`, through `ReflectionMethod`.
 fn add_headers(email: &mut Email) {
-    add_postmark_headers(email).expect("headers");
+    PostmarkSmtpTransport::add_tracking_headers(email.get_headers_mut()).expect("headers");
 }
 
 #[test]

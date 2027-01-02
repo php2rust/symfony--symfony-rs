@@ -330,6 +330,15 @@ impl Error {
     /// An error another library threw (a mime exception, a listener's
     /// error), as the error this crate passes on.
     pub fn from_throwable(error: Box<dyn std::error::Error + Send + Sync>) -> Self {
+        #[cfg(feature = "http-client")]
+        let error = match error.downcast::<symfony_http_client::exception::Exception>() {
+            Ok(error) => {
+                let message = error.message().to_string_lossy();
+                return Self::new(Class::Other(error.ancestry()), message)
+                    .with_previous(Arc::new(*error));
+            }
+            Err(error) => error,
+        };
         match error.downcast::<Self>() {
             Ok(error) => *error,
             Err(error) => match error.downcast::<symfony_mime::Error>() {

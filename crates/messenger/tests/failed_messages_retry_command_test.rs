@@ -1,7 +1,7 @@
 //! Upstream: symfony/messenger Tests/Command/FailedMessagesRetryCommandTest.php
 
-use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::atomic::{AtomicI64, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php2rs_compatibility_tools::value::{Object, PhpArray, Value};
 use php2rs_rustfony_messenger::Envelope;
@@ -23,7 +23,9 @@ use php2rs_rustfony_messenger::stamp::{
     TransportMessageIdStamp, TrustStamp,
 };
 use php2rs_rustfony_messenger::transport::in_memory::InMemoryTransport;
-use php2rs_rustfony_messenger::transport::receiver::ReceiverInterface as _;
+use php2rs_rustfony_messenger::transport::receiver::{
+    ListableReceiverInterface, ReceiverInterface,
+};
 use php2rs_rustfony_messenger::transport::sender::{SenderInterface, SendersLocator};
 use php2rs_rustfony_messenger::transport::serialization::{PhpSerializer, SerializerInterface};
 use php2rs_rustfony_messenger::worker::Worker;
@@ -43,7 +45,8 @@ use crate::failed_messages_show_command_test::{
 };
 use crate::harness::message_text;
 use crate::support::{
-    DUMMY_MESSAGE, DUMMY_MESSAGE_INTERFACE, MockSender, RecordingBus, senders_map, std_class,
+    DUMMY_MESSAGE, DUMMY_MESSAGE_INTERFACE, MockSender, RecordingBus, dummy_message, senders_map,
+    std_class,
 };
 
 /// `createMock(MessageBusInterface::class)` whose `dispatch()` returns
@@ -345,6 +348,8 @@ fn testPendingMessageCountGoesToStdout() {
     assert!(!stderr.contains("messages pending"), "{stderr}");
 }
 
+const CANNOT_REQUEUE: &str = "Cannot requeue the skipped message";
+
 #[test]
 fn testSkipRunWithServiceLocator() {
     let receiver = Arc::new(MockReceiver::finding(Some(Envelope::wrap(
@@ -362,18 +367,12 @@ fn testSkipRunWithServiceLocator() {
     ));
     tester.set_inputs(["skip"]);
 
-    tester
-        .execute(
-            input(&[("id", ids(&[Value::from("10")]))]),
-            ExecuteOptions::default(),
-        )
-        .unwrap();
+    let (_, message) = thrown_by(&mut tester, &[("id", ids(&[Value::from("10")]))]);
 
     assert_eq!(1, receiver.finds().len());
     assert_eq!(0, receiver.acked());
-    assert_eq!(1, receiver.rejected());
-    let display = tester.get_display(false).unwrap();
-    assert!(display.contains("[OK]"), "{display}");
+    assert_eq!(0, receiver.rejected());
+    assert!(message.contains(CANNOT_REQUEUE), "{message}");
 }
 
 #[test]
@@ -1193,4 +1192,208 @@ fn testSkipKeepsAVerifiedMessageTrusted() {
     assert!(TrustStamp::is_envelope_trusted(&skip(vec![Arc::new(
         TrustStamp::trusted()
     )])));
+}
+
+/// A command that retries the messages of `receiver` with the listener that
+/// sends a skipped message back.
+fn skipping(
+    receiver: Arc<dyn ReceiverInterface>,
+    senders: ServiceMap<dyn SenderInterface>,
+    failure_transports: &[(&str, &str)],
+) -> CommandTester {
+    let dispatcher = dispatcher();
+    crate::harness::subscribe(
+        &dispatcher,
+        SendFailedMessageToFailureTransportListener::new(
+            Arc::new(senders),
+            None,
+            failure_transports
+                .iter()
+                .map(|(name, failed)| ((*name).to_owned(), (*failed).to_owned()))
+                .collect(),
+        ),
+    );
+    let mut receivers: ServiceMap<dyn ReceiverInterface> = ServiceMap::default();
+    receivers.set("failed", receiver);
+    CommandTester::new(command(
+        "failed",
+        Arc::new(receivers),
+        message_bus(),
+        &dispatcher,
+    ))
+}
+
+fn failed_by(transport: &str) -> Stamp {
+    Arc::new(SentToFailureTransportStamp::new(transport))
+}
+
+#[test]
+fn testSkipKeepsTheOriginalWhenNoSenderCanRequeueIt() {
+    let receiver = Arc::new(MockReceiver::finding(Some(Envelope::new(
+        std_class(),
+        vec![failed_by("removed")],
+    ))));
+
+    let mut tester = skipping(Arc::clone(&receiver) as _, ServiceMap::default(), &[]);
+    tester.set_inputs(["skip"]);
+
+    let (class, message) = thrown_by(&mut tester, &[("id", ids(&[Value::from("10")]))]);
+
+    assert_eq!(
+        "Symfony\\Component\\Messenger\\Exception\\RuntimeException",
+        class
+    );
+    assert!(message.contains(CANNOT_REQUEUE), "{message}");
+    assert_eq!(0, receiver.acked());
+    assert_eq!(0, receiver.rejected());
+}
+
+#[test]
+fn testSkipRequeuesMessageWhoseOriginalTransportDoesNotExistAnymore() {
+    let receiver = Arc::new(MockReceiver::finding(Some(Envelope::new(
+        std_class(),
+        vec![failed_by("old_name")],
+    ))));
+
+    let sender = Arc::new(MockSender::default());
+    let other_sender = Arc::new(MockSender::default());
+    let mut senders: ServiceMap<dyn SenderInterface> = ServiceMap::default();
+    senders.set("other", Arc::clone(&other_sender) as _);
+    senders.set("new_name", Arc::clone(&sender) as _);
+
+    let mut tester = skipping(
+        Arc::clone(&receiver) as _,
+        senders,
+        &[("other", "other_failed"), ("new_name", "failed")],
+    );
+    tester.set_inputs(["skip"]);
+
+    tester
+        .execute(
+            input(&[("id", ids(&[Value::from("10")]))]),
+            ExecuteOptions::default(),
+        )
+        .unwrap();
+
+    assert_eq!(1, receiver.finds().len());
+    assert_eq!(1, receiver.rejected());
+    assert_eq!(0, other_sender.sent().len());
+    let sent = sender.sent();
+    assert_eq!(1, sent.len());
+    assert_eq!(
+        "old_name",
+        sent[0]
+            .last_of::<SentToFailureTransportStamp>(SentToFailureTransportStamp::CLASS)
+            .unwrap()
+            .get_original_receiver_name()
+    );
+    let display = tester.get_display(false).unwrap();
+    assert!(display.contains("[OK]"), "{display}");
+}
+
+/// The failure transport of
+/// `testInteractiveRunAsksOnlyOnceForSkippedMessages`: each message it
+/// gets has a new id.
+#[derive(Default)]
+struct RequeuingTransport {
+    envelopes: Mutex<Vec<(i64, Envelope)>>,
+    last_id: AtomicI64,
+}
+
+impl RequeuingTransport {
+    fn envelopes(&self) -> MutexGuard<'_, Vec<(i64, Envelope)>> {
+        self.envelopes.lock().unwrap()
+    }
+}
+
+impl SenderInterface for RequeuingTransport {
+    fn send(&self, envelope: Envelope) -> Result<Envelope> {
+        let id = self.last_id.fetch_add(1, Ordering::SeqCst) + 1;
+        let envelope = envelope.with_stamp(TransportMessageIdStamp::new(Value::Int(id)));
+        self.envelopes().push((id, envelope.clone()));
+        Ok(envelope)
+    }
+
+    fn class(&self) -> String {
+        "SenderInterface@anonymous".to_owned()
+    }
+}
+
+impl ReceiverInterface for RequeuingTransport {
+    fn get(&self, _fetch_size: Option<i64>) -> Result<Vec<Envelope>> {
+        Ok(Vec::new())
+    }
+
+    fn ack(&self, envelope: &Envelope) -> Result<()> {
+        self.reject(envelope)
+    }
+
+    fn reject(&self, envelope: &Envelope) -> Result<()> {
+        let id = crate::harness::transport_id(envelope).unwrap();
+        self.envelopes()
+            .retain(|(other, _)| !id.identical(&Value::Int(*other)));
+        Ok(())
+    }
+
+    fn as_listable_receiver(&self) -> Option<&dyn ListableReceiverInterface> {
+        Some(self)
+    }
+}
+
+impl ListableReceiverInterface for RequeuingTransport {
+    fn all(&self, limit: Option<i64>) -> Result<Vec<Envelope>> {
+        let limit = limit.map_or(usize::MAX, |limit| usize::try_from(limit).unwrap());
+        Ok(self
+            .envelopes()
+            .iter()
+            .take(limit)
+            .map(|(_, envelope)| envelope.clone())
+            .collect())
+    }
+
+    fn find(&self, id: &Value) -> Result<Option<Envelope>> {
+        Ok(self
+            .envelopes()
+            .iter()
+            .find(|(other, _)| id.identical(&Value::Int(*other)))
+            .map(|(_, envelope)| envelope.clone()))
+    }
+}
+
+#[test]
+fn testInteractiveRunAsksOnlyOnceForSkippedMessages() {
+    let transport = Arc::new(RequeuingTransport::default());
+    for message in ["first", "second", "third"] {
+        transport
+            .send(Envelope::new(
+                dummy_message(message),
+                vec![failed_by("async")],
+            ))
+            .unwrap();
+    }
+
+    let mut senders: ServiceMap<dyn SenderInterface> = ServiceMap::default();
+    senders.set("async", Arc::clone(&transport) as _);
+    let mut tester = skipping(Arc::clone(&transport) as _, senders, &[]);
+
+    for questions in [3, 2] {
+        tester.set_inputs(["skip", "delete", "skip", "delete"]);
+        tester
+            .execute(input(&[]), ExecuteOptions::default())
+            .unwrap();
+
+        let display = tester.get_display(false).unwrap();
+        assert_eq!(
+            questions,
+            display.matches("Please select an action").count(),
+            "{display}"
+        );
+    }
+
+    let left: Vec<_> = transport
+        .envelopes()
+        .iter()
+        .map(|(_, envelope)| message_text(envelope.get_message()))
+        .collect();
+    assert_eq!(vec!["first"], left);
 }

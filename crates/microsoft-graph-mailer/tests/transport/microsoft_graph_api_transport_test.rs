@@ -9,14 +9,17 @@ use php2rs_rustfony_microsoft_graph_mailer::transport::MicrosoftGraphApiTranspor
 use rstest::rstest;
 use symfony_http_client::MockResponse;
 use symfony_http_client::mock_http_client::Returned;
-use symfony_mailer::test::api::{at, callback_client, get, json_body};
+use symfony_mailer::test::api::{
+    assert_inline_content_id, assert_json, at, callback_client, exchange, get, json_body, path,
+    string_of, zero_bodies, zero_names,
+};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
 use symfony_mime::email::{
     PRIORITY_HIGH, PRIORITY_HIGHEST, PRIORITY_LOW, PRIORITY_LOWEST, PRIORITY_NORMAL,
 };
-use symfony_mime::part::Body;
+use symfony_mime::part::{Body, DataPart};
 use symfony_mime::{Address, Email};
 
 use crate::token_manager_mock::TokenManagerMock;
@@ -434,5 +437,95 @@ fn testSendPutsTheSenderInOnePathSegment() {
     assert_eq!(
         Some("https://graph/v1.0/users/jane%2540example.org%2Fmessages%2F1%2Fforward%23@symfony.com/sendMail".to_owned()),
         *requested_url.lock().unwrap_or_else(PoisonError::into_inner)
+    );
+}
+
+#[test]
+fn testInlineAttachmentWithContentId() {
+    let mut part =
+        DataPart::new("content", Some(b"logo.png"), Some("image/png"), None).expect("a part");
+    part.as_inline();
+    part.set_content_id("test_cid@symfony")
+        .expect("a content id");
+    let mut email = mail();
+    email
+        .html(
+            Some(Body::from("<img src=\"cid:test_cid@symfony\">")),
+            "utf-8",
+        )
+        .expect("html")
+        .add_part(part);
+
+    let body = exchange(
+        |client| transport("graph", false, Some(client)),
+        email,
+        None,
+        ("", 202),
+    )
+    .body;
+
+    assert_eq!(
+        "logo.png",
+        string_of(path(&body, "message.attachments.0.name"))
+    );
+    assert_eq!(
+        "test_cid@symfony",
+        string_of(path(&body, "message.attachments.0.contentId"))
+    );
+}
+
+#[rstest]
+#[case::word(Some("logo"), Some("logo"))]
+#[case::file_name(Some("my-logo.min-2.png"), Some("my-logo.min-2.png"))]
+#[case::name_with_an_at_sign(Some("logo@2x-dark.min-2.png"), Some("logo@2x-dark.min-2.png"))]
+#[case::no_name(None, None)]
+#[case::name_with_a_space(Some("my logo.png"), None)]
+#[case::name_with_a_trailing_line_feed(Some("logo.png\n"), None)]
+#[case::name_with_consecutive_dots(Some("logo..png"), None)]
+fn testInlineAttachmentWithoutContentId(
+    #[case] name: Option<&str>,
+    #[case] expected: Option<&str>,
+) {
+    assert_inline_content_id(
+        |client| transport("graph", false, Some(client)),
+        |body| string_of(path(body, "message.attachments.0.contentId")),
+        name,
+        expected,
+    );
+}
+
+#[test]
+fn testHtmlBodyEqualToZero() {
+    let mut email = zero_bodies();
+    email.text(Some(Body::from("foo")), "utf-8").expect("text");
+
+    let body = exchange(
+        |client| transport("graph", false, Some(client)),
+        email,
+        None,
+        ("", 202),
+    )
+    .body;
+
+    assert_eq!("0", string_of(path(&body, "message.body.content")));
+}
+
+#[test]
+fn testNamesEqualToZero() {
+    let body = exchange(
+        |client| transport("graph", false, Some(client)),
+        zero_names(),
+        None,
+        ("{}", 200),
+    )
+    .body;
+
+    assert_json(
+        r#"{"emailAddress":{"address":"foo@example.com","name":"0"}}"#,
+        path(&body, "message.sender"),
+    );
+    assert_json(
+        r#"[{"emailAddress":{"address":"bar@example.com","name":"0"}}]"#,
+        path(&body, "message.toRecipients"),
     );
 }

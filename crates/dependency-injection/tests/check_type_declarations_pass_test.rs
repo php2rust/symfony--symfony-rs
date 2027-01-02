@@ -1,5 +1,5 @@
 //! Tests/Compiler/CheckTypeDeclarationsPassTest.php at
-//! symfony/dependency-injection v8.2.2. Names and assertions are
+//! symfony/dependency-injection v8.2.3. Names and assertions are
 //! PHPUnit's. The fixture classes of `Tests/Fixtures/CheckTypeDeclarationsPass/`,
 //! those the test file declares and the internal classes they name
 //! (`stdClass`, `Closure`, `Stringable`, `DateTimeImmutable`, `WeakMap`,
@@ -1728,4 +1728,28 @@ fn testProcessDoesNotThrowsExceptionOnValidTypes() {
         &property(&get(&mut container, "bar"), "foo"),
         "stdClass"
     ));
+}
+
+/// Rust only: a declared type that is a `class_alias()` of an interface of
+/// the passed object, as `ErrorDumpCommand` names the interface of the
+/// services resetter.
+#[test]
+fn a_declared_type_can_be_a_class_alias() {
+    let mut registry = (*registry()).clone();
+    registry.add_class(ClassMetadata::interface("Resetter"));
+    registry.add_class(ClassMetadata::class("Impl").with_interfaces(&["Resetter"]));
+    registry.add_class(
+        ClassMetadata::class("Consumer")
+            .with_method(method("__construct", vec![p("resetter", "LegacyResetter")])),
+    );
+    registry.add_class_alias("Resetter", "LegacyResetter");
+    let mut container = container();
+    container.set_class_registry(Arc::new(registry));
+    container.register("impl", Some("Impl")).unwrap();
+    container
+        .register("consumer", Some("Consumer"))
+        .unwrap()
+        .add_argument(r("impl"));
+
+    process(&mut container).unwrap();
 }

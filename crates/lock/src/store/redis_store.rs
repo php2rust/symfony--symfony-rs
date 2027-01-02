@@ -131,25 +131,16 @@ impl RedisStore {
             }
             RedisConnection::Cluster(cluster) => {
                 cluster.clear_last_error();
-                let command = eval_sha(&sha, resource, &args);
-                let first = cluster.command(&command).map_err(|e| thrown(&e))?;
-                let no_script = cluster
-                    .get_last_error()
-                    .is_some_and(|err| err.starts_with(NO_SCRIPT_ERROR_MESSAGE_PREFIX));
-                let result = if no_script {
+                let cached = cluster
+                    .command(&eval_sha(&sha, resource, &args))
+                    .map_err(|e| thrown(&e))?;
+                let result = if is_no_script(cluster.get_last_error()) {
                     cluster.clear_last_error();
-                    for master in cluster.master_connections().map_err(|e| thrown(&e))? {
-                        master.clear_last_error();
-                        master
-                            .command(&script_load(script))
-                            .map_err(|e| thrown(&e))?;
-                        if let Some(err) = master.get_last_error() {
-                            return Err(storage(err));
-                        }
-                    }
-                    cluster.command(&command).map_err(|e| thrown(&e))?
+                    cluster
+                        .command(&eval(script, resource, &args))
+                        .map_err(|e| thrown(&e))?
                 } else {
-                    first
+                    cached
                 };
                 if let Some(err) = cluster.get_last_error() {
                     return Err(storage(err));
@@ -234,22 +225,31 @@ fn argument(value: &Value) -> Vec<u8> {
 
 /// `evalSha($sha, array_merge([$resource], $args), 1)`.
 fn eval_sha(sha: &str, resource: &str, args: &[Vec<u8>]) -> Command {
+    script_command("EVALSHA", sha, resource, args)
+}
+
+/// `eval($script, array_merge([$resource], $args), 1)`.
+fn eval(script: &str, resource: &str, args: &[Vec<u8>]) -> Command {
+    script_command("EVAL", script, resource, args)
+}
+
+fn script_command(name: &'static str, script: &str, resource: &str, args: &[Vec<u8>]) -> Command {
     let mut all = vec![
-        sha.as_bytes().to_vec(),
+        script.as_bytes().to_vec(),
         b"1".to_vec(),
         resource.as_bytes().to_vec(),
     ];
     all.extend(args.iter().cloned());
     Command {
-        name: "EVALSHA",
+        name,
         args: all,
         keys: vec![2],
     }
 }
 
-/// `script('LOAD', $script)`.
-fn script_load(script: &str) -> Command {
-    Command::raw("SCRIPT", [b"LOAD".to_vec(), script.as_bytes().to_vec()])
+/// Whether the last error says that the script is not loaded.
+fn is_no_script(error: Option<String>) -> bool {
+    error.is_some_and(|err| err.starts_with(NO_SCRIPT_ERROR_MESSAGE_PREFIX))
 }
 
 /// A `LockStorageException`.
@@ -298,22 +298,16 @@ fn evaluate_redis(
     args: &[Vec<u8>],
 ) -> Result<Value> {
     redis.clear_last_error();
-    let command = eval_sha(sha, resource, args);
-    let first = redis.command(&command).map_err(|e| thrown(&e))?;
-    let no_script = redis
-        .get_last_error()
-        .is_some_and(|err| err.starts_with(NO_SCRIPT_ERROR_MESSAGE_PREFIX));
-    let result = if no_script {
+    let cached = redis
+        .command(&eval_sha(sha, resource, args))
+        .map_err(|e| thrown(&e))?;
+    let result = if is_no_script(redis.get_last_error()) {
         redis.clear_last_error();
         redis
-            .command(&script_load(script))
-            .map_err(|e| thrown(&e))?;
-        if let Some(err) = redis.get_last_error() {
-            return Err(storage(err));
-        }
-        redis.command(&command).map_err(|e| thrown(&e))?
+            .command(&eval(script, resource, args))
+            .map_err(|e| thrown(&e))?
     } else {
-        first
+        cached
     };
     if let Some(err) = redis.get_last_error() {
         return Err(storage(err));
@@ -329,48 +323,18 @@ fn evaluate_predis(
     resource: &str,
     args: &[Vec<u8>],
 ) -> Result<Value> {
-    let mut eval_args = vec![Value::from(sha), Value::Int(1), Value::from(resource)];
-    eval_args.extend(args.iter().map(|a| Value::String(a.clone().into())));
-    match handle_predis_error(client.call("EVALSHA", eval_args.clone())) {
-        Ok(result) => return Ok(result),
-        // Fall through only if the script must be loaded.
-        Err(e) if e.message().starts_with(NO_SCRIPT_ERROR_MESSAGE_PREFIX) => {}
-        Err(e) => return Err(e),
-    }
-    // `script('LOAD', $script)` as a raw command: SCRIPT has no key, and
-    // its error reply ends as the LockStorageException that
-    // handlePredisError() makes of it, with or without the `exceptions`
-    // option.
-    let load = |client: &predis::Client| -> Result<()> {
-        let (reply, error) = client
-            .execute_raw(&[
-                Value::from("SCRIPT"),
-                Value::from("LOAD"),
-                Value::from(script),
-            ])
-            .map_err(|e| foreign(e.class.name().to_owned(), e.message))?;
-        if error {
-            return Err(storage(
-                String::from_utf8_lossy(&argument(&reply)).into_owned(),
-            ));
-        }
-        Ok(())
+    let eval_args = |script: &str| {
+        let mut all = vec![Value::from(script), Value::Int(1), Value::from(resource)];
+        all.extend(args.iter().map(|a| Value::String(a.clone().into())));
+        all
     };
-    if client.connection().is_cluster() {
-        let nodes = client
-            .connection()
-            .nodes()
-            .map_err(|e| foreign(e.class.name().to_owned(), e.message))?;
-        for node in nodes {
-            load(&predis::Client::from_connection(
-                node,
-                predis::Options::default(),
-            ))?;
+    match handle_predis_error(client.call("EVALSHA", eval_args(sha))) {
+        // Fall back only if the script is not loaded.
+        Err(e) if e.message().starts_with(NO_SCRIPT_ERROR_MESSAGE_PREFIX) => {
+            handle_predis_error(client.call("EVAL", eval_args(script)))
         }
-    } else {
-        load(client)?;
+        result => result,
     }
-    handle_predis_error(client.call("EVALSHA", eval_args))
 }
 
 /// `handlePredisError($callback)`: a `ServerException` or an error reply

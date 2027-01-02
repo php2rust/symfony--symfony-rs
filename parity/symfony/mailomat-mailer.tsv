@@ -1,6 +1,9 @@
-# symfony/mailomat-mailer at 1128579243ffd34b7740d4a7c9961e7c97aa5cdc: upstream test	method	status	rust test
+# symfony/mailomat-mailer at 50586058719a86f7fc7b29a4a93450eb27882319: upstream test	method	status	rust test
+Tests/Transport/MailomatApiTransportTest.php	MailomatApiTransportTest::testNamesEqualToZero	ported	crates/mailomat-mailer/tests/transport/mailomat_api_transport_test.rs::testNamesEqualToZero
 Tests/Transport/MailomatApiTransportTest.php	MailomatApiTransportTest::testSend	ported	crates/mailomat-mailer/tests/transport/mailomat_api_transport_test.rs::testSend
 Tests/Transport/MailomatApiTransportTest.php	MailomatApiTransportTest::testSendThrowsForErrorResponse	ported	crates/mailomat-mailer/tests/transport/mailomat_api_transport_test.rs::testSendThrowsForErrorResponse
+Tests/Transport/MailomatApiTransportTest.php	MailomatApiTransportTest::testSendThrowsForErrorResponseWithoutViolations	ported	crates/mailomat-mailer/tests/transport/mailomat_api_transport_test.rs::testSendThrowsForErrorResponseWithoutViolations
+Tests/Transport/MailomatApiTransportTest.php	MailomatApiTransportTest::testSendToTheRecipientsOfTheEnvelope	ported	crates/mailomat-mailer/tests/transport/mailomat_api_transport_test.rs::testSendToTheRecipientsOfTheEnvelope
 Tests/Transport/MailomatApiTransportTest.php	MailomatApiTransportTest::testSendWithInlineAttachments	ported	crates/mailomat-mailer/tests/transport/mailomat_api_transport_test.rs::testSendWithInlineAttachments
 Tests/Transport/MailomatApiTransportTest.php	MailomatApiTransportTest::testToString	ported	crates/mailomat-mailer/tests/transport/mailomat_api_transport_test.rs::testToString
 Tests/Transport/MailomatTransportFactoryTest.php	MailomatTransportFactoryTest::testCreate	ported	crates/mailomat-mailer/tests/transport/mailomat_transport_factory_test.rs::testCreate

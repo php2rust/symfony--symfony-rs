@@ -136,6 +136,25 @@ pub fn array_filter(array: &PhpArray) -> PhpArray {
     filtered
 }
 
+/// `array_filter($array, static fn ($value): bool => !\in_array($value,
+/// ['', [], null], true))`: `0`, `'0'` and `false` stay.
+#[must_use]
+pub fn without_empty(array: &PhpArray) -> PhpArray {
+    let mut filtered = PhpArray::new();
+    for (key, value) in array.iter() {
+        let is_empty = match value {
+            Value::Null => true,
+            Value::String(string) => string.is_empty(),
+            Value::Array(array) => array.is_empty(),
+            _ => false,
+        };
+        if !is_empty {
+            filtered.insert(key.clone(), value.clone());
+        }
+    }
+    filtered
+}
+
 /// `[$key => $value, ...]`.
 #[must_use]
 pub fn array<const N: usize>(entries: [(&str, Value); N]) -> PhpArray {

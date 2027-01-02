@@ -1901,6 +1901,153 @@ pub fn testAttributesWithTranslationParameters(c: &Case) {
     c.assert_matches_xpath(&html, "/input\n    [@title=\"[trans]Message to ACME Ltd.[/trans]\"]\n    [@placeholder=\"[trans]Enter a message to ACME Ltd.[/trans]\"]\n", 1);
 }
 
+/// `new TranslatableMessage($message, [$name => $value])`.
+fn translatable(message: &str, name: &str, value: &str) -> Value {
+    TranslatableMessage::new(message, php_array![name => value], None).value()
+}
+
+pub fn testLabelWithTranslatableMessageAndTranslationParameters(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\TextType",
+            Value::Null,
+            php_array![
+                "label" => translatable("Address is %address%", "%address%", "Paris, rue de la Paix"),
+                "label_translation_parameters" => php_array!["%address%" => "London"],
+            ],
+        )
+        .unwrap();
+    let html = c
+        .render_label(
+            &form.create_view(None).unwrap(),
+            Value::Null,
+            PhpArray::new(),
+        )
+        .unwrap();
+
+    c.assert_matches_xpath(
+        &html,
+        "//label[@for=\"name\"][.=\"[trans]Address is Paris, rue de la Paix[/trans]\"]",
+        1,
+    );
+}
+
+pub fn testHelpWithTranslatableMessageAndTranslationParameters(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\TextType",
+            Value::Null,
+            php_array![
+                "help" => translatable("for company %company%", "%company%", "ACME Ltd."),
+                "help_translation_parameters" => php_array!["%company%" => "Other Ltd."],
+            ],
+        )
+        .unwrap();
+    let html = c.render_help(&form.create_view(None).unwrap()).unwrap();
+
+    c.assert_matches_xpath(
+        &html,
+        "/*[@id=\"name_help\"][.=\"[trans]for company ACME Ltd.[/trans]\"]",
+        1,
+    );
+}
+
+pub fn testTranslatableAttributesWithInheritedTranslationParameters(c: &Case) {
+    let placeholder = translatable("Enter a message to %company%", "%company%", "Other Ltd.");
+    let view = c
+        .factory
+        .create_named_builder(
+            "name",
+            FORM_TYPE,
+            Value::Null,
+            php_array!["attr_translation_parameters" => php_array!["%company%" => "ACME Ltd."]],
+        )
+        .unwrap()
+        .with(
+            "message",
+            Some("Symfony\\Component\\Form\\Extension\\Core\\Type\\TextType"),
+            php_array!["attr" => php_array![
+                "title" => "Message to %company%",
+                "placeholder" => placeholder,
+            ]],
+        )
+        .unwrap()
+        .get_form()
+        .unwrap()
+        .create_view(None)
+        .unwrap();
+
+    let html = c
+        .render_widget(&view_child(&view, "message"), PhpArray::new())
+        .unwrap();
+
+    c.assert_matches_xpath(
+        &html,
+        "/input\n    [@title=\"[trans]Message to ACME Ltd.[/trans]\"]\n    [@placeholder=\"[trans]Enter a message to Other Ltd.[/trans]\"]\n",
+        1,
+    );
+}
+
+/// The options of the two tests of a translatable choice label.
+fn translatable_choice() -> PhpArray {
+    let label = Callable::new(|_| Ok(translatable("Choice %letter%", "%letter%", "A")));
+    let parameters = Callable::new(|_| Ok(Value::from(php_array!["%letter%" => "B"])));
+    php_array![
+        "choices" => php_array!["A" => "a"],
+        "choice_label" => label.to_value(),
+        "choice_translation_parameters" => parameters.to_value(),
+    ]
+}
+
+pub fn testChoiceWithTranslatableLabelAndTranslationParameters(c: &Case) {
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType",
+            Value::from("a"),
+            translatable_choice(),
+        )
+        .unwrap();
+    let html = c
+        .render_widget(&form.create_view(None).unwrap(), PhpArray::new())
+        .unwrap();
+
+    c.assert_matches_xpath(
+        &html,
+        "//option[@value=\"a\"][.=\"[trans]Choice A[/trans]\"]",
+        1,
+    );
+}
+
+pub fn testExpandedChoiceWithTranslatableLabelAndTranslationParameters(c: &Case) {
+    let mut options = translatable_choice();
+    options.insert("expanded", Value::Bool(true));
+    options.insert("label_html", Value::Bool(true));
+    let form = c
+        .factory
+        .create_named(
+            "name",
+            "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType",
+            Value::from("a"),
+            options,
+        )
+        .unwrap();
+    let html = c
+        .render_widget(&form.create_view(None).unwrap(), PhpArray::new())
+        .unwrap();
+
+    c.assert_matches_xpath(
+        &html,
+        "//label[@for=\"name_0\"][normalize-space(.)=\"[trans]Choice A[/trans]\"]",
+        1,
+    );
+}
+
 pub fn testButtonWithTranslationParameters(c: &Case) {
     let form = c.factory.create_named_builder("myform", FORM_TYPE, Value::Null, PhpArray::new()).unwrap().with("mybutton", Some("Symfony\\Component\\Form\\Extension\\Core\\Type\\ButtonType"), php_array!["label" => "Submit to %company%", "label_translation_parameters" => php_array!["%company%" => "ACME Ltd."]]).unwrap().get_form().unwrap();
     let view = form.get("mybutton").unwrap().create_view(None).unwrap();

@@ -14,7 +14,6 @@
 //! Upstream: symfony/cache Adapter/DoctrineDbalAdapter.php
 
 use std::future::Future;
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
@@ -49,9 +48,6 @@ const DBAL_EXCEPTION: &str = "Doctrine\\DBAL\\Exception";
 /// `self::MAX_KEY_LENGTH`.
 const MAX_KEY_LENGTH: usize = 255;
 
-/// `self::$savepointCounter`.
-static SAVEPOINT_COUNTER: AtomicU64 = AtomicU64::new(0);
-
 /// `DoctrineDbalAdapter`: an [`AbstractAdapter`] over a DBAL table.
 pub type DoctrineDbalAdapter = AbstractAdapter<Dbal>;
 
@@ -79,11 +75,18 @@ where
     poll(future)?.map_err(|e| thrown(&e))
 }
 
-/// `$e instanceof TableNotFoundException`, before conversion.
-fn table_not_found<T>(result: &Result<T, php2rust_doctrine_dbal::Exception>) -> bool {
-    result
-        .as_ref()
-        .is_err_and(|e| e.is_instance_of(TABLE_NOT_FOUND))
+/// `$e instanceof TableNotFoundException`.
+fn is_table_not_found(e: &Throwable) -> bool {
+    e.downcast_ref::<PhpException>()
+        .is_some_and(|e| e.class == TABLE_NOT_FOUND)
+}
+
+/// The result of a call whose `TableNotFoundException` is caught.
+fn without_table<T>(result: Result<T, Throwable>) -> Result<(), Throwable> {
+    match result {
+        Err(e) if !is_table_not_found(&e) => Err(e),
+        _ => Ok(()),
+    }
 }
 
 /// The names of the table and its columns (`db_table`, `db_*_col`).
@@ -415,11 +418,48 @@ impl Dbal {
         build().map_err(|e| thrown(&e))
     }
 
+    /// `executeInSavepoint($execute)`: runs the callback in a savepoint when
+    /// a transaction is active, since a failed statement aborts the whole
+    /// transaction on PostgreSQL.
+    fn execute_in_savepoint<T>(
+        &self,
+        execute: impl FnOnce() -> Result<T, Throwable>,
+    ) -> Result<T, Throwable> {
+        if self.get_platform_name()? != "pgsql" || !self.conn.is_transaction_active() {
+            return execute();
+        }
+
+        run(self.conn.create_savepoint("cache_save"))?;
+
+        let result = match execute() {
+            Ok(result) => result,
+            Err(e) => {
+                run(self.conn.rollback_savepoint("cache_save"))?;
+
+                return Err(e);
+            }
+        };
+
+        run(self.conn.release_savepoint("cache_save"))?;
+
+        Ok(result)
+    }
+
+    /// `$this->conn->executeStatement($sql, $params, $types)` in a savepoint.
+    fn execute_statement(
+        &self,
+        sql: &str,
+        params: &PhpArray,
+        types: &ParameterTypes,
+    ) -> Result<i64, Throwable> {
+        self.execute_in_savepoint(|| run(self.conn.execute_statement(sql, params, types)))
+    }
+
     /// `createTable()` after a missing table, unless a transaction of a
     /// platform without transactional DDL is active.
-    fn create_table_if_allowed(&self, platform_name: Option<&str>) -> Result<(), Throwable> {
+    fn create_table_if_allowed(&self) -> Result<(), Throwable> {
         if !self.conn.is_transaction_active()
-            || matches!(platform_name, Some("pgsql" | "sqlite" | "sqlsrv"))
+            || matches!(self.get_platform_name()?, "pgsql" | "sqlite" | "sqlsrv")
         {
             self.create_table()?;
         }
@@ -502,15 +542,7 @@ impl Dbal {
         } else {
             Value::Int(lifetime)
         };
-        let prepared = poll_prepare(&self.conn, &sql)?;
-        if table_not_found(&prepared) {
-            self.create_table_if_allowed(platform_name)?;
-        }
-        let mut stmt = match prepared {
-            Ok(stmt) => stmt,
-            Err(e) if e.is_instance_of(TABLE_NOT_FOUND) => run(self.conn.prepare(&sql))?,
-            Err(e) => return Err(thrown(&e)),
-        };
+        let mut stmt = run(self.conn.prepare(&sql))?;
         let mut insert_stmt = None;
 
         let bind = |stmt: &mut php2rust_doctrine_dbal::Statement<'_>,
@@ -565,15 +597,7 @@ impl Dbal {
 
         for (id, data) in values {
             bind(&mut stmt, insert_stmt.as_mut(), id, data).map_err(|e| thrown(&e))?;
-            let executed = poll(stmt.execute_statement())?;
-            let row_count = match executed {
-                Ok(count) => count,
-                Err(e) if e.is_instance_of(TABLE_NOT_FOUND) => {
-                    self.create_table_if_allowed(platform_name)?;
-                    run(stmt.execute_statement())?
-                }
-                Err(e) => return Err(thrown(&e)),
-            };
+            let row_count = run(stmt.execute_statement())?;
             if platform_name.is_none()
                 && row_count == 0
                 && let Some(insert) = insert_stmt.as_mut()
@@ -587,17 +611,6 @@ impl Dbal {
         }
         Ok(())
     }
-}
-
-/// `$this->conn->prepare($sql)`, its DBAL exception kept for a check.
-fn poll_prepare<'c>(
-    conn: &'c Connection,
-    sql: &str,
-) -> Result<
-    Result<php2rust_doctrine_dbal::Statement<'c>, php2rust_doctrine_dbal::Exception>,
-    Throwable,
-> {
-    poll(conn.prepare(sql))
 }
 
 impl Backend for Dbal {
@@ -638,14 +651,14 @@ impl Backend for Dbal {
             ParameterType::Integer.into(),
             ArrayParameterType::String.into(),
         ]);
-        let rows = {
+        let rows = self.execute_in_savepoint(|| {
             let mut result = run(self.conn.execute_query(
                 &sql,
                 &list([Value::Int(now), ids_value(ids)]),
                 &param_types,
             ))?;
-            result.fetch_all_numeric().map_err(|e| thrown(&e))?
-        };
+            result.fetch_all_numeric().map_err(|e| thrown(&e))
+        })?;
 
         let mut values = Vec::new();
         for row in rows {
@@ -674,11 +687,11 @@ impl Backend for Dbal {
                 "DELETE FROM {table} WHERE {} AND {id_col} IN (?)",
                 self.compare_lifetime("<=")?
             );
-            run(self.conn.execute_statement(
+            self.execute_statement(
                 &sql,
                 &list([Value::Int(now), ids_value(&expired)]),
                 &param_types,
-            ))?;
+            )?;
         }
         Ok(values)
     }
@@ -694,26 +707,34 @@ impl Backend for Dbal {
             "SELECT 1 FROM {table} WHERE {id_col} = ? AND ({lifetime_col} IS NULL OR {})",
             self.compare_lifetime(">")?
         );
-        let mut result = run(self.conn.execute_query(
-            &sql,
-            &list([
-                id_value(id),
-                Value::Int(php2rs_compatibility_tools::value::clock::time()),
-            ]),
-            &types(&[ParameterType::String.into(), ParameterType::Integer.into()]),
-        ))?;
-        Ok(result
-            .fetch_one()
-            .map_err(|e| thrown(&e))?
-            .is_some_and(|v| v.is_truthy()))
+        let result = self.execute_in_savepoint(|| {
+            let mut result = run(self.conn.execute_query(
+                &sql,
+                &list([
+                    id_value(id),
+                    Value::Int(php2rs_compatibility_tools::value::clock::time()),
+                ]),
+                &types(&[ParameterType::String.into(), ParameterType::Integer.into()]),
+            ))?;
+            result.fetch_one().map_err(|e| thrown(&e))
+        })?;
+        Ok(result.is_some_and(|v| v.is_truthy()))
     }
 
     fn do_clear(&self, namespace: &[u8]) -> Result<bool, Throwable> {
         let Options { table, id_col, .. } = &self.options;
         let (sql, params) = if namespace.is_empty() {
+            // In a transaction, TRUNCATE would commit it on MySQL, or lock the table until its end on PostgreSQL
+            let sql = if self.conn.is_transaction_active() {
+                format!("DELETE FROM {table}")
+            } else {
+                self.platform()?.get_truncate_table_sql(table, false)
+            };
+            (sql, PhpArray::new())
+        } else if self.get_platform_name()? == "sqlite" {
             (
-                self.platform()?.get_truncate_table_sql(table, false),
-                PhpArray::new(),
+                format!("DELETE FROM {table} WHERE instr({id_col}, ?) = 1"),
+                list([id_value(namespace)]),
             )
         } else {
             // SQL Server also treats [ as a wildcard, while Oracle rejects
@@ -736,27 +757,18 @@ impl Backend for Dbal {
                 list([id_value(&escaped)]),
             )
         };
-        let result = poll(
-            self.conn
-                .execute_statement(&sql, &params, &ParameterTypes::new()),
-        )?;
-        if !table_not_found(&result) {
-            result.map_err(|e| thrown(&e))?;
-        }
+        without_table(self.execute_statement(&sql, &params, &ParameterTypes::new()))?;
         Ok(true)
     }
 
     fn do_delete(&self, ids: &[Vec<u8>]) -> Result<bool, Throwable> {
         let Options { table, id_col, .. } = &self.options;
         let sql = format!("DELETE FROM {table} WHERE {id_col} IN (?)");
-        let result = poll(self.conn.execute_statement(
+        without_table(self.execute_statement(
             &sql,
             &list([ids_value(ids)]),
             &types(&[ArrayParameterType::String.into()]),
         ))?;
-        if !table_not_found(&result) {
-            result.map_err(|e| thrown(&e))?;
-        }
         Ok(true)
     }
 
@@ -770,25 +782,14 @@ impl Backend for Dbal {
             return Ok(failed.is_empty());
         }
 
-        if self.conn.is_transaction_active() && self.platform()?.supports_savepoints() {
-            let savepoint = format!(
-                "cache_save_{}",
-                SAVEPOINT_COUNTER.fetch_add(1, Ordering::Relaxed) + 1
-            );
-            run(self.conn.create_savepoint(&savepoint))?;
-            return match self.do_save_inner(&values, lifetime) {
-                Ok(()) => {
-                    run(self.conn.release_savepoint(&savepoint))?;
-                    Ok(failed.is_empty())
-                }
-                Err(e) => {
-                    run(self.conn.rollback_savepoint(&savepoint))?;
-                    Err(e)
-                }
-            };
+        let save = || self.do_save_inner(&values, lifetime);
+        match self.execute_in_savepoint(save) {
+            Err(e) if is_table_not_found(&e) => {
+                self.create_table_if_allowed()?;
+                self.execute_in_savepoint(save)?;
+            }
+            result => result?,
         }
-
-        self.do_save_inner(&values, lifetime)?;
         Ok(failed.is_empty())
     }
 
@@ -838,10 +839,7 @@ impl PruneableInterface for Dbal {
         }
         // a TableNotFoundException is caught; upstream lets the others
         // through, which prune() cannot give
-        let _ = poll(
-            self.conn
-                .execute_statement(&delete_sql, &list(params), &types(&param_types)),
-        );
+        let _ = self.execute_statement(&delete_sql, &list(params), &types(&param_types));
         true
     }
 }

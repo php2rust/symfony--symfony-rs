@@ -1,4 +1,4 @@
-//! QueryParameterValueResolverTest.php at symfony/http-kernel v8.2.2, on
+//! QueryParameterValueResolverTest.php at symfony/http-kernel v8.2.3, on
 //! `QueryParameterValueResolver`, with the `Suit` and `IntEnum` fixtures declared in an
 //! enum registry. Names, cases and assertions are PHPUnit's.
 //!
@@ -409,6 +409,30 @@ fn testStagingRejectsAnArrayValue(resolver: QueryParameterValueResolver) {
         (404, "Invalid query parameter \"standardClass\".".into())
     );
     assert!(!request.with(|r| r.attributes().has("standardClass")));
+}
+
+#[rstest]
+#[case::nullable(false, true, Value::Null)]
+#[case::with_default(true, false, Value::Bool(false))]
+fn testMissingParameterForAStagedArgumentType(
+    resolver: QueryParameterValueResolver,
+    #[case] has_default: bool,
+    #[case] nullable: bool,
+    #[case] expected: Value,
+) {
+    let metadata = metadata(
+        "standardClass",
+        "stdClass",
+        false,
+        has_default,
+        nullable,
+        attr(),
+    );
+
+    assert_eq!(
+        vec![expected],
+        resolver.resolve(&request(Vec::new()), &metadata).unwrap()
+    );
 }
 
 #[rstest]

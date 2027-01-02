@@ -76,6 +76,10 @@ impl Helper {
         reason = "PHP's int / int division gives a float"
     )]
     pub fn format_memory(memory: i64) -> String {
+        if memory < 0 && memory != i64::MIN {
+            return format!("-{}", Self::format_memory(-memory));
+        }
+
         if memory >= 1024 * 1024 * 1024 {
             return format!("{:.1} GiB", memory as f64 / 1024.0 / 1024.0 / 1024.0);
         }

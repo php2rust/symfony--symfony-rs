@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony JsonStreamer
 
-Private workspace crate: a port of `symfony/json-streamer` v8.2.1
-(`48cac3f7`). MIT; Symfony source and tests copyright Fabien Potencier. No
+Private workspace crate: a port of `symfony/json-streamer` v8.2.3
+(`85f4c1c6`). MIT; Symfony source and tests copyright Fabien Potencier. No
 PHP source code is used. Unofficial, not affiliated with or endorsed by
 Symfony or PHP.
 

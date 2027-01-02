@@ -826,12 +826,14 @@ fn testDelayedMessageIsDispatchedAgainWhenTheMessageThatDispatchedItIsRetried() 
     );
     let harness = retrying_harness(&transport, Arc::clone(&bus) as _);
 
-    transport.send(api_envelope()).unwrap();
+    let previous = HandledStamp::new(Value::Null, "previous");
+    transport.send(api_envelope().with_stamp(previous)).unwrap();
     harness.run_worker("transport", &transport);
 
     assert_eq!(1, handler.get_times_called());
     assert_eq!(1, delayed_handler.get_times_called());
     assert_eq!(1, transport.waiting().len());
+    assert_eq!(vec!["previous"], handler_names(&transport.waiting()[0]));
 
     delayed_handler.set_should_throw(false);
     harness.run_worker("transport", &transport);
@@ -866,12 +868,14 @@ fn testDelayedMessageIsDispatchedAgainWhenAnotherHandlerOfTheMessageThatDispatch
     );
     let harness = retrying_harness(&transport, Arc::clone(&bus) as _);
 
-    transport.send(api_envelope()).unwrap();
+    let previous = HandledStamp::new(Value::Null, "previous");
+    transport.send(api_envelope().with_stamp(previous)).unwrap();
     harness.run_worker("transport", &transport);
 
     assert_eq!(1, handler.get_times_called());
     assert_eq!(0, delayed_handler.get_times_called());
     assert_eq!(1, transport.waiting().len());
+    assert_eq!(vec!["previous"], handler_names(&transport.waiting()[0]));
 
     failing_handler.set_should_throw(false);
     harness.run_worker("transport", &transport);
@@ -2357,4 +2361,14 @@ fn testMessageThatFailedToDecodeGetsItsDefaultStampsWhenReplayed() {
         );
         assert!(failure_transport.waiting().is_empty(), "{message_class}");
     }
+}
+
+/// The names of the handlers of the `HandledStamp`s.
+fn handler_names(envelope: &Envelope) -> Vec<String> {
+    envelope
+        .all_of(HandledStamp::CLASS)
+        .iter()
+        .filter_map(php2rs_rustfony_messenger::stamp::stamp_as::<HandledStamp>)
+        .map(|stamp| stamp.get_handler_name().to_owned())
+        .collect()
 }

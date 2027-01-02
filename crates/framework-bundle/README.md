@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony FrameworkBundle
 
-Private workspace crate: a port of `symfony/framework-bundle` v8.2.2
-(`7edb6bae`), grown one part at a time: so far the bundle class, its own compiler
+Private workspace crate: a port of `symfony/framework-bundle` v8.2.3
+(`be24d688`), grown one part at a time: so far the bundle class, its own compiler
 passes, its `framework` configuration tree and its service files. MIT; Symfony source and tests copyright Fabien
 Potencier. Unofficial, not affiliated with or endorsed by Symfony.
 

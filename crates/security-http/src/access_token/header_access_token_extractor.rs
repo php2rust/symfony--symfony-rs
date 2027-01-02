@@ -36,7 +36,7 @@ impl HeaderAccessTokenExtractor {
             ));
             pattern.extend_from_slice(b"\\s+");
         }
-        pattern.extend_from_slice(b"([a-zA-Z0-9\\-_\\+~\\/\\.]+=*)$/");
+        pattern.extend_from_slice(b"([a-zA-Z0-9\\-_\\+~\\/\\.]+=*)$/i");
         Self {
             header_parameter: header_parameter.to_owned(),
             regex: pattern,

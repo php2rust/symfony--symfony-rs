@@ -26,6 +26,7 @@
 //!
 //! Upstream: symfony/process Process.php
 
+use std::collections::BTreeSet;
 use std::fmt;
 use std::process::{Child, Command};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -254,7 +255,12 @@ struct State {
     options: Options,
     ignored_signals: Vec<i64>,
     pipes: Option<Pipes>,
-    latest_signal: Option<i64>,
+    sent_signals: BTreeSet<i64>,
+    /// What `start()` read: the type, the data, and whether `start()`'s
+    /// callback got it.
+    start_output: Vec<(&'static str, Vec<u8>, bool)>,
+    /// Whether `start()` is reading, with a callback (`Some(true)`) or not.
+    start_reading: Option<bool>,
     /// `$this->callback !== null`: from `start()` to `close()`.
     callback_active: bool,
     /// The callable given to `start()` or `wait()` (`buildCallback()`
@@ -677,7 +683,9 @@ impl Process {
             options: Options::default(),
             ignored_signals: Vec::new(),
             pipes: None,
-            latest_signal: None,
+            sent_signals: BTreeSet::new(),
+            start_output: Vec::new(),
+            start_reading: None,
             callback_active: false,
             callback: None,
             callback_epoch: 0,
@@ -1103,7 +1111,11 @@ impl Process {
         if tty {
             return Ok(());
         }
-        self.update_status(false)?;
+        // updateStatus() can already read some output: keep it for the callback of wait() or waitUntil(), which is not known yet
+        self.lock().start_reading = Some(has_callback);
+        let result = self.update_status(false);
+        self.lock().start_reading = None;
+        result?;
         self.check_timeout()
     }
 
@@ -1126,9 +1138,9 @@ impl Process {
     pub fn wait_with(&self, callback: Option<Callback>) -> Result<i64> {
         self.require_process_is_started("wait")?;
         self.take_pending_error()?;
-        self.update_status(false)?;
+        let start_output = std::mem::take(&mut self.lock().start_output);
 
-        if let Some(callback) = callback {
+        if let Some(mut callback) = callback {
             let have_read_support = self
                 .lock()
                 .pipes
@@ -1140,8 +1152,19 @@ impl Process {
                     "Pass the callback to the \"Process::start\" method or call enableOutput to use a callback with \"Process::wait\".",
                 ));
             }
-            self.lock().set_callback(Some(callback));
+            let result = start_output
+                .iter()
+                .filter(|(_, _, passed_to_start_callback)| !passed_to_start_callback)
+                .try_for_each(|(kind, data, _)| callback(kind, data).map(drop));
+            let mut state = self.lock();
+            if state.status == Status::Started {
+                state.set_callback(Some(callback));
+            }
+            drop(state);
+            result?;
         }
+
+        self.update_status(false)?;
 
         loop {
             self.check_timeout()?;
@@ -1168,7 +1191,7 @@ impl Process {
         let state = self.lock();
         if let Some(information) = state.information
             && information.signaled
-            && Some(information.termsig) != state.latest_signal
+            && !state.sent_signals.contains(&information.termsig)
         {
             drop(state);
             return Err(Error::process_signaled(self));
@@ -1236,6 +1259,16 @@ impl Process {
         until: &Arc<Mutex<Option<Callback>>>,
         ready: &AtomicBool,
     ) -> Result<bool> {
+        let start_output = std::mem::take(&mut self.lock().start_output);
+        for (kind, data, _) in start_output {
+            let mut until_callback = until.lock().unwrap_or_else(PoisonError::into_inner).take();
+            let result = until_callback.as_mut().map(|c| c(kind, &data));
+            put_back(until, until_callback);
+            if result.transpose()?.unwrap_or(false) {
+                ready.store(true, Ordering::SeqCst);
+            }
+        }
+
         self.update_status(false)?;
         self.take_pending_error()?;
         let have_read_support = self
@@ -1252,33 +1285,19 @@ impl Process {
         loop {
             self.check_timeout()?;
             // On Windows, the output files stay open until the process ends
-            let windows_running = WINDOWS && self.is_running();
-            let (running, output) = {
-                let mut state = self.lock();
-                match state.pipes.as_mut() {
-                    Some(pipes) => {
-                        let running = if WINDOWS {
-                            windows_running
-                        } else {
-                            pipes.are_open()
-                        };
-                        let output =
-                            pipes.read_and_write(running && !ready.load(Ordering::SeqCst))?;
-                        (running, output)
-                    }
-                    None => (false, Vec::new()),
-                }
+            let running = if WINDOWS {
+                self.is_running()
+            } else {
+                self.lock().pipes.as_ref().is_some_and(Pipes::are_open)
             };
-            for (fd, data) in output {
-                let kind = if fd == 1 { OUT } else { ERR };
-                self.add_output_of(kind, &data);
-                let mut until_callback =
-                    until.lock().unwrap_or_else(PoisonError::into_inner).take();
-                let result = until_callback.as_mut().map(|c| c(kind, &data));
-                put_back(until, until_callback);
-                let found = result.transpose()?.unwrap_or(false);
-                ready.store(found || ready.load(Ordering::SeqCst), Ordering::SeqCst);
-            }
+            self.write_input()?;
+            let blocking = running && !ready.load(Ordering::SeqCst);
+            let output = self
+                .lock()
+                .pipes
+                .as_mut()
+                .map_or_else(Vec::new, |pipes| pipes.read(blocking));
+            self.dispatch(output)?;
             if ready.load(Ordering::SeqCst) {
                 return Ok(true);
             }
@@ -1834,7 +1853,7 @@ impl Process {
 
     /// `updateStatus($blocking)`.
     fn update_status(&self, blocking: bool) -> Result<()> {
-        let (running, output) = {
+        let running = {
             let mut state = self.lock();
             if state.status != Status::Started {
                 return Ok(());
@@ -1843,15 +1862,26 @@ impl Process {
                 let information = state.proc_get_status();
                 state.information = Some(information);
             }
-            let running = state.information.is_some_and(|i| i.running);
-            let mut output = match state.pipes.as_mut() {
-                Some(pipes) => pipes.read_and_write(running && blocking)?,
-                None => Vec::new(),
-            };
-            if !running && let Some(pipes) = state.pipes.as_mut() {
-                output = pipes.read_remaining(output);
+            state.information.is_some_and(|i| i.running)
+        };
+        self.write_input()?;
+        let output = {
+            let mut state = self.lock();
+            // an input callback can check the status too, when the child just exited
+            if state.status != Status::Started {
+                return Ok(());
             }
-            (running, output)
+            match state.pipes.as_mut() {
+                Some(pipes) => {
+                    let output = pipes.read(running && blocking);
+                    if running {
+                        output
+                    } else {
+                        pipes.read_remaining(output)
+                    }
+                }
+                None => Vec::new(),
+            }
         };
         let mut read = !output.is_empty();
         self.dispatch(output)?;
@@ -1893,14 +1923,20 @@ impl Process {
 
     /// `readPipes($blocking, $close)`.
     fn read_pipes(&self, blocking: bool) -> Result<()> {
-        let output = {
-            let mut state = self.lock();
-            match state.pipes.as_mut() {
-                Some(pipes) => pipes.read_and_write(blocking)?,
-                None => Vec::new(),
-            }
-        };
+        self.write_input()?;
+        let output = self
+            .lock()
+            .pipes
+            .as_mut()
+            .map_or_else(Vec::new, |pipes| pipes.read(blocking));
         self.dispatch(output)
+    }
+
+    /// Writes the next part of the input, without the process's lock: the
+    /// input's callbacks can call any of its methods.
+    fn write_input(&self) -> Result<()> {
+        let input = self.lock().pipes.as_ref().map(Pipes::input);
+        input.map_or(Ok(()), |input| input.write())
     }
 
     /// Passes output to the callback `buildCallback()` makes: the output
@@ -1910,6 +1946,11 @@ impl Process {
             let kind = if fd == 1 { OUT } else { ERR };
             let (callback, epoch) = {
                 let mut state = self.lock();
+                if let Some(passed_to_start_callback) = state.start_reading {
+                    state
+                        .start_output
+                        .push((kind, data.clone(), passed_to_start_callback));
+                }
                 if !state.output_disabled {
                     state.add_output(kind, &data);
                 }
@@ -1955,7 +1996,7 @@ impl Process {
             }
             return Ok(false);
         }
-        self.lock().latest_signal = Some(signal);
+        self.lock().sent_signals.insert(signal);
         Ok(true)
     }
 
@@ -2014,7 +2055,9 @@ impl State {
             let _ = child.try_wait();
         }
         self.pipes = None;
-        self.latest_signal = None;
+        self.sent_signals.clear();
+        self.start_output.clear();
+        self.start_reading = None;
         self.status = Status::Ready;
         self.incremental_output_offset = 0;
         self.incremental_error_output_offset = 0;
@@ -2276,8 +2319,12 @@ impl Iterator for ProcessIterator {
                 Phase::Condition => {
                     let state = self.process.lock();
                     let more = state.callback_active
-                        || (self.yield_out && !state.stdout.eof)
-                        || (self.yield_err && !state.stderr.eof);
+                        || (self.yield_out
+                            && (!state.stdout.eof
+                                || state.stdout.position > state.incremental_output_offset))
+                        || (self.yield_err
+                            && (!state.stderr.eof
+                                || state.stderr.position > state.incremental_error_output_offset));
                     drop(state);
                     if !more {
                         self.phase = Phase::Done;

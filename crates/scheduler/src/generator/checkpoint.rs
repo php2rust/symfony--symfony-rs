@@ -2,8 +2,9 @@
 //! run of a schedule, kept in a cache and guarded by a lock.
 //!
 //! The saved state is the PHP array `[$time, $index, $from, $time in UTC,
-//! $from in UTC]`, with the dates as `DateTimeImmutable` objects, so a
-//! pool shared with PHP code reads the same thing.
+//! $from in UTC, $progress]` (the last one only when it is not empty),
+//! with the dates as `DateTimeImmutable` objects, so a pool shared with
+//! PHP code reads the same thing.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -111,6 +112,8 @@ struct State {
     from: Option<DateTimeImmutable>,
     time: Option<DateTimeImmutable>,
     index: i64,
+    /// `array<string, int|true>|null`.
+    progress: Option<PhpArray>,
     reset: bool,
 }
 
@@ -148,10 +151,10 @@ fn type_error(property: &str, value: Option<&Value>) -> Error {
         "TypeError",
         format!(
             "Cannot assign {given} to property Symfony\\Component\\Scheduler\\Generator\\Checkpoint::${property} of type {}",
-            if property == "index" {
-                "int"
-            } else {
-                "DateTimeImmutable"
+            match property {
+                "index" => "int",
+                "progress" => "?array",
+                _ => "DateTimeImmutable",
             }
         ),
     )
@@ -179,34 +182,31 @@ impl Checkpoint {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
-    fn state_array(values: [Value; 5]) -> PhpArray {
-        PhpArray::list(values)
-    }
-
     fn acquire_from_cache(&self, cache: &StateCache, now: &DateTimeImmutable) -> Result<()> {
         // When the cache lost the state, restore the local one, unless
         // another worker held the lock in the meantime.
         let local = {
             let mut state = self.state();
             let local = match (&state.time, &state.from) {
-                (Some(time), Some(from)) if !state.reset => [time.clone(), from.clone()],
-                _ => [now.clone(), now.clone()],
-            };
-            let index = if !state.reset && state.time.is_some() {
-                state.index
-            } else {
-                -1
+                (Some(time), Some(from)) if !state.reset => PhpArray::list([
+                    Value::new_object(time.clone()),
+                    Value::Int(state.index),
+                    Value::new_object(from.clone()),
+                    Value::Null,
+                    Value::Null,
+                    state.progress.clone().map_or(Value::Null, Value::Array),
+                ]),
+                _ => PhpArray::list([
+                    Value::new_object(now.clone()),
+                    Value::Int(-1),
+                    Value::new_object(now.clone()),
+                ]),
             };
             state.reset = false;
-            let [time, from] = local;
-            PhpArray::list([
-                Value::new_object(time),
-                Value::Int(index),
-                Value::new_object(from),
-            ])
+            local
         };
         let (cached, _) = cache.get(&self.name, &local, None)?;
-        // `+ [2 => $now, 3 => null, 4 => null]`
+        // `+ [2 => $now, 3 => null, 4 => null, 5 => null]`
         let mut cached = match cached {
             Value::Array(array) => array,
             other => {
@@ -220,6 +220,7 @@ impl Checkpoint {
         defaults.insert(2, Value::new_object(now.clone()));
         defaults.insert(3, Value::Null);
         defaults.insert(4, Value::Null);
+        defaults.insert(5, Value::Null);
         cached.union(&defaults);
 
         let time =
@@ -240,13 +241,13 @@ impl Checkpoint {
             ),
             _ => (time, from),
         };
-        {
-            let mut state = self.state();
-            state.time = Some(time.clone());
-            state.index = index;
-            state.from = Some(from);
-        }
-        self.save(&time, index)
+        let progress = match cached.get(&Key::Int(5)) {
+            None | Some(Value::Null) => None,
+            Some(Value::Array(progress)) => Some(progress.clone()),
+            other => return Err(type_error("progress", other)),
+        };
+        self.state().from = Some(from);
+        self.save_progress(&time, index, progress.as_ref())
     }
 }
 
@@ -294,11 +295,25 @@ impl CheckpointInterface for Checkpoint {
         self.state().index
     }
 
+    fn progress(&self) -> Option<PhpArray> {
+        self.state().progress.clone()
+    }
+
     fn save(&self, time: &DateTimeImmutable, index: i64) -> Result<()> {
+        self.save_progress(time, index, None)
+    }
+
+    fn save_progress(
+        &self,
+        time: &DateTimeImmutable,
+        index: i64,
+        progress: Option<&PhpArray>,
+    ) -> Result<()> {
         let from = {
             let mut state = self.state();
             state.time = Some(time.clone());
             state.index = index;
+            state.progress = progress.cloned();
             state.from.get_or_insert_with(|| time.clone()).clone()
         };
 
@@ -310,13 +325,16 @@ impl CheckpointInterface for Checkpoint {
         // back, so the UTC copies keep the exact times. Older versions
         // read only the first three elements.
         let utc = DateTimeZone::utc();
-        let state = Self::state_array([
+        let mut state = PhpArray::list([
             Value::new_object(time.clone()),
             Value::Int(index),
             Value::new_object(from.clone()),
             Value::new_object(time.set_timezone(&utc)),
             Value::new_object(from.set_timezone(&utc)),
         ]);
+        if let Some(progress) = progress.filter(|progress| !progress.is_empty()) {
+            state.insert(5, Value::Array(progress.clone()));
+        }
 
         let (_, metadata) = cache.get(&self.name, &state, Some(f64::INFINITY))?;
 

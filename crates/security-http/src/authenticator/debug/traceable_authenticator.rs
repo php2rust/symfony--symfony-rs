@@ -117,6 +117,14 @@ impl AuthenticatorInterface for TraceableAuthenticator {
     }
 
     fn supports(&self, request: &RequestHandle) -> Result<Option<bool>, Throwable> {
+        {
+            let mut state = self.lock();
+            state.passport = None;
+            state.duration = None;
+            state.authenticated = None;
+            state.exception = None;
+        }
+
         let reasons = Arc::new(UnsupportedReasons::default());
         request.with_mut(|r| {
             r.attributes_mut().set(

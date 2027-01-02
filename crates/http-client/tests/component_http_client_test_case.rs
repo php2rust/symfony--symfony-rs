@@ -25,8 +25,8 @@ use php2rs_rustfony_http_client::internal::client_state::{Activity, Multi};
 use php2rs_rustfony_http_client::native_http_client::with_mocked_hosts;
 use php2rs_rustfony_http_client::response::{AsyncResponse, ResponseResource, StreamWrapper};
 use php2rs_rustfony_http_client::{
-    HttpClientInterface, NoPrivateNetworkHttpClient, Response, RetryableHttpClient,
-    TraceableHttpClient,
+    Exception, HttpClientInterface, NoPrivateNetworkHttpClient, Response, RetryableHttpClient,
+    ScopingHttpClient, TraceableHttpClient,
 };
 use symfony_http_client_contracts::test::{Output, Process, Request, TestHttpServer, web};
 
@@ -940,10 +940,11 @@ pub fn testNoPrivateNetwork<H: Harness<Client: 'static>>() {
     let client = H::get_http_client("testNoPrivateNetwork");
     let client = NoPrivateNetworkHttpClient::new(client, None, &[]);
 
-    let e = expect_exception(
-        client.request("GET", b"http://localhost:8888", PhpArray::new()),
-        TRANSPORT_EXCEPTION,
-    );
+    // A client that connects later throws when PHP destructs the response.
+    let result = client
+        .request("GET", b"http://localhost:8888", PhpArray::new())
+        .and_then(|response| response.get_status_code());
+    let e = expect_exception(result, TRANSPORT_EXCEPTION);
     assert!(
         e.message()
             .to_string()
@@ -955,17 +956,18 @@ pub fn testNoPrivateNetworkWithResolve<H: Harness<Client: 'static>>() {
     let client = H::get_http_client("testNoPrivateNetworkWithResolve");
     let client = NoPrivateNetworkHttpClient::new(client, None, &[]);
 
-    let e = expect_exception(
-        client.request(
+    // A client that connects later throws when PHP destructs the response.
+    let result = client
+        .request(
             "GET",
             b"http://symfony.com",
             options([(
                 "resolve",
                 Value::Array(assoc([("symfony.com", s("127.0.0.1"))])),
             )]),
-        ),
-        TRANSPORT_EXCEPTION,
-    );
+        )
+        .and_then(|response| response.get_status_code());
+    let e = expect_exception(result, TRANSPORT_EXCEPTION);
     assert!(
         e.message()
             .to_string()
@@ -1876,4 +1878,325 @@ pub fn testDestructingATracedResponseKeepsTheResolveOptionOfPendingRequests<
     drop(response);
 
     assert_eq!(200, pending.get_status_code().unwrap());
+}
+
+/// Waits for the blocking call to time out after `stream()` gave a timeout
+/// chunk, which counts toward the timeout.
+fn assert_short_timeout(response: &Response) {
+    let time = Instant::now();
+    expect_exception(response.get_status_code(), TIMEOUT);
+    let elapsed = seconds(time);
+    assert!(0.4 > elapsed, "{elapsed}");
+}
+
+/// The chunks of a response that sends nothing for a long time.
+fn stream_of_a_slow_response<H: Harness>(test_case: &str, stop: bool) {
+    let client = H::get_http_client(test_case);
+    let p = TestHttpServer::start(8067).unwrap();
+    let response = request(
+        &client,
+        "GET",
+        "http://localhost:8067/timeout-long",
+        php_array!["timeout" => 0.5],
+    );
+
+    for item in client.stream(vec![Arc::clone(&response)], None) {
+        assert!(item.unwrap().1.is_timeout().unwrap());
+        if stop {
+            break;
+        }
+        assert_short_timeout(&response);
+    }
+    if stop {
+        assert_short_timeout(&response);
+    }
+    response.cancel();
+    p.stop();
+}
+
+pub fn testTimeoutOnStreamCountsTowardTheTimeoutOfBlockingCalls<H: Harness>() {
+    stream_of_a_slow_response::<H>(
+        "testTimeoutOnStreamCountsTowardTheTimeoutOfBlockingCalls",
+        false,
+    );
+}
+
+pub fn testTimeoutOnStreamCountsTowardTheTimeoutOfBlockingCallsAfterBreak<H: Harness>() {
+    stream_of_a_slow_response::<H>(
+        "testTimeoutOnStreamCountsTowardTheTimeoutOfBlockingCallsAfterBreak",
+        true,
+    );
+}
+
+/// `new NoPrivateNetworkHttpClient($this->getHttpClient($testCase),
+/// $subnets)`.
+fn no_private_network<H: Harness<Client: 'static>>(
+    test_case: &str,
+    subnets: &[&str],
+) -> NoPrivateNetworkHttpClient<H::Client> {
+    NoPrivateNetworkHttpClient::new(H::get_http_client(test_case), Some(subnets), &[])
+}
+
+/// `expectException(TransportException::class)` with the message, around
+/// a request and `getStatusCode()`.
+#[track_caller]
+fn assert_fails<C: HttpClientInterface>(client: &C, url: &str, options: PhpArray, message: &str) {
+    let result = client
+        .request("GET", url.as_bytes(), options)
+        .and_then(|response| response.get_status_code());
+    let e = expect_exception(result, TRANSPORT_EXCEPTION);
+    assert_eq!(message, e.message().to_string());
+}
+
+pub fn testNoPrivateNetworkLetsTheClientDropCredentialsOnRedirects<H: Harness<Client: 'static>>() {
+    let client = H::get_http_client("testNoPrivateNetworkLetsTheClientDropCredentialsOnRedirects")
+        .with_options(php_array!["headers" => php_array!["Cookie" => "a=b"]])
+        .unwrap();
+    let scopes = vec![("http://localhost:8057/".to_owned(), PhpArray::new())];
+    let client = ScopingHttpClient::new(client, scopes, None).unwrap();
+    let client = NoPrivateNetworkHttpClient::new(client, Some(&["10.0.0.0/8"]), &[])
+        .with_options(php_array!["auth_bearer" => "SECRET"])
+        .unwrap();
+
+    let response = request(
+        &client,
+        "GET",
+        "http://127.0.0.1:8057/301/proxy",
+        PhpArray::new(),
+    );
+    let body = response.to_array(true).unwrap();
+
+    assert_eq!("http://localhost:8057/", info(&response, "url"));
+    assert_eq!("1", info(&response, "redirect_count"));
+    assert!(!has(&body, "HTTP_AUTHORIZATION"));
+    assert!(!has(&body, "HTTP_COOKIE"));
+}
+
+pub fn testNoPrivateNetworkSendsStreamBodiesAgainOnRedirects<H: Harness<Client: 'static>>() {
+    let body = crate::php::php_temp("skipped foo=0123456789", 8);
+
+    let client = no_private_network::<H>(
+        "testNoPrivateNetworkSendsStreamBodiesAgainOnRedirects",
+        &["10.0.0.0/8"],
+    );
+    let response = request(
+        &client,
+        "POST",
+        "http://localhost:8057/307",
+        php_array!["body" => Value::Resource(body)],
+    );
+
+    assert_posted(&response);
+}
+
+pub fn testNoPrivateNetworkBlocksRedirectsBeforeConnecting<H: Harness<Client: 'static>>() {
+    let client = no_private_network::<H>(
+        "testNoPrivateNetworkBlocksRedirectsBeforeConnecting",
+        &["10.0.0.0/8", "127.0.0.2/32"],
+    );
+
+    assert_fails(
+        &client,
+        "http://127.0.0.1:8057/302?location=http://127.0.0.2:8057/",
+        PhpArray::new(),
+        "Host \"127.0.0.2\" is blocked for \"http://127.0.0.2:8057/\".",
+    );
+}
+
+pub fn testNoPrivateNetworkChecksHostNamesBehindAProxy<H: Harness<Client: 'static>>() {
+    let client = no_private_network::<H>(
+        "testNoPrivateNetworkChecksHostNamesBehindAProxy",
+        &["127.0.0.1/32"],
+    );
+
+    assert_fails(
+        &client,
+        "http://localhost:8057/",
+        php_array!["proxy" => "http://127.0.0.2:8057"],
+        "Host \"localhost\" is blocked for \"http://localhost:8057/\".",
+    );
+}
+
+/// `$calls` of a `pre_connect` callback, and the callback.
+pub fn pre_connect_calls() -> (Arc<Mutex<Vec<PhpArray>>>, Value) {
+    let calls: Arc<Mutex<Vec<PhpArray>>> = Arc::default();
+    let log = Arc::clone(&calls);
+    let callback = closure(move |arguments| {
+        log.lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(PhpArray::list(arguments.iter().cloned()));
+        Ok(Value::Null)
+    });
+    (calls, callback)
+}
+
+/// `assertSame($expected, $calls)`.
+#[track_caller]
+pub fn assert_calls(expected: &[PhpArray], calls: &Mutex<Vec<PhpArray>>) {
+    let calls = calls.lock().unwrap_or_else(PoisonError::into_inner);
+    assert_eq!(expected, calls.as_slice());
+}
+
+pub fn testPreConnect<H: Harness>() {
+    let client = H::get_http_client("testPreConnect");
+    let (calls, pre_connect) = pre_connect_calls();
+
+    let url = "http://localhost:8057/302?location=http://127.0.0.1:8057/";
+    let response = request(
+        &client,
+        "GET",
+        url,
+        php_array![
+            "resolve" => php_array!["localhost" => "127.0.0.1"],
+            "extra" => php_array!["pre_connect" => pre_connect],
+        ],
+    );
+
+    assert_eq!(200, response.get_status_code().unwrap());
+    assert_calls(
+        &[
+            php_array!["127.0.0.1", "localhost", 8057, url],
+            php_array!["127.0.0.1", "127.0.0.1", 8057, "http://127.0.0.1:8057/"],
+        ],
+        &calls,
+    );
+}
+
+pub fn testPreConnectPreventsTheConnection<H: Harness>() {
+    let client = H::get_http_client("testPreConnectPreventsTheConnection");
+    let pre_connect = closure(|arguments| {
+        if Some(&Value::Int(8067)) == arguments.get(2) {
+            return Err(Exception::transport(format!(
+                "Blocked {}:8067.",
+                text(&arguments[0])
+            )));
+        }
+        Ok(Value::Null)
+    });
+
+    assert_fails(
+        &client,
+        "http://localhost:8057/302?location=http://127.0.0.1:8067/",
+        php_array![
+            "resolve" => php_array!["localhost" => "127.0.0.1"],
+            "extra" => php_array!["pre_connect" => pre_connect],
+        ],
+        "Blocked 127.0.0.1:8067.",
+    );
+}
+
+pub fn testPreConnectWithProxy<H: Harness>() {
+    let client = H::get_http_client("testPreConnectWithProxy");
+    let (calls, log) = pre_connect_calls();
+    let pre_connect = closure(move |arguments| {
+        call(&log, arguments)?;
+        if "127.0.0.1" == text(&arguments[0]) {
+            return Err(Exception::transport("Blocked."));
+        }
+        Ok(Value::Null)
+    });
+
+    assert_fails(
+        &client,
+        "http://example.com/",
+        php_array![
+            "proxy" => "http://127.0.0.1:8057",
+            "resolve" => php_array!["example.com" => "104.26.14.6"],
+            "extra" => php_array!["pre_connect" => pre_connect],
+        ],
+        "Blocked.",
+    );
+
+    assert_calls(
+        &[
+            php_array!["104.26.14.6", "example.com", 80, "http://example.com/"],
+            php_array!["127.0.0.1", "127.0.0.1", 8057, "http://example.com/"],
+        ],
+        &calls,
+    );
+}
+
+pub fn testPreConnectMaxRedirects<H: Harness>() {
+    let client = H::get_http_client("testPreConnectMaxRedirects");
+    let url = "http://localhost:8057/301/proxy";
+
+    let response = request(
+        &client,
+        "GET",
+        url,
+        php_array![
+            "max_redirects" => 0,
+            "extra" => php_array!["pre_connect_max_redirects" => 1],
+        ],
+    );
+
+    assert_eq!(301, response.get_status_code().unwrap());
+
+    let response = request(
+        &client,
+        "GET",
+        url,
+        php_array![
+            "max_redirects" => 0,
+            "extra" => php_array![
+                "pre_connect" => closure(|_| Ok(Value::Null)),
+                "pre_connect_max_redirects" => 1,
+            ],
+        ],
+    );
+
+    assert_eq!(200, response.get_status_code().unwrap());
+    assert_eq!("1", info(&response, "redirect_count"));
+}
+
+pub fn testPreConnectIsNotCalledForRedirectsThatAreNotFollowed<H: Harness>() {
+    let client = H::get_http_client("testPreConnectIsNotCalledForRedirectsThatAreNotFollowed");
+    let (calls, pre_connect) = pre_connect_calls();
+
+    let url = "http://localhost:8057/302?location=http://foo.example:8057/";
+    let response = request(
+        &client,
+        "GET",
+        url,
+        php_array![
+            "max_redirects" => 0,
+            "resolve" => php_array!["localhost" => "127.0.0.1"],
+            "extra" => php_array!["pre_connect" => pre_connect],
+        ],
+    );
+
+    assert_eq!(302, response.get_status_code().unwrap());
+    assert_eq!("http://foo.example:8057/", info(&response, "redirect_url"));
+    assert_calls(&[php_array!["127.0.0.1", "localhost", 8057, url]], &calls);
+}
+
+/// The method and the status of a redirect that keeps the body.
+pub const KEPT_BODIES: [(&str, i64); 8] = [
+    ("PUT", 301),
+    ("PUT", 302),
+    ("PUT", 307),
+    ("PUT", 308),
+    ("PATCH", 301),
+    ("PATCH", 302),
+    ("DELETE", 301),
+    ("DELETE", 302),
+];
+
+pub fn testBodyIsKeptWhenRedirectingNonPostRequests<H: Harness>() {
+    for (method, status) in KEPT_BODIES {
+        let client = H::get_http_client("testBodyIsKeptWhenRedirectingNonPostRequests");
+        let response = request(
+            &client,
+            method,
+            &format!(
+                "http://localhost:8057/custom?status={status}&headers[]=Location%3A%20%2Fpost"
+            ),
+            php_array!["json" => php_array!["abc" => "def"]],
+        );
+        let body = response.to_array(true).unwrap();
+
+        assert_eq!(method, text(at(&body, "REQUEST_METHOD")));
+        assert_eq!("def", text(at(&body, "abc")), "{method} {status}");
+        assert_eq!("application/json", text(at(&body, "content-type")));
+    }
 }

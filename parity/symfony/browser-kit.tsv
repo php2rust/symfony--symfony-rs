@@ -1,4 +1,4 @@
-# symfony/browser-kit at e6ec80ebc4cbcbc796aa0746ae8cb3886f5e7f80: upstream test	method	status	rust test
+# symfony/browser-kit at 564dcffa214b5eeb064fc04d544a83e3fa377aa2: upstream test	method	status	rust test
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testBack	ported	crates/browser-kit/tests/abstract_browser_test.rs::testBack
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testBackAndFrowardWithRedirects	ported	crates/browser-kit/tests/abstract_browser_test.rs::testBackAndFrowardWithRedirects
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testClick	ported	crates/browser-kit/tests/abstract_browser_test.rs::testClick
@@ -9,16 +9,24 @@ Tests/AbstractBrowserTest.php	AbstractBrowserTest::testClickLinkNotFound	ported	
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testClickLinkPreserveHeaders	ported	crates/browser-kit/tests/abstract_browser_test.rs::testClickLinkPreserveHeaders
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testClickPreserveHeaders	ported	crates/browser-kit/tests/abstract_browser_test.rs::testClickPreserveHeaders
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testFollowMetaRefresh	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowMetaRefresh
+Tests/AbstractBrowserTest.php	AbstractBrowserTest::testFollowMetaRefreshDropsPostMethod	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowMetaRefreshDropsPostMethod
+Tests/AbstractBrowserTest.php	AbstractBrowserTest::testFollowMetaRefreshTrimsTheRefererWhenTheOriginChanges	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowMetaRefreshTrimsTheRefererWhenTheOriginChanges
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testFollowRedirect	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirect
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testFollowRedirectDropPostMethod	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectDropPostMethod
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testFollowRedirectDropsCredentialsWhenTheOriginChanges	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectDropsCredentialsWhenTheOriginChanges
+Tests/AbstractBrowserTest.php	AbstractBrowserTest::testFollowRedirectKeepsTheRefererSetByTheUser	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectKeepsTheRefererSetByTheUser
+Tests/AbstractBrowserTest.php	AbstractBrowserTest::testFollowRedirectPreservesHead	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectPreservesHead
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testFollowRedirectRefererHasNoUserinfo	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectRefererHasNoUserinfo
+Tests/AbstractBrowserTest.php	AbstractBrowserTest::testFollowRedirectResolvesRelativeUris	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectResolvesRelativeUris
+Tests/AbstractBrowserTest.php	AbstractBrowserTest::testFollowRedirectTrimsTheRefererOfTheRedirectingUrl	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectTrimsTheRefererOfTheRedirectingUrl
+Tests/AbstractBrowserTest.php	AbstractBrowserTest::testFollowRedirectTrimsTheRefererWhenTheOriginChanges	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectTrimsTheRefererWhenTheOriginChanges
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testFollowRedirectWithCookies	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectWithCookies
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testFollowRedirectWithHeaders	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectWithHeaders
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testFollowRedirectWithMaxRedirects	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectWithMaxRedirects
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testFollowRedirectWithMixedCaseScheme	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectWithMixedCaseScheme
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testFollowRedirectWithPort	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectWithPort
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testFollowRedirectWithPostMethod	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectWithPostMethod
+Tests/AbstractBrowserTest.php	AbstractBrowserTest::testFollowRedirectWithPutMethod	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectWithPutMethod
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testFollowRedirectWithoutRequest	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectWithoutRequest
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testFollowRelativeRedirect	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRelativeRedirect
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testForward	ported	crates/browser-kit/tests/abstract_browser_test.rs::testForward
@@ -43,6 +51,8 @@ Tests/AbstractBrowserTest.php	AbstractBrowserTest::testInternalRequest	ported	cr
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testInternalRequestNull	ported	crates/browser-kit/tests/abstract_browser_test.rs::testInternalRequestNull
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testIsFollowingRedirects	ported	crates/browser-kit/tests/abstract_browser_test.rs::testIsFollowingRedirects
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testJsonRequest	ported	crates/browser-kit/tests/abstract_browser_test.rs::testJsonRequest
+Tests/AbstractBrowserTest.php	AbstractBrowserTest::testJsonRequestKeepsTheServerParameters	ported	crates/browser-kit/tests/abstract_browser_test.rs::testJsonRequestKeepsTheServerParameters
+Tests/AbstractBrowserTest.php	AbstractBrowserTest::testRedirectToGetDropsRequestBodyHeaders	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRedirectToGetDropsRequestBodyHeaders
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testReload	ported	crates/browser-kit/tests/abstract_browser_test.rs::testReload
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testRequestCookies	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRequestCookies
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testRequestHistory	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRequestHistory
@@ -52,6 +62,7 @@ Tests/AbstractBrowserTest.php	AbstractBrowserTest::testRequestRefererCanBeOverri
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testRequestRefererHasNoUserinfoOrFragment	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRequestRefererHasNoUserinfoOrFragment
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testRequestSecureCookies	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRequestSecureCookies
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testRequestURIConversion	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRequestURIConversion
+Tests/AbstractBrowserTest.php	AbstractBrowserTest::testRequestURIConversionResolvesRelativeUris	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRequestURIConversionResolvesRelativeUris
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testRequestWithRelativeUri	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRequestWithRelativeUri
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testRestart	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRestart
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testSetServerParameter	ported	crates/browser-kit/tests/abstract_browser_test.rs::testSetServerParameter
@@ -62,6 +73,7 @@ Tests/AbstractBrowserTest.php	AbstractBrowserTest::testSubmitFormNotFound	ported
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testSubmitPassthroughHeaders	ported	crates/browser-kit/tests/abstract_browser_test.rs::testSubmitPassthroughHeaders
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testSubmitPreserveAuth	ported	crates/browser-kit/tests/abstract_browser_test.rs::testSubmitPreserveAuth
 Tests/AbstractBrowserTest.php	AbstractBrowserTest::testXmlHttpRequest	ported	crates/browser-kit/tests/abstract_browser_test.rs::testXmlHttpRequest
+Tests/AbstractBrowserTest.php	AbstractBrowserTest::testXmlHttpRequestKeepsTheServerParameters	ported	crates/browser-kit/tests/abstract_browser_test.rs::testXmlHttpRequestKeepsTheServerParameters
 Tests/CookieJarTest.php	CookieJarTest::testAll	ported	crates/browser-kit/tests/cookie_jar_test.rs::testAll
 Tests/CookieJarTest.php	CookieJarTest::testAllValues	ported	crates/browser-kit/tests/cookie_jar_test.rs::testAllValues
 Tests/CookieJarTest.php	CookieJarTest::testAllValuesPrefersTheMostSpecificCookie	ported	crates/browser-kit/tests/cookie_jar_test.rs::testAllValuesPrefersTheMostSpecificCookie
@@ -152,16 +164,24 @@ Tests/HttpBrowserTest.php	HttpBrowserTest::testDoesNotReplayCookiesExpiredAtTheU
 Tests/HttpBrowserTest.php	HttpBrowserTest::testEmptyUpload	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testEmptyUpload
 Tests/HttpBrowserTest.php	HttpBrowserTest::testEmptyUploadWithUploadedFileObject	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testEmptyUploadWithUploadedFileObject
 Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowMetaRefresh	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowMetaRefresh
+Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowMetaRefreshDropsPostMethod	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowMetaRefreshDropsPostMethod
+Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowMetaRefreshTrimsTheRefererWhenTheOriginChanges	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowMetaRefreshTrimsTheRefererWhenTheOriginChanges
 Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirect	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirect
 Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectDropPostMethod	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectDropPostMethod
 Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectDropsCredentialsWhenTheOriginChanges	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectDropsCredentialsWhenTheOriginChanges
+Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectKeepsTheRefererSetByTheUser	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectKeepsTheRefererSetByTheUser
+Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectPreservesHead	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectPreservesHead
 Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectRefererHasNoUserinfo	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectRefererHasNoUserinfo
+Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectResolvesRelativeUris	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectResolvesRelativeUris
+Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectTrimsTheRefererOfTheRedirectingUrl	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectTrimsTheRefererOfTheRedirectingUrl
+Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectTrimsTheRefererWhenTheOriginChanges	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectTrimsTheRefererWhenTheOriginChanges
 Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectWithCookies	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectWithCookies
 Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectWithHeaders	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectWithHeaders
 Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectWithMaxRedirects	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectWithMaxRedirects
 Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectWithMixedCaseScheme	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectWithMixedCaseScheme
 Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectWithPort	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectWithPort
 Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectWithPostMethod	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectWithPostMethod
+Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectWithPutMethod	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectWithPutMethod
 Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRedirectWithoutRequest	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRedirectWithoutRequest
 Tests/HttpBrowserTest.php	HttpBrowserTest::testFollowRelativeRedirect	ported	crates/browser-kit/tests/abstract_browser_test.rs::testFollowRelativeRedirect
 Tests/HttpBrowserTest.php	HttpBrowserTest::testForward	ported	crates/browser-kit/tests/abstract_browser_test.rs::testForward
@@ -186,6 +206,7 @@ Tests/HttpBrowserTest.php	HttpBrowserTest::testInternalRequest	ported	crates/bro
 Tests/HttpBrowserTest.php	HttpBrowserTest::testInternalRequestNull	ported	crates/browser-kit/tests/abstract_browser_test.rs::testInternalRequestNull
 Tests/HttpBrowserTest.php	HttpBrowserTest::testIsFollowingRedirects	ported	crates/browser-kit/tests/abstract_browser_test.rs::testIsFollowingRedirects
 Tests/HttpBrowserTest.php	HttpBrowserTest::testJsonRequest	ported	crates/browser-kit/tests/abstract_browser_test.rs::testJsonRequest
+Tests/HttpBrowserTest.php	HttpBrowserTest::testJsonRequestKeepsTheServerParameters	ported	crates/browser-kit/tests/abstract_browser_test.rs::testJsonRequestKeepsTheServerParameters
 Tests/HttpBrowserTest.php	HttpBrowserTest::testMultiPartRequestSendsContentLength	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testMultiPartRequestSendsContentLength
 Tests/HttpBrowserTest.php	HttpBrowserTest::testMultiPartRequestWithAdditionalParameters	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testMultiPartRequestWithAdditionalParameters
 Tests/HttpBrowserTest.php	HttpBrowserTest::testMultiPartRequestWithAdditionalParametersOfTheSameName	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testMultiPartRequestWithAdditionalParametersOfTheSameName
@@ -197,7 +218,10 @@ Tests/HttpBrowserTest.php	HttpBrowserTest::testMultiPartRequestWithNormalNestedA
 Tests/HttpBrowserTest.php	HttpBrowserTest::testMultiPartRequestWithSingleFile	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testMultiPartRequestWithSingleFile
 Tests/HttpBrowserTest.php	HttpBrowserTest::testMultiPartRequestWithUploadedFileObject	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testMultiPartRequestWithUploadedFileObject
 Tests/HttpBrowserTest.php	HttpBrowserTest::testMultipleForwardSlashesRequestPath	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testMultipleForwardSlashesRequestPath
+Tests/HttpBrowserTest.php	HttpBrowserTest::testRedirectToAnotherOriginDropsTheCredentialsOfTheBrowser	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testRedirectToAnotherOriginDropsTheCredentialsOfTheBrowser
 Tests/HttpBrowserTest.php	HttpBrowserTest::testRedirectToAnotherOriginDropsTheDefaultCredentialsOfTheClient	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testRedirectToAnotherOriginDropsTheDefaultCredentialsOfTheClient
+Tests/HttpBrowserTest.php	HttpBrowserTest::testRedirectToAnotherOriginSendsTheCookiesOfTheJarForThatOrigin	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testRedirectToAnotherOriginSendsTheCookiesOfTheJarForThatOrigin
+Tests/HttpBrowserTest.php	HttpBrowserTest::testRedirectToGetDropsRequestBodyHeaders	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRedirectToGetDropsRequestBodyHeaders
 Tests/HttpBrowserTest.php	HttpBrowserTest::testReload	ported	crates/browser-kit/tests/abstract_browser_test.rs::testReload
 Tests/HttpBrowserTest.php	HttpBrowserTest::testReplaysCookiesAfterRedirectToEquivalentIpv6Host	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testReplaysCookiesAfterRedirectToEquivalentIpv6Host
 Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestAfterAFailedRedirectGetsTheDefaultCredentialsOfTheClient	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testRequestAfterAFailedRedirectGetsTheDefaultCredentialsOfTheClient
@@ -210,6 +234,7 @@ Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestRefererCanBeOverridden	por
 Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestRefererHasNoUserinfoOrFragment	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRequestRefererHasNoUserinfoOrFragment
 Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestSecureCookies	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRequestSecureCookies
 Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestURIConversion	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRequestURIConversion
+Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestURIConversionResolvesRelativeUris	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRequestURIConversionResolvesRelativeUris
 Tests/HttpBrowserTest.php	HttpBrowserTest::testRequestWithRelativeUri	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRequestWithRelativeUri
 Tests/HttpBrowserTest.php	HttpBrowserTest::testRestart	ported	crates/browser-kit/tests/abstract_browser_test.rs::testRestart
 Tests/HttpBrowserTest.php	HttpBrowserTest::testSetServerParameter	ported	crates/browser-kit/tests/abstract_browser_test.rs::testSetServerParameter
@@ -221,6 +246,7 @@ Tests/HttpBrowserTest.php	HttpBrowserTest::testSubmitPassthroughHeaders	ported	c
 Tests/HttpBrowserTest.php	HttpBrowserTest::testSubmitPreserveAuth	ported	crates/browser-kit/tests/abstract_browser_test.rs::testSubmitPreserveAuth
 Tests/HttpBrowserTest.php	HttpBrowserTest::testUrlsAreNotUriTemplates	ported	crates/browser-kit-http-browser/tests/http_browser_test.rs::testUrlsAreNotUriTemplates
 Tests/HttpBrowserTest.php	HttpBrowserTest::testXmlHttpRequest	ported	crates/browser-kit/tests/abstract_browser_test.rs::testXmlHttpRequest
+Tests/HttpBrowserTest.php	HttpBrowserTest::testXmlHttpRequestKeepsTheServerParameters	ported	crates/browser-kit/tests/abstract_browser_test.rs::testXmlHttpRequestKeepsTheServerParameters
 Tests/RequestTest.php	RequestTest::testAllParameterValuesAreConvertedToString	ported	crates/browser-kit/tests/request_test.rs::testAllParameterValuesAreConvertedToString
 Tests/RequestTest.php	RequestTest::testGetCookies	ported	crates/browser-kit/tests/request_test.rs::testGetCookies
 Tests/RequestTest.php	RequestTest::testGetFiles	ported	crates/browser-kit/tests/request_test.rs::testGetFiles

@@ -719,6 +719,16 @@ impl Email {
         }
         self.ensure_body_valid(&generated)?;
 
+        // Keep one-shot bodies available if the rendered email is serialized or rebuilt later.
+        for body in [&self.text, &self.html].into_iter().flatten() {
+            if let Body::Stream(stream) = body
+                && !stream.is_seekable()
+            {
+                // the stream keeps its bytes (TextPart::rewind_body())
+                TextPart::plain(body.clone())?.get_body()?;
+            }
+        }
+
         let (html_part, other_parts, related_parts) =
             self.prepare_parts(&mut generated.attachments)?;
 
@@ -777,49 +787,59 @@ impl Email {
         &self,
         attachments: &mut [DataPart],
     ) -> Result<(Option<TextPart>, Vec<DataPart>, Vec<DataPart>)> {
-        let (names, html) = match &self.html {
-            None => (Vec::new(), None),
+        let (references, html) = match &self.html {
+            None => (Names::new(), None),
             Some(body) => {
                 let html_part =
                     TextPart::new(body.clone(), self.html_charset.as_deref(), "html", None)?;
                 let content = html_part.get_body()?;
-                (cid_names(&content), Some(content))
+                (cid_references(&content), Some(content))
             }
         };
+        let mut names: Vec<&[u8]> = Vec::new();
+        for reference in &references {
+            let name = name_of(reference);
+            if !names.contains(&name) {
+                names.push(name);
+            }
+        }
 
         let mut other_parts = Vec::new();
-        let mut related_parts: Vec<(Vec<u8>, DataPart)> = Vec::new();
-        let mut cid_replacements: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
+        let mut related_parts: Vec<(&[u8], DataPart)> = Vec::new();
         'parts: for part in attachments.iter_mut() {
-            for name in &names {
-                let same_name = part.get_name() == Some(name.as_slice());
+            for &name in &names {
+                let same_name = part.get_name() == Some(name);
                 if !same_name
-                    && (!part.has_content_id()
-                        || part.get_content_id()?.as_bytes() != name.as_slice())
+                    && (!part.has_content_id() || part.get_content_id()?.as_bytes() != name)
                 {
                     continue;
                 }
-                if related_parts.iter().any(|(n, _)| n == name) {
+                if related_parts.iter().any(|(n, _)| *n == name) {
                     continue 'parts;
                 }
 
                 let cid = part.get_content_id()?;
-                cid_replacements.push((
-                    [b"cid:".as_slice(), name].concat(),
-                    format!("cid:{cid}").into_bytes(),
-                ));
                 let new_name = part
                     .get_name()
-                    .map_or_else(|| cid.clone().into_bytes(), <[u8]>::to_vec);
+                    .map_or_else(|| cid.into_bytes(), <[u8]>::to_vec);
                 part.set_name(new_name).as_inline();
                 // what `new RelatedPart()` does to the shared object
                 ensure_content_id(part.get_headers_mut())?;
-                related_parts.push((name.clone(), part.clone()));
+                related_parts.push((name, part.clone()));
 
                 continue 'parts;
             }
 
             other_parts.push(part.clone());
+        }
+
+        let mut cid_replacements: Vec<(&[u8], Vec<u8>)> = Vec::new();
+        for reference in &references {
+            let name = name_of(reference);
+            if let Some((_, part)) = related_parts.iter_mut().find(|(n, _)| *n == name) {
+                let cid = part.get_content_id()?;
+                cid_replacements.push((reference, format!("cid:{cid}").into_bytes()));
+            }
         }
 
         let html_part = match html {
@@ -890,13 +910,18 @@ impl Email {
     }
 }
 
-/// Names in the order they are found.
+/// References in the order they are found.
 type Names = Vec<Vec<u8>>;
 
-/// The names the HTML refers to with `cid:`, each once: those of the
-/// `src` of an `<img>`, then those of a `background` of any tag; of each,
-/// the quoted ones first.
-fn cid_names(html: &[u8]) -> Names {
+/// `substr($reference, 4)`: a reference without its scheme.
+fn name_of(reference: &[u8]) -> &[u8] {
+    reference.get(4..).unwrap_or_default()
+}
+
+/// The `cid:` references of the HTML as written (the scheme in any case),
+/// each once: those of the `src` of an `<img>`, then those of a
+/// `background` of any tag; of each, the quoted ones first.
+fn cid_references(html: &[u8]) -> Names {
     let img = |i: usize| {
         html.get(i + 1..i + 4)
             .is_some_and(|name| name.eq_ignore_ascii_case(b"img"))
@@ -908,8 +933,8 @@ fn cid_names(html: &[u8]) -> Names {
     };
     let mut names = Names::new();
     for (quoted, bare) in [
-        cid_references(html, img, b"src"),
-        cid_references(html, any_tag, b"background"),
+        references_in(html, img, b"src"),
+        references_in(html, any_tag, b"background"),
     ] {
         for name in quoted.into_iter().chain(bare) {
             if !names.contains(&name) {
@@ -932,10 +957,10 @@ fn skip_spaces(html: &[u8], i: usize) -> usize {
 }
 
 /// `preg_match_all()` of a pattern of `prepareParts()`: the quoted and the
-/// bare names of the matches. `tag` gives the end of the tag name after a
+/// bare references of the matches. `tag` gives the end of the tag name after a
 /// `<`; the last `attribute` before the `>` that has a `cid:` counts. A
 /// tag without a reference is scanned once (upstream's `(*SKIP)`).
-fn cid_references(
+fn references_in(
     html: &[u8],
     tag: impl Fn(usize) -> Option<usize>,
     attribute: &[u8],
@@ -971,8 +996,8 @@ fn cid_references(
     (quoted, bare)
 }
 
-/// `$attribute\s*=\s*(?:(['"])cid:(.+?)\1|cid:([^>\s]+))` at `at`: the
-/// name, whether it is quoted, and the end.
+/// `$attribute\s*=\s*(?:(['"])(cid:.+?)\1|(cid:[^>\s]+))` at `at`: the
+/// reference, whether it is quoted, and the end.
 fn cid_reference(html: &[u8], at: usize, attribute: &[u8]) -> Option<(Vec<u8>, bool, usize)> {
     let starts_with = |at: usize, text: &[u8]| {
         html.get(at..at + text.len())
@@ -994,19 +1019,24 @@ fn cid_reference(html: &[u8], at: usize, attribute: &[u8]) -> Option<(Vec<u8>, b
         let name = html[value + 5..].split(|&b| b == b'\n').next()?;
         // at least one character, which can be the quote
         let len = 1 + name.get(1..)?.iter().position(|&b| b == quote)?;
-        return Some((name[..len].to_vec(), true, value + 5 + len + 1));
+        return Some((
+            html[value + 1..value + 5 + len].to_vec(),
+            true,
+            value + 5 + len + 1,
+        ));
     }
     if !starts_with(value, b"cid:") {
         return None;
     }
     let is_end = |b: &u8| matches!(b, b'\t'..=b'\r' | b' ' | b'>');
     let name = html[value + 4..].split(is_end).next()?;
-    (!name.is_empty()).then(|| (name.to_vec(), false, value + 4 + name.len()))
+    let end = value + 4 + name.len();
+    (!name.is_empty()).then(|| (html[value..end].to_vec(), false, end))
 }
 
 /// `strtr($string, $pairs)`: at each position the longest key is
 /// replaced, and replaced text is not searched again.
-fn strtr(subject: &[u8], pairs: &[(Vec<u8>, Vec<u8>)]) -> Vec<u8> {
+fn strtr(subject: &[u8], pairs: &[(&[u8], Vec<u8>)]) -> Vec<u8> {
     let mut out = Vec::with_capacity(subject.len());
     let mut i = 0;
     while i < subject.len() {

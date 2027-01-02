@@ -512,3 +512,161 @@ fn testStop() {
     transport.stop().expect("stopped");
     assert!(stream.is_closed());
 }
+
+/// The `AbstractStream` `$stream` after `initialize()`.
+fn initialized(stream: &DummyStream) -> SmtpTransport {
+    let mut boxed = stream.boxed();
+    boxed.initialize().expect("initialized");
+    SmtpTransport::new(Some(boxed), None, None)
+}
+
+#[test]
+fn testIncompleteMultilineReplyDoesNotConfirmDelivery() {
+    let transport = initialized(&DummyStream::with_lines(&["250-2.0.0 Queued\r\n", ""]));
+
+    let error = transport
+        .execute_command(b".\r\n", &[250])
+        .expect_err("an incomplete response");
+    assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\TransportException"));
+}
+
+#[test]
+fn testReplyWithoutText() {
+    let transport = initialized(&DummyStream::with_lines(&[
+        "250\r\n",
+        "354 Reply to the next command\r\n",
+    ]));
+
+    assert_eq!(
+        b"250\r\n".to_vec(),
+        transport
+            .execute_command(b"RSET\r\n", &[250])
+            .expect("a response")
+    );
+}
+
+#[test]
+fn testFailedResetClosesTheSessionAfterARejectedRecipient() {
+    let stream = DummyStream::new(Variant::FailingReset);
+    let transport = SmtpTransport::new(Some(stream.boxed()), None, None);
+
+    let error = transport
+        .send(
+            &raw("First"),
+            Some(&envelope("sender@example.org", "missing@example.org")),
+        )
+        .expect_err("The first recipient should be rejected.");
+    assert_eq!(550, error.code());
+
+    transport
+        .send(
+            &raw("Second"),
+            Some(&envelope("sender@example.org", "valid@example.org")),
+        )
+        .expect("the second message");
+}
+
+/// A stream whose read fails after its first bytes.
+struct FailingReader(bool);
+
+impl std::io::Read for FailingReader {
+    fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
+        if std::mem::replace(&mut self.0, true) {
+            return Err(std::io::Error::other("Invalid message chunk"));
+        }
+        buffer[..3].copy_from_slice(b"par");
+        Ok(3)
+    }
+}
+
+/// A Rust generator cannot throw, so the message (first case) or the write
+/// of its chunk (second case) fails.
+#[rstest]
+#[case::error(
+    RawMessage::new(symfony_mime::stream::Stream::forward(FailingReader(false))),
+    Variant::Plain,
+    false
+)]
+#[case::transport_exception(
+    RawMessage::from_chunks(["partial message\r\n"]),
+    Variant::FailingMessage,
+    true
+)]
+fn testClosesConnectionWhenMessageStreamingFails(
+    #[case] message: RawMessage,
+    #[case] variant: Variant,
+    #[case] is_transport_exception: bool,
+) {
+    let stream = DummyStream::new(variant);
+    let transport = SmtpTransport::new(Some(stream.boxed()), None, None);
+    let envelope = envelope("sender@example.org", "recipient@example.org");
+
+    let error = transport
+        .send(&SharedMessage::from(message), Some(&envelope))
+        .expect_err("Expected message streaming to fail.");
+    assert_eq!(is_transport_exception, error.is_transport_exception());
+
+    assert!(stream.is_closed());
+    assert!(!stream.has_command("QUIT\r\n"));
+
+    transport
+        .send(&raw("Next message"), Some(&envelope))
+        .expect("the next message");
+    assert!(!stream.is_closed());
+}
+
+#[test]
+fn testTransportReconnectsOnNextMessageAfterRestartThreshold() {
+    let stream = DummyStream::default();
+    let envelope = envelope("sender@example.org", "recipient@example.org");
+
+    let transport = SmtpTransport::new(Some(stream.boxed()), None, None);
+    transport.set_restart_threshold(2, 0);
+    for (message, is_closed) in [
+        ("Message 1", false),
+        ("Message 2", true),
+        ("Message 3", false),
+    ] {
+        transport
+            .send(&raw(message), Some(&envelope))
+            .expect(message);
+        assert_eq!(is_closed, stream.is_closed(), "{message}");
+    }
+    assert_eq!(2, helo_count(&stream.get_commands()));
+}
+
+#[test]
+fn testFailedReconnectAfterRestartThresholdDoesNotFailTheDeliveredMessage() {
+    let stream = DummyStream::new(Variant::RefuseReconnection);
+    let envelope = envelope("sender@example.org", "recipient@example.org");
+
+    let transport = SmtpTransport::new(Some(stream.boxed()), None, None);
+    transport.set_restart_threshold(1, 0);
+    let sent = transport
+        .send(&raw("Message 1"), Some(&envelope))
+        .expect("Message 1");
+    assert!(sent.is_some());
+
+    let error = transport
+        .send(&raw("Message 2"), Some(&envelope))
+        .expect_err("no connection");
+    assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\TransportException"));
+    assert_eq!("Connection refused.", error.message());
+}
+
+#[test]
+fn testRestartThresholdIsDisabledWithZero() {
+    let stream = DummyStream::default();
+    let envelope = envelope("sender@example.org", "recipient@example.org");
+
+    let transport = SmtpTransport::new(Some(stream.boxed()), None, None);
+    transport.set_restart_threshold(0, 0);
+    for message in ["Message 1", "Message 2"] {
+        transport
+            .send(&raw(message), Some(&envelope))
+            .expect(message);
+    }
+
+    assert!(!stream.is_closed());
+    assert!(!stream.has_command("QUIT\r\n"));
+}

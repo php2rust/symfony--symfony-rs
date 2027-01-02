@@ -1,4 +1,4 @@
-//! MessageFormatterTest.php at symfony/translation v8.2.2. Names, data
+//! MessageFormatterTest.php at symfony/translation v8.2.3. Names, data
 //! sets and assertions are PHPUnit's.
 //!
 //! Upstream: symfony/translation Tests/Formatter/MessageFormatterTest.php

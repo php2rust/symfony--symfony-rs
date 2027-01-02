@@ -6,7 +6,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Workflow
 
-Private workspace crate: a port of `symfony/workflow` v8.2.2 (`265efe2e`).
+Private workspace crate: a port of `symfony/workflow` v8.2.3 (`b047e2ec`).
 MIT; Symfony source and tests copyright Fabien Potencier. No PHP source
 code is used. Unofficial, not affiliated with or endorsed by Symfony or
 PHP.

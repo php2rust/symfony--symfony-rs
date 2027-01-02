@@ -15,6 +15,7 @@ use std::sync::{Arc, LazyLock};
 
 use composer_semver::Semver;
 use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::value::numeric::float_to_string;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_http_client::HttpClient;
 use symfony_http_client::contracts::{HttpClientInterface, Response};
@@ -74,9 +75,13 @@ pub(super) fn compare_strings(a: &[u8], b: &[u8]) -> Ordering {
 const PACKAGE_METADATA_PATTERN: &str = "https://registry.npmjs.org/%package%/%version%";
 
 static NOT_COMPOSER: LazyLock<Result<Pcre>> = LazyLock::new(|| compile(br"/^(git|http|file):/"));
-static HYPHEN: LazyLock<Result<Pcre>> = LazyLock::new(|| compile(br"/\s?-\s?/"));
-static PRE_RELEASE: LazyLock<Result<Pcre>> = LazyLock::new(|| compile(br"/-(alpha|beta|rc)\./"));
-static TILDE_MINOR: LazyLock<Result<Pcre>> = LazyLock::new(|| compile(br"/^~(\d+\.\d+)$/"));
+static RANGE_HYPHEN: LazyLock<Result<Pcre>> =
+    LazyLock::new(|| compile(br"/\s+-\s*|-\s+|(?<![^\s|])(v?\d+(?:\.[\dx*]+)?)-/"));
+static UNKNOWN_PRE_RELEASE: LazyLock<Result<Pcre>> = LazyLock::new(|| {
+    compile(br"/(\d+\.\d+\.\d+)-(?!(?:alpha|beta|rc)(?:[.-]?\d+)*(?![\w.-]))[\w.-]+/i")
+});
+static TILDE_MINOR: LazyLock<Result<Pcre>> = LazyLock::new(|| compile(br"/^~(\d+)\.(\d+)$/"));
+static VERSION_PREFIX: LazyLock<Result<Pcre>> = LazyLock::new(|| compile(br"/\bv(?=\d)/"));
 
 /// What the commands call on an `ImportMapVersionChecker`.
 pub trait VersionChecker: Send + Sync {
@@ -114,6 +119,26 @@ fn preg_match(
     pattern(regex)?
         .captures_from(subject, 0)
         .map_err(|e| Error::new(Class::PhpRuntime, e.0))
+}
+
+/// `preg_replace($pattern, $replacement, $subject)`.
+fn preg_replace(
+    regex: &'static LazyLock<Result<Pcre>>,
+    replacement: &[u8],
+    subject: &[u8],
+) -> Result<Vec<u8>> {
+    pattern(regex)?
+        .replace(subject, replacement)
+        .map_err(|e| Error::new(Class::PhpRuntime, e.0))
+}
+
+/// `(string) ($digits + 1)`: a float past `PHP_INT_MAX`.
+fn next_number(digits: &[u8]) -> String {
+    let digits = s(digits);
+    match digits.parse::<i64>().ok().and_then(|n| n.checked_add(1)) {
+        Some(next) => next.to_string(),
+        None => float_to_string(digits.parse::<f64>().unwrap_or(f64::INFINITY) + 1.0),
+    }
 }
 
 /// `str_replace($search, $replace, $subject)` on bytes.
@@ -226,9 +251,7 @@ impl ImportMapVersionChecker {
 
     /// `convertNpmConstraint($versionConstraint)`: an npm version
     /// constraint in Composer's syntax; `None` for one that has none (a
-    /// tag, a URL or a GitHub shorthand). `~X.Y` with more than one
-    /// major digit is upstream's `TypeError` (it adds 1 to the third
-    /// character).
+    /// tag, a URL or a GitHub shorthand).
     pub fn convert_npm_constraint(version_constraint: &[u8]) -> Result<Option<Vec<u8>>> {
         // special npm constraint that don't translate to composer
         if version_constraint == b"latest"
@@ -240,49 +263,34 @@ impl ImportMapVersionChecker {
             return Ok(None);
         }
 
-        // remove whitespace around hyphens
+        // mark ranges with a slash: other hyphens follow a full version and
+        // start a pre-release
+        let version_constraint = preg_replace(&RANGE_HYPHEN, b"$1/", version_constraint)?;
+        // use the lowest stability for the pre-releases that Composer can't
+        // parse
         let version_constraint =
-            crate::php::preg_replace_callback(pattern(&HYPHEN)?, version_constraint, |_, _| {
-                Ok(b"-".to_vec())
-            })
-            .map_err(|e| Error::new(Class::PhpRuntime, e.0))??;
+            preg_replace(&UNKNOWN_PRE_RELEASE, b"$1-dev", &version_constraint)?;
         let mut processed_segments: Vec<Vec<u8>> = Vec::new();
 
         for segment in version_constraint.split(|&c| c == b' ') {
-            if segment.contains(&b'-') && preg_match(&PRE_RELEASE, segment)?.is_none() {
+            if segment.contains(&b'/') {
                 // This is a range
-                let mut parts = segment.split(|&c| c == b'-');
+                let mut parts = segment.split(|&c| c == b'/');
                 let start = parts.next().unwrap_or_default();
                 let end = parts.next().unwrap_or_default();
-                let mut range = Self::clean_version_segment(trim(start));
+                let mut range = Self::clean_version_segment(trim(start))?;
                 range.extend_from_slice(b" - ");
-                range.extend(Self::clean_version_segment(trim(end)));
+                range.extend(Self::clean_version_segment(trim(end))?);
                 processed_segments.push(range);
             } else if let Some(groups) = preg_match(&TILDE_MINOR, segment)? {
                 // Handle the tilde when only major.minor specified
-                let base_version = group(segment, &groups, 1).unwrap_or_default();
-                let mut lower = b">=".to_vec();
-                lower.extend_from_slice(base_version);
-                lower.extend_from_slice(b".0");
-                processed_segments.push(lower);
-                // $baseVersion[2] + 1: a digit, or the '.' of a two-digit major
-                let minor = match base_version.get(2) {
-                    Some(digit @ b'0'..=b'9') => i64::from(digit - b'0') + 1,
-                    _ => {
-                        return Err(Error::new(
-                            Class::PhpError,
-                            "Unsupported operand types: string + int",
-                        ));
-                    }
-                };
-                let mut upper = b"<".to_vec();
-                upper.extend_from_slice(&base_version[..1]);
-                upper.push(b'.');
-                upper.extend_from_slice(minor.to_string().as_bytes());
-                upper.extend_from_slice(b".0");
-                processed_segments.push(upper);
+                let major = group(segment, &groups, 1).unwrap_or_default();
+                let minor = group(segment, &groups, 2).unwrap_or_default();
+                processed_segments.push([b">=", major, b".", minor, b".0"].concat());
+                let next_minor = next_number(minor);
+                processed_segments.push([b"<", major, b".", next_minor.as_bytes(), b".0"].concat());
             } else {
-                processed_segments.push(Self::clean_version_segment(segment));
+                processed_segments.push(Self::clean_version_segment(segment)?);
             }
         }
 
@@ -290,8 +298,9 @@ impl ImportMapVersionChecker {
     }
 
     /// `cleanVersionSegment($segment)`.
-    fn clean_version_segment(segment: &[u8]) -> Vec<u8> {
-        str_replace(b".x", b".*", &str_replace(b"v", b"", segment))
+    fn clean_version_segment(segment: &[u8]) -> Result<Vec<u8>> {
+        let segment = preg_replace(&VERSION_PREFIX, b"", segment)?;
+        Ok(str_replace(b".x", b".*", &segment))
     }
 
     /// `isVersionSatisfied($versionConstraint, $version)`: a constraint

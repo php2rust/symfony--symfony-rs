@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php2rs_compatibility_tools::value::clock::{self, MockClock};
 use php2rs_rustfony_semaphore::exception::Result;
-use php2rs_rustfony_semaphore::{Exception, Key, PersistingStoreInterface, Store};
+use php2rs_rustfony_semaphore::{Exception, Key, PersistingStoreInterface, Store, php};
 use rstest::fixture;
 
 /// `#[Group('time-sensitive')]`: phpunit-bridge mocks the clock for the
@@ -38,6 +38,7 @@ pub struct MockStore {
     calls: Mutex<Vec<Call>>,
     throws: Mutex<Vec<(&'static str, Exception)>>,
     exists: Mutex<bool>,
+    latency: Mutex<i64>,
 }
 
 impl MockStore {
@@ -49,6 +50,11 @@ impl MockStore {
     /// `->method('exists')->willReturn($exists)`.
     pub fn exists_returns(&self, exists: bool) {
         *lock(&self.exists) = exists;
+    }
+
+    /// `save()` and `putOffExpiration()` take `$seconds` (`sleep()`).
+    pub fn sleeps(&self, seconds: i64) {
+        *lock(&self.latency) = seconds;
     }
 
     /// The calls of a method.
@@ -71,6 +77,10 @@ impl MockStore {
             key: key.clone(),
             ttl,
         });
+        let latency = *lock(&self.latency);
+        if latency > 0 && method != "delete" {
+            php::sleep(latency);
+        }
         match lock(&self.throws).iter().find(|(m, _)| *m == method) {
             Some((_, e)) => Err(e.clone()),
             None => Ok(()),

@@ -4,7 +4,9 @@ use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_pager_duty_notifier::{PagerDutyOptions, PagerDutyTransport};
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
-use symfony_notifier::test::http::mock_client;
+use symfony_notifier::test::http::{
+    assert_transport_exception, mock_client, mock_response, responses_client,
+};
 use symfony_notifier::test::messages::{chat, dummy, options, push, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient};
@@ -79,4 +81,16 @@ fn testCanSetCustomPort() {
 #[test]
 fn testCanSetCustomHostAndPort() {
     test_case::can_set_custom_host_and_port(&create_transport(None));
+}
+
+#[test]
+fn testSendWithErrorResponseThrows() {
+    let body = r#"{"status":"invalid event","message":"Event object is invalid","errors":["Length of 'routing_key' is incorrect (should be 32 characters)"]}"#;
+    let client = responses_client(vec![mock_response(body, 400)]);
+
+    assert_transport_exception(
+        &format!("Unable to post the PagerDuty message: \"{body}\"."),
+        &create_transport(Some(client)),
+        &push("Source", "Summary", None),
+    );
 }

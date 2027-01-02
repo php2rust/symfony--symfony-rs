@@ -8,7 +8,9 @@ use rstest::rstest;
 use symfony_http_client::mock_http_client::ResponseFactory;
 use symfony_http_client::{MockBody, MockHttpClient, MockResponse};
 use symfony_notifier::message::SharedMessage;
-use symfony_notifier::test::http::{Returned, mock_client, responses_client};
+use symfony_notifier::test::http::{
+    Returned, mock_client, mock_response, recording_client, responses_client, unbuffered_client,
+};
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
@@ -134,4 +136,30 @@ fn testSendFailureDoesNotExposeCredentials(#[case] case: &str) {
         assert!(!e.to_string().contains("secretToken"), "{e}");
         current = e.source();
     }
+}
+
+#[test]
+fn testSendMessageEqualToZero() {
+    let (client, requests) = recording_client(|_, _, _| mock_response(r#"{"success":true}"#, 200));
+
+    create_transport(Some(client), None)
+        .send(&chat("0"))
+        .unwrap();
+
+    assert!(Value::from("0").identical(&requests.json("text")));
+}
+
+#[test]
+fn testAcceptedRocketChatMessageWithoutResponseBuffering() {
+    let client = unbuffered_client(mock_response(
+        r#"{"success":true,"message":{"_id":"123"}}"#,
+        200,
+    ));
+
+    let sent = create_transport(Some(client), None)
+        .send(&chat("Hello"))
+        .unwrap()
+        .unwrap();
+
+    assert_eq!(Some("123".to_owned()), sent.get_message_id());
 }

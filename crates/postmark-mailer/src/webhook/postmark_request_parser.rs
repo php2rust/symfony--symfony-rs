@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::base64;
+use php2rs_compatibility_tools::value::{Value, base64};
 use symfony_http_foundation::chain_request_matcher::ChainRequestMatcher;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_matcher::ips_request_matcher::IpsRequestMatcher;
@@ -88,7 +88,11 @@ impl AbstractRequestParser for PostmarkRequestParser {
 
         let payload = request.to_array()?;
         let isset = |key: &str| !at(&payload, key).is_null();
-        if !isset("RecordType") || !isset("MessageID") || !(isset("Recipient") || isset("Email")) {
+        let is_subscription_change = matches!(at(&payload, "RecordType"), Value::String(record_type) if record_type.as_bytes() == b"SubscriptionChange");
+        if !isset("RecordType")
+            || (!is_subscription_change && !isset("MessageID"))
+            || !(isset("Recipient") || isset("Email"))
+        {
             return Err(Exception::reject(406, "Payload is malformed.").into());
         }
 

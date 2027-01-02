@@ -1,7 +1,9 @@
-# symfony/ldap at 6aacab20c533ac37da5a678b08c48c942e10feae: upstream test	method	status	rust test
+# symfony/ldap at 5647564e85b1807d8c60122fab91a9dc2cc2a88b: upstream test	method	status	rust test
+Tests/Adapter/ExtLdap/AdapterTest.php	AdapterTest::testCollectionWithEmptyPages	ported	crates/ldap/tests/adapter/ext_ldap/adapter_test.rs::testCollectionWithEmptyPages
 Tests/Adapter/ExtLdap/AdapterTest.php	AdapterTest::testLdapEscape	ported	crates/ldap/tests/adapter/ext_ldap/adapter_test.rs::testLdapEscape
 Tests/Adapter/ExtLdap/AdapterTest.php	AdapterTest::testLdapPagination	ported	crates/ldap/tests/adapter/ext_ldap/adapter_test.rs::testLdapPagination
 Tests/Adapter/ExtLdap/AdapterTest.php	AdapterTest::testLdapPaginationLimits	ported	crates/ldap/tests/adapter/ext_ldap/adapter_test.rs::testLdapPaginationLimits
+Tests/Adapter/ExtLdap/AdapterTest.php	AdapterTest::testLdapPaginationLimitsReturnEachEntryOnce	ported	crates/ldap/tests/adapter/ext_ldap/adapter_test.rs::testLdapPaginationLimitsReturnEachEntryOnce
 Tests/Adapter/ExtLdap/AdapterTest.php	AdapterTest::testLdapQuery	ported	crates/ldap/tests/adapter/ext_ldap/adapter_test.rs::testLdapQuery
 Tests/Adapter/ExtLdap/AdapterTest.php	AdapterTest::testLdapQueryIterator	ported	crates/ldap/tests/adapter/ext_ldap/adapter_test.rs::testLdapQueryIterator
 Tests/Adapter/ExtLdap/AdapterTest.php	AdapterTest::testLdapQueryScopeBase	ported	crates/ldap/tests/adapter/ext_ldap/adapter_test.rs::testLdapQueryScopeBase
@@ -81,3 +83,4 @@ Tests/Security/LdapUserProviderTest.php	LdapUserProviderTest::testLoadUserWithCo
 Tests/Security/LdapUserProviderTest.php	LdapUserProviderTest::testMemberOfRoleFetch	ported	crates/ldap/tests/security/ldap_user_provider_test.rs::testMemberOfRoleFetch
 Tests/Security/LdapUserProviderTest.php	LdapUserProviderTest::testRefreshUserShouldReturnUserWithSameProperties	ported	crates/ldap/tests/security/ldap_user_provider_test.rs::testRefreshUserShouldReturnUserWithSameProperties
 Tests/Security/LdapUserTest.php	LdapUserTest::testIsEqualToWorksOnUnserializedUser	ported	crates/ldap/tests/security/ldap_user_test.rs::testIsEqualToWorksOnUnserializedUser
+Tests/Security/SensitiveParameterTest.php	SensitiveParameterTest::testSearchPasswordIsMarkedAsSensitive	n/a: PHP #[SensitiveParameter] hides an argument in a stack trace; Rust has none	

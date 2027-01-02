@@ -29,6 +29,7 @@ use std::{env, fs};
 use twig::compiler::Compiler;
 use twig::extension::Extension;
 use twig::node_visitor::NodeVisitor;
+use twig::profiler::node_visitor::ProfilerNodeVisitor;
 use twig::token_parser::TokenParser;
 use twig::{Environment, EnvironmentOptions, Error, Node, TwigCallable, compiler};
 
@@ -430,6 +431,22 @@ impl Extension for StopwatchExtension {
     }
 }
 
+/// `ProfilerExtension`, as the compiler sees it.
+struct ProfilerExtension;
+
+impl Extension for ProfilerExtension {
+    fn name(&self) -> &'static str {
+        PROFILER_EXTENSION
+    }
+
+    fn node_visitors(&self) -> Vec<Box<dyn NodeVisitor>> {
+        vec![Box::new(ProfilerNodeVisitor::new(PROFILER_EXTENSION))]
+    }
+}
+
+/// `ProfilerExtension::class`.
+const PROFILER_EXTENSION: &str = "Symfony\\Bridge\\Twig\\Extension\\ProfilerExtension";
+
 /// `ExpressionExtension`, as the compiler sees it.
 struct ExpressionExtension;
 
@@ -523,6 +540,11 @@ fn compile_json_templates(fixture: &str, extension: Rc<dyn Extension>) {
     reason = "twig's Environment takes its extensions as Rc, as PHP shares them"
 )]
 fn compile_json_templates_with(fixture: &str, extensions: Vec<Rc<dyn Extension>>) {
+    compile_json_templates_in(fixture, &Environment::new(extensions).unwrap());
+}
+
+/// [`compile_json_templates_with`], with the environment.
+fn compile_json_templates_in(fixture: &str, environment: &Environment) {
     let root = manifest_dir().join("tests/fixtures").join(fixture);
     println!("cargo:rerun-if-changed={}", root.display());
     let json: serde_json::Value =
@@ -538,9 +560,8 @@ fn compile_json_templates_with(fixture: &str, extensions: Vec<Rc<dyn Extension>>
             )
         })
         .collect();
-    let environment = Environment::new(extensions).unwrap();
     let module =
-        compiler::compile_set(&environment, &sources).unwrap_or_else(|e| panic!("{fixture}: {e}"));
+        compiler::compile_set(environment, &sources).unwrap_or_else(|e| panic!("{fixture}: {e}"));
     fs::write(
         Path::new(&env::var("OUT_DIR").unwrap()).join(format!("{fixture}_templates.rs")),
         module,
@@ -564,6 +585,15 @@ fn main() {
     compile_mime_templates();
     // StopwatchExtensionTest::getTimingTemplates(), with a stopwatch.
     compile_json_templates("stopwatch", Rc::new(StopwatchExtension));
+    // ProfilerExtensionTest::testResetForgetsTheTemplatesThatFailed().
+    let strict = EnvironmentOptions {
+        strict_variables: true,
+        ..EnvironmentOptions::default()
+    };
+    compile_json_templates_in(
+        "profiler",
+        &Environment::with_options(vec![Rc::new(ProfilerExtension)], strict).unwrap(),
+    );
     // DumpExtensionTest::getDumpTags().
     compile_json_templates("dump", Rc::new(DumpExtension));
     // ExpressionExtensionTest::testExpressionCreation().

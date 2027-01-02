@@ -190,6 +190,21 @@ fn testReplaceMatches() {
 }
 
 #[test]
+fn testReplaceMatchesForwardsErrorsOfTheCallbackToThePreviousHandler() {
+    run_testReplaceMatchesForwardsErrorsOfTheCallbackToThePreviousHandler();
+}
+
+#[test]
+fn testReplaceMatchesLeavesErrorsOfTheCallbackToPhpWithoutPreviousHandler() {
+    run_testReplaceMatchesLeavesErrorsOfTheCallbackToPhpWithoutPreviousHandler();
+}
+
+#[test]
+fn testReplaceMatchesWithInvalidPattern() {
+    run_testReplaceMatchesWithInvalidPattern();
+}
+
+#[test]
 fn testReplaceIgnoreCase() {
     run_testReplaceIgnoreCase();
 }
@@ -640,5 +655,43 @@ fn testTrimSuffixGraphemeClusters() {
             };
             assert_eq!(expected, trimmed.unwrap().as_str(), "{suffix:?}");
         }
+    }
+}
+
+#[test]
+fn testResultsAreNormalized() {
+    for (name, a) in rows("testResultsAreNormalized") {
+        let string = UnicodeString::new(std::str::from_utf8(&a[1].bytes()).unwrap());
+        let args = match a.get(3) {
+            Some(Arg::Array(pairs)) => pairs.iter().map(|(_, v)| v.clone()).collect(),
+            _ => Vec::new(),
+        };
+        let result = match a[2].bytes().as_slice() {
+            b"upper" => string.upper(),
+            b"lower" => string.lower(),
+            b"title" => string.title(false).unwrap(),
+            b"folded" => string.folded_compat(args[0] == Arg::Bool(true)),
+            b"reverse" => string.reverse(),
+            b"camel" => string.camel().unwrap(),
+            b"snake" => string.snake().unwrap(),
+            b"repeat" => string.repeat(2).unwrap(),
+            b"wordwrap" => string.wordwrap(1, args[1].bytes(), args.len() > 2).unwrap(),
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(a[0].bytes(), result.as_bytes(), "{name}");
+    }
+}
+
+#[test]
+fn testLocaleResultsAreNormalized() {
+    for (name, a) in rows("testLocaleResultsAreNormalized") {
+        let string = UnicodeString::new(std::str::from_utf8(&a[1].bytes()).unwrap());
+        let result = match a[2].bytes().as_slice() {
+            b"localeUpper" => string.locale_upper("en"),
+            b"localeLower" => string.locale_lower("en"),
+            b"localeTitle" => string.locale_title("en"),
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(a[0].bytes(), result.as_bytes(), "{name}");
     }
 }

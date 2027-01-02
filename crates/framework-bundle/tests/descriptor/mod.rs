@@ -18,7 +18,7 @@ mod xml_descriptor;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::object::EnumCase;
-use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
 use php2rs_rustfony_framework_bundle::console::descriptor::descriptor::{
     CONTAINER_INTERFACE, Describable, DescribeOptions, Descriptor, DescriptorOutput, RouteSubclass,
     describe,
@@ -29,7 +29,7 @@ use symfony_console::output::output::{BufferedOutput, VERBOSITY_NORMAL};
 use symfony_console::style::symfony_style::SymfonyStyle;
 use symfony_dependency_injection::argument::{
     AbstractArgument, EnvClosureArgument, IteratorArgument, LazyProxyArgument,
-    TaggedClassMapArgument,
+    ServiceClosureArgument, TaggedClassMapArgument,
 };
 use symfony_dependency_injection::class_metadata::{
     AttributeMetadata, ClassMetadata, ClassRegistry, MethodMetadata, with_class_registry,
@@ -835,6 +835,45 @@ pub fn container_definitions_with_arguments() -> Vec<(String, Definition)> {
     let with_enum = Definition::with_class("definition_with_enum");
     with_enum.set_argument(0, foo_unit_enum("FOO"));
     definitions.push(("definition_arguments_with_enum".to_owned(), with_enum));
+
+    let with_scalars = Definition::with_class("definition_with_scalars");
+    with_scalars.set_arguments(php_array![
+        true,
+        false,
+        Value::Null,
+        "",
+        "foo",
+        0,
+        php_array![false, Value::Null],
+    ]);
+    tag(
+        &with_scalars,
+        "tag1",
+        vec![
+            ("true", Value::Bool(true)),
+            ("false", Value::Bool(false)),
+            ("null", Value::Null),
+            ("empty", Value::from("")),
+            ("string", Value::from("foo")),
+            ("int", Value::Int(0)),
+        ],
+    );
+    definitions.push(("definition_arguments_with_scalars".to_owned(), with_scalars));
+
+    let iterator = IteratorArgument::new(php_array![
+        reference("service_1"),
+        ServiceClosureArgument::new(reference("service_2")).to_value(),
+        Value::from(Definition::with_class("inlined_service")),
+        "foo",
+        php_array!["foo", "bar"],
+        IteratorArgument::new(php_array![reference("service_3")]).to_value(),
+    ]);
+    let with_iterator = Definition::with_class("definition_with_iterator");
+    with_iterator.set_arguments(php_array![iterator.to_value()]);
+    definitions.push((
+        "definition_arguments_with_iterator".to_owned(),
+        with_iterator,
+    ));
     definitions
 }
 

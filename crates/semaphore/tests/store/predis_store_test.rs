@@ -100,3 +100,28 @@ fn testExpirationIsNotTruncatedToTheSecond(#[from(connection)] case: Option<Case
     };
     redis::expiration_is_not_truncated_to_the_second(&case);
 }
+
+#[rstest]
+fn testStoreWorksWhenTheScriptCommandIsNotAvailable(#[from(connection)] case: Option<Case>) {
+    let Some(case) = case else {
+        return;
+    };
+    redis::store_works_when_the_script_command_is_not_available(&case);
+}
+
+#[rstest]
+fn testExpiredPermitDoesNotExistBeforeCleanup(#[from(connection)] case: Option<Case>) {
+    let Some(case) = case else {
+        return;
+    };
+    redis::expired_permit_does_not_exist_before_cleanup(&case);
+}
+
+/// All commands of the store get the option `prefix`.
+#[test]
+fn finds_its_keys_with_a_prefix() {
+    if redis::redis_available() {
+        let case = Case::new(|| RedisConnection::Predis(redis::predis_with_prefix("prefix_")));
+        base::save_exist_and_delete(&case.store());
+    }
+}

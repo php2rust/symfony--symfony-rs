@@ -6,12 +6,12 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, json};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
 use symfony_notifier::transport::http_support::{
-    array, array_filter, at, auth_basic, content, http_build_query, nullable, preg_match, request,
-    status_code, str_or, text,
+    array, array_filter, at, auth_basic, content, get, http_build_query, nullable, preg_match,
+    request, status_code, str_or, text, without_empty,
 };
 use symfony_notifier::transport::{
     AbstractTransport, SharedHttpClient, http_client, supports_with_options,
@@ -155,7 +155,7 @@ impl ClickSendTransport {
                     "json",
                     Value::Array(array([(
                         "messages",
-                        Value::Array(PhpArray::list([Value::Array(array_filter(&options))])),
+                        Value::Array(PhpArray::list([Value::Array(without_empty(&options))])),
                     )])),
                 ),
             ]),
@@ -174,6 +174,25 @@ impl ClickSendTransport {
                 format!("Unable to send the SMS - \"{error}\"."),
                 &response,
             ));
+        }
+
+        // `json_decode($response->getContent(false), true)['data']['messages'] ?? []`.
+        let result =
+            json::decode_assoc(content(&response)?.as_bytes(), 512, false).unwrap_or(Value::Null);
+        if let Value::Array(results) = get(get(&result, "data"), "messages") {
+            let accepted = results.values().any(|result| {
+                let status = get(result, "status");
+                status.is_null() || Value::from("SUCCESS").identical(status)
+            });
+            if !accepted && !results.is_empty() {
+                let status = results
+                    .get(&Key::Int(0))
+                    .map_or(&Value::Null, |result| get(result, "status"));
+                return Err(Error::http_transport(
+                    format!("Unable to send the SMS: {}", text(status)),
+                    &response,
+                ));
+            }
         }
 
         Ok(SentMessage::new(

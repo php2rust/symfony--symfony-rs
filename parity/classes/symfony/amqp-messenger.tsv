@@ -1,4 +1,4 @@
-# symfony/amqp-messenger at 0660bf660ac6a6e186d94177c6d2774588db890b: upstream file	classes	code lines	status	rust files
+# symfony/amqp-messenger at d2dfac739feb8c03531f1cd56e6675e45f425861: upstream file	classes	code lines	status	rust files
 Transport/AmqpFactory.php	AmqpFactory	20	ported	crates/amqp-messenger/src/transport/amqp_factory.rs
 Transport/AmqpPriorityStamp.php	AmqpPriorityStamp	9	ported	crates/amqp-messenger/src/transport/amqp_priority_stamp.rs
 Transport/AmqpReceivedStamp.php	AmqpReceivedStamp	18	ported	crates/amqp-messenger/src/transport/amqp_received_stamp.rs
@@ -7,4 +7,4 @@ Transport/AmqpSender.php	AmqpSender	92	ported	crates/amqp-messenger/src/transpor
 Transport/AmqpStamp.php	AmqpStamp	68	ported	crates/amqp-messenger/src/transport/amqp_stamp.rs
 Transport/AmqpTransport.php	AmqpTransport	73	ported	crates/amqp-messenger/src/transport/amqp_transport.rs
 Transport/AmqpTransportFactory.php	AmqpTransportFactory	16	ported	crates/amqp-messenger/src/transport/amqp_transport_factory.rs
-Transport/Connection.php	Connection	702	ported	crates/amqp-messenger/src/transport/connection.rs
+Transport/Connection.php	Connection	706	ported	crates/amqp-messenger/src/transport/connection.rs

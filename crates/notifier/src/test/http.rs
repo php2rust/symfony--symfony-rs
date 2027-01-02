@@ -6,15 +6,18 @@
 
 #![cfg(feature = "http-client")]
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 pub use symfony_http_client::mock_http_client::Returned;
 use symfony_http_client::mock_http_client::{FactoryItem, ResponseFactory};
-use symfony_http_client::{JsonMockResponse, MockHttpClient, MockResponse, Response};
+use symfony_http_client::{
+    HttpClientInterface, JsonMockResponse, MockHttpClient, MockResponse, Response,
+};
 
-use crate::transport::SharedHttpClient;
+use crate::message::SharedMessage;
 pub use crate::transport::http_support::{at, get, text};
+use crate::transport::{SharedHttpClient, TransportInterface};
 
 /// `new MockHttpClient()`.
 #[must_use]
@@ -111,4 +114,113 @@ pub fn json_body(options: &PhpArray) -> Value {
         false,
     )
     .unwrap_or(Value::Null)
+}
+
+/// One recorded request: the method, the URL and the options.
+type Request = (String, String, PhpArray);
+
+/// The requests that a [`recording_client`] received.
+#[derive(Debug, Default)]
+pub struct Requests(Mutex<Vec<Request>>);
+
+impl Requests {
+    fn all(&self) -> MutexGuard<'_, Vec<Request>> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// `$client->getRequestsCount()`.
+    #[must_use]
+    pub fn count(&self) -> usize {
+        self.all().len()
+    }
+
+    /// The `METHOD URL` lines of the requests.
+    #[must_use]
+    pub fn lines(&self) -> Vec<String> {
+        self.all()
+            .iter()
+            .map(|(method, url, _)| format!("{method} {url}"))
+            .collect()
+    }
+
+    /// The `$options` of the last request (empty without a request).
+    #[must_use]
+    pub fn options(&self) -> PhpArray {
+        self.all()
+            .last()
+            .map_or_else(PhpArray::new, |(_, _, options)| options.clone())
+    }
+
+    /// `json_decode($options['body'], true)[$key] ?? null` of the last
+    /// request.
+    #[must_use]
+    pub fn json(&self, key: &str) -> Value {
+        get(&json_body(&self.options()), key).clone()
+    }
+
+    /// `$options['body']` of the last request.
+    #[must_use]
+    pub fn body(&self) -> String {
+        text(at(&self.options(), "body"))
+    }
+}
+
+/// `new MockHttpClient($callback)`, with the requests it receives.
+#[must_use]
+pub fn recording_client(
+    reply: impl Fn(&str, &str, &PhpArray) -> Response + Send + Sync + 'static,
+) -> (SharedHttpClient, Arc<Requests>) {
+    let requests = Arc::new(Requests::default());
+    let recorded = Arc::clone(&requests);
+    let client = callback_client(move |method, url, options| {
+        recorded
+            .all()
+            .push((method.to_owned(), url.to_owned(), options.clone()));
+        Returned::Response(reply(method, url, options))
+    });
+    (client, requests)
+}
+
+/// `(new MockHttpClient($response))->withOptions(['buffer' => false])`.
+///
+/// # Panics
+///
+/// When the option is refused (a test bug).
+#[must_use]
+pub fn unbuffered_client(response: Response) -> SharedHttpClient {
+    let client = MockHttpClient::new(
+        ResponseFactory::sequence([FactoryItem::Response(response)]),
+        None,
+    );
+    let options = crate::transport::http_support::array([("buffer", Value::Bool(false))]);
+    #[expect(
+        clippy::expect_used,
+        reason = "test helper: a bad option is a test bug"
+    )]
+    Arc::new(client.with_options(options).expect("the client's options"))
+}
+
+/// `$this->expectException(TransportException::class);
+/// $this->expectExceptionMessage($message); $transport->send($message)`.
+///
+/// # Panics
+///
+/// When the message is sent, or for another exception.
+pub fn assert_transport_exception(
+    message: &str,
+    transport: &dyn TransportInterface,
+    sent: &SharedMessage,
+) {
+    match transport.send(sent) {
+        #[expect(clippy::panic, reason = "test helper: an assertion")]
+        Ok(_) => panic!("expected a TransportException: {message}"),
+        Err(error) => {
+            assert!(
+                error.is_a("Symfony\\Component\\Notifier\\Exception\\TransportException"),
+                "{}: {error}",
+                error.class_name()
+            );
+            assert!(error.message().contains(message), "{error}");
+        }
+    }
 }

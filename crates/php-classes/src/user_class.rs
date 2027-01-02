@@ -22,6 +22,10 @@ use crate::user_object::UserObject;
 /// the arguments, one per parameter, defaults filled in.
 pub type RustBody = Arc<dyn Fn(&This<'_>, &[Value]) -> Result<Value, Thrown> + Send + Sync>;
 
+/// Makes the default value of a parameter that holds a new object
+/// (`new Foo()` in an initializer).
+pub type CreateDefault = Arc<dyn Fn() -> Result<Value, Thrown> + Send + Sync>;
+
 /// An expression of a plain body.
 #[derive(Debug, Clone)]
 pub enum Expr {
@@ -117,7 +121,7 @@ impl Attributes {
 }
 
 /// A declared class.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 #[expect(
     clippy::struct_excessive_bools,
     reason = "ReflectionClass's isAbstract() and isInterface() answers"
@@ -133,6 +137,21 @@ pub struct UserClass {
     bodies: HashMap<String, Body>,
     /// The constructor-promoted properties the class declares.
     promoted: Vec<String>,
+    /// The defaults of constructor parameters that create objects.
+    created_defaults: HashMap<String, CreateDefault>,
+}
+
+impl fmt::Debug for UserClass {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("UserClass")
+            .field("info", &self.info)
+            .field("attributes", &self.attributes)
+            .field("is_abstract", &self.is_abstract)
+            .field("is_interface", &self.is_interface)
+            .field("bodies", &self.bodies)
+            .field("promoted", &self.promoted)
+            .finish_non_exhaustive()
+    }
 }
 
 impl UserClass {
@@ -145,6 +164,7 @@ impl UserClass {
             is_interface: false,
             bodies: HashMap::new(),
             promoted: Vec::new(),
+            created_defaults: HashMap::new(),
         }
     }
 
@@ -178,6 +198,21 @@ impl UserClass {
         self
     }
 
+    /// The default of the constructor parameter `name` when it holds a new
+    /// object (`new Foo()` in an initializer): `create` runs each time the
+    /// constructor is called without the argument. The parameter's
+    /// `default` in [`Self::info`] must not be `None`.
+    #[must_use]
+    pub fn created_default(
+        mut self,
+        name: &str,
+        create: impl Fn() -> Result<Value, Thrown> + Send + Sync + 'static,
+    ) -> Self {
+        self.created_defaults
+            .insert(name.to_owned(), Arc::new(create));
+        self
+    }
+
     /// The class as abstract (or an interface): it has no objects.
     #[must_use]
     pub const fn abstract_class(mut self) -> Self {
@@ -207,6 +242,12 @@ impl UserClass {
     /// `name` to a property (`ReflectionParameter::isPromoted()`).
     pub fn promotes(&self, name: &str) -> bool {
         self.promoted.iter().any(|p| p == name)
+    }
+
+    /// What makes the default of the constructor parameter `name`, when
+    /// the default holds a new object.
+    pub fn creates_default(&self, name: &str) -> Option<&CreateDefault> {
+        self.created_defaults.get(name)
     }
 
     /// The body of `method` and the class that declares it.
@@ -404,7 +445,13 @@ pub(crate) fn undefined(class: &str, method: &str) -> Thrown {
 /// The arguments with the defaults of the parameters they leave out, a
 /// variadic parameter's rest as one array. The last arguments are the named
 /// ones a variadic parameter collects, `names` their names.
-fn bind(method: &MethodInfo, arguments: &[Value], names: &[String]) -> Vec<Value> {
+fn bind(
+    class: &UserClass,
+    method: &MethodInfo,
+    arguments: &[Value],
+    names: &[String],
+) -> Result<Vec<Value>, Thrown> {
+    let is_constructor = method.name.eq_ignore_ascii_case("__construct");
     let mut bound = Vec::with_capacity(method.parameters.len());
     for (index, parameter) in method.parameters.iter().enumerate() {
         if parameter.kind == ParameterKind::Variadic {
@@ -417,15 +464,16 @@ fn bind(method: &MethodInfo, arguments: &[Value], names: &[String]) -> Vec<Value
             bound.push(Value::Array(values));
             break;
         }
-        bound.push(
-            arguments
-                .get(index)
-                .cloned()
-                .or_else(|| parameter.default.clone())
-                .unwrap_or(Value::Null),
-        );
+        let created = class
+            .creates_default(&parameter.name)
+            .filter(|_| is_constructor);
+        bound.push(match (arguments.get(index), created) {
+            (Some(argument), _) => argument.clone(),
+            (None, Some(create)) => create()?,
+            (None, None) => parameter.default.clone().unwrap_or(Value::Null),
+        });
     }
-    bound
+    Ok(bound)
 }
 
 /// Runs `body` of `method` (declared by `class`) on `object`.
@@ -438,7 +486,7 @@ pub(crate) fn run_body(
     names: &[String],
 ) -> Result<Value, Thrown> {
     let this = This { object, class };
-    let bound = bind(method, arguments, names);
+    let bound = bind(class, method, arguments, names)?;
     if method.name.eq_ignore_ascii_case("__construct") {
         for (parameter, value) in method.parameters.iter().zip(&bound) {
             if class.promoted.contains(&parameter.name) {

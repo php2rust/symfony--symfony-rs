@@ -1,4 +1,4 @@
-//! HttpCacheTest.php at symfony/http-kernel v8.2.2, with its
+//! HttpCacheTest.php at symfony/http-kernel v8.2.3, with its
 //! `HttpCacheTestCase`, `TestHttpKernel` and `TestMultipleHttpKernel`. Names and
 //! assertions are PHPUnit's.
 //!
@@ -38,7 +38,7 @@ use php2rs_rustfony_http_kernel::controller::{
 use php2rs_rustfony_http_kernel::event::TerminateEvent;
 use php2rs_rustfony_http_kernel::exception::{PhpClass, PhpException, Throwable, message_of};
 use php2rs_rustfony_http_kernel::http_cache::{
-    Esi, HttpCache, Lock, Options, Store, StoreInterface, TraceLevel,
+    Esi, HttpCache, Lock, Options, Ssi, Store, StoreInterface, SurrogateInterface, TraceLevel,
 };
 use php2rs_rustfony_http_kernel::http_kernel::{
     HttpKernel, HttpKernelInterface, KernelEvents, Options as KernelOptions, TerminableInterface,
@@ -52,7 +52,7 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_foundation::streamed_response::{self, CallbackOrChunks};
 
-use crate::http_cache::CacheDir;
+use crate::http_cache::{CacheDir, many};
 
 const MAIN_REQUEST: i64 = <dyn HttpKernelInterface>::MAIN_REQUEST;
 const SUB_REQUEST: i64 = <dyn HttpKernelInterface>::SUB_REQUEST;
@@ -124,12 +124,13 @@ impl KernelState {
             }
             Plan::Custom(build) => return Ok(Handle::new(build(request))),
         };
-        let headers = ResponseHeaderBag::new(
-            next.headers
-                .iter()
-                .map(|(k, v)| (k.as_str(), HeaderValues::from(v.as_str()))),
-        )
-        .unwrap();
+        // a name given two times has an array of values
+        let headers = next.headers.iter().map(|(name, _)| {
+            let same = next.headers.iter().filter(|(other, _)| other == name);
+            let values: Vec<&str> = same.map(|(_, value)| value.as_str()).collect();
+            (name.as_str(), many(&values))
+        });
+        let headers = ResponseHeaderBag::new(headers).unwrap();
         let mut response = Response::new(next.body.as_deref(), next.status, headers).unwrap();
         if let Some(customizer) = customizer {
             customizer(request, &mut response);
@@ -1977,6 +1978,77 @@ fn testAssignsDefaultTtlWhenResponseHasNoFreshnessInformation() {
     assert_s_maxage(&t, &["10"]);
 }
 
+#[rstest]
+#[case::found(302, &[("Location", "/login")])]
+#[case::see_other(303, &[("Location", "/login")])]
+#[case::temporary_redirect(307, &[("Location", "/login")])]
+#[case::internal_server_error(500, &[])]
+#[case::service_unavailable(503, &[])]
+fn testDoesNotAssignDefaultTtlToStatusCodesThatNeedExplicitFreshness(
+    #[case] status: i64,
+    #[case] headers: Pairs<'_>,
+) {
+    let mut t = test();
+    t.cache_config.default_ttl = 10;
+    t.set_next_response(status, headers, "Hello World");
+
+    t.request("GET", "/");
+    t.assert_http_kernel_is_called();
+    t.assert_trace_not_contains("store");
+    assert!(!has_directive(&t, "s-maxage"));
+
+    t.request("GET", "/");
+    t.assert_http_kernel_is_called();
+}
+
+#[test]
+fn testAssignsDefaultTtlToAnExplicitlyPublicRedirect() {
+    let mut t = test();
+    t.cache_config.default_ttl = 10;
+    t.set_next_response(
+        302,
+        &[("Cache-Control", "public"), ("Location", "/new")],
+        "Hello World",
+    );
+
+    t.request("GET", "/");
+    t.assert_http_kernel_is_called();
+    t.assert_trace_contains("store");
+    assert_eq!(
+        Some("public, s-maxage=10"),
+        t.header("Cache-Control").as_deref()
+    );
+
+    t.request("GET", "/");
+    t.assert_http_kernel_is_not_called();
+    t.assert_trace_contains("fresh");
+}
+
+#[test]
+fn testKeepsDefaultTtlWhenARevalidationReturnsA304() {
+    let mut t = test();
+    t.cache_config.default_ttl = 1;
+    t.set_next_responses(vec![
+        next(200, "OK", &[("ETag", "\"v1\"")]),
+        next(304, "", &[("ETag", "\"v1\"")]),
+    ]);
+
+    t.request("GET", "/");
+    clock::sleep(2);
+
+    t.request("GET", "/");
+    t.assert_trace_contains("valid");
+    t.assert_trace_contains("store");
+    assert_eq!(
+        Some("public, s-maxage=1"),
+        t.header("Cache-Control").as_deref()
+    );
+
+    t.request("GET", "/");
+    t.assert_http_kernel_is_not_called();
+    t.assert_trace_contains("fresh");
+}
+
 /// The first two requests of the default-TTL tests that then expire the
 /// cache.
 fn default_ttl_primed(t: &mut Test, check_second_s_maxage: bool) {
@@ -3069,6 +3141,34 @@ fn esi_with_validators() -> Vec<Next> {
     ]
 }
 
+#[rstest]
+#[case::any_etag("HTTP_IF_NONE_MATCH", "*")]
+#[case::etag_of_the_fragment("HTTP_IF_NONE_MATCH", "W/\"v1\"")]
+#[case::modified_since_in_the_future("HTTP_IF_MODIFIED_SINCE", "Mon, 01 Jan 2124 00:00:00 GMT")]
+fn testEsiFragmentsAreNotCheckedAgainstTheConditionalHeadersOfTheClient(
+    #[case] name: &str,
+    #[case] value: &str,
+) {
+    let mut t = test();
+    t.customize(200, &[], "", |request, response| {
+        if request.with_mut(Request::get_path_info).unwrap().as_bytes() == b"/" {
+            set(response, "Surrogate-Control", "content=\"ESI/1.0\"");
+            response
+                .set_content(Some("main <esi:include src=\"/foo\" />".into()))
+                .unwrap();
+            return;
+        }
+
+        response.set_content(Some("fragment".into())).unwrap();
+        set(response, "ETag", "\"v1\"");
+        set(response, "Last-Modified", "Mon, 12 Aug 2024 10:00:00 GMT");
+    });
+
+    t.request_with("GET", "/", &[(name, value)], &[], true, &[]);
+
+    assert_eq!((200, "main fragment".to_owned()), (t.status(), t.content()));
+}
+
 #[test]
 fn testEsiCacheRemoveValidationHeadersIfEmbeddedResponses() {
     let mut t = test();
@@ -3161,6 +3261,107 @@ fn testUsesOriginalRequestForSurrogate() {
     // $kernel->expects($this->exactly(2))
     assert_eq!(2, kernel.calls.load(Ordering::SeqCst));
     drop(t);
+}
+
+#[test]
+fn testDoesNotServeTheTagsOfAnotherSurrogateToClientsWithoutItsCapability() {
+    let mut t = test();
+    t.customize(
+        200,
+        &[("Cache-Control", "public, s-maxage=60")],
+        "",
+        |request, response| {
+            // what `Ssi::addSurrogateControl()` does for a body with a tag
+            if Ssi::new().has_surrogate_capability(request) {
+                let tag = Ssi::new().render_include_tag(b"/foo", None, true, b"");
+                response.set_content(Some(tag)).unwrap();
+                set(response, "Surrogate-Control", "content=\"SSI/1.0\"");
+            } else {
+                response.set_content(Some("Inlined".into())).unwrap();
+            }
+        },
+    );
+    let capability = [("Surrogate-Capability", "client=\"SSI/1.0\"")];
+    let tag = "<!--#include virtual=\"/foo\" -->";
+
+    t.request_with("GET", "/", &[], &[], true, &capability);
+    assert_eq!(tag, t.content());
+    assert_eq!(vec!["Surrogate-Capability"], vary_of(&t));
+    t.assert_trace_contains("store");
+
+    t.request_with("GET", "/", &[], &[], true, &capability);
+    t.assert_http_kernel_is_not_called();
+    assert_eq!(tag, t.content());
+
+    t.request_esi("GET", "/");
+    t.assert_http_kernel_is_called();
+    assert_eq!("Inlined", t.content());
+    assert!(!t.has_header("Vary"));
+}
+
+#[test]
+fn testDoesNotVaryOnTheCapabilityOfItsOwnSurrogate() {
+    let mut t = test();
+    t.set_next_response(
+        200,
+        &[
+            ("Cache-Control", "public, s-maxage=60"),
+            ("Surrogate-Control", "content=\"ESI/1.0\""),
+        ],
+        "Hello <!--esi foo -->",
+    );
+
+    t.request_esi("GET", "/");
+
+    assert!(!t.has_header("Vary"));
+    assert!(!t.has_header("Surrogate-Control"));
+}
+
+#[rstest]
+#[case::max_age(false)]
+#[case::expires(true)]
+fn testInvalidatedResponseIsNotServedStaleIfErrorAfterTheGracePeriod(#[case] expires: bool) {
+    let mut t = test();
+    let date = rfc2822(clock::time() + 60);
+    let freshness = if expires {
+        vec![("Cache-Control", "public"), ("Expires", date.as_str())]
+    } else {
+        vec![("Cache-Control", "public, max-age=60")]
+    };
+    t.set_next_responses(vec![
+        next(200, "OK", &freshness),
+        next(200, "", &[]),
+        next(500, "FAIL", &[]),
+    ]);
+    t.cache_config.stale_if_error = 1;
+
+    t.request("GET", "/"); // warm cache
+    t.request("POST", "/");
+    t.assert_trace_contains("invalidate");
+
+    clock::sleep(2); // the entry is stale since the POST, for longer than the grace period
+
+    t.request("GET", "/"); // hit backend error
+    assert_eq!(500, t.status());
+}
+
+#[test]
+fn testInvalidatedResponseIsFreshAgainOnceRevalidated() {
+    let mut t = test();
+    let headers = [("Cache-Control", "public, max-age=60"), ("ETag", "\"v1\"")];
+    t.set_next_responses(vec![
+        next(200, "OK", &headers),
+        next(200, "", &[]),
+        next(304, "", &headers),
+    ]);
+
+    t.request("GET", "/"); // warm cache
+    t.request("POST", "/");
+    t.assert_trace_contains("invalidate");
+
+    t.request("GET", "/"); // revalidated with a 304
+    assert_eq!("OK", t.content());
+    assert!(t.response().with(|r| r.is_fresh().unwrap()));
 }
 
 #[test]
@@ -3614,7 +3815,11 @@ impl Test {
     /// `new HttpCache($this->kernel, $this->store, null,
     /// $this->cacheConfig)` with `debug` set, as the QUERY tests build it.
     fn query_cache(&mut self) {
-        self.store = Some(self.create_store());
+        self.query_cache_with(self.create_store());
+    }
+
+    fn query_cache_with(&mut self, store: Arc<dyn StoreInterface>) {
+        self.store = Some(store);
         self.debug = Some(true);
         let mut options = self.cache_config.clone();
         options.debug = true;
@@ -3983,6 +4188,135 @@ fn testValidationDoesNotRefreshTheCachedEntryWithTheLastModifiedDateOfTheClient(
 }
 
 #[test]
+fn testValidationAddsTheVaryHeaderOfThe304ToTheCachedResponse() {
+    let mut t = test();
+    t.set_next_responses(vec![
+        next(
+            200,
+            "Good morning",
+            &[
+                ("Cache-Control", "public"),
+                ("ETag", "\"en\""),
+                ("Vary", "X-Theme"),
+            ],
+        ),
+        next(
+            304,
+            "",
+            &[
+                ("Cache-Control", "public, s-maxage=600"),
+                ("ETag", "\"en\""),
+                ("Vary", "Accept-Encoding"),
+                ("Vary", "accept-language, x-theme"),
+            ],
+        ),
+        next(
+            200,
+            "Guten Tag",
+            &[
+                ("Cache-Control", "public, s-maxage=600"),
+                ("ETag", "\"de\""),
+                ("Vary", "Accept-Language"),
+            ],
+        ),
+    ]);
+    let (en, de) = (
+        [("HTTP_ACCEPT_LANGUAGE", "en")],
+        [("HTTP_ACCEPT_LANGUAGE", "de")],
+    );
+
+    t.request_server("GET", "/", &en);
+    t.request_server("GET", "/", &en);
+    t.assert_trace_contains("valid");
+    assert_eq!("Good morning", t.content());
+    assert_eq!(
+        vec!["X-Theme", "Accept-Encoding", "accept-language"],
+        vary_of(&t)
+    );
+
+    t.request_server("GET", "/", &de);
+    t.assert_trace_contains("miss");
+    assert_eq!("Guten Tag", t.content());
+
+    t.request_server("GET", "/", &en);
+    t.assert_trace_contains("fresh");
+    assert_eq!("Good morning", t.content());
+}
+
+/// A POST gives a 201 with these headers, other requests a response that
+/// is fresh for 500 seconds.
+fn created_at(t: &mut Test, headers: &[&str], location: &str) {
+    let headers: Vec<String> = headers.iter().map(|&h| h.to_owned()).collect();
+    let location = location.to_owned();
+    t.customize(200, &[], "Hello World", move |request, response| {
+        if method_of(request) == "POST" {
+            response.set_status_code(201, None).unwrap();
+            for name in &headers {
+                set(response, name, &location);
+            }
+        } else {
+            set(response, "Cache-Control", "public, max-age=500");
+        }
+    });
+}
+
+#[rstest]
+#[case::host("http://other.example.com/")]
+#[case::scheme("https://example.com/")]
+#[case::port("http://example.com:8080/")]
+fn testDoesNotInvalidateLocationOfAnotherOrigin(#[case] location: &str) {
+    let mut t = test();
+    created_at(&mut t, &["Location", "Content-Location"], location);
+
+    t.request("GET", "http://example.com/");
+    t.request("GET", location);
+
+    t.request("POST", "http://example.com/items");
+    t.assert_trace_contains("invalidate");
+
+    for uri in ["http://example.com/", location] {
+        t.request("GET", uri);
+        t.assert_http_kernel_is_not_called();
+        t.assert_trace_contains("fresh");
+    }
+}
+
+#[test]
+fn testDoesNotInvalidateLocationOfAnotherHostWhenTheHostIsNotForwarded() {
+    let mut t = test();
+    created_at(&mut t, &["Location"], "http://other.example.com/");
+
+    Request::set_trusted_proxies(["10.0.0.1"], Request::HEADER_X_FORWARDED_FOR).unwrap();
+
+    t.request("GET", "http://other.example.com/");
+
+    t.request("POST", "http://example.com/items");
+    t.assert_trace_contains("invalidate");
+
+    t.request("GET", "http://other.example.com/");
+    t.assert_http_kernel_is_not_called();
+    t.assert_trace_contains("fresh");
+
+    Request::set_trusted_proxies(Vec::<PhpString>::new(), -1).unwrap();
+}
+
+#[test]
+fn testInvalidatesAbsoluteLocationOfTheSameOrigin() {
+    let mut t = test();
+    created_at(&mut t, &["Location"], "http://EXAMPLE.com:80/");
+
+    t.request("GET", "http://example.com/");
+    t.assert_trace_contains("store");
+
+    t.request("POST", "http://example.com/items");
+    t.assert_trace_contains("invalidate");
+
+    t.request("GET", "http://example.com/");
+    t.assert_http_kernel_is_called();
+    t.assert_trace_contains("stale");
+}
+
+#[test]
 fn testInvalidatesLocationOfRequestWithHeadersOnlyInTheHeaderBag() {
     let mut t = test();
     t.customize(200, &[], "Hello World", |request, response| {
@@ -4341,4 +4675,25 @@ fn json(value: &Value) -> PhpString {
         .json
         .unwrap()
         .into()
+}
+
+#[test]
+fn testQueryMethodIsNotCachedWhenTheStoreMayIgnoreTheBody() {
+    let mut t = test();
+    t.set_next_response(
+        200,
+        &[("Cache-Control", "public, max-age=10000")],
+        "Query result",
+    );
+    t.kernel().reset();
+    // `lookup()` gives no response and `write()` counts its calls
+    let store = Arc::new(StubStore::default());
+    t.query_cache_with(store.clone());
+
+    t.handle(&create_query("/", "QUERY", "{\"query\": \"users\"}"));
+
+    t.assert_http_kernel_is_called();
+    t.assert_trace_contains("pass");
+    assert_eq!("Query result", t.content());
+    assert_eq!(0, store.writes.load(Ordering::SeqCst));
 }

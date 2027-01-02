@@ -1076,3 +1076,20 @@ fn testRejectSubsecondInterval() {
         "The interval must be positive integer, \"0\" given.",
     );
 }
+
+#[test]
+fn testByteQuotaDoesNotRefillAfterFourGiB() {
+    let _clock = time_sensitive();
+    let storage = storage();
+    let limiter = FixedWindowLimiter::new(
+        "bytes",
+        4_294_967_296,
+        interval("PT1H"),
+        shared(&storage),
+        None,
+    )
+    .unwrap();
+
+    assert!(limiter.consume(4_294_967_296).unwrap().is_accepted());
+    assert!(!limiter.consume(1).unwrap().is_accepted());
+}

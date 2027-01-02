@@ -426,6 +426,7 @@ impl ClassMetadata {
         // the ::class constant of the annotated class is an alias of its group name
         let is_alias = |step: &Step| matches!(step, Step::Group(group) if group.trim_start_matches('\\') == self.name && *group != self.default_group);
         let group_sequence = if group_sequence.groups.iter().any(is_alias) {
+            let cascade_current_group = group_sequence.cascade_current_group;
             GroupSequence::new(group_sequence.groups.into_iter().map(|step| {
                 if is_alias(&step) {
                     Step::Group(self.default_group.clone())
@@ -433,6 +434,7 @@ impl ClassMetadata {
                     step
                 }
             }))
+            .with_cascade_current_group(cascade_current_group)
         } else {
             group_sequence
         };

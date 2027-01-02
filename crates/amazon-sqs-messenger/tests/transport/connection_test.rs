@@ -7,7 +7,7 @@
 //!
 //! Upstream: symfony/amazon-sqs-messenger Tests/Transport/ConnectionTest.php
 
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use async_aws_core::exception::Result as AwsResult;
@@ -23,7 +23,7 @@ use async_aws_sqs::result::{
 };
 use async_aws_sqs::value_object::{BatchResultErrorEntry, Message, MessageAttributeValue};
 use php2rs_compatibility_tools::value::compare::loose_equals;
-use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, clock, json};
 use php2rs_rustfony_amazon_sqs_messenger::transport::{
     Connection, ConnectionInterface, SqsApi, SqsMessage,
 };
@@ -243,6 +243,15 @@ fn testDsnPrecedence() {
             ],
             &http_client,
         )
+    );
+}
+
+#[test]
+fn testZeroQueueNameInDsn() {
+    let http_client = mock_http_client();
+    assert_eq!(
+        from_dsn("sqs://default", vec![("queue_name", s("0"))], &http_client),
+        from_dsn("sqs://default/0", vec![], &http_client)
     );
 }
 
@@ -1082,6 +1091,115 @@ fn testGetSendsANewRequestAfterANetworkFailure() {
     assert_eq!(2, mock.get_requests_count());
 }
 
+/// The HTTP client of `createClientThatNeverAnswersTheFirstRequest()`.
+struct ClientThatNeverAnswersTheFirstRequest {
+    client: MockHttpClient,
+    responses: Mutex<Vec<Response>>,
+    answer_first_request: AtomicBool,
+}
+
+impl ClientThatNeverAnswersTheFirstRequest {
+    fn new() -> Arc<Self> {
+        Arc::new(Self {
+            client: MockHttpClient::new(
+                ResponseFactory::callback(|_, _, _| {
+                    Ok(get_mocked_receive_message_response().into())
+                }),
+                None,
+            ),
+            responses: Mutex::new(Vec::new()),
+            answer_first_request: AtomicBool::new(false),
+        })
+    }
+
+    /// `$httpClient->responses`.
+    fn responses(&self) -> Vec<Response> {
+        lock(&self.responses).clone()
+    }
+}
+
+impl HttpClientInterface for ClientThatNeverAnswersTheFirstRequest {
+    fn request(&self, method: &str, url: &[u8], options: PhpArray) -> HttpResult<Response> {
+        let response = self.client.request(method, url, options)?;
+        lock(&self.responses).push(Arc::clone(&response));
+        Ok(response)
+    }
+
+    fn stream(&self, responses: Vec<Response>, timeout: Option<f64>) -> ResponseStream {
+        if !Arc::ptr_eq(&responses[0], &self.responses()[0])
+            || self.answer_first_request.load(Ordering::SeqCst)
+        {
+            return self.client.stream(responses, timeout);
+        }
+
+        let chunk: Chunk = Arc::new(ErrorChunk::timeout(0, "Idle timeout reached"));
+        Box::new(
+            responses
+                .into_iter()
+                .map(move |response| Ok((response, Arc::clone(&chunk)))),
+        )
+    }
+
+    fn with_options(&self, _options: PhpArray) -> HttpResult<Self> {
+        Err(HttpClientException::other(
+            "LogicException",
+            "The tests do not call withOptions().",
+        ))
+    }
+}
+
+/// The connection of the two tests below.
+fn long_poll_connection(http_client: &Arc<ClientThatNeverAnswersTheFirstRequest>) -> Connection {
+    connection(
+        vec![
+            ("queue_name", s("queue")),
+            ("auto_setup", Value::Bool(false)),
+            ("wait_time", Value::Int(20)),
+        ],
+        keyed_client(&(Arc::clone(http_client) as SharedHttpClient)),
+        Some("https://sqs.eu-west-1.amazonaws.com/123456789012/queue"),
+    )
+}
+
+#[test]
+fn testGetSendsANewRequestWhenTheLongPollIsNeverAnswered() {
+    let _clock = clock::mock(1_766_000_000);
+    let http_client = ClientThatNeverAnswersTheFirstRequest::new();
+    let connection = long_poll_connection(&http_client);
+
+    assert!(connection.get(1).unwrap().is_none());
+
+    clock::sleep(25);
+    assert!(connection.get(1).unwrap().is_none());
+    assert_eq!(1, http_client.responses().len());
+    assert!(!is_canceled(&http_client.responses()[0]));
+
+    clock::sleep(10);
+    assert!(connection.get(1).unwrap().is_none());
+    assert_eq!(1, http_client.responses().len());
+    assert!(is_canceled(&http_client.responses()[0]));
+
+    assert!(connection.get(1).unwrap().is_some());
+    assert_eq!(2, http_client.responses().len());
+}
+
+#[test]
+fn testGetReadsALongPollAnsweredWhileTheWorkerWasBusy() {
+    let _clock = clock::mock(1_766_000_000);
+    let http_client = ClientThatNeverAnswersTheFirstRequest::new();
+    let connection = long_poll_connection(&http_client);
+
+    assert!(connection.get(1).unwrap().is_none());
+
+    clock::sleep(3600);
+    http_client
+        .answer_first_request
+        .store(true, Ordering::SeqCst);
+
+    assert!(connection.get(1).unwrap().is_some());
+    assert_eq!(1, http_client.responses().len());
+}
+
 #[rstest]
 #[case::queue_url(
     "https://sqs.us-east-2.amazonaws.com/123456/queue",
@@ -1749,4 +1867,184 @@ fn testSendBatchOnFifoQueue() {
     assert_ne!(ids[0], ids[1]);
     assert_eq!(s("explicit-id"), ids[2]);
     assert_eq!(0, column(&requests[0], "DelaySeconds").len());
+}
+
+/// `new Connection(['auto_setup' => false] + $configuration, $client,
+/// 'https://sqs.us-east-2.amazonaws.com/123456789012/MyQueue')`.
+fn my_queue_connection(
+    client: &Arc<MockSqsClient>,
+    configuration: Vec<(&str, Value)>,
+) -> Connection {
+    let mut configuration = configuration;
+    configuration.push(("auto_setup", Value::Bool(false)));
+    connection(configuration, client.client(), Some(MY_QUEUE))
+}
+
+/// The `MessageAttributes` of `$connection->send('foo', $headers)`.
+fn sent_attributes(headers: Vec<(&str, Value)>) -> Vec<(String, MessageAttributeValue)> {
+    let client = MockSqsClient::new().on("sendMessage", Expect::once());
+    my_queue_connection(&client, vec![])
+        .send(&SqsMessage {
+            headers: map(headers),
+            ..message("foo")
+        })
+        .unwrap();
+    std::mem::take(&mut *lock(&client.sent_attributes))
+}
+
+/// `$attributes[$name]->getStringValue()`.
+fn attribute<'a>(attributes: &'a [(String, MessageAttributeValue)], name: &str) -> Option<&'a str> {
+    attributes
+        .iter()
+        .find(|(key, _)| key == name)
+        .and_then(|(_, attribute)| attribute.get_string_value())
+}
+
+/// `json_decode($attributes['X-Symfony-Messenger']->getStringValue(), true)`.
+fn packed_headers(attributes: &[(String, MessageAttributeValue)]) -> Value {
+    json::decode_assoc(
+        attribute(attributes, "X-Symfony-Messenger")
+            .unwrap()
+            .as_bytes(),
+        512,
+        false,
+    )
+    .unwrap()
+}
+
+#[test]
+fn testSendPacksReservedAttributeNamesRegardlessOfCase() {
+    let attributes = sent_attributes(vec![
+        ("aws.trace", s("a")),
+        ("AmAzOn.event", s("b")),
+        ("awsx.trace", s("c")),
+    ]);
+
+    assert_eq!(
+        map_value(vec![("aws.trace", s("a")), ("AmAzOn.event", s("b"))]),
+        packed_headers(&attributes)
+    );
+    assert_eq!(Some("c"), attribute(&attributes, "awsx.trace"));
+    assert_eq!(2, attributes.len());
+}
+
+#[test]
+fn testSendPreservesEmptyHeadersWithoutCreatingEmptyAttributes() {
+    let attributes = sent_attributes(vec![("optional", s("")), ("count", s("0"))]);
+
+    assert_eq!(None, attribute(&attributes, "optional"));
+    assert_eq!(
+        map_value(vec![("optional", s(""))]),
+        packed_headers(&attributes)
+    );
+    assert_eq!(Some("0"), attribute(&attributes, "count"));
+}
+
+#[test]
+fn testInvalidPackedHeaderStopsTheSend() {
+    let client = MockSqsClient::new().on("sendMessage", Expect::never());
+
+    let e = my_queue_connection(&client, vec![])
+        .send(&SqsMessage {
+            headers: map(vec![
+                ("trace:id", Value::String(PhpString::from(b"\xFF".to_vec()))),
+                ("message:type", s("order")),
+            ]),
+            ..message("foo")
+        })
+        .unwrap_err();
+
+    assert!(e.is_a("Symfony\\Component\\Messenger\\Exception\\TransportException"));
+    assert_eq!(
+        PhpString::from("Malformed UTF-8 characters, possibly incorrectly encoded"),
+        e.message()
+    );
+}
+
+#[test]
+fn testSendPacksExcessHeadersIntoTheMessengerAttribute() {
+    let names: Vec<String> = (1..=11).map(|i| format!("header{i}")).collect();
+    let mut headers: Vec<(&str, Value)> = names
+        .iter()
+        .enumerate()
+        .map(|(i, name)| (name.as_str(), Value::from(format!("value{}", i + 1))))
+        .collect();
+    headers.push(("AWS.reserved", s("extra")));
+
+    let attributes = sent_attributes(headers.clone());
+    assert_eq!(10, attributes.len());
+
+    let client = MockSqsClient::new();
+    client.answer("receiveMessage", move |_| {
+        Ok(receive_result(vec![Message {
+            receipt_handle: Some("a".to_owned()),
+            message_attributes: Some(attributes.clone()),
+            ..test_message("1")
+        }]))
+    });
+    let messages = my_queue_connection(&client, vec![])
+        .get(1)
+        .unwrap()
+        .unwrap();
+    assert!(loose_equals(
+        &map_value(headers),
+        &Value::Array(messages[0].headers.clone())
+    ));
+}
+
+/// A connection with a visibility timeout of 30 seconds whose client
+/// receives these batches of receipts.
+fn expiring_connection(batches: &[&[&str]]) -> Connection {
+    let mut batches: std::collections::VecDeque<Vec<Message>> = batches
+        .iter()
+        .map(|receipts| {
+            receipts
+                .iter()
+                .map(|receipt| Message {
+                    receipt_handle: Some((*receipt).to_owned()),
+                    body: Some("foo".to_owned()),
+                    ..Message::default()
+                })
+                .collect()
+        })
+        .collect();
+    let client = MockSqsClient::new()
+        .on("receiveMessage", Expect::exactly(2))
+        .answer("receiveMessage", move |_| {
+            Ok(receive_result(batches.pop_front().unwrap()))
+        });
+    my_queue_connection(&client, vec![("visibility_timeout", Value::Int(30))])
+}
+
+/// `array_column($connection->get($fetchSize), 'id')`.
+fn receipts(connection: &Connection, fetch_size: i64) -> Vec<String> {
+    connection
+        .get(fetch_size)
+        .unwrap()
+        .unwrap()
+        .into_iter()
+        .map(|message| message.id)
+        .collect()
+}
+
+#[test]
+fn testGetDoesNotHandOutExpiredBufferedReceipts() {
+    let _clock = clock::mock(1_766_000_000);
+    let connection = expiring_connection(&[&["first", "expired"], &["fresh"]]);
+
+    assert_eq!(vec!["first"], receipts(&connection, 1));
+    clock::sleep(31);
+    assert_eq!(vec!["fresh"], receipts(&connection, 1));
+}
+
+#[test]
+fn testExpiredReceiptsAreDroppedPerBatch() {
+    let _clock = clock::mock(1_766_000_000);
+    let connection = expiring_connection(&[&["a1", "a2", "a3"], &["b1", "b2"]]);
+
+    assert_eq!(vec!["a1"], receipts(&connection, 1));
+    clock::sleep(20);
+    assert_eq!(vec!["a2", "a3", "b1"], receipts(&connection, 3));
+    clock::sleep(15);
+    assert_eq!(vec!["b2"], receipts(&connection, 1));
 }

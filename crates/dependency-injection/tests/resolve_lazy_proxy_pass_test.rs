@@ -1,5 +1,5 @@
 //! Tests/Compiler/ResolveLazyProxyPassTest.php at
-//! symfony/dependency-injection v8.2.2. Names and assertions are
+//! symfony/dependency-injection v8.2.3. Names and assertions are
 //! PHPUnit's; the `TestWith` rows run in a loop. The fixture classes
 //! are class metadata.
 //!

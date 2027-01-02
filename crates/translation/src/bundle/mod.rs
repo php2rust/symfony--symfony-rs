@@ -207,7 +207,7 @@ impl ConfigurableInterface for TranslationBundle {
         .scalar_node("dsn")?
         .end()
         .array_node("domains", Some("domain"))?
-        .use_attribute_as_key("key", true)
+        .normalize_keys(false)
         .prototype("scalar")?
         .end()
         .default_value(Value::Array(PhpArray::new()))?

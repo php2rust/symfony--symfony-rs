@@ -19,6 +19,7 @@
 //!
 //! Upstream: symfony/config Util/XmlUtils.php
 
+use std::borrow::Cow;
 use std::path::{Path, PathBuf};
 
 use php2rs_compatibility_tools::dom::{
@@ -30,6 +31,7 @@ use php2rs_compatibility_tools::value::numeric::{
 };
 use php2rs_compatibility_tools::value::{Key, Number, PhpArray, PhpString, Value};
 use symfony_finder::fs;
+use symfony_php_xml_document_type::has_document_type;
 
 use super::exception::{invalid_xml, xml_parsing};
 use crate::php::{bindec, ctype_digit, decoct, intval_octal, trim, truthy};
@@ -63,6 +65,10 @@ const DOCUMENT_TYPES: &[u8] = b"Document types are not allowed.";
 impl XmlUtils {
     /// `XmlUtils::parse($content, $schemaOrCallable)`.
     pub fn parse(content: &[u8], validation: Option<Validation<'_>>) -> Result<Document, Error> {
+        if has_document_type(content) {
+            return Err(xml_parsing(DOCUMENT_TYPES, None));
+        }
+
         let internal_errors = libxml_use_internal_errors(Some(true));
 
         let options = LoadOptions {
@@ -252,13 +258,24 @@ impl XmlUtils {
             empty = false;
         }
 
-        let mut node_value: Option<&[u8]> = None;
+        let mut text = Cow::Borrowed("");
+        let mut previous = None;
+        let mut node_value: Option<Vec<u8>> = None;
         for &node in dom.children(element) {
-            match dom.node_type(node) {
+            let node_type = dom.node_type(node);
+            let previous = previous.replace(node_type);
+            match node_type {
                 NodeType::Text | NodeType::CData => {
-                    let text = trim(dom.node_value(node).unwrap_or("").as_bytes());
-                    if !text.is_empty() {
-                        node_value = Some(text);
+                    let own = dom.node_value(node).unwrap_or("");
+                    // libxml doesn't merge consecutive CDATA sections anymore since version 2.14
+                    if node_type == NodeType::CData && previous == Some(NodeType::CData) {
+                        text += own;
+                    } else {
+                        text = Cow::Borrowed(own);
+                    }
+                    let trimmed = trim(text.as_bytes());
+                    if !trimmed.is_empty() {
+                        node_value = Some(trimmed.to_vec());
                         empty = false;
                     }
                 }
@@ -293,7 +310,7 @@ impl XmlUtils {
 
         let mut result = Value::Array(config);
         if let Some(text) = node_value {
-            let value = Self::phpize(text);
+            let value = Self::phpize(&text);
             match &mut result {
                 Value::Array(config) if !config.is_empty() => config.insert("value", value),
                 _ => result = value,

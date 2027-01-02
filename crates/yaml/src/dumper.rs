@@ -125,10 +125,12 @@ impl Dumper {
             .to_vec())
     }
 
-    /// `$dumpAsMap ? Inline::dump($key, $flags).':' : '-'`
+    /// `$dumpAsMap ? Inline::dump($key, $keyFlags).':' : '-'`: the keys are
+    /// not values, so `DUMP_FORCE_DOUBLE_QUOTES_ON_VALUES` is not for them.
     fn key(&self, key: &Value, dump_as_map: bool, flags: Flags) -> Result<Vec<u8>, DumpError> {
         Ok(if dump_as_map {
-            let mut key = self.inline_dump(key, flags, false)?;
+            let key_flags = Flags(flags.0 & !Flags::DUMP_FORCE_DOUBLE_QUOTES_ON_VALUES.0);
+            let mut key = self.inline_dump(key, key_flags, false)?;
             key.push(b':');
             key
         } else {

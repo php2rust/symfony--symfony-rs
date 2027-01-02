@@ -152,6 +152,51 @@ fn testAuthenticateWithCustomPath(user_provider: Arc<InMemoryUserProvider>) {
     assert_eq!("foo", password_of(&authenticator, request));
 }
 
+#[rstest]
+#[case::string_username_parent(
+    r#"{"authentication": "dunglas", "secrets": {"password": "foo"}}"#,
+    "The key \"authentication.username\" must be provided"
+)]
+#[case::int_username_parent(
+    r#"{"authentication": 1, "secrets": {"password": "foo"}}"#,
+    "The key \"authentication.username\" must be provided"
+)]
+#[case::null_username_parent(
+    r#"{"authentication": null, "secrets": {"password": "foo"}}"#,
+    "The key \"authentication.username\" must be provided"
+)]
+#[case::string_password_parent(
+    r#"{"authentication": {"username": "dunglas"}, "secrets": "foo"}"#,
+    "The key \"secrets.password\" must be provided"
+)]
+#[case::null_password_parent(
+    r#"{"authentication": {"username": "dunglas"}, "secrets": null}"#,
+    "The key \"secrets.password\" must be provided"
+)]
+fn testAuthenticateWithCustomPathAndScalarInPlaceOfNestedData(
+    user_provider: Arc<InMemoryUserProvider>,
+    #[case] content: &str,
+    #[case] error_message: &str,
+) {
+    let authenticator = set_up_authenticator(
+        user_provider,
+        &php_array![
+            "username_path" => "authentication.username",
+            "password_path" => "secrets.password",
+        ],
+    );
+
+    let Err(e) = authenticator.authenticate(&Handle::new(json_request(Some(content)))) else {
+        panic!("an exception");
+    };
+
+    assert!(instance_of(&*e, BAD_REQUEST), "{e:?}");
+    assert!(
+        message_of(&*e).to_string_lossy().contains(error_message),
+        "{e:?}"
+    );
+}
+
 /// The body with a username of `MAX_USERNAME_LENGTH + 1` characters.
 fn too_long_username() -> String {
     format!(

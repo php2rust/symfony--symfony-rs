@@ -1,7 +1,9 @@
 //! Upstream: symfony/slack-notifier Tests/Block/SlackActionsBlockTest.php
 
+use php2rs_compatibility_tools::value::Value;
 use php2rs_rustfony_slack_notifier::block::{SlackActionsBlock, SlackBlockInterface};
 use symfony_notifier::test::assert_same_array;
+use symfony_notifier::transport::http_support::get;
 
 use super::{arr, assert_php_logic_exception};
 
@@ -93,4 +95,15 @@ fn testThrowsWhenFieldsLimitReached() {
         .button("fail", Some("fail"), None, None, None)
         .unwrap_err();
     assert_php_logic_exception(&error, "Maximum number of buttons should not exceed 25.");
+}
+
+#[test]
+fn testButtonPreservesZeroValue() {
+    let mut actions = SlackActionsBlock::new();
+    actions
+        .button("Reject", None, None, Some("0"), None)
+        .unwrap();
+
+    let options = Value::Array(actions.to_array());
+    assert!(Value::from("0").identical(get(get(get(&options, "elements"), 0), "value")));
 }

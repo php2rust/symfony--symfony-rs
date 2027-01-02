@@ -32,6 +32,8 @@ pub struct MockRepository {
     pub find_one_by: Option<FindOneBy>,
     /// What `findBy()` returns.
     pub find_by: Option<Vec<Object>>,
+    /// What `findBy()` throws.
+    pub find_by_error: Option<Thrown>,
     pub find_calls: Mutex<Vec<Value>>,
     pub find_one_by_calls: Mutex<Vec<PhpArray>>,
     pub find_by_calls: Mutex<Vec<FindByArguments>>,
@@ -74,6 +76,9 @@ impl ObjectRepository for MockRepository {
             limit,
             offset,
         ));
+        if let Some(error) = &self.find_by_error {
+            return Err(error.clone());
+        }
         Ok(self.find_by.clone().expect("findBy() is not expected"))
     }
 

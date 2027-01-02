@@ -176,7 +176,13 @@ impl Backend for MemcachedBackend {
     }
 
     fn do_clear(&self, namespace: &[u8]) -> Result<bool, Throwable> {
-        Ok(namespace.is_empty() && self.client.flush())
+        // flush() also deletes the keys that do not have the client's prefix
+        let has_prefix = self
+            .client
+            .get_option(memcached::OPT_PREFIX_KEY)
+            .to_php_string()
+            .is_some_and(|prefix| !prefix.is_empty());
+        Ok(namespace.is_empty() && !has_prefix && self.client.flush())
     }
 
     fn do_delete(&self, ids: &[Vec<u8>]) -> Result<bool, Throwable> {
@@ -283,8 +289,19 @@ fn query_host(host: &Key, weight: &Value) -> Vec<Value> {
     }
 }
 
+/// What a DSN names.
+struct DsnServers {
+    /// The server of the host or the path.
+    server: Option<Vec<Value>>,
+    /// The servers of the query parameter `host`, which come after all the
+    /// others.
+    hosts: Vec<Vec<Value>>,
+    /// The query without `host`: the options.
+    query: PhpArray,
+}
+
 /// The servers of a DSN, and its query (options).
-fn dsn_servers(dsn: &str) -> Result<(Vec<Vec<Value>>, PhpArray), Throwable> {
+fn dsn_servers(dsn: &str) -> Result<DsnServers, Throwable> {
     if !dsn.starts_with("memcached:") {
         return Err(invalid(
             "Invalid Memcached DSN: it does not start with \"memcached:\".",
@@ -320,7 +337,11 @@ fn dsn_servers(dsn: &str) -> Result<(Vec<Vec<Value>>, PhpArray), Throwable> {
             let has_host = params.contains_key(&Key::from("host"));
             let has_path = params.contains_key(&Key::from("path"));
             if !hosts.is_empty() && !has_host && !has_path {
-                return Ok((hosts, PhpArray::new()));
+                return Ok(DsnServers {
+                    server: None,
+                    hosts,
+                    query,
+                });
             }
         }
     }
@@ -356,9 +377,11 @@ fn dsn_servers(dsn: &str) -> Result<(Vec<Vec<Value>>, PhpArray), Throwable> {
     params.union(&defaults);
     params.union(&query);
     let get = |key: &str| params.get(&Key::from(key)).cloned().unwrap_or(Value::Null);
-    let mut servers = vec![vec![get("host"), get("port"), get("weight")]];
-    servers.extend(hosts);
-    Ok((servers, query))
+    Ok(DsnServers {
+        server: Some(vec![get("host"), get("port"), get("weight")]),
+        hosts,
+        query,
+    })
 }
 
 /// `MemcachedAdapter::createConnection($servers, $options)`.
@@ -377,19 +400,22 @@ pub fn create_connection(servers: &Value, options: &PhpArray) -> Result<Memcache
     let mut options = options.clone();
 
     let mut list: Vec<Vec<Value>> = Vec::new();
+    let mut hosts = Vec::new();
     for server in servers_of(servers) {
         if let Value::Array(server) = server {
             list.push(server.values().cloned().collect());
             continue;
         }
-        let (dsn_list, query) = dsn_servers(&text(&server))?;
-        list.extend(dsn_list);
-        if !query.is_empty() {
-            let mut merged = query;
+        let dsn = dsn_servers(&text(&server))?;
+        list.extend(dsn.server);
+        hosts.extend(dsn.hosts);
+        if !dsn.query.is_empty() {
+            let mut merged = dsn.query;
             merged.union(&options);
             options = merged;
         }
     }
+    list.extend(hosts);
 
     let options = option_ids(options, |option, value| set_option(&client, option, &value))?;
     let pairs: Vec<(i64, Value)> = options

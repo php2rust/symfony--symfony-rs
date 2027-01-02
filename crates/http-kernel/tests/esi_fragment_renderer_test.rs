@@ -1,4 +1,4 @@
-//! EsiFragmentRendererTest.php at symfony/http-kernel v8.2.2, on
+//! EsiFragmentRendererTest.php at symfony/http-kernel v8.2.3, on
 //! `EsiFragmentRenderer`. Names and assertions are PHPUnit's; the inline
 //! strategy is a struct that counts its `render()` calls (`expects($this->once())`
 //! when the test says it is called).

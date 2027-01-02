@@ -1,4 +1,4 @@
-//! ParserTest.php at symfony/yaml 0125834befd5ec35e087c7b4df9d4181a4837149.
+//! ParserTest.php at symfony/yaml 3ea6ccdf20fb24765487c6e2dfc80c4b29121466.
 //!
 //! Each test has its upstream name and replays every call the upstream
 //! test makes to the parser (through `$this->parser`, `new Parser(...)`,
@@ -38,6 +38,9 @@ fn replay(test: &str) -> TestResult {
 const REPLAYED: &[&str] = &[
     "testAdditionallyIndentedLinesAreParsedAsNewLinesInFoldedBlocks",
     "testAnchorAfterTag",
+    "testAnchorOnTheFirstLineOfAMergedBlock",
+    "testAnchorOnTheFirstLineOfANestedBlock",
+    "testAnchorOnTheFirstLineOfANestedBlockInASequence",
     "testAnchorOnTheRootNode",
     "testBackslashInQuotedMultiLineString",
     "testBackslashInSingleQuotedString",
@@ -58,6 +61,8 @@ const REPLAYED: &[&str] = &[
     "testBooleanKeys",
     "testBuiltInTagsWithoutValue",
     "testCanParseContentWithTrailingSpaces",
+    "testCircularReferenceToTheAnchorOfANestedBlock",
+    "testColonInACommentIsNotAMappingIndicator",
     "testColonInMappingValueException",
     "testColonInMappingValueExceptionNotTriggeredByColonInComment",
     "testCommentAtTheRootIndent",
@@ -84,6 +89,7 @@ const REPLAYED: &[&str] = &[
     "testEmptyValueInExpandedMappingIsSupported",
     "testEmptyValueInExpandedSequenceIsSupported",
     "testEndOfTheDocumentMarker",
+    "testErrorLineAfterTheAnchorOfANestedBlock",
     "testEscapedQuoteInQuotedMultiLineString",
     "testEvalRefException",
     "testExceptionWhenUsingUnsupportedBuiltInTags",
@@ -92,15 +98,19 @@ const REPLAYED: &[&str] = &[
     "testFloatKeys",
     "testFoldedStringBlockWithComments",
     "testHashLedLinesAfterMoreIndentedEmptyLinesAreBlockScalarContent",
+    "testIndentedDocument",
     "testIndentedDocumentMarkersAreContent",
     "testInlineMappingFollowedByMoreContentIsInvalid",
     "testInlineNotationSpanningMultipleLines",
     "testInlineSequenceFollowedByMoreContentIsInvalid",
     "testInvalidBinaryBlockScalarAsRootNode",
     "testInvalidCoreTagValueOnBlockScalar",
+    "testInvalidIndentedDocument",
     "testInvalidInlineSequenceContainingStringWithEscapedQuotationCharacter",
     "testKeyStartingWithNulByteThrowsParseExceptionWhenMappingsAreParsedAsObjects",
+    "testKeyThatStartsWithAnAmpersandInANestedBlock",
     "testLeadingCommentBlockIsIgnored",
+    "testLessIndentedLineAfterTheContentOfAnAnchoredBlock",
     "testLineBreaksAroundMoreIndentedLinesInFoldedBlocks",
     "testLineNumberInException",
     "testMappingDuplicateKeyBlock",
@@ -142,6 +152,7 @@ const REPLAYED: &[&str] = &[
     "testParseExceptionNotAffectedByMultiLineStringLastResortParsing",
     "testParseExceptionOnDuplicate",
     "testParseFile",
+    "testParseFlowCollectionFollowedByATab",
     "testParseHandlesTrailingNewlinesAfterDocumentEndMarker",
     "testParseIdeographicSpaces",
     "testParseIndentedMappings",
@@ -165,6 +176,7 @@ const REPLAYED: &[&str] = &[
     "testParseMultiLineQuotedString",
     "testParseMultiLineString",
     "testParseMultiLineStringWithFlags",
+    "testParseMultiLineStringWithIndentedLines",
     "testParseMultiLineStringWithInvalidType",
     "testParseMultiLineUnquotedString",
     "testParseMultiLineUnquotedStringWithTrailingComment",
@@ -180,6 +192,8 @@ const REPLAYED: &[&str] = &[
     "testParseRejectsUnterminatedInlineMappingsThatExceedTheNestingDepth",
     "testParseRejectsUnterminatedInlineSequencesThatExceedTheNestingDepth",
     "testParseStripsByteOrderMarkAtStartOfStream",
+    "testParseTaggedMultiLineQuotedString",
+    "testParseTaggedQuotedString",
     "testParseUnindentedSequenceAfterBlankLines",
     "testParseUnindentedValueAfterBlankLineThrows",
     "testParseUnterminatedQuotedStringException",
@@ -194,6 +208,8 @@ const REPLAYED: &[&str] = &[
     "testPhpConstantTagFlowMappingKeyUsesTheConstantValueAsIs",
     "testPhpConstantTagMappingAsScalarKey",
     "testPhpConstantTagMappingKey",
+    "testQuotedScalarFollowedByComments",
+    "testQuotedScalarFollowedByUnexpectedCharacters",
     "testReferenceResolvingInInlineStrings",
     "testRootLevelInlineMappingFollowedByMoreContentIsInvalid",
     "testScalarInSequence",
@@ -1598,4 +1614,84 @@ fn testNonBreakingSpaceIsNotAWhitespaceSeparator() -> TestResult {
 #[test]
 fn testParseUnterminatedQuotedStringException() -> TestResult {
     replay("testParseUnterminatedQuotedStringException")
+}
+
+#[test]
+fn testAnchorOnTheFirstLineOfAMergedBlock() -> TestResult {
+    replay("testAnchorOnTheFirstLineOfAMergedBlock")
+}
+
+#[test]
+fn testAnchorOnTheFirstLineOfANestedBlock() -> TestResult {
+    replay("testAnchorOnTheFirstLineOfANestedBlock")
+}
+
+#[test]
+fn testAnchorOnTheFirstLineOfANestedBlockInASequence() -> TestResult {
+    replay("testAnchorOnTheFirstLineOfANestedBlockInASequence")
+}
+
+#[test]
+fn testCircularReferenceToTheAnchorOfANestedBlock() -> TestResult {
+    replay("testCircularReferenceToTheAnchorOfANestedBlock")
+}
+
+#[test]
+fn testColonInACommentIsNotAMappingIndicator() -> TestResult {
+    replay("testColonInACommentIsNotAMappingIndicator")
+}
+
+#[test]
+fn testErrorLineAfterTheAnchorOfANestedBlock() -> TestResult {
+    replay("testErrorLineAfterTheAnchorOfANestedBlock")
+}
+
+#[test]
+fn testIndentedDocument() -> TestResult {
+    replay("testIndentedDocument")
+}
+
+#[test]
+fn testInvalidIndentedDocument() -> TestResult {
+    replay("testInvalidIndentedDocument")
+}
+
+#[test]
+fn testKeyThatStartsWithAnAmpersandInANestedBlock() -> TestResult {
+    replay("testKeyThatStartsWithAnAmpersandInANestedBlock")
+}
+
+#[test]
+fn testLessIndentedLineAfterTheContentOfAnAnchoredBlock() -> TestResult {
+    replay("testLessIndentedLineAfterTheContentOfAnAnchoredBlock")
+}
+
+#[test]
+fn testParseFlowCollectionFollowedByATab() -> TestResult {
+    replay("testParseFlowCollectionFollowedByATab")
+}
+
+#[test]
+fn testParseMultiLineStringWithIndentedLines() -> TestResult {
+    replay("testParseMultiLineStringWithIndentedLines")
+}
+
+#[test]
+fn testParseTaggedMultiLineQuotedString() -> TestResult {
+    replay("testParseTaggedMultiLineQuotedString")
+}
+
+#[test]
+fn testParseTaggedQuotedString() -> TestResult {
+    replay("testParseTaggedQuotedString")
+}
+
+#[test]
+fn testQuotedScalarFollowedByComments() -> TestResult {
+    replay("testQuotedScalarFollowedByComments")
+}
+
+#[test]
+fn testQuotedScalarFollowedByUnexpectedCharacters() -> TestResult {
+    replay("testQuotedScalarFollowedByUnexpectedCharacters")
 }

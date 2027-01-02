@@ -18,7 +18,7 @@ use symfony_key_management::{
 
 use crate::support::{
     Requests, Tokens, assert_throws, assert_throws_message, counting_cancels, cut, decoded, mock,
-    never, ok, plaintext, redirection, response, sequence, single, transport_exception,
+    never, ok, plaintext, redirection, response, sequence, single, transport_exception, unbuffered,
 };
 
 const VAULT: &str = "https://vault.local/v1/";
@@ -580,6 +580,35 @@ fn testReacquiringTheSameRejectedTokenIsNotRetriedAndLeavesItUncached() {
     assert_throws_message(RUNTIME, "HTTP 403", result);
     assert_eq!(1, requests.count());
     assert_eq!(vec!["stale", "stale"], tokens.invalidated());
+}
+
+const PERMISSION_DENIED_BODY: &str = r#"{"errors":["permission denied"]}"#;
+const INVALID_TOKEN: &str = "2 errors occurred:\n\t* permission denied\n\t* invalid token\n\n";
+
+#[rstest]
+#[case::permission_denied(&["valid"], &[PERMISSION_DENIED_BODY], "permission denied")]
+#[case::permission_denied_with_the_new_token(
+    &["expired", "fresh"],
+    &[INVALID_TOKEN_BODY, PERMISSION_DENIED_BODY],
+    "permission denied"
+)]
+#[case::invalid_new_token(
+    &["expired", "also-expired"],
+    &[INVALID_TOKEN_BODY, INVALID_TOKEN_BODY],
+    INVALID_TOKEN
+)]
+#[case::same_token_reacquired(&["stale", "stale"], &[INVALID_TOKEN_BODY], INVALID_TOKEN)]
+fn testForbiddenErrorsAreReportedByAnUnbufferedClient(
+    #[case] tokens: &[&str],
+    #[case] bodies: &[&str],
+    #[case] message: &str,
+) {
+    let answers = bodies.iter().map(|body| response(403, *body)).collect();
+    let (client, _) = sequence(VAULT, answers);
+    let kms = TransitKms::new(unbuffered(&client), Tokens::of(tokens));
+    let result = kms.encrypt(b"app", b"hello", b"");
+    let message = format!("Vault request failed (HTTP 403): \"{message}\".");
+    assert_throws_message(RUNTIME, &message, result);
 }
 
 #[test]

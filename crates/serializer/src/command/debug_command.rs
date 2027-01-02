@@ -11,6 +11,7 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_console::ConsoleError;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
+use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_console::helper::dumper::Dumper;
 use symfony_console::helper::table::{Arr, Row, Table};
 use symfony_console::helper::table_cell::Cell;
@@ -67,7 +68,9 @@ impl DebugCommand {
         for (property_name, data) in attributes_data(&class_metadata) {
             rows.push(Row::Cells(Arr::list(vec![
                 Cell::Value(Value::string(property_name.as_str())),
-                Cell::Value(Value::string(dump.dump(&Value::Array(data)).as_str())),
+                Cell::Value(Value::string(OutputFormatter::escape(
+                    dump.dump(&Value::Array(data)).as_str(),
+                ))),
             ])));
         }
 

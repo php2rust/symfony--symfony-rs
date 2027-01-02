@@ -151,6 +151,7 @@ impl DateTimeValueResolver {
         class: &DateClass<'_>,
         format: Option<&str>,
         argument_name: &str,
+        member: &ReflectionMember<'_>,
     ) -> Result<Value> {
         if let Value::Object(object) = &value
             && object.instance_of(DATE_TIME_INTERFACE)
@@ -184,7 +185,12 @@ impl DateTimeValueResolver {
         let clock_now = self.clock_now();
         let zone = clock_now.as_ref().map(DateTimeImmutable::get_timezone);
         let date = if let Some(format) = format {
-            create_from_format(format, &text, zone.as_ref())?
+            create_from_format(format, &text, zone.as_ref())
+                .or_else(|e| match e {
+                    // A text this port does not read is not PHP's exception.
+                    FormatError::Date(e @ DateError::Unsupported(_)) => Err(date_error(&e)),
+                    _ => Ok(None),
+                })?
                 .filter(|(_, warnings)| *warnings == 0)
                 .map(|(date, _)| date)
         } else {
@@ -195,7 +201,7 @@ impl DateTimeValueResolver {
                 text = format!("@{text}");
             }
             match DateTimeImmutable::new(&text, zone.as_ref()) {
-                Ok(date) => Some(date),
+                Ok(date) => (!is_nonexistent_date(&text)).then_some(date),
                 // A text this port does not read is not PHP's exception.
                 Err(e @ DateError::Unsupported(_)) => return Err(date_error(&e)),
                 Err(_) => None,
@@ -208,10 +214,15 @@ impl DateTimeValueResolver {
                 .map_or_else(String::new, |format| {
                     format!(" Expected format: \"{format}\".")
                 });
-            let mut message =
-                format!("Invalid date given for parameter \"${argument_name}\".{expected}");
-            message
-                .push_str(" Use #[MapDateTime(format: 'your-format')] to specify a custom format.");
+            let mut message = format!(
+                "Invalid date given for {} \"${argument_name}\".{expected}",
+                member.get_member_name()
+            );
+            if member.is_parameter() {
+                message.push_str(
+                    " Use #[MapDateTime(format: 'your-format')] to specify a custom format.",
+                );
+            }
 
             return Err(ConsoleError::Thrown(Thrown::new(
                 "RuntimeException",
@@ -227,6 +238,18 @@ impl DateTimeValueResolver {
         // `createFromFormat()` in fillFromClock() can give `false`.
         Ok(date.map_or(Value::Bool(false), |date| class.object(date)))
     }
+}
+
+/// Whether the text names a day that its month does not have (30
+/// February), which the constructor moves to the next month.
+fn is_nonexistent_date(text: &str) -> bool {
+    let parsed = date_parse(text);
+    parsed
+        .warnings
+        .values()
+        .any(|warning| *warning == "The parsed date was invalid")
+        && parsed.year.is_some()
+        && parsed.day.is_none_or(|day| day <= 31)
 }
 
 /// Takes the fields that $value leaves out from the clock instead of from
@@ -260,7 +283,11 @@ fn fill_from_clock(
         now_format.push_str(format);
         now_value.push_str(value);
         return create_from_format(&now_format, &now_value, Some(&date.get_timezone()))
-            .map(|created| created.map(|(created, _)| created));
+            .map(|created| created.map(|(created, _)| created))
+            .map_err(|e| match e {
+                FormatError::Failed(_) => ConsoleError::Thrown(Thrown::new("Error", "", 0)),
+                FormatError::Date(e) => date_error(&e),
+            });
     }
 
     let parsed = date_parse(value);
@@ -317,11 +344,11 @@ fn create_from_format(
     format: &str,
     value: &str,
     timezone: Option<&DateTimeZone>,
-) -> Result<Option<(DateTimeImmutable, usize)>> {
+) -> std::result::Result<Option<(DateTimeImmutable, usize)>, FormatError> {
     match DateTimeImmutable::create_from_format_with_errors(format, value, timezone) {
         Ok((date, errors)) => Ok(Some((date, errors.warning_count))),
         Err(FormatError::Failed(_)) => Ok(None),
-        Err(FormatError::Date(e)) => Err(date_error(&e)),
+        Err(e @ FormatError::Date(_)) => Err(e),
     }
 }
 
@@ -397,7 +424,9 @@ impl ValueResolverInterface for DateTimeValueResolver {
         if member.is_variadic() {
             return to_list(value)
                 .into_iter()
-                .map(|value| self.resolve_date(value, &class, format.as_deref(), argument_name))
+                .map(|value| {
+                    self.resolve_date(value, &class, format.as_deref(), argument_name, member)
+                })
                 .collect();
         }
 
@@ -416,6 +445,7 @@ impl ValueResolverInterface for DateTimeValueResolver {
             &class,
             format.as_deref(),
             argument_name,
+            member,
         )?])
     }
 }

@@ -60,7 +60,7 @@ fn components(locale: &[u8]) -> (Vec<u8>, Option<Vec<u8>>, Option<Vec<u8>>) {
 
 type Tag<'a> = (&'a [u8], Option<&'a [u8]>, Option<&'a [u8]>);
 
-/// `^([a-zA-Z]{2,3}|i-[a-zA-Z]{5,})(?:-([a-zA-Z]{4}))?(?:-([a-zA-Z]{2}))?(?:-(.+))?$`,
+/// `^([a-zA-Z]{2,3}|i-[a-zA-Z]{5,})(?:-([a-zA-Z]{4}))?(?:-([a-zA-Z]{2}|\d{3}))?(?:-(.+))?$`,
 /// tried in the order PCRE backtracks.
 fn match_tag(text: &[u8]) -> Option<Tag<'_>> {
     let letters = |from: usize| {
@@ -74,6 +74,12 @@ fn match_tag(text: &[u8]) -> Option<Tag<'_>> {
         (text.get(at) == Some(&b'-') && letters(at + 1) >= length)
             .then(|| text.get(at + 1..at + 1 + length))
             .flatten()
+    };
+    let digits = |at: usize| -> Option<&[u8]> {
+        (text.get(at) == Some(&b'-'))
+            .then(|| text.get(at + 1..at + 4))
+            .flatten()
+            .filter(|digits| digits.iter().all(u8::is_ascii_digit))
     };
     let rest_matches =
         |at: usize| at == text.len() || (text.get(at) == Some(&b'-') && at + 1 < text.len());
@@ -92,7 +98,11 @@ fn match_tag(text: &[u8]) -> Option<Tag<'_>> {
     for (language, after_language) in languages {
         for script in [subtag(after_language, 4), None] {
             let after_script = after_language + script.map_or(0, |script| 1 + script.len());
-            for region in [subtag(after_script, 2), None] {
+            let regions = [
+                subtag(after_script, 2).or_else(|| digits(after_script)),
+                None,
+            ];
+            for region in regions {
                 let after_region = after_script + region.map_or(0, |region| 1 + region.len());
                 if rest_matches(after_region) {
                     return Some((language, script, region));

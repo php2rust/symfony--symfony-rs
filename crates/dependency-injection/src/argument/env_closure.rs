@@ -57,22 +57,19 @@ impl EnvClosure {
         }
     }
 
-    /// `__toString()`.
+    /// `__toString()`: a null value is the empty string.
     pub fn to_string(&self) -> Result<PhpString> {
         let value = self.invoke()?;
-        value
-            .to_php_string_or_stringable()
-            .filter(|_| !value.is_null())
-            .ok_or_else(|| {
-                Error::new(
-                    ErrorKind::Other("TypeError".to_owned()),
-                    format!(
-                        "{}::__toString(): Return value must be of type string, {} returned",
-                        Self::CLASS,
-                        value.value_name()
-                    ),
-                )
-            })
+        value.to_php_string_or_stringable().ok_or_else(|| {
+            Error::new(
+                ErrorKind::Other("TypeError".to_owned()),
+                format!(
+                    "{}::__toString(): Return value must be of type string, {} returned",
+                    Self::CLASS,
+                    value.value_name()
+                ),
+            )
+        })
     }
 }
 

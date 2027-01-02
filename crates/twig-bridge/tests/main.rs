@@ -39,6 +39,7 @@ mod node;
 mod node_visitor;
 mod objects_by_name;
 mod php_extension_recorded;
+mod profiler_extension_test;
 mod routing_extension_test;
 mod security_extension_test;
 mod serializer_extension_test;

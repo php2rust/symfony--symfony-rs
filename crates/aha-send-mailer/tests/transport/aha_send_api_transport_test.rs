@@ -4,7 +4,7 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, base64};
 use php2rs_rustfony_aha_send_mailer::event::AhaSendDeliveryEvent;
 use php2rs_rustfony_aha_send_mailer::transport::AhaSendApiTransport;
 use rstest::rstest;
@@ -12,7 +12,8 @@ use symfony_event_dispatcher_contracts::{EventDispatcherInterface, EventObject, 
 use symfony_mailer::exception::Class;
 use symfony_mailer::header::{TagHeader, TrackingHeader};
 use symfony_mailer::test::api::{
-    array, at, callback_client, get, has_key, json_body, json_response, path, string_of, strings_of,
+    array, assert_json, at, callback_client, exchange, get, has_key, json_body, json_response,
+    mail, path, string_of, strings_of, zero_bodies, zero_names,
 };
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
@@ -667,6 +668,7 @@ fn testAttachmentWithoutBase64Encoding() {
 
     assert!(has_key(attachment, "base64"));
     assert_eq!(&Value::Bool(false), get(attachment, "base64"));
+    assert_eq!("text-contents", string_of(get(attachment, "data")));
 }
 
 /// `getPayload()` with alice's envelope to bob.
@@ -800,5 +802,77 @@ fn testExplicitAhaSendTrackingHeaderWinsOverTrackingHeaderV1() {
     assert_eq!(
         &Value::from("false"),
         get(get(content(&payload), "headers"), "AhaSend-Track-Opens")
+    );
+}
+
+#[test]
+fn testNonUtf8TextAttachmentIsSentWithBase64Encoding() {
+    let contents = b"caf\xE9".to_vec();
+    let mut email = mail("foo@example.com", &["bar@example.com"]);
+    email
+        .text(Some(Body::from("content")), "utf-8")
+        .expect("text")
+        .attach(contents.clone(), Some(b"latin1.txt"), Some("text/plain"))
+        .expect("an attachment");
+
+    let exchange = exchange(
+        |client| v2("aha-sk-foo", "ACCOUNT_ID", Some(client)),
+        email,
+        None,
+        (r#"{"data":[{"id":"message-id"}]}"#, 202),
+    );
+
+    assert!(exchange.sent.is_ok());
+    let attachment = path(&exchange.body, "attachments.0");
+    assert_eq!("text/plain", string_of(get(attachment, "content_type")));
+    assert_eq!(&Value::Bool(true), get(attachment, "base64"));
+    assert_eq!(
+        base64::encode(&contents),
+        string_of(get(attachment, "data"))
+    );
+}
+
+#[test]
+fn testBodiesEqualToZero() {
+    let body = exchange(
+        |client| v2("aha-sk-foo", "ACCOUNT_ID", Some(client)),
+        zero_bodies(),
+        None,
+        ("{}", 200),
+    )
+    .body;
+
+    assert_eq!("0", string_of(path(&body, "text_content")));
+    assert_eq!("0", string_of(path(&body, "html_content")));
+
+    let body = exchange(
+        |client| transport("ACCESS_KEY", Some(client)),
+        zero_bodies(),
+        None,
+        ("{}", 201),
+    )
+    .body;
+
+    assert_eq!("0", string_of(path(&body, "content.text_body")));
+    assert_eq!("0", string_of(path(&body, "content.html_body")));
+}
+
+#[test]
+fn testNamesEqualToZero() {
+    let body = exchange(
+        |client| v2("aha-sk-foo", "ACCOUNT_ID", Some(client)),
+        zero_names(),
+        None,
+        ("{}", 200),
+    )
+    .body;
+
+    assert_json(
+        r#"{"email":"foo@example.com","name":"0"}"#,
+        path(&body, "from"),
+    );
+    assert_json(
+        r#"[{"email":"bar@example.com","name":"0"}]"#,
+        path(&body, "recipients"),
     );
 }

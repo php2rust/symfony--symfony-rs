@@ -132,6 +132,17 @@ fn testReverseTransformExpectsValidTimestamp() -> Result<(), Error> {
     Ok(())
 }
 
+#[test]
+fn testReverseTransformWithOutOfRangeTimestamp() -> Result<(), Error> {
+    let transformer = create(None, None)?;
+
+    assert_exception(
+        TRANSFORMATION_FAILED,
+        transformer.reverse_transform(&Value::from("999999999999999999999999")),
+    );
+    Ok(())
+}
+
 // The tests inherited from `BaseDateTimeTransformerTestCase`.
 
 #[test]

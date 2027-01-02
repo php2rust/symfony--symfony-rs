@@ -40,6 +40,7 @@
 #   scripts/record.sh validator-mb-detect-encoding crates/validator/tests/data/mb_detect_encoding.json (mb_detect_encoding() strict)
 #   scripts/record.sh validator-serialize crates/validator/tests/data/serialize.json (serialize() of metadata and constraints)
 #   scripts/record.sh validator-spoofchecker crates/validator/tests/data/spoofchecker.json (Spoofchecker for NoSuspiciousCharacters)
+#   scripts/record.sh validator-strip-whitespace crates/validator/tests/data/strip_whitespace.json (php_strip_whitespace())
 #   scripts/record.sh validator-word-parts crates/validator/tests/data/word_parts.json (IntlBreakIterator word parts)
 #   scripts/record.sh validator-depth crates/validator/tests/data/depth.json (needs upstream/; `Valid` through 511 nested objects, and through 3,000 arrays that the program made)
 #   scripts/record.sh json-path-crawls crates/json-path/tests/data/crawls.json (the crawls and tokenize() calls of upstream's JsonCrawlerTest, CustomFunctionTest and JsonPathTokenizerTest)
@@ -65,6 +66,7 @@
 #   scripts/record.sh asset-mapper-compile-debug crates/asset-mapper/tests/data/compile_debug.json (asset-map:compile, debug:asset-map)
 #   scripts/record.sh dom-xpath    crates/dom-xpath/tests/data/xpath.json (DOMXPath::evaluate() on loadHTML() documents)
 #   scripts/record.sh dom-crawler-html5 crates/dom-crawler/tests/data/html5.json (Crawler::parseHtml5() trees and saveHTML())
+#   scripts/record.sh dom-crawler-encodings crates/dom-crawler/tests/data/encodings.json (the encodings Crawler::parseHtml5() reads)
 #   scripts/record.sh php-html5    crates/php-html5/tests/data/trees.json (Dom\HTMLDocument trees, as html-sanitizer reads them)
 #   scripts/record.sh dom-crawler-charsets crates/dom-crawler/tests/data/charsets.json (<meta> charsets addContent() keeps)
 #   scripts/record.sh clock        crates/clock/tests/data/php.json (dates, zones, DatePoint, MockClock)
@@ -479,6 +481,17 @@ dom_crawler_html5() {
     echo "HTML5 trees written to $out"
 }
 
+dom_crawler_encodings() {
+    local out=crates/dom-crawler/tests/data/encodings.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    docker run --rm -v "$root:/work:ro" -w /work php:8.4.27-cli-bookworm \
+        php -d display_errors=stderr oracle/recorders/dom_crawler_encodings.php > "$tmp"
+    python -c 'import json,sys; print(len(json.load(open(sys.argv[1]))), "documents")' "$tmp"
+    mv "$tmp" "$out"
+    echo "Encodings written to $out"
+}
+
 php_html5() {
     local out=crates/php-html5/tests/data/trees.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
@@ -766,11 +779,21 @@ validator_spoofchecker() {
     echo "Spoofchecker answers written to $out"
 }
 
+validator_strip_whitespace() {
+    local out=crates/validator/tests/data/strip_whitespace.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/validator_strip_whitespace.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "php_strip_whitespace() answers written to $out"
+}
+
 validator_word_parts() {
     local out=crates/validator/tests/data/word_parts.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
-    oracle oracle/recorders/validator_word_parts.php > "$tmp"
+    docker compose -f oracle/compose.yaml run --rm -T php-icu78 oracle/recorders/validator_word_parts.php > "$tmp"
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "IntlBreakIterator word parts written to $out"
@@ -2491,7 +2514,7 @@ security_bundle_functional_kernel() {
             AccessTokenTest|Oidc*) jose=(-v "${JOSE_VENDOR_DIR:?a composer require web-token/jwt-library:4.3.1 directory}:/jose:ro") ;;
         esac
         docker run --rm "${jose[@]}" -v "$PWD":/work:ro -w /work \
-            php:8.4.27-cli-bookworm php oracle/recorders/security_bundle_functional_kernel.php "$case" > "$tmp"
+            php:8.4.27-cli-bookworm php -d memory_limit=1G oracle/recorders/security_bundle_functional_kernel.php "$case" > "$tmp"
         python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
         mv "$tmp" "$dir/$case.json"
         echo "SecurityBundle functional kernel vectors written to $dir/$case.json"
@@ -2903,6 +2926,7 @@ case "${1:-}" in
     validator-mb-detect-encoding) validator_mb_detect_encoding ;;
     validator-serialize) validator_serialize ;;
     validator-spoofchecker) validator_spoofchecker ;;
+    validator-strip-whitespace) validator_strip_whitespace ;;
     validator-word-parts) validator_word_parts ;;
     validator-depth) validator_depth ;;
     json-path-crawls) json_path_crawls ;;
@@ -2928,6 +2952,7 @@ case "${1:-}" in
     asset-mapper-compile-debug) asset_mapper_compile_debug ;;
     dom-xpath) dom_xpath ;;
     dom-crawler-html5) dom_crawler_html5 ;;
+    dom-crawler-encodings) dom_crawler_encodings ;;
     php-html5) php_html5 ;;
     dom-crawler-charsets) dom_crawler_charsets ;;
     clock) clock ;;

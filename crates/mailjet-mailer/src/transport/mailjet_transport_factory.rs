@@ -47,7 +47,8 @@ impl TransportFactoryInterface for MailjetTransportFactory {
                     self.base.logger.clone(),
                     sandbox,
                 )?
-                .set_host(host),
+                .set_host(host)
+                .set_port(dsn.get_port(None)),
             ));
         }
 

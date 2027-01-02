@@ -185,8 +185,9 @@ impl ElasticsearchLogstashHandler {
                 if chunk.is_timeout()? && !blocking {
                     return Ok(false);
                 }
-                if !chunk.is_first()? && !chunk.is_last()? {
-                    return Ok(false);
+                if chunk.is_first()? {
+                    // throws on error status codes, or the client would do it outside of this closure
+                    response.get_headers(true)?;
                 }
                 chunk.is_last()
             })();

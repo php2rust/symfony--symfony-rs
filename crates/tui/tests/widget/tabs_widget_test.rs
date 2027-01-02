@@ -7,10 +7,11 @@ use php2rs_rustfony_tui::Tui;
 use php2rs_rustfony_tui::ansi::AnsiUtils;
 use php2rs_rustfony_tui::event::TabChangeEvent;
 use php2rs_rustfony_tui::render::RenderContext;
+use php2rs_rustfony_tui::style::Style;
 use php2rs_rustfony_tui::terminal::VirtualTerminal;
 use php2rs_rustfony_tui::widget::{
-    InputWidget, Lines, TabItem, TabPosition, TabsWidget, TextWidget, Widget, WidgetRef,
-    same_widget,
+    ContainerWidget, InputWidget, Lines, TabItem, TabPosition, TabsWidget, TextWidget, Widget,
+    WidgetRef, same_widget,
 };
 
 use crate::support::{assert_contains, assert_not_contains, position, show};
@@ -152,6 +153,47 @@ fn testCanFocusActiveTabContentOnConfirm() {
     tabs.handle_input(b"\r");
 
     assert!(has_focus(&tui, &first));
+}
+
+#[test]
+fn testHiddenContentIsNotFocused() {
+    let hide = || Some(Rc::new(Style::new().with_hidden(true)));
+    let hidden = input();
+    hidden.base().set_style(hide());
+    let visible = input();
+    let inner = ContainerWidget::new();
+    inner.add(hidden.clone());
+    let form = ContainerWidget::new();
+    form.add(inner).add(visible.clone());
+    let form: WidgetRef = form;
+    let first = input();
+    let tabs = two_tabs(&first, &form);
+    tabs.set_focus_content_on_switch(true);
+    let tabs_ref: WidgetRef = tabs.clone();
+
+    let tui = Tui::new(Rc::new(RefCell::new(VirtualTerminal::new(80, 24, false))));
+    tui.add(input()).add(tabs_ref.clone());
+    tui.set_focus(Some(&first));
+
+    tabs.set_active_tab(1);
+    assert!(has_focus(&tui, &visible));
+
+    // Hidden after the tab was opened
+    tui.set_focus(Some(&tabs_ref));
+    hidden.base().set_style(None);
+    visible.base().set_style(hide());
+    tabs.handle_input(b"\r");
+    assert!(has_focus(&tui, &hidden));
+
+    // With nothing visible to focus, the tabs get the focus
+    tabs.set_active_tab(0);
+    form.base().set_style(hide());
+    tabs.set_active_tab(1);
+    assert!(has_focus(&tui, &tabs_ref));
+    tabs.handle_input(b"\r");
+    tui.request_render(false);
+    tui.process_render().unwrap();
+    assert!(has_focus(&tui, &tabs_ref));
 }
 
 #[test]

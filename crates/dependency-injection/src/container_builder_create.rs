@@ -41,7 +41,7 @@ use crate::exception::{Error, Result};
 use crate::lazy_proxy::{DumperInterface, LazyServiceDumper, ProxyKind};
 use crate::reference::Reference;
 use crate::service_creator::{Factory, set_property, spread, text};
-use crate::service_object::call_method;
+use crate::service_object::{call_method, self_referencing};
 
 impl ContainerBuilder {
     /// `createService($definition, $inlineServices, $isConstructorArgument, $id)`.
@@ -175,10 +175,14 @@ impl ContainerBuilder {
                 let class = class_name.clone().unwrap_or_default();
                 let real = definition.clone();
                 let real_id = id.map(str::to_owned);
-                let initializer = move || {
+                // a service that is not shared refers to this proxy through `$inlineServices`
+                let initializer = move |proxy: &Value| {
                     let builder = lazy::upgrade(&shared)?;
                     lazy::with_locked(&builder, |builder| {
                         let mut inline = InlineServices::new();
+                        if let Some(id) = &real_id {
+                            inline.insert(id, proxy.clone());
+                        }
                         builder.create_service_or_proxy(
                             &real,
                             &mut inline,
@@ -199,18 +203,18 @@ impl ContainerBuilder {
                     })
                     .map(|interface| interface.to_string_lossy().into_owned())
                     .collect();
-                let proxy = if interfaces.is_empty() {
-                    self.creator()
-                        .lazy_proxy(id.unwrap_or(&class), &class, initializer)?
-                } else {
-                    let interfaces: Vec<&str> = interfaces.iter().map(String::as_str).collect();
-                    self.creator().lazy_interface_proxy(
-                        id.unwrap_or(&class),
-                        &class,
-                        &interfaces,
-                        initializer,
-                    )?
-                };
+                let creator = self.creator();
+                let proxied = id.unwrap_or(&class);
+                let proxy = self_referencing(
+                    |initializer| {
+                        if interfaces.is_empty() {
+                            return creator.lazy_proxy(proxied, &class, initializer);
+                        }
+                        let interfaces: Vec<&str> = interfaces.iter().map(String::as_str).collect();
+                        creator.lazy_interface_proxy(proxied, &class, &interfaces, initializer)
+                    },
+                    initializer,
+                )?;
                 self.share_service(definition, &proxy, id, &inline_key, inline_services);
                 return Ok(proxy);
             } else {

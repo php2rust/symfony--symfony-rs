@@ -1,4 +1,4 @@
-//! MessageTest.php at symfony/mime v8.2.2. `assertSame()` of a body or
+//! MessageTest.php at symfony/mime v8.2.3. `assertSame()` of a body or
 //! headers compares values (a `Message` holds its own copy).
 //! testSymfonySerialize is in the serializer crate
 //! (`crates/serializer/tests/mime_component/message_test.rs`): it needs

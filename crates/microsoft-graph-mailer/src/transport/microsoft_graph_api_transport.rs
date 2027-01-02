@@ -14,7 +14,9 @@ use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_http_client::Response;
 use symfony_mailer::exception::{Error, Result};
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
-use symfony_mailer::transport::api_support::{attachment_content_type, html_body, string, truthy};
+use symfony_mailer::transport::api_support::{
+    attachment_content_type, html_body, inline_content_id, string,
+};
 use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
 use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
 use symfony_mime::email::{PRIORITY_HIGH, PRIORITY_HIGHEST, PRIORITY_LOW, PRIORITY_LOWEST};
@@ -52,7 +54,7 @@ impl fmt::Debug for MicrosoftGraphApiTransport {
 fn get_email_address(address: &Address) -> Value {
     let mut data = PhpArray::new();
     data.insert("address", string(address.get_address()));
-    if truthy(address.get_name()) {
+    if !address.get_name().is_empty() {
         data.insert("name", string(address.get_name()));
     }
 
@@ -234,7 +236,7 @@ impl MicrosoftGraphApiTransport {
             );
 
             if disposition.as_deref() == Some(b"inline".as_slice()) {
-                attr.insert("contentId", Value::from(attachment.get_content_id()?));
+                attr.insert("contentId", string(inline_content_id(&attachment)?));
                 attr.insert("isInline", Value::Bool(true));
             }
 

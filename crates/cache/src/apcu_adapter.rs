@@ -40,9 +40,9 @@ impl std::fmt::Debug for Apcu {
 
 impl AbstractAdapter<Apcu> {
     /// `new ApcuAdapter($namespace, $defaultLifetime, $version,
-    /// $marshaller)`: with a version, the namespace's items are cleared
-    /// when the version stored for it (`$version.'@'.$namespace`) is
-    /// another one.
+    /// $marshaller)`: with a version, the version is the last part of the
+    /// namespace, and the items of every version are cleared when nothing
+    /// is stored for this one (`$version.'@'.$namespace`).
     ///
     /// # Errors
     ///
@@ -54,16 +54,22 @@ impl AbstractAdapter<Apcu> {
         version: Option<&[u8]>,
         marshaller: Option<Arc<dyn MarshallerInterface>>,
     ) -> Result<Self, Throwable> {
-        let adapter = Self::new(Apcu { marshaller }, namespace, default_lifetime)?;
+        let mut versioned = namespace.to_vec();
         if let Some(version) = version {
             CacheItem::validate_key_bytes(version)?;
+            if !namespace.is_empty() {
+                versioned.push(Apcu::NS_SEPARATOR);
+            }
             let key = [version, b"@", namespace].concat();
             if !php_apcu::exists(&key) {
-                Apcu::clear(namespace);
+                Apcu::clear(&versioned);
                 php_apcu::add(&key, &Value::Null)?;
             }
+
+            // Versions that are used at the same time or again after a rollback must not share their entries
+            versioned.extend_from_slice(version);
         }
-        Ok(adapter)
+        Self::new(Apcu { marshaller }, &versioned, default_lifetime)
     }
 
     /// `ApcuAdapter::isSupported()`.

@@ -2,12 +2,14 @@
 
 use std::fs;
 use std::path::Path;
+use std::sync::Arc;
 
 use php2rs_rustfony_lock::persisting_store_interface::{
     PersistingStoreInterface, SharedLockStoreInterface,
 };
-use php2rs_rustfony_lock::store::FlockStore;
-use php2rs_rustfony_lock::{Key, php};
+use php2rs_rustfony_lock::store::{CombinedStore, FlockStore};
+use php2rs_rustfony_lock::strategy::ConsensusStrategy;
+use php2rs_rustfony_lock::{Key, Store, php};
 
 use crate::{
     abstract_store_test_case as base, blocking_store_test_trait as blocking,
@@ -33,6 +35,11 @@ fn testSaveWithDifferentResources() {
 #[test]
 fn testSaveWithDifferentKeysOnSameResources() {
     base::save_with_different_keys_on_same_resources(&get_store(), CLASS);
+}
+
+#[test]
+fn testAnotherKeyCannotRefreshTheLock() {
+    base::another_key_cannot_refresh_the_lock(&get_store(), CLASS);
 }
 
 #[test]
@@ -210,4 +217,46 @@ fn testSaveSanitizeLongName() {
     assert!(Path::new(&file).exists());
 
     store.delete(&key).unwrap();
+}
+
+/// The `finally` block of `testCombinedStoreLocksEachDirectory`.
+struct RemoveDirectories([String; 3]);
+
+impl Drop for RemoveDirectories {
+    fn drop(&mut self) {
+        for directory in &self.0 {
+            let _ = fs::remove_dir_all(directory);
+        }
+    }
+}
+
+#[test]
+fn testCombinedStoreLocksEachDirectory() {
+    let directories = ["a", "b", "c"].map(|name| {
+        format!(
+            "{}/sf_lock_combined_{name}_{:x}",
+            php::sys_get_temp_dir(),
+            php::random_int(0, i64::MAX)
+        )
+    });
+    let stores = directories
+        .iter()
+        .map(|directory| Arc::new(FlockStore::new(Some(directory)).unwrap()) as Store)
+        .collect();
+    let _finally = RemoveDirectories(directories);
+    let store = CombinedStore::new(stores, Arc::new(ConsensusStrategy)).unwrap();
+
+    let resource = format!("{CLASS}::testCombinedStoreLocksEachDirectory");
+    let key1 = Key::new(&resource);
+    let key2 = Key::new(&resource);
+
+    store.save(&key1).unwrap();
+    assert!(store.exists(&key1).unwrap());
+
+    let result = store.save(&key2);
+    store.delete(&key1).unwrap();
+    store.delete(&key2).unwrap();
+
+    let e = result.expect_err("LockConflictedException");
+    assert!(e.is_conflicted(), "{e:?}");
 }

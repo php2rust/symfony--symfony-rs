@@ -22,7 +22,7 @@ use super::{InboxMiddleware, MiddlewareInterface, StackInterface};
 use crate::Envelope;
 use crate::exception::{
     DelayedMessageHandlingException, ExceptionClass, HandlerFailedException, MessengerException,
-    Result, Throwable, downcast,
+    Result, Throwable, WrappedExceptions as _, downcast,
 };
 use crate::stamp::{DispatchAfterCurrentBusStamp, HandledStamp};
 use crate::transport::sender::SendersLocatorInterface;
@@ -92,7 +92,7 @@ impl DispatchAfterCurrentBusMiddleware {
     }
 
     /// The root dispatch failed: drop the queue.
-    fn root_failed(&self, exception: Throwable) -> Throwable {
+    fn root_failed(&self, exception: Throwable, envelope: &Envelope) -> Throwable {
         let has_dropped_messages = {
             let mut state = self.lock();
             let dropped = !state.queue.is_empty();
@@ -101,18 +101,29 @@ impl DispatchAfterCurrentBusMiddleware {
             state.inbox_transport_name = None;
             dropped
         };
-        if has_dropped_messages && let Some(failed) = downcast::<HandlerFailedException>(&exception)
-        {
-            // a retry must run again the handlers that succeeded, so that they dispatch the dropped messages again
-            use crate::exception::WrappedExceptions;
-            return HandlerFailedException::new(
-                failed.get_envelope().without_all(HandledStamp::CLASS),
-                failed.get_wrapped_exceptions(None, false),
-            )
-            .into_throwable();
+        if has_dropped_messages {
+            without_new_handled_stamps(exception, envelope)
+        } else {
+            exception
         }
-        exception
     }
+}
+
+/// `withoutNewHandledStamps($e, $envelope)`: a retry must run again the
+/// handlers that queued the dropped messages, but not the ones that
+/// succeeded in earlier attempts.
+fn without_new_handled_stamps(exception: Throwable, envelope: &Envelope) -> Throwable {
+    let Some(failed) = downcast::<HandlerFailedException>(&exception) else {
+        return exception;
+    };
+    HandlerFailedException::new(
+        failed
+            .get_envelope()
+            .without_all(HandledStamp::CLASS)
+            .with(envelope.all_of(HandledStamp::CLASS).iter().cloned()),
+        failed.get_wrapped_exceptions(None, false),
+    )
+    .into_throwable()
 }
 
 impl MiddlewareInterface for DispatchAfterCurrentBusMiddleware {
@@ -156,9 +167,18 @@ impl MiddlewareInterface for DispatchAfterCurrentBusMiddleware {
             // A call to MessageBusInterface::dispatch() was made from inside the main bus handling,
             // but the message does not have the stamp. So, process it like normal.
             let queue_length_before = self.lock().queue.len();
-            return stack.next().handle(envelope, stack).inspect_err(|_| {
+            return stack.next().handle(envelope.clone(), stack).map_err(|e| {
                 // drop the messages queued by the failed dispatch, they were likely dependent on it
-                self.lock().queue.truncate(queue_length_before);
+                let mut state = self.lock();
+                let has_dropped_messages = state.queue.len() > queue_length_before;
+                state.queue.truncate(queue_length_before);
+                drop(state);
+
+                if has_dropped_messages {
+                    without_new_handled_stamps(e, &envelope)
+                } else {
+                    e
+                }
             });
         }
 
@@ -173,9 +193,9 @@ impl MiddlewareInterface for DispatchAfterCurrentBusMiddleware {
             state.inbox_transport_name = inbox_transport_name;
         }
         // Execute the whole middleware stack & message handling for main dispatch:
-        let returned_envelope = match stack.next().handle(envelope, stack) {
+        let returned_envelope = match stack.next().handle(envelope.clone(), stack) {
             Ok(envelope) => envelope,
-            Err(exception) => return Err(self.root_failed(exception)),
+            Err(exception) => return Err(self.root_failed(exception, &envelope)),
         };
 
         self.lock().inbox_transport_name = None;

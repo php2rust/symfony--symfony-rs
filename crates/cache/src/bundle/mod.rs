@@ -8,7 +8,7 @@ mod cache_config;
 mod console_config;
 mod pools;
 
-use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use pools::{normalize_adapters, register_pools};
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::builder::ExprType;
@@ -24,7 +24,7 @@ use symfony_dependency_injection::loader::{PhpFile, SharedContainer, lock};
 use symfony_dependency_injection::{ContainerBuilder, Result};
 
 use crate::dependency_injection::{
-    CacheCollectorPass, CachePoolClearerPass, CachePoolPass, CachePoolPrunerPass,
+    APP_SERVICES, CacheCollectorPass, CachePoolClearerPass, CachePoolPass, CachePoolPrunerPass,
 };
 
 /// `CacheBundle::class`.
@@ -148,6 +148,8 @@ impl ConfigurableInterface for CacheBundle {
     .end()?
     .prototype("scalar")?
     .resolves_at_compile_time(true)
+    // normalize_adapters() accepts arrays with the "name" and the "provider" of an adapter
+    .attribute("_json_schema_accepted_types", php_array!["array"])
     .end()
     .end()
     .scalar_node("tags")?
@@ -196,8 +198,15 @@ impl ConfigurableExtensionInterface for CacheBundle {
     fn prepend_extension(
         &self,
         _configurator: &ContainerConfigurator,
-        _container: &SharedContainer,
+        container: &SharedContainer,
     ) -> Result<()> {
+        // no extension is loaded yet, so these are the services of the app: CachePoolPass keeps the ones that replace a configured pool
+        let mut container = lock(container);
+        let services = PhpArray::list(container.get_service_ids().into_iter().map(Value::from));
+        container
+            .register(APP_SERVICES, None)?
+            .set_abstract(true)
+            .add_argument(services);
         Ok(())
     }
 

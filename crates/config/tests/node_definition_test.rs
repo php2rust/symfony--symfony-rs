@@ -1,4 +1,4 @@
-//! NodeDefinitionTest.php at symfony/config v8.2.2. Names and assertions
+//! NodeDefinitionTest.php at symfony/config v8.2.3. Names and assertions
 //! are PHPUnit's; provider rows are upstream's, written as literals.
 //! The mock of testSetPathSeparatorChangesChildren is a
 //! [`CustomDefinition`] that overrides `setParent()` and
@@ -178,5 +178,66 @@ fn testAliasOf() -> TestResult {
         node.get_node(false)?
             .get_attribute(b"alias_of", Value::Null)
     );
+    Ok(())
+}
+
+fn types(node: &Node) -> Vec<String> {
+    node.get_normalized_types()
+        .iter()
+        .map(|t| String::from_utf8_lossy(t.as_bytes()).into_owned())
+        .collect()
+}
+
+fn bar(value: impl Into<Value>) -> Value {
+    Value::Array(PhpArray::from_iter([(Key::from("bar"), value.into())]))
+}
+
+#[test]
+fn testGetNodeWithRawNormalizationClosure() -> TestResult {
+    let definition = ArrayNodeDefinition::new("foo");
+    definition
+        .before_normalization_closure(Arc::new(|v| {
+            Ok(match v {
+                Value::Array(_) => v,
+                _ => bar(v),
+            })
+        }))
+        .children()
+        .scalar_node("bar")?
+        .end()
+        .end();
+
+    let node = definition.get_node(false)?;
+
+    assert_eq!(["any", "array"].as_slice(), types(&node));
+    assert_eq!(bar("baz"), node.normalize("baz".into())?);
+    Ok(())
+}
+
+#[test]
+fn testGetNodeCalledMultipleTimesWithAdditionalNormalization() -> TestResult {
+    let definition = ArrayNodeDefinition::new("foo");
+    definition
+        .before_normalization()
+        .if_string()
+        .then(|v| Ok(bar(v)))
+        .end()?
+        .children()
+        .scalar_node("bar")?
+        .end()
+        .end();
+
+    let first = definition.get_node(false)?;
+    assert_eq!(["string", "array"].as_slice(), types(&first));
+
+    definition
+        .before_normalization()
+        .if_true()
+        .then(|_| Ok(bar("enabled")))
+        .end()?;
+
+    let second = definition.get_node(false)?;
+    assert_eq!(["string", "bool", "array"].as_slice(), types(&second));
+    assert_eq!(bar("enabled"), second.normalize(Value::Bool(true))?);
     Ok(())
 }

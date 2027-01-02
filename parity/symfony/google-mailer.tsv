@@ -1,4 +1,4 @@
-# symfony/google-mailer at 01f10ddb79ec220b357dfc40a9d47b5fb3dd8005: upstream test	method	status	rust test
+# symfony/google-mailer at 1a413c87ccb9edcebb3e48165cdf1f53fad8dd22: upstream test	method	status	rust test
 Tests/TokenManagerTest.php	TokenManagerTest::testIncompleteTokenResponseThrown	ported	crates/google-mailer/tests/token_manager_test.rs::testIncompleteTokenResponseThrown
 Tests/TokenManagerTest.php	TokenManagerTest::testInvalidPrivateKey	ported	crates/google-mailer/tests/token_manager_test.rs::testInvalidPrivateKey
 Tests/TokenManagerTest.php	TokenManagerTest::testNonSuccessCodeThrown	ported	crates/google-mailer/tests/token_manager_test.rs::testNonSuccessCodeThrown

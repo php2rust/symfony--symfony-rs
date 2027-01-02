@@ -233,10 +233,12 @@ impl Fixture {
 
     /// `$application->doRun(new ArrayInput(['cache:clear']), new NullOutput())`.
     fn clear(application: &mut Application) {
-        let mut input = Input::array(php_array!["cache:clear"], None).unwrap();
-        application
-            .do_run(&mut input, &mut NullOutput::new())
-            .unwrap();
+        Self::run_clear(application).unwrap();
+    }
+
+    fn run_clear(application: &mut Application) -> symfony_console::exception::Result<i64> {
+        let mut input = Input::array(php_array!["cache:clear"], None)?;
+        application.do_run(&mut input, &mut NullOutput::new())
     }
 }
 
@@ -350,4 +352,57 @@ fn testCacheIsClearedWhenBuildDirIsRecreatedConcurrently() {
     // in place and the concurrent rebuild is gone instead of being merged into it.
     assert!(Path::new(&format!("{}/dummy.txt", kernel.get_cache_dir())).is_file());
     assert!(!Path::new(&format!("{real_build_dir}/concurrent.php")).exists());
+}
+
+/// The `Filesystem` whose `dumpFile()` always fails.
+struct ReadOnlyFilesystem;
+
+impl CacheClearFilesystem for ReadOnlyFilesystem {
+    fn dump_file(&self, _filename: &[u8], _content: &[u8]) -> Result<(), FilesystemError> {
+        Err(FilesystemError::new(
+            symfony_filesystem::Class::Io,
+            "Cache rewrite failed.",
+        ))
+    }
+}
+
+#[test]
+fn testFailedPathRewriteDoesNotReplaceTheWorkingCache() {
+    let Some(fixture) = Fixture::set_up("rewrite") else {
+        return;
+    };
+    let kernel = fixture.kernel(php2rs_compatibility_tools::value::clock::time());
+    kernel.boot().unwrap();
+    let build_dir = kernel
+        .get_container()
+        .unwrap()
+        .get_parameter("kernel.build_dir")
+        .unwrap()
+        .to_php_string()
+        .unwrap()
+        .to_string_lossy()
+        .into_owned();
+    let original = format!("{build_dir}/original");
+    std::fs::write(&original, "").unwrap();
+
+    let mut application = Fixture::application(&kernel);
+    let command = application
+        .find("cache:clear")
+        .unwrap()
+        .get_command()
+        .unwrap();
+    command
+        .lock()
+        .handler_mut::<CacheClearCommand>()
+        .expect("CacheClearCommand")
+        .set_filesystem(Arc::new(ReadOnlyFilesystem));
+
+    kernel.globals().server.insert(
+        Key::from("REQUEST_TIME"),
+        Value::from(php2rs_compatibility_tools::value::clock::time() + 1),
+    );
+    let error = Fixture::run_clear(&mut application).unwrap_err();
+
+    assert_eq!("Cache rewrite failed.", error.to_string());
+    assert!(Path::new(&original).is_file());
 }

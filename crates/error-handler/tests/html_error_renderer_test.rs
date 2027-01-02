@@ -16,6 +16,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 
+use php2rs_compatibility_tools::php_array;
 use php2rs_compatibility_tools::regex::Pcre;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use php2rs_rustfony_error_handler::error_renderer::html_error_renderer::{
@@ -74,7 +75,7 @@ fn render(renderer: &HtmlErrorRenderer, exception: &dyn Throwable) -> String {
 #[test]
 fn testRender() {
     let expected_debug = "<!-- Foo (500 Internal Server Error) -->\n<!DOCTYPE html>\n<html lang=\"en\">\n%A<title>Foo (500 Internal Server Error)</title>\n%A<div class=\"trace trace-as-html\" id=\"trace-box-1\">%A\n<!-- Foo (500 Internal Server Error) -->";
-    let expected_non_debug = "<!DOCTYPE html>\n<html lang=\"en\">\n%A<title>An Error Occurred: Internal Server Error</title>\n%A<h2>The server returned a \"500 Internal Server Error\".</h2>%A";
+    let expected_non_debug = "<!DOCTYPE html>\n<html lang=\"en\">\n%A<title>An Error Occurred: Internal Server Error</title>\n%A<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n%A<h2>The server returned a \"500 Internal Server Error\".</h2>%A";
 
     // ->render() returns the HTML content WITH stack traces in debug mode
     let exception = thrown("RuntimeException", "Foo", line!());
@@ -541,4 +542,71 @@ fn testExpandableLogRowsNameThemselvesFromTheirParts() {
 
     // A record without context cannot be expanded: it has no summary.
     assert!(!rendered.contains("id=\"log-1-"));
+}
+
+/// `getRecursiveException($depth)`: an exception whose trace has
+/// `frames` frames before the one that the throw adds.
+struct Recursive {
+    thrown: Thrown,
+    frames: i64,
+}
+
+impl Throwable for Recursive {
+    fn class(&self) -> String {
+        self.thrown.class()
+    }
+
+    fn message(&self) -> PhpString {
+        self.thrown.message()
+    }
+
+    fn file(&self) -> PhpString {
+        self.thrown.file()
+    }
+
+    fn line(&self) -> i64 {
+        self.thrown.line()
+    }
+
+    fn trace(&self) -> Vec<PhpArray> {
+        (0..self.frames)
+            .map(|_| {
+                php_array![
+                    "file" => self.thrown.file(),
+                    "line" => self.thrown.line(),
+                    "function" => "getRecursiveException",
+                    "class" => CLASS,
+                    "type" => "->",
+                ]
+            })
+            .collect()
+    }
+}
+
+fn recursive(frames: i64) -> String {
+    let exception = Recursive {
+        thrown: thrown("RuntimeException", "Foo", line!()),
+        frames,
+    };
+    render(&HtmlErrorRenderer::new(Debug::Bool(true)), &exception)
+}
+
+#[test]
+fn testRendersOnlyTheEdgesOfLongTraces() {
+    let rendered = recursive(1010);
+    let omitted = 1010 + 1 - 200;
+
+    assert!(rendered.contains(&format!(">{omitted} frames omitted</div>")));
+    assert!(rendered.contains(&format!("... {omitted} frames omitted ...")));
+    assert_eq!(
+        200,
+        rendered
+            .matches("class=\"trace-code sf-toggle-content")
+            .count()
+    );
+}
+
+#[test]
+fn testRendersShortTracesInFull() {
+    assert!(!recursive(510).contains(" frames omitted</div>"));
 }

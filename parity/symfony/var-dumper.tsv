@@ -1,14 +1,17 @@
-# symfony/var-dumper at 83dab7c8b27fd78a4394c5ae91411003bf9a5252: upstream test	method	status	rust test
+# symfony/var-dumper at ed72342217888314fc29dd200b119a49cc9be73e: upstream test	method	status	rust test
 Tests/Caster/AddressInfoCasterTest.php	AddressInfoCasterTest::testCaster	n/a: needs the sockets extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Caster/CasterTest.php	CasterTest::testAnonymousClass	ported	crates/var-dumper/tests/caster_test.rs::testAnonymousClass
 Tests/Caster/CasterTest.php	CasterTest::testClassHierarchy	ported	crates/var-dumper/tests/caster_test.rs::testClassHierarchy
 Tests/Caster/CasterTest.php	CasterTest::testFilter	ported	crates/var-dumper/tests/caster_test.rs::testFilter
+Tests/Caster/CasterTest.php	CasterTest::testProtectedPropertyMadePublicByChildClass	ported	crates/var-dumper/tests/caster_test.rs::testProtectedPropertyMadePublicByChildClass
 Tests/Caster/CasterTest.php	CasterTest::testTypeErrorInDebugInfo	ported	crates/var-dumper/tests/caster_test.rs::testTypeErrorInDebugInfo
 Tests/Caster/CurlCasterTest.php	CurlCasterTest::testCastCurl	ported	crates/http-client/tests/curl_caster_test.rs::testCastCurl
 Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastAttr	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastAttr
 Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastDocument	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastDocument
 Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastDocumentType	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastDocumentType
+Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastDomSubclassAndDynamicProperties	n/a: no class of a program extends a DOM class in the port	
 Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastElement	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastElement
+Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastException	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastException
 Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastHTMLDocument	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastHTMLDocument
 Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastImplementation	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastImplementation
 Tests/Caster/DOMCasterTest.php	DOMCasterTest::testCastModernAttr	ported	crates/var-dumper/tests/dom_caster_test.rs::testCastModernAttr
@@ -118,6 +121,7 @@ Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testExtendsReflectio
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testFromCallableClosureCaster	ported	crates/var-dumper/tests/reflection_caster_test.rs::testFromCallableClosureCaster
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testGenerator	n/a: PHP generators (suspended frames, Generator objects) do not exist in Rust or php-value	
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testMixedReturnType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testMixedReturnType
+Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testNamespacedReturnTypes	ported	crates/var-dumper/tests/reflection_caster_test.rs::testNamespacedReturnTypes
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testNewInInitializer	ported	crates/var-dumper/tests/reflection_caster_test.rs::testNewInInitializer
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testNullReturnType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testNullReturnType
 Tests/Caster/ReflectionCasterTest.php	ReflectionCasterTest::testNullableUnionReturnType	ported	crates/var-dumper/tests/reflection_caster_test.rs::testNullableUnionReturnType
@@ -190,12 +194,14 @@ Tests/Cloner/VarClonerTest.php	VarClonerTest::testClone	ported	crates/var-dumper
 Tests/Cloner/VarClonerTest.php	VarClonerTest::testJsonCast	n/a: var_dump() of an object (php-value refuses objects)	
 Tests/Cloner/VarClonerTest.php	VarClonerTest::testLimits	ported	crates/var-dumper/tests/var_cloner_test.rs::testLimits
 Tests/Cloner/VarClonerTest.php	VarClonerTest::testMaxIntBoundary	ported	crates/var-dumper/tests/var_cloner_test.rs::testMaxIntBoundary
+Tests/Cloner/VarClonerTest.php	VarClonerTest::testNestedClonePreservesFilter	n/a: a caster gets no access to the cloner that runs it	
 Tests/Cloner/VarClonerTest.php	VarClonerTest::testPhp74	n/a: PHP references (&$value) do not exist in php-value	
 Tests/Cloner/VarClonerTest.php	VarClonerTest::testPhp81Enums	ported	crates/var-dumper/tests/var_cloner_test.rs::testPhp81Enums
 Tests/Command/Descriptor/CliDescriptorTest.php	CliDescriptorTest::testDescribe	ported	crates/console/tests/cli_descriptor_test.rs::testDescribe
 Tests/Command/Descriptor/CliDescriptorTest.php	CliDescriptorTest::testItEscapesContextStrings	ported	crates/console/tests/cli_descriptor_test.rs::testItEscapesContextStrings
 Tests/Command/Descriptor/CliDescriptorTest.php	CliDescriptorTest::testItEscapesTheDumpedController	ported	crates/console/tests/cli_descriptor_test.rs::testItEscapesTheDumpedController
 Tests/Command/Descriptor/CliDescriptorTest.php	CliDescriptorTest::testItEscapesTheFileLink	ported	crates/console/tests/cli_descriptor_test.rs::testItEscapesTheFileLink
+Tests/Command/Descriptor/CliDescriptorTest.php	CliDescriptorTest::testRemovingControlCharactersDoesNotCreateOthers	n/a: a command line is a Rust String (valid UTF-8), so it cannot hold a lone lead byte	
 Tests/Command/Descriptor/HtmlDescriptorTest.php	HtmlDescriptorTest::testDescribe	ported	crates/console/tests/html_descriptor_test.rs::testDescribe
 Tests/Command/Descriptor/HtmlDescriptorTest.php	HtmlDescriptorTest::testItEscapesContextStrings	ported	crates/console/tests/html_descriptor_test.rs::testItEscapesContextStrings
 Tests/Command/Descriptor/HtmlDescriptorTest.php	HtmlDescriptorTest::testItKeepsContextStringsThatAreNotValidUtf8	ported	crates/console/tests/html_descriptor_test.rs::testItKeepsContextStringsThatAreNotValidUtf8
@@ -245,6 +251,7 @@ Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testNonceClosureMayReturnNullToS
 Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testNonceClosureMustReturnStringOrNull	ported	crates/var-dumper/tests/html_dumper_test.rs::testNonceClosureMustReturnStringOrNull
 Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testNonceIsEscaped	ported	crates/var-dumper/tests/html_dumper_test.rs::testNonceIsEscaped
 Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testObjectKeysAreNotParsedAsAttributes	ported	crates/var-dumper/tests/html_dumper_test.rs::testObjectKeysAreNotParsedAsAttributes
+Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testSearchControlsHaveAccessibleNames	ported	crates/var-dumper/tests/html_dumper_test.rs::testSearchControlsHaveAccessibleNames
 Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testVirtualKeyAttributesAreEscaped	ported	crates/var-dumper/tests/html_dumper_test.rs::testVirtualKeyAttributesAreEscaped
 Tests/Dumper/HtmlDumperTest.php	HtmlDumperTest::testVirtualProperties	ported	crates/var-dumper/tests/html_dumper_test.rs::testVirtualProperties
 Tests/Dumper/ServerDumperTest.php	ServerDumperTest::testDump	ported	crates/var-dumper/tests/server_dumper_test.rs::testDump

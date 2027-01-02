@@ -32,13 +32,18 @@ impl NodeVisitor for TransMethodVisitor {
         let name = name.last();
         if name == b"trans" || name == b"t" {
             let first_named_argument_index = node_first_named_argument_index(node);
+            let message_argument: &[u8] = if name == b"t" && node.kind == Kind::FuncCall {
+                b"message"
+            } else {
+                b"id"
+            };
             let messages = get_string_arguments(
                 node,
                 scope,
                 if 0 < first_named_argument_index {
                     Index::Position(0)
                 } else {
-                    Index::Name(b"id")
+                    Index::Name(message_argument)
                 },
             );
             if messages.is_empty() {

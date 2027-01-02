@@ -1,4 +1,4 @@
-# symfony/contact-everyone-notifier at 7f8882d89a796f28dcef2a0b77f1ec231e8d494e: upstream file	classes	code lines	status	rust files
+# symfony/contact-everyone-notifier at a42394d8b292651d1cc81ef5987ee79af7de2b7d: upstream file	classes	code lines	status	rust files
 ContactEveryoneOptions.php	ContactEveryoneOptions	37	ported	crates/contact-everyone-notifier/src/contact_everyone_options.rs
 ContactEveryoneTransport.php	ContactEveryoneTransport	77	ported	crates/contact-everyone-notifier/src/contact_everyone_transport.rs
 ContactEveryoneTransportFactory.php	ContactEveryoneTransportFactory	22	ported	crates/contact-everyone-notifier/src/contact_everyone_transport_factory.rs

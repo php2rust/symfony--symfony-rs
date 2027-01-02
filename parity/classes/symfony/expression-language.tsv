@@ -1,5 +1,5 @@
-# symfony/expression-language at 0c8950e40c2289fcf351a1b06af10dbc55daf194: upstream file	classes	code lines	status	rust files
-CompiledExpressionLanguage.php	CompiledExpressionLanguage	207	pending	
+# symfony/expression-language at 284396b655fd21e93f46a18034a8826eeef6b3ba: upstream file	classes	code lines	status	rust files
+CompiledExpressionLanguage.php	CompiledExpressionLanguage	221	pending	
 Compiler.php	Compiler	73	ported	crates/expression-language/src/compiler.rs
 ConstantFunctionProvider.php	ConstantFunctionProvider	74	ported	crates/expression-language/src/constant_function_provider.rs
 Exception/BadMethodCallException.php	BadMethodCallException	4	ported	crates/expression-language/src/exception.rs
@@ -17,7 +17,7 @@ Lexer.php	Lexer	72	ported	crates/expression-language/src/lexer.rs
 Node/ArgumentsNode.php	ArgumentsNode	19	ported	crates/expression-language/src/node/arguments_node.rs
 Node/ArrayNode.php	ArrayNode	84	ported	crates/expression-language/src/node/array_node.rs
 Node/BinaryNode.php	BinaryNode	163	ported	crates/expression-language/src/node/binary_node.rs
-Node/ConditionalNode.php	ConditionalNode	47	ported	crates/expression-language/src/node/conditional_node.rs
+Node/ConditionalNode.php	ConditionalNode	60	ported	crates/expression-language/src/node/conditional_node.rs
 Node/ConstantNode.php	ConstantNode	60	ported	crates/expression-language/src/node/constant_node.rs
 Node/FunctionNode.php	FunctionNode	41	ported	crates/expression-language/src/node/function_node.rs
 Node/GetAttrNode.php	GetAttrNode	173	ported	crates/expression-language/src/node/get_attr_node.rs

@@ -26,7 +26,7 @@ fn classes() -> Arc<ClassRegistry> {
 fn configuration() -> Configuration {
     symfony_config::composer::set_installed_versions([(
         "symfony/framework-bundle",
-        Some("8.2.2.0"),
+        Some("8.2.3.0"),
     )]);
     Configuration::new(None, classes())
 }

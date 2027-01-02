@@ -33,6 +33,7 @@ mod default_marshaller_test;
 mod deflate_marshaller_test;
 mod dependency_injection;
 mod doctrine_dbal_adapter_test;
+mod doctrine_dbal_servers_test;
 mod doctrine_dbal_services_test;
 mod early_expiration;
 mod early_expiration_dispatcher_test;

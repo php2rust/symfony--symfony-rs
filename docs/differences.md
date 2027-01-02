@@ -1,6 +1,6 @@
 # Differences from PHP
 
-The ports pass the tests of Symfony 8.2.2, but some behaviour is different
+The ports pass the tests of Symfony 8.2.3, but some behaviour is different
 from PHP. This page lists each difference that a user of the ports can see.
 Approved by the owner on 2026-12-28. Each row has an open issue. A new
 difference needs a row, an issue and the owner's approval.

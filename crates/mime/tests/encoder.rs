@@ -2,6 +2,7 @@
 //!
 //! Upstream: none
 
+mod base64_content_encoder_test;
 mod base64_encoder_test;
 mod base64_mime_header_encoder_test;
 mod idn_address_encoder_test;

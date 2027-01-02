@@ -1,20 +1,22 @@
 //! Port of Symfony\Component\HttpFoundation\Session\Storage\NativeSessionStorageFactory.php:
 //! a `NativeSessionStorage` per request, with `cookie_secure` on for a
-//! secure request when the factory is `secure`.
+//! secure request when the factory is `secure`, and back at its first
+//! value for another request.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/http-foundation Session/Storage/NativeSessionStorageFactory.php
 
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
-use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 
 use super::metadata_bag::MetadataBag;
 use super::native_session_storage::{NativeSessionStorage, SaveHandler};
 use super::session_storage_factory_interface::SessionStorageFactoryInterface;
 use super::session_storage_interface::SessionStorageInterface;
 use crate::exception::Result;
+use crate::php_session::ini_get;
 use crate::request_stack::RequestHandle;
 
 /// `new NativeSessionStorageFactory($options, $handler, $metaBag, $secure)`.
@@ -24,6 +26,7 @@ pub struct NativeSessionStorageFactory {
     handler: Option<SaveHandler>,
     meta_bag: Option<Arc<MetadataBag>>,
     secure: bool,
+    default_cookie_secure: DefaultCookieSecure,
 }
 
 impl NativeSessionStorageFactory {
@@ -38,26 +41,33 @@ impl NativeSessionStorageFactory {
             handler,
             meta_bag,
             secure,
+            default_cookie_secure: DefaultCookieSecure::default(),
         }
     }
 }
 
-/// `$this->secure && $request?->isSecure()`.
-pub(crate) fn secure_request(secure: bool, request: Option<&RequestHandle>) -> Result<bool> {
-    if !secure {
-        return Ok(false);
-    }
-    match request {
-        Some(request) => request.with_mut(crate::request::Request::is_secure),
-        None => Ok(false),
-    }
-}
+/// The value `session.cookie_secure` had before the factory changed it
+/// (`$this->defaultCookieSecure`).
+#[derive(Debug, Default)]
+pub(crate) struct DefaultCookieSecure(OnceLock<Value>);
 
-/// `['cookie_secure' => true]`.
-pub(crate) fn cookie_secure() -> PhpArray {
-    let mut options = PhpArray::new();
-    options.insert("cookie_secure", Value::Bool(true));
-    options
+impl DefaultCookieSecure {
+    /// `['cookie_secure' => $request->isSecure() ?:
+    /// $this->defaultCookieSecure]`. Long-running processes keep ini
+    /// settings between requests: a request that is not secure gets the
+    /// value the setting had before the factory changed it.
+    pub(crate) fn options(&self, request: &RequestHandle) -> Result<PhpArray> {
+        let default = self
+            .0
+            .get_or_init(|| ini_get("cookie_secure").map_or(Value::Bool(false), Value::String));
+        let secure = request.with_mut(crate::request::Request::is_secure)?;
+        let value = if secure {
+            Value::Bool(true)
+        } else {
+            default.clone()
+        };
+        Ok(php_array!["cookie_secure" => value])
+    }
 }
 
 impl SessionStorageFactoryInterface for NativeSessionStorageFactory {
@@ -67,8 +77,10 @@ impl SessionStorageFactoryInterface for NativeSessionStorageFactory {
     ) -> Result<Arc<dyn SessionStorageInterface>> {
         let storage =
             NativeSessionStorage::new(&self.options, self.handler.clone(), self.meta_bag.clone())?;
-        if secure_request(self.secure, request)? {
-            storage.set_options(&cookie_secure());
+        if self.secure
+            && let Some(request) = request
+        {
+            storage.set_options(&self.default_cookie_secure.options(request)?);
         }
         Ok(Arc::new(storage))
     }

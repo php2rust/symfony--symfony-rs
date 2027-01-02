@@ -21,8 +21,9 @@
 //! Upstream: none
 
 use std::fmt;
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak};
 
+use php2rs_compatibility_tools::value::value::PhpObject;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use crate::container::Container;
@@ -40,12 +41,30 @@ pub const SHUTDOWN_INTERFACE: &str = "Symfony\\Contracts\\Service\\ShutdownInter
 /// A method: called with the object and the arguments.
 pub type Method = Arc<dyn Fn(&ServiceObject, &[Value]) -> Result<Value> + Send + Sync>;
 
-type Initializer = Box<dyn FnMut() -> Result<Value> + Send>;
+pub type Initializer = Box<dyn FnMut() -> Result<Value> + Send>;
 
 enum Lazy {
     Uninitialized(Initializer),
     Initializing,
     Initialized(Value),
+}
+
+/// A lazy object made by `make`, whose `initializer` gets the object
+/// itself (`$lazyLoad`): the service that it creates can refer to it.
+pub fn self_referencing(
+    make: impl FnOnce(Initializer) -> Result<Value>,
+    mut initializer: impl FnMut(&Value) -> Result<Value> + Send + 'static,
+) -> Result<Value> {
+    let this: Arc<OnceLock<Weak<dyn PhpObject>>> = Arc::new(OnceLock::new());
+    let own = Arc::clone(&this);
+    let object = make(Box::new(move || {
+        let object = own.get().and_then(Weak::upgrade);
+        initializer(&object.map_or(Value::Null, Value::Object))
+    }))?;
+    if let Value::Object(object) = &object {
+        let _ = this.set(Arc::downgrade(object));
+    }
+    Ok(object)
 }
 
 /// An object with a class, interfaces, methods and public properties.

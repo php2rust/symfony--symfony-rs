@@ -16,7 +16,9 @@ use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_http_client::Response;
 use symfony_notifier::message::{ChatMessage, MessageInterface, SentMessage, SharedMessage};
 use symfony_notifier::transport::http_support::{array, at, request, text};
-use symfony_notifier::transport::{AbstractTransport, SharedHttpClient, http_client};
+use symfony_notifier::transport::{
+    AbstractTransport, SharedHttpClient, http_client, supports_with_options,
+};
 use symfony_notifier::{Error, Result};
 use symfony_string::unicode_string::pcre_graphemes;
 
@@ -52,7 +54,7 @@ const HANDLE_REGEX: &str = r"#(?:^|\W)(@([a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-
 /// The partial/naive URL regexp, based on
 /// <https://stackoverflow.com/a/3809435>, tweaked to disallow some
 /// trailing punctuation.
-const URL_REGEX: &str = r";(?:^|\W)(https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*[-a-zA-Z0-9@%_\+~#//=])?);";
+const URL_REGEX: &str = r";(?:^|\W)(https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,63}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*[-a-zA-Z0-9@%_\+~#//=])?);";
 
 /// One `getMatchAndPosition()` entry.
 struct MatchAndPosition {
@@ -123,7 +125,7 @@ impl BlueskyTransport {
     }
 
     fn supports_message(message: &dyn MessageInterface) -> bool {
-        message.downcast_ref::<ChatMessage>().is_some()
+        supports_with_options::<ChatMessage, BlueskyOptions>(message)
     }
 
     /// `$this->authSession[$key] ?? null`.
@@ -154,8 +156,22 @@ impl BlueskyTransport {
             .is_empty()
         {
             self.authenticate()?;
+
+            return self.create_post(message);
         }
 
+        match self.create_post(message) {
+            Err(error) if error.get_response().is_some_and(Self::is_session_expired) => {}
+            sent => return sent,
+        }
+
+        self.authenticate()?;
+
+        self.create_post(message)
+    }
+
+    /// `createPost($message)`.
+    fn create_post(&self, message: &SharedMessage) -> Result<SentMessage> {
         let subject = message.subject();
         let mut post = array([
             ("$type", Value::from("app.bsky.feed.post")),
@@ -339,6 +355,13 @@ impl BlueskyTransport {
             .unwrap_or_else(PoisonError::into_inner) = session;
 
         Ok(())
+    }
+
+    /// `isSessionExpired($response)`.
+    fn is_session_expired(response: &Response) -> bool {
+        response
+            .to_array(false)
+            .is_ok_and(|content| Value::from("ExpiredToken").identical(at(&content, "error")))
     }
 
     /// `parseFacets($input)`: the mention and link facets of a text.

@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Monolog Bridge
 
-Private workspace crate: a port of `symfony/monolog-bridge` v8.2.2
-(`55a34949`) on [monolog-rs](https://github.com/php2rust/Seldaek--monolog-rs).
+Private workspace crate: a port of `symfony/monolog-bridge` v8.2.3
+(`dba559df`) on [monolog-rs](https://github.com/php2rust/Seldaek--monolog-rs).
 MIT; Symfony source and tests copyright Fabien Potencier. No PHP source code
 is used. Unofficial, not affiliated with or endorsed by Symfony or PHP.
 

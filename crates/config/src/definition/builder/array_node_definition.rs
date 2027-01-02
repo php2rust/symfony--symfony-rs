@@ -933,12 +933,7 @@ pub(crate) fn create_node(def: &Def) -> Result<Node, Error> {
         node.set_deprecated(&package, &version, &message);
     }
 
-    let mut normalized_types: Vec<Option<ExprType>> = array
-        .allowed_types
-        .unwrap_or_default()
-        .into_iter()
-        .map(Some)
-        .collect();
+    let mut normalized_types: Vec<ExprType> = array.allowed_types.unwrap_or_default();
     let normalization = def.read(|s| {
         s.normalization
             .as_ref()
@@ -947,23 +942,21 @@ pub(crate) fn create_node(def: &Def) -> Result<Node, Error> {
     if let Some((declared_types, remappings)) = normalization {
         if normalized_types.is_empty() {
             normalized_types = declared_types;
-        } else if declared_types.contains(&Some(ExprType::Any)) {
+        } else if declared_types.contains(&ExprType::Any) {
             // the types listed by acceptAndWrap() replace the declared ones, but cannot tell what a closure accepting any value does
-            normalized_types.push(Some(ExprType::Any));
+            normalized_types.push(ExprType::Any);
         }
         node.set_normalization_closures(def.normalization_closures().unwrap_or_default());
         node.set_xml_remappings(remappings)?;
     }
-    normalized_types.push(Some(ExprType::Array));
+    normalized_types.push(ExprType::Array);
     for equivalent in [&truthy, &falsy] {
         if matches!(equivalent, Value::Array(a) if !a.is_empty()) {
-            normalized_types.push(Some(ExprType::Bool));
+            normalized_types.push(ExprType::Bool);
         }
     }
     let mut unique: Vec<PhpString> = Vec::new();
-    // A null type (from a second getNode(), see NormalizationBuilder) is
-    // dropped: the node's types are strings.
-    for t in normalized_types.into_iter().flatten() {
+    for t in normalized_types {
         let t = PhpString::from(t.as_str());
         if !unique.contains(&t) {
             unique.push(t);
@@ -974,6 +967,10 @@ pub(crate) fn create_node(def: &Def) -> Result<Node, Error> {
     if let Some(merge) = def.read(|s| s.merge) {
         node.set_allow_overwrite(merge.allow_overwrite);
         node.set_allow_false(merge.allow_false)?;
+        def.write(|s| {
+            s.attributes
+                .insert("can_be_unset", Value::Bool(merge.allow_false));
+        });
     }
     if let Some(closures) = def.validation_closures() {
         node.set_final_validation_closures(closures);

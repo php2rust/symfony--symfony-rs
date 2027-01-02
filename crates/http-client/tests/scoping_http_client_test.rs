@@ -15,7 +15,7 @@ use php2rs_rustfony_http_client::{
 use rstest::rstest;
 
 use crate::php::{assoc, at, s, strings};
-use crate::recorder::{header, plus};
+use crate::recorder::{header, plus, recorder, sent_header};
 use crate::shutdown_clients::client_forwards_the_shutdown_flag;
 
 fn mock() -> MockHttpClient {
@@ -759,4 +759,53 @@ fn testWithOptionsQueryPairs() {
         "https://safe.example/foo?scope=scope",
         url_of(&removed, "foo", PhpArray::new())
     );
+}
+
+#[test]
+fn testForBaseUrisAppliesAllOptionsWhicheverUriIsUsed() {
+    let base_uris = ["https://a.example.com/v1/", "https://b.example.com/v1/"];
+    let (requests, mock_client) = recorder(
+        |url, options| (url.to_owned(), sent_header(options, "authorization")),
+        |number, _, _| {
+            let code = if number % 2 == 1 { 503 } else { 200 };
+            MockResponse::new("", php_array!["http_code" => code])
+        },
+    );
+    let options = php_array![
+        "query" => php_array!["key" => "secret"],
+        "auth_bearer" => "token",
+    ];
+    let client = RetryableHttpClient::new(
+        ScopingHttpClient::for_base_uris(mock_client, &base_uris, options, None).unwrap(),
+        Some(Arc::new(
+            GenericRetryStrategy::with_codes(default_retry_status_codes(), 0).unwrap(),
+        )),
+        3,
+        None,
+    );
+    let client = client
+        .with_options(php_array!["base_uri" => php_array![base_uris[0], base_uris[1]]])
+        .unwrap();
+
+    for url in ["users", "/v2/users?page=2"] {
+        client
+            .request("GET", url.as_bytes(), PhpArray::new())
+            .unwrap()
+            .get_status_code()
+            .unwrap();
+    }
+
+    let expected = [
+        "https://a.example.com/v1/users?key=secret",
+        "https://b.example.com/v1/users?key=secret",
+        "https://a.example.com/v2/users?page=2&key=secret",
+        "https://b.example.com/v2/users?page=2&key=secret",
+    ]
+    .map(|url| {
+        (
+            url.to_owned(),
+            Some("Authorization: Bearer token".to_owned()),
+        )
+    });
+    assert_eq!(expected.as_slice(), requests.lock().unwrap().as_slice());
 }

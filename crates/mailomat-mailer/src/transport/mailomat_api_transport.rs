@@ -14,8 +14,8 @@ use symfony_http_client::Response;
 use symfony_mailer::exception::{Error, Result};
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::transport::api_support::{
-    ResponseError, at, attachment_content_type, attachment_filename, get, status_and_array, string,
-    text, truthy,
+    ResponseError, at, attachment_content_type, attachment_filename, get, raw_content,
+    status_and_array, string, text, truthy,
 };
 use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
 use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
@@ -115,21 +115,25 @@ impl MailomatApiTransport {
         };
 
         if 202 != status_code {
-            let violations: Vec<String> = match at(&result, "violations") {
-                Value::Array(violations) => violations
-                    .values()
-                    .map(|violation| {
-                        let property_path = text(get(violation, "propertyPath"));
-                        let message = text(get(violation, "message"));
-                        if truthy(property_path.as_bytes()) {
-                            format!("({property_path}) {message}")
-                        } else {
-                            message
-                        }
-                    })
-                    .collect(),
-                _ => Vec::new(),
+            let Value::Array(violations) = at(&result, "violations") else {
+                let content = raw_content(&response)?;
+                return Err(Error::http_transport(
+                    format!("Unable to send an email: {content} (code {status_code})."),
+                    response,
+                ));
             };
+            let violations: Vec<String> = violations
+                .values()
+                .map(|violation| {
+                    let property_path = text(get(violation, "propertyPath"));
+                    let message = text(get(violation, "message"));
+                    if truthy(property_path.as_bytes()) {
+                        format!("({property_path}) {message}")
+                    } else {
+                        message
+                    }
+                })
+                .collect();
 
             return Err(Error::http_transport(
                 format!(
@@ -178,7 +182,10 @@ impl MailomatApiTransport {
         let sender = envelope.lock().get_sender()?;
         let mut payload = PhpArray::new();
         payload.insert("from", Self::address_to_payload(&sender));
-        payload.insert("to", Self::addresses_to_payload(&email.get_to()));
+        payload.insert(
+            "to",
+            Self::addresses_to_payload(&AbstractApiTransport::get_recipients(email, envelope)),
+        );
         payload.insert("subject", email.get_subject().map_or(Value::Null, string));
         payload.insert(
             "text",
@@ -216,7 +223,7 @@ impl MailomatApiTransport {
         let mut payload = PhpArray::new();
         payload.insert("email", string(address.get_address()));
 
-        if truthy(address.get_name()) {
+        if !address.get_name().is_empty() {
             payload.insert("name", string(address.get_name()));
         }
 

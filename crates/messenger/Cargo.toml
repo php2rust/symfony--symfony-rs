@@ -1,7 +1,7 @@
 [package]
 name = "php2rs-rustfony-messenger"
 # This crate's own version, then the version of symfony/messenger it ports.
-version = "0.1.0+8.2.2"
+version = "0.1.0+8.2.3"
 edition = "2024"
 license = "MIT"
 # Not published before the owner's decision.
@@ -111,3 +111,5 @@ serde_json = "1.0.154"
 symfony-bundle-test = { package = "php2rs-rustfony-bundle-test", path = "../bundle-test" }
 symfony-uid = { package = "php2rs-rustfony-uid", path = "../uid", features = ["dependency-injection"] }
 symfony-messenger = { package = "php2rs-rustfony-messenger", path = ".", features = ["console", "data-collector", "lock", "routing", "serializer", "validator"] }
+# The JSON schema of the configuration.
+symfony-yaml = { package = "php2rs-rustfony-yaml", path = "../yaml", features = ["json-schema"] }

@@ -324,7 +324,7 @@ fn testSanitizeHtml(sanitizer: HtmlSanitizer, #[case] input: &str, #[case] expec
     "<b>Lorem</b> ipsumdolor"
 )]
 #[case::row_2("col", "<b>Lorem</b> ipsum", "<b>Lorem</b> ipsum")]
-#[case::row_3("colgroup", "<col span=\"2\" />Lorem ipsum", "<col span=\"2\" />")]
+#[case::row_3("colgroup", "<col span=\"2\" />Lorem", "<col span=\"2\" />")]
 #[case::row_4("image", "<b>Lorem</b> ipsum", "<b>Lorem</b> ipsum")]
 #[case::row_5("plaintext", "<b>Lorem</b> ipsum", "&lt;b&gt;Lorem&lt;/b&gt; ipsum")]
 #[case::row_6(

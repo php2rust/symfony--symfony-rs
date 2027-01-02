@@ -17,6 +17,7 @@ use php2rs_rustfony_security_http::oidc::OidcDiscovery;
 use rstest::rstest;
 use symfony_cache::ArrayAdapter;
 use symfony_http_client::mock_http_client::MockHttpClient;
+use symfony_http_client::response::mock_response::MockResponse;
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::user::InMemoryUser;
@@ -158,13 +159,16 @@ fn build_forged_id_token() -> String {
     format!("{unsigned}.{}", base64url_encode(b"forged-signature"))
 }
 
+fn create_signature_verifier() -> Option<Arc<OidcSignatureVerifier>> {
+    signature_verifier_over(jwks_response(php_array![published_jwk()]))
+}
+
+/// `createSignatureVerifier($jwksResponse)`.
 #[expect(
     clippy::unnecessary_wraps,
     reason = "the constructors take an optional argument"
 )]
-fn create_signature_verifier() -> Option<Arc<OidcSignatureVerifier>> {
-    let jwks = jwks_response(php_array![published_jwk()]);
-
+fn signature_verifier_over(jwks: Arc<MockResponse>) -> Option<Arc<OidcSignatureVerifier>> {
     Some(Arc::new(OidcSignatureVerifier::new(
         create_discovery(),
         Arc::new(ArrayAdapter::default()),
@@ -365,6 +369,27 @@ fn testRefreshDoesNotStoreAnythingWhenTheRefreshedIdTokenIsRejected() {
 
     assert_attribute("access-123", &token, ACCESS_TOKEN);
     assert_attribute("refresh-123", &token, REFRESH_TOKEN);
+}
+
+#[rstest]
+fn testRefreshStoresARotatedRefreshTokenWhenTheKeysOfTheProviderCannotBeFetched() {
+    let refresher = create_refresher(php_array![
+        "access_token" => "access-456",
+        "refresh_token" => "refresh-456",
+        "id_token" => build_signed_id_token(),
+    ])
+    .with_signature_verifier(signature_verifier_over(MockResponse::new(
+        "",
+        php_array!["error" => "Network unreachable"],
+    )));
+    let token = default_token();
+    let id_token = token.get_attribute(ID_TOKEN).unwrap();
+
+    assert_rejected(&refresher, &token, "Network unreachable");
+
+    assert_attribute("refresh-456", &token, REFRESH_TOKEN);
+    assert_attribute("access-123", &token, ACCESS_TOKEN);
+    assert_attribute(id_token, &token, ID_TOKEN);
 }
 
 #[rstest]

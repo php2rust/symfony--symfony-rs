@@ -35,7 +35,8 @@ use super::reflection_extractor::{
     DEFAULT_ACCESSOR_PREFIXES, DEFAULT_ARRAY_MUTATOR_PREFIXES, DEFAULT_MUTATOR_PREFIXES, ucfirst,
 };
 use crate::util::php_doc_inheritance::{
-    Member, constructor_parameter_of, has_same_native_type, is_promoted, overridden_members,
+    Inheritance, Member, constructor_parameter_of, fits_added_native_type, has_same_native_type,
+    is_promoted, overridden_members,
 };
 use crate::{
     ConstructorArgumentTypeExtractor, Context, PropertyDescriptionExtractor, PropertyTypeExtractor,
@@ -273,10 +274,18 @@ fn filter_doc_block_params<'a>(
 
 /// `$docNode->getReturnTagValues()` is not empty.
 fn has_return_tag(doc_node: &PhpDocNode) -> bool {
+    return_type(doc_node).is_some()
+}
+
+/// `$docNode->getReturnTagValues()[0]->type`.
+fn return_type(doc_node: &PhpDocNode) -> Option<String> {
     doc_node
         .get_tags_by_name("@return")
         .iter()
-        .any(|tag| matches!(tag.value, PhpDocTagValueNode::Return(_)))
+        .find_map(|tag| match &tag.value {
+            PhpDocTagValueNode::Return(value) => Some(value.r#type.to_string()),
+            _ => None,
+        })
 }
 
 /// `$docNode->getParamTagValues()` is not empty.
@@ -525,11 +534,17 @@ impl PhpStanExtractor {
     }
 
     /// `getDocBlockFromMethod()`.
+    ///
+    /// `inherit` tells whether a method without a type tag of its own
+    /// inherits the doc block of the method that it overrides; it becomes
+    /// `false` when the native type of the accessor is more precise than
+    /// the type that it inherits.
     fn doc_block_from_method(
         &self,
         class: &str,
         uc_first_property: &str,
         source: Source,
+        inherit: &mut bool,
     ) -> Result<Option<MethodDocBlock>, Exception> {
         let prefixes = if source == Source::Accessor {
             &self.accessor_prefixes
@@ -571,19 +586,23 @@ impl PhpStanExtractor {
                 has_param_tag(node)
             }
         });
-        if !has_type {
+        if *inherit && !has_type {
             let member = if source == Source::Accessor {
                 Member::Method(method.clone())
             } else {
                 Member::parameter(method.clone(), 0)
             };
-            if let Some(inherited) = self.inherited_doc_block(&member)? {
-                return Ok(Some(MethodDocBlock {
-                    doc_node: inherited.doc_node,
-                    prefix: prefix.clone(),
-                    declaring_class: inherited.declaring_class,
-                    self_class: inherited.self_class,
-                }));
+            match self.inherited_doc_block(&member)? {
+                Inheritance::DocBlock(inherited) => {
+                    return Ok(Some(MethodDocBlock {
+                        doc_node: inherited.doc_node,
+                        prefix: prefix.clone(),
+                        declaring_class: inherited.declaring_class,
+                        self_class: inherited.self_class,
+                    }));
+                }
+                Inheritance::None => {}
+                Inheritance::NativeTypeIsMorePrecise => *inherit = false,
             }
         }
 
@@ -607,6 +626,7 @@ impl PhpStanExtractor {
         }
 
         let uc_first_property = ucfirst(property);
+        let mut inherit = true;
 
         let data = if let Some(found) = self.doc_block_from_property(class, property, None)? {
             let has_var = found
@@ -642,7 +662,7 @@ impl PhpStanExtractor {
         } else if let Some(inherited) = self.inherited_doc_block_from_property(class, property)? {
             inherited.into()
         } else if let Some(found) =
-            self.doc_block_from_method(class, &uc_first_property, Source::Accessor)?
+            self.doc_block_from_method(class, &uc_first_property, Source::Accessor, &mut inherit)?
         {
             DocBlock {
                 doc_node: Some(found.doc_node),
@@ -652,7 +672,7 @@ impl PhpStanExtractor {
                 self_class: Some(found.self_class),
             }
         } else if let Some(found) =
-            self.doc_block_from_method(class, &uc_first_property, Source::Mutator)?
+            self.doc_block_from_method(class, &uc_first_property, Source::Mutator, &mut inherit)?
         {
             DocBlock {
                 doc_node: Some(found.doc_node),
@@ -689,7 +709,7 @@ impl PhpStanExtractor {
         let Some(parameter) = constructor_parameter_of(class, property) else {
             return Ok(None);
         };
-        let Some(inherited) = self.inherited_doc_block(&parameter)? else {
+        let Some(inherited) = self.inherited_doc_block(&parameter)?.into_doc_block() else {
             return Ok(None);
         };
         Ok(
@@ -743,50 +763,80 @@ impl PhpStanExtractor {
         if !self.can_access(reflection_property.visibility) {
             return Ok(None);
         }
-        self.inherited_doc_block(&Member::Property(reflection_property))
+        Ok(self
+            .inherited_doc_block(&Member::Property(reflection_property))?
+            .into_doc_block())
     }
 
     /// `getInheritedDocBlock()`: the doc block that a member without a type
     /// tag of its own inherits, with the tag to read, the class where the
     /// doc block is written and the class that `self` refers to in it.
-    fn inherited_doc_block(&self, member: &Member) -> Result<Option<InheritedDocBlock>, Exception> {
+    fn inherited_doc_block(
+        &self,
+        member: &Member,
+    ) -> Result<Inheritance<InheritedDocBlock>, Exception> {
         for overridden in overridden_members(member, None) {
             let Some(raw_doc_node) = overridden.member.doc_comment() else {
                 continue;
             };
             let doc_node = self.php_doc_node(&raw_doc_node)?;
 
-            let (has_type, source) = match &overridden.member {
-                Member::Method(_) => (has_return_tag(&doc_node), Source::Accessor),
+            // the type of the first tag
+            let (doc_type, source) = match &overridden.member {
+                Member::Method(_) => (return_type(&doc_node), Source::Accessor),
                 Member::Parameter { .. } => (
                     overridden
                         .member
                         .as_parameter()
-                        .is_some_and(|p| filter_doc_block_params(&doc_node, &p.name).is_some()),
+                        .and_then(|p| filter_doc_block_params(&doc_node, &p.name))
+                        .map(|value| value.r#type.to_string()),
                     Source::Mutator,
                 ),
                 Member::Property(_) => (
-                    !doc_node.get_var_tag_values("@var").is_empty(),
+                    doc_node
+                        .get_var_tag_values("@var")
+                        .first()
+                        .map(|value| value.r#type.to_string()),
                     Source::Property,
                 ),
             };
 
-            if has_type {
-                return Ok(has_same_native_type(
-                    member,
-                    &overridden.member,
-                    &overridden.self_class,
-                )
-                .then_some(InheritedDocBlock {
-                    doc_node,
-                    source,
-                    declaring_class: overridden.doc_class,
-                    self_class: overridden.self_class,
-                }));
+            let Some(doc_type) = doc_type else {
+                continue;
+            };
+            if !has_same_native_type(member, &overridden.member, &overridden.self_class) {
+                return Ok(Inheritance::None);
             }
+
+            let type_context = self.create_type_context(
+                member.declaring_class(),
+                Some(&overridden.doc_class),
+                Some(&overridden.self_class),
+            )?;
+            let ty = match self
+                .string_type_resolver
+                .resolve_string(&doc_type, Some(&type_context))
+            {
+                Ok(ty) => Some(ty),
+                Err(Exception::Unsupported(_) | Exception::InvalidArgument(_)) => None,
+                Err(error) => return Err(error),
+            };
+
+            return Ok(
+                if ty.is_none_or(|ty| fits_added_native_type(&ty, member, &overridden.member)) {
+                    Inheritance::DocBlock(InheritedDocBlock {
+                        doc_node,
+                        source,
+                        declaring_class: overridden.doc_class,
+                        self_class: overridden.self_class,
+                    })
+                } else {
+                    Inheritance::NativeTypeIsMorePrecise
+                },
+            );
         }
 
-        Ok(None)
+        Ok(Inheritance::None)
     }
 
     /// `isPromotedProperty()`.

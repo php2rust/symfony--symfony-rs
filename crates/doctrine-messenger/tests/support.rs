@@ -1181,3 +1181,97 @@ pub fn send_and_get(connection: &dyn ConnectionInterface, next: &dyn ConnectionI
 
     assert!(next.get(1).unwrap().is_none());
 }
+
+/// A SQLite connection on which another process creates a table just
+/// before each `CREATE TABLE` statement.
+pub struct ConcurrentSetup(pub Arc<php2rust_doctrine_dbal::Connection>);
+
+impl ConcurrentSetup {
+    fn inner(&self) -> &dyn DbalConnection {
+        self.0.as_ref()
+    }
+}
+
+impl DbalConnection for ConcurrentSetup {
+    fn get_database_platform(&self) -> Result<SharedPlatform> {
+        self.inner().get_database_platform()
+    }
+
+    fn get_configuration(&self) -> &Configuration {
+        self.inner().get_configuration()
+    }
+
+    fn begin_transaction(&self) -> Result<()> {
+        self.inner().begin_transaction()
+    }
+
+    fn commit(&self) -> Result<()> {
+        self.inner().commit()
+    }
+
+    fn roll_back(&self) -> Result<()> {
+        self.inner().roll_back()
+    }
+
+    fn is_transaction_active(&self) -> bool {
+        self.inner().is_transaction_active()
+    }
+
+    fn is_connected(&self) -> bool {
+        self.inner().is_connected()
+    }
+
+    fn close(&self) {
+        self.inner().close();
+    }
+
+    fn execute_query(
+        &self,
+        sql: &str,
+        params: &PhpArray,
+        types: &ParameterTypes,
+    ) -> Result<Box<dyn DbalResult>> {
+        self.inner().execute_query(sql, params, types)
+    }
+
+    fn execute_statement(
+        &self,
+        sql: &str,
+        params: &PhpArray,
+        types: &ParameterTypes,
+    ) -> Result<i64> {
+        if sql.starts_with("CREATE TABLE") {
+            self.inner().execute_statement(sql, params, types)?;
+        }
+        self.inner().execute_statement(sql, params, types)
+    }
+
+    fn fetch_first_column(
+        &self,
+        sql: &str,
+        params: &PhpArray,
+        types: &ParameterTypes,
+    ) -> Result<Vec<Value>> {
+        self.inner().fetch_first_column(sql, params, types)
+    }
+
+    fn fetch_one(&self, sql: &str) -> Result<Option<Value>> {
+        self.inner().fetch_one(sql)
+    }
+
+    fn last_insert_id(&self) -> Result<Value> {
+        self.inner().last_insert_id()
+    }
+
+    fn insert(&self, table: &str, data: &PhpArray, types: &ParameterTypes) -> Result<i64> {
+        self.inner().insert(table, data, types)
+    }
+
+    fn delete(&self, table: &str, criteria: &PhpArray) -> Result<i64> {
+        self.inner().delete(table, criteria)
+    }
+
+    fn create_schema_manager(&self) -> Result<Box<dyn SchemaManagerInterface + '_>> {
+        self.inner().create_schema_manager()
+    }
+}

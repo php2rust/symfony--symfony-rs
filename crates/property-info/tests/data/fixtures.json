@@ -711,6 +711,102 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ConstructorDummyWithUntypedParams",
+        "kind": "class",
+        "abstract": false,
+        "file": "ConstructorDummyWithUntypedParams.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "doc": null,
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ConstructorDummyWithUntypedParams",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @param              $name  The type is not repeated here\n     * @param (FILTER_*)   $flags The syntax of this type is not valid\n     * @param list<string> $tags\n     */",
+                "parameters": [
+                    {
+                        "name": "name",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": true
+                    },
+                    {
+                        "name": "flags",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": true
+                    },
+                    {
+                        "name": "tags",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": true
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ConstructorDummyWithUntypedParams",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "string",
+                "default": null,
+                "doc": null
+            },
+            {
+                "name": "flags",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ConstructorDummyWithUntypedParams",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "int",
+                "default": null,
+                "doc": null
+            },
+            {
+                "name": "tags",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ConstructorDummyWithUntypedParams",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "array",
+                "default": null,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\ConstructorDummyWithVarTagsDocBlock",
         "kind": "class",
         "abstract": false,
@@ -7832,6 +7928,757 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+        "kind": "class",
+        "abstract": false,
+        "file": "LoneAdderDummy.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "doc": null,
+        "backing": null,
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "stocks",
+                        "type": "int",
+                        "optional": true,
+                        "variadic": false,
+                        "promoted": true,
+                        "default": [
+                            "int",
+                            0
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "__set",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "name",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    },
+                    {
+                        "name": "value",
+                        "type": "mixed",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "setStocks",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "stocks",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "addStock",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "stock",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "addPhoto",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "photo",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "addCredits",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "credits",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "addLabel",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "label",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "setPoints",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "points",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "addPoint",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "point",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "setParents",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "parents",
+                        "type": "?Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Dummy",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "removeParent",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "name",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "setCoins",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "coins",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "addCoins",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "coins",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "removeCoins",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "coins",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "setItems",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "items",
+                        "type": "array",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "addItem",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "item",
+                        "type": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Dummy",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "setChildren",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "children",
+                        "type": "ArrayObject",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "addChild",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "child",
+                        "type": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Dummy",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "setValues",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "values",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "addValue",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "value",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "setTags",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "tags",
+                        "type": "array|string",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "addTag",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "tag",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "setDummies",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "dummies",
+                        "type": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Dummy",
+                        "optional": true,
+                        "variadic": true,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "addDummy",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "dummy",
+                        "type": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Dummy",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "setVotes",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "votes",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "addVote",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "vote",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "removeVote",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "vote",
+                        "type": "int",
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "credits",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": [
+                    "int",
+                    0
+                ],
+                "doc": null
+            },
+            {
+                "name": "labels",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": null
+            },
+            {
+                "name": "points",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": [
+                    "int",
+                    0
+                ],
+                "doc": null
+            },
+            {
+                "name": "parents",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\Dummy",
+                "default": [
+                    "null"
+                ],
+                "doc": null
+            },
+            {
+                "name": "coins",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": [
+                    "int",
+                    0
+                ],
+                "doc": null
+            },
+            {
+                "name": "items",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": null
+            },
+            {
+                "name": "children",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "ArrayObject",
+                "default": null,
+                "doc": null
+            },
+            {
+                "name": "values",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": null
+            },
+            {
+                "name": "tags",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": null
+            },
+            {
+                "name": "dummies",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": null
+            },
+            {
+                "name": "votes",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "int",
+                "default": [
+                    "int",
+                    0
+                ],
+                "doc": null
+            },
+            {
+                "name": "stocks",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\LoneAdderDummy",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "int",
+                "default": null,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\MultiParameterAdderDocDummy",
         "kind": "class",
         "abstract": false,
@@ -10172,6 +11019,88 @@
                 "doc": "/**\n     * @var list<Item>\n     */"
             }
         ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PhpDocInheritance\\AddsNativeTypes",
+        "kind": "class",
+        "abstract": false,
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PhpDocInheritance\\WithoutNativeTypesInterface"
+        ],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "doc": null,
+        "backing": null,
+        "methods": [
+            {
+                "name": "getId",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PhpDocInheritance\\AddsNativeTypes",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "?int",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getOwner",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PhpDocInheritance\\AddsNativeTypes",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "?Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PhpDocInheritance\\Item",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "setOwner",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PhpDocInheritance\\AddsNativeTypes",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "owner",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "getLines",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PhpDocInheritance\\AddsNativeTypes",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getCollection",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PhpDocInheritance\\AddsNativeTypes",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "?Traversable",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
         "constants": []
     },
     {
@@ -13741,6 +14670,86 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PhpDocInheritance\\WithoutNativeTypesInterface",
+        "kind": "interface",
+        "abstract": false,
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "doc": null,
+        "backing": null,
+        "methods": [
+            {
+                "name": "getId",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PhpDocInheritance\\WithoutNativeTypesInterface",
+                "visibility": "public",
+                "static": false,
+                "abstract": true,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @return mixed\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getOwner",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PhpDocInheritance\\WithoutNativeTypesInterface",
+                "visibility": "public",
+                "static": false,
+                "abstract": true,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @return object|null\n     */",
+                "parameters": []
+            },
+            {
+                "name": "setOwner",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PhpDocInheritance\\WithoutNativeTypesInterface",
+                "visibility": "public",
+                "static": false,
+                "abstract": true,
+                "by_ref": false,
+                "return": "void",
+                "doc": "/**\n     * @param object|null $owner\n     */",
+                "parameters": [
+                    {
+                        "name": "owner",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false,
+                        "promoted": false
+                    }
+                ]
+            },
+            {
+                "name": "getLines",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PhpDocInheritance\\WithoutNativeTypesInterface",
+                "visibility": "public",
+                "static": false,
+                "abstract": true,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @return iterable<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getCollection",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PhpDocInheritance\\WithoutNativeTypesInterface",
+                "visibility": "public",
+                "static": false,
+                "abstract": true,
+                "by_ref": false,
+                "return": null,
+                "doc": "/**\n     * @return \\Traversable<int, Item>|null\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PhpStanPseudoTypesDummy",
         "kind": "class",
         "abstract": false,
@@ -14365,6 +15374,40 @@
                     "null"
                 ],
                 "doc": "/** @var self::STRINGS['A'] */"
+            },
+            {
+                "name": "nullableArrayShape",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PseudoTypesDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/** @var ?array{a: int} */"
+            },
+            {
+                "name": "nullableNonEmptyList",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PseudoTypesDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/** @var ?non-empty-list<int> */"
             }
         ],
         "constants": [
@@ -14456,6 +15499,159 @@
                     "null"
                 ],
                 "doc": "/**\n     * @var scalar\n     */"
+            },
+            {
+                "name": "nullableScalarPseudoType",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PseudoTypeDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var scalar|null\n     */"
+            },
+            {
+                "name": "scalarPseudoTypeCollection",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PseudoTypeDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var scalar[]\n     */"
+            },
+            {
+                "name": "nullableNumericPseudoType",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PseudoTypeDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var numeric|null\n     */"
+            },
+            {
+                "name": "intOrNumericPseudoType",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PseudoTypeDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var int|numeric\n     */"
+            },
+            {
+                "name": "intOrArrayShape",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PseudoTypeDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var int|array{foo: string}\n     */"
+            },
+            {
+                "name": "nullableGroup",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PseudoTypeDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var (int|string)|null\n     */"
+            },
+            {
+                "name": "groupWithNull",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PseudoTypeDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var (int|null)|string\n     */"
+            },
+            {
+                "name": "callableWithSignature",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PseudoTypeDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var callable(int): string\n     */"
+            },
+            {
+                "name": "nullableClosureWithSignature",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PseudoTypeDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/**\n     * @var \\Closure(int): string|null\n     */"
             },
             {
                 "name": "unknownPseudoType",
@@ -14915,6 +16111,40 @@
                     "null"
                 ],
                 "doc": "/** @var self::STRINGS['A'] */"
+            },
+            {
+                "name": "nullableArrayShape",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PseudoTypesDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/** @var ?array{a: int} */"
+            },
+            {
+                "name": "nullableNonEmptyList",
+                "class": "Symfony\\Component\\PropertyInfo\\Tests\\Fixtures\\PseudoTypesDummy",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": "/** @var ?non-empty-list<int> */"
             }
         ],
         "constants": [

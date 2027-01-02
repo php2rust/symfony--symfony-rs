@@ -295,7 +295,7 @@ impl NativeResponse {
 
                 // Send request and follow redirects when needed
                 let mut notify = |event| notification(&self.core, on_progress.as_deref(), event);
-                let handle = http_wrapper::open(&url, &context, &mut notify).map_err(
+                let mut handle = http_wrapper::open(&url, &context, &mut notify).map_err(
                     |failure| match failure {
                         // The error handler throws with the first warning
                         Failure::Warning(warning) => Exception::transport(warning.first()),
@@ -320,6 +320,19 @@ impl NativeResponse {
                         &mut core.headers,
                         &mut debug,
                     );
+                    // The wrapper skips one informational response at most
+                    while (100..200).contains(&core.http_code()) && 101 != core.http_code() {
+                        let response_headers = handle.read_head_lines();
+                        if response_headers.is_empty() {
+                            break;
+                        }
+                        transport::add_response_headers_debug(
+                            &response_headers,
+                            &mut core.info,
+                            &mut core.headers,
+                            &mut debug,
+                        );
+                    }
                     core.info.insert("debug", Value::String(debug.into()));
                     match core.headers.get(&Key::from("location")) {
                         Some(Value::Array(values)) => values.values().next().map(bytes),
@@ -375,20 +388,25 @@ impl NativeResponse {
                 .insert("peer_certificate_chain", Value::Array(chain));
         }
 
-        let (remaining, http_code, redirect_url) = {
+        let (remaining, redirect_url) = {
             let core = lock(&self.core);
             let first = |name: &str| match core.headers.get(&Key::from(name)) {
                 Some(Value::Array(values)) => values.values().next().cloned(),
                 _ => None,
             };
-            let remaining = if let Some(length) = first("content-length") {
-                php2rs_compatibility_tools::value::numeric::int_cast(&length)
-            } else if first("transfer-encoding").is_some_and(|v| bytes(&v) == b"chunked") {
+            let remaining = if "HEAD" == context.method || matches!(core.http_code(), 204 | 304) {
+                0
+            } else if first("transfer-encoding")
+                .is_some_and(|v| bytes(&v).eq_ignore_ascii_case(b"chunked"))
+            {
+                // Transfer-Encoding overrides Content-Length, see RFC 9112 section 6.3
                 -1
+            } else if let Some(length) = first("content-length") {
+                php2rs_compatibility_tools::value::numeric::int_cast(&length)
             } else {
                 -2
             };
-            (remaining, core.http_code(), core.info("redirect_url"))
+            (remaining, core.info("redirect_url"))
         };
         {
             let mut fields = self.fields();
@@ -400,11 +418,6 @@ impl NativeResponse {
             self.id,
             [Activity::Chunk(Arc::new(DataChunk::first(0)))].into(),
         );
-
-        if "HEAD" == context.method || matches!(http_code, 204 | 304) {
-            self.multi.multi.push(self.id, Activity::End(None));
-            return;
-        }
 
         let url = if redirect_url.is_null() {
             self.fields().url.clone().into_bytes()
@@ -538,6 +551,7 @@ impl NativeResponse {
                 }
 
                 if progress_active
+                    && (has_activity || 0 != remaining)
                     && let Some(on_progress) = &on_progress
                     && let Err(e) = on_progress.call(&response.core, Progress::Completed)
                 {

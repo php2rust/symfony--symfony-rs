@@ -9,6 +9,7 @@
 //!
 //! Upstream: symfony/lock Store/PostgreSqlStore.php
 
+use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php2rs_compatibility_tools::value::Value;
@@ -21,7 +22,7 @@ use crate::persisting_store_interface::{
     SharedLockStoreInterface,
 };
 use crate::store::connection_registry::{
-    ConnectionRegistry, finish, greater_than_zero, hashed_key,
+    ConnectionRegistry, finish, greater_than_zero, hashed_key, probe,
 };
 use crate::store::in_memory_store::InMemoryStore;
 use crate::store::pdo_store::pdo_exception;
@@ -55,6 +56,8 @@ static REGISTRY: ConnectionRegistry<dyn PdoInterface> = ConnectionRegistry::new(
 pub struct PostgreSqlStore {
     dsn: Option<String>,
     conn: Mutex<Option<Arc<dyn PdoInterface>>>,
+    /// `$connCheckedAt`.
+    conn_checked_at: AtomicI64,
     username: Option<String>,
     password: Option<String>,
 }
@@ -85,6 +88,7 @@ impl PostgreSqlStore {
         Ok(Self {
             dsn,
             conn: Mutex::new(conn),
+            conn_checked_at: AtomicI64::new(0),
             username: options.username,
             password: options.password,
         })
@@ -113,6 +117,24 @@ impl PostgreSqlStore {
     /// `getConnection()`: connects on first use, then checks the driver.
     fn connection(&self) -> Result<Arc<dyn PdoInterface>> {
         let mut slot = self.conn_slot();
+        // The server can end the connection of a long-running process, so check the one that was opened here at most once per second
+        if self.dsn.is_some()
+            && let Some(conn) = slot.as_ref()
+        {
+            let now = crate::php::time();
+            if self.conn_checked_at.load(Ordering::Relaxed) < now {
+                self.conn_checked_at.store(now, Ordering::Relaxed);
+                if let Err(e) = probe(conn.as_ref(), "SELECT 1") {
+                    if let Some(conn) = slot.take() {
+                        REGISTRY.release(&conn);
+                    }
+
+                    // The locks held by this process are lost too, so the caller has to know
+                    return Err(pdo_exception(&e));
+                }
+            }
+        }
+
         if let Some(conn) = slot.as_ref() {
             return Ok(Arc::clone(conn));
         }
@@ -122,6 +144,8 @@ impl PostgreSqlStore {
                 .map_err(|e| pdo_exception(&e))?,
         );
         *slot = Some(Arc::clone(&pdo));
+        self.conn_checked_at
+            .store(crate::php::time(), Ordering::Relaxed);
         drop(slot);
         check_driver(pdo.as_ref())?;
         Ok(pdo)
@@ -139,19 +163,16 @@ impl PostgreSqlStore {
 
     /// `close()`: closes the connection created from a DSN, unless a lock
     /// is acquired on it.
-    ///
-    /// # Errors
-    ///
-    /// None in practice: the store is connected when its locks are read.
-    pub fn close(&self) -> Result<()> {
+    pub fn close(&self) {
         if self.dsn.is_some()
-            && self.is_connected()
-            && self.internal_store()?.is_empty()
-            && let Some(conn) = self.conn_slot().take()
+            && let mut slot = self.conn_slot()
+            && slot
+                .as_ref()
+                .is_some_and(|conn| REGISTRY.get(conn).is_empty())
+            && let Some(conn) = slot.take()
         {
             REGISTRY.release(&conn);
         }
-        Ok(())
     }
 
     /// Whether the store has its connection yet.
@@ -160,25 +181,21 @@ impl PostgreSqlStore {
     }
 
     /// Runs `$sql` with `:key` bound to the key's hash and gives
-    /// `fetchColumn()` (or `rowCount()` when `row_count` is set, as a
-    /// `Value::Int`).
-    fn query(&self, sql: &str, key: &Key, row_count: bool) -> Fetched {
+    /// `fetchColumn()`.
+    fn query(&self, sql: &str, key: &Key) -> Fetched {
         let conn = self.connection()?;
         let mut stmt = conn.prepare(sql).map_err(|e| pdo_exception(&e))?;
         stmt.bind_value(":key", Value::Int(hashed_key(key)))
             .map_err(|e| pdo_exception(&e))?;
         stmt.execute().map_err(|e| pdo_exception(&e))?;
-        if row_count {
-            return Ok(Value::Int(stmt.row_count()));
-        }
         stmt.fetch_column().map_err(|e| pdo_exception(&e))
     }
 
     /// `unlock($key)`.
     fn unlock(&self, key: &Key) -> Result<()> {
         loop {
-            let sql = "SELECT pg_advisory_unlock(objid::bigint) FROM pg_locks WHERE locktype='advisory' AND mode='ExclusiveLock' AND objid=:key AND pid=pg_backend_pid()";
-            if self.query(sql, key, true)? == Value::Int(0) {
+            let sql = "SELECT pg_advisory_unlock(((classid::bigint << 32) | objid::bigint)) FROM pg_locks WHERE locktype='advisory' AND mode='ExclusiveLock' AND objsubid=1 AND ((classid::bigint << 32) | objid::bigint)=:key AND pid=pg_backend_pid()";
+            if self.query(sql, key)? != Value::Bool(true) {
                 return Ok(());
             }
         }
@@ -187,8 +204,8 @@ impl PostgreSqlStore {
     /// `unlockShared($key)`.
     fn unlock_shared(&self, key: &Key) -> Result<()> {
         loop {
-            let sql = "SELECT pg_advisory_unlock_shared(objid::bigint) FROM pg_locks WHERE locktype='advisory' AND mode='ShareLock' AND objid=:key AND pid=pg_backend_pid()";
-            if self.query(sql, key, true)? == Value::Int(0) {
+            let sql = "SELECT pg_advisory_unlock_shared(((classid::bigint << 32) | objid::bigint)) FROM pg_locks WHERE locktype='advisory' AND mode='ShareLock' AND objsubid=1 AND ((classid::bigint << 32) | objid::bigint)=:key AND pid=pg_backend_pid()";
+            if self.query(sql, key)? != Value::Bool(true) {
                 return Ok(());
             }
         }
@@ -221,7 +238,8 @@ impl Drop for PostgreSqlStore {
 
 impl crate::CloseableStore for PostgreSqlStore {
     fn close(&self) -> Result<()> {
-        Self::close(self)
+        Self::close(self);
+        Ok(())
     }
 }
 
@@ -239,7 +257,7 @@ impl PersistingStoreInterface for PostgreSqlStore {
         let attempt = || -> Result<bool> {
             let sql = "SELECT pg_try_advisory_lock(:key)";
             // Check if lock is acquired
-            if self.query(sql, key, false)? == Value::Bool(true) {
+            if self.query(sql, key)? == Value::Bool(true) {
                 key.mark_unserializable();
                 // release sharedLock in case of promotion
                 self.unlock_shared(key)?;
@@ -283,8 +301,8 @@ impl PersistingStoreInterface for PostgreSqlStore {
     }
 
     fn exists(&self, key: &Key) -> Result<bool> {
-        let sql = "SELECT count(*) FROM pg_locks WHERE locktype='advisory' AND objid=:key AND pid=pg_backend_pid()";
-        if greater_than_zero(&self.query(sql, key, false)?) {
+        let sql = "SELECT count(*) FROM pg_locks WHERE locktype='advisory' AND objsubid=1 AND ((classid::bigint << 32) | objid::bigint)=:key AND pid=pg_backend_pid()";
+        if greater_than_zero(&self.query(sql, key)?) {
             // connection is locked, check for lock in internal store
             return self.internal_store()?.exists(key);
         }
@@ -331,7 +349,7 @@ impl SharedLockStoreInterface for PostgreSqlStore {
         let attempt = || -> Result<bool> {
             let sql = "SELECT pg_try_advisory_lock_shared(:key)";
             // Check if lock is acquired
-            if self.query(sql, key, false)? == Value::Bool(true) {
+            if self.query(sql, key)? == Value::Bool(true) {
                 key.mark_unserializable();
                 // release lock in case of demotion
                 self.unlock(key)?;
@@ -363,7 +381,7 @@ impl BlockingStoreInterface for PostgreSqlStore {
         store.save(key)?;
 
         let sql = "SELECT pg_advisory_lock(:key)";
-        finish(self.query(sql, key, false).map(|_| true), || {
+        finish(self.query(sql, key).map(|_| true), || {
             if is_promotion {
                 store.save_read(key)
             } else {
@@ -384,9 +402,7 @@ impl BlockingSharedLockStoreInterface for PostgreSqlStore {
         store.save_read(key)?;
 
         let sql = "SELECT pg_advisory_lock_shared(:key)";
-        finish(self.query(sql, key, false).map(|_| true), || {
-            store.delete(key)
-        })?;
+        finish(self.query(sql, key).map(|_| true), || store.delete(key))?;
 
         // release lock in case of demotion
         self.unlock(key)

@@ -975,7 +975,10 @@ fn message_to_senders_mapping(
             }
         }
 
-        mapping.insert(key.clone(), message_senders.clone());
+        mapping.insert(
+            Key::from(message.trim_start_matches('\\')),
+            message_senders.clone(),
+        );
     }
     Ok(mapping)
 }

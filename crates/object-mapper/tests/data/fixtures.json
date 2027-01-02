@@ -8276,6 +8276,1217 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Address",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/ConstructorParameterType/Address.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "city",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Address",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    ""
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\AddressInput",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/ConstructorParameterType/AddressInput.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [
+            [
+                "Symfony\\Component\\ObjectMapper\\Attribute\\Map",
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "string",
+                                "dGFyZ2V0"
+                            ],
+                            [
+                                "string",
+                                "U3ltZm9ueVxDb21wb25lbnRcT2JqZWN0TWFwcGVyXFRlc3RzXEZpeHR1cmVzXENvbnN0cnVjdG9yUGFyYW1ldGVyVHlwZVxBZGRyZXNz"
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "city",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\AddressInput",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    "UGFyaXM="
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Coordinates",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/ConstructorParameterType/Coordinates.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Locatable"
+        ],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "latitude",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Coordinates",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "float",
+                "default": [
+                    "float",
+                    "0000000000000000"
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\CoordinatesInput",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/ConstructorParameterType/CoordinatesInput.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Locatable"
+        ],
+        "traits": [],
+        "doc": null,
+        "attributes": [
+            [
+                "Symfony\\Component\\ObjectMapper\\Attribute\\Map",
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "string",
+                                "dGFyZ2V0"
+                            ],
+                            [
+                                "string",
+                                "U3ltZm9ueVxDb21wb25lbnRcT2JqZWN0TWFwcGVyXFRlc3RzXEZpeHR1cmVzXENvbnN0cnVjdG9yUGFyYW1ldGVyVHlwZVxDb29yZGluYXRlcw=="
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "latitude",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\CoordinatesInput",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "float",
+                "default": [
+                    "float",
+                    "40486ccccccccccd"
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Delivery",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/ConstructorParameterType/Delivery.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Delivery",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "address",
+                        "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\AddressInput",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "destination",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Delivery",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Address",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\DeliveryInput",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/ConstructorParameterType/DeliveryInput.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [
+            [
+                "Symfony\\Component\\ObjectMapper\\Attribute\\Map",
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "string",
+                                "dGFyZ2V0"
+                            ],
+                            [
+                                "string",
+                                "U3ltZm9ueVxDb21wb25lbnRcT2JqZWN0TWFwcGVyXFRlc3RzXEZpeHR1cmVzXENvbnN0cnVjdG9yUGFyYW1ldGVyVHlwZVxEZWxpdmVyeQ=="
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\DeliveryInput",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "origin",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\DeliveryInput",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\AddressInput",
+                "default": null,
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\ObjectMapper\\Attribute\\Map",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "dGFyZ2V0"
+                                    ],
+                                    [
+                                        "string",
+                                        "YWRkcmVzcw=="
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Locatable",
+        "kind": "interface",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/ConstructorParameterType/Locatable.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\LocatableParcel",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/ConstructorParameterType/LocatableParcel.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\LocatableParcel",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "address",
+                        "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Locatable",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": [
+                    [
+                        "assign",
+                        "address",
+                        [
+                            "var",
+                            "address"
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "address",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\LocatableParcel",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Parcel",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/ConstructorParameterType/Parcel.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Parcel",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "address",
+                        "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Address",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": [
+                    [
+                        "assign",
+                        "address",
+                        [
+                            "var",
+                            "address"
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "address",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Parcel",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\ParcelInput",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/ConstructorParameterType/ParcelInput.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [
+            [
+                "Symfony\\Component\\ObjectMapper\\Attribute\\Map",
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "string",
+                                "dGFyZ2V0"
+                            ],
+                            [
+                                "string",
+                                "U3ltZm9ueVxDb21wb25lbnRcT2JqZWN0TWFwcGVyXFRlc3RzXEZpeHR1cmVzXENvbnN0cnVjdG9yUGFyYW1ldGVyVHlwZVxQYXJjZWw="
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "getAddress",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\ParcelInput",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\AddressInput",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Pin",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/ConstructorParameterType/Pin.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Pin",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "coordinates",
+                        "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Locatable",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": [
+                    [
+                        "assign",
+                        "coordinates",
+                        [
+                            "var",
+                            "coordinates"
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "coordinates",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Pin",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\CoordinatesInput",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\PinInput",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/ConstructorParameterType/PinInput.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [
+            [
+                "Symfony\\Component\\ObjectMapper\\Attribute\\Map",
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "string",
+                                "dGFyZ2V0"
+                            ],
+                            [
+                                "string",
+                                "U3ltZm9ueVxDb21wb25lbnRcT2JqZWN0TWFwcGVyXFRlc3RzXEZpeHR1cmVzXENvbnN0cnVjdG9yUGFyYW1ldGVyVHlwZVxQaW4="
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\PinInput",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "coordinates",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\PinInput",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\CoordinatesInput",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Shipment",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/ConstructorParameterType/Shipment.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Shipment",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "address",
+                        "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\AddressInput",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "address",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Shipment",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Address",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\ShipmentInput",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/ConstructorParameterType/ShipmentInput.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [
+            [
+                "Symfony\\Component\\ObjectMapper\\Attribute\\Map",
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "string",
+                                "dGFyZ2V0"
+                            ],
+                            [
+                                "string",
+                                "U3ltZm9ueVxDb21wb25lbnRcT2JqZWN0TWFwcGVyXFRlc3RzXEZpeHR1cmVzXENvbnN0cnVjdG9yUGFyYW1ldGVyVHlwZVxTaGlwbWVudA=="
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\ShipmentInput",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "address",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\ShipmentInput",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\AddressInput",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\ShipmentPlainInput",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/ConstructorParameterType/ShipmentPlainInput.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\ShipmentPlainInput",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "address",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\ShipmentPlainInput",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\AddressInput",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\ShipmentRenamedInput",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/ConstructorParameterType/ShipmentRenamedInput.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [
+            [
+                "Symfony\\Component\\ObjectMapper\\Attribute\\Map",
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "string",
+                                "dGFyZ2V0"
+                            ],
+                            [
+                                "string",
+                                "U3ltZm9ueVxDb21wb25lbnRcT2JqZWN0TWFwcGVyXFRlc3RzXEZpeHR1cmVzXENvbnN0cnVjdG9yUGFyYW1ldGVyVHlwZVxTaGlwbWVudA=="
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\ShipmentRenamedInput",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "origin",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\ShipmentRenamedInput",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\AddressInput",
+                "default": null,
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\ObjectMapper\\Attribute\\Map",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "dGFyZ2V0"
+                                    ],
+                                    [
+                                        "string",
+                                        "YWRkcmVzcw=="
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\ShipmentWithAddressTransform",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/ConstructorParameterType/ShipmentWithAddressTransform.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\ShipmentWithAddressTransform",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "address",
+                        "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\AddressInput",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "toAddress",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\ShipmentWithAddressTransform",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Address",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "input",
+                        "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\AddressInput",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "address",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\ShipmentWithAddressTransform",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\Address",
+                "default": null,
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\ObjectMapper\\Attribute\\Map",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "c291cmNl"
+                                    ],
+                                    [
+                                        "string",
+                                        "YWRkcmVzcw=="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "dHJhbnNmb3Jt"
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "U3ltZm9ueVxDb21wb25lbnRcT2JqZWN0TWFwcGVyXFRlc3RzXEZpeHR1cmVzXENvbnN0cnVjdG9yUGFyYW1ldGVyVHlwZVxTaGlwbWVudFdpdGhBZGRyZXNzVHJhbnNmb3Jt"
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "int",
+                                                    1
+                                                ],
+                                                [
+                                                    "string",
+                                                    "dG9BZGRyZXNz"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\ShipmentWithUntypedAddress",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/ConstructorParameterType/ShipmentWithUntypedAddress.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\ShipmentWithUntypedAddress",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "address",
+                        "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\AddressInput",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "address",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\ShipmentWithUntypedAddress",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\UntypedParcel",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/ConstructorParameterType/UntypedParcel.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\UntypedParcel",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "address",
+                        "type": null,
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": [
+                    [
+                        "assign",
+                        "address",
+                        [
+                            "var",
+                            "address"
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "address",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\ConstructorParameterType\\UntypedParcel",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": null,
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\D",
         "kind": "class",
         "abstract": false,
@@ -11541,6 +12752,82 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\ComputedStatusSource",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/EnumMapping/ComputedStatusSource.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\ComputedStatusSource",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "active",
+                        "type": "bool",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": [],
+                        "default": [
+                            "bool",
+                            true
+                        ]
+                    }
+                ],
+                "body": []
+            },
+            {
+                "name": "getStatus",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\ComputedStatusSource",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\StringStatus",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "active",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\ComputedStatusSource",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "bool",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\EnumFormatter",
         "kind": "class",
         "abstract": false,
@@ -11626,6 +12913,81 @@
             }
         ],
         "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\EnumSetterStatusTarget",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/EnumMapping/EnumSetterStatusTarget.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "getStatus",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\EnumSetterStatusTarget",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\StringStatus",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "setStatus",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\EnumSetterStatusTarget",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "status",
+                        "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\StringStatus",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "status",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\EnumSetterStatusTarget",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    ""
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
         "constants": []
     },
     {
@@ -12391,6 +13753,71 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\MixedGetterStatusSource",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/EnumMapping/MixedGetterStatusSource.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "getStatus",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\MixedGetterStatusSource",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "mixed",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "this",
+                            "status"
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "status",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\MixedGetterStatusSource",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\StringStatus",
+                "default": [
+                    "enum",
+                    "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\StringStatus",
+                    "Active",
+                    [
+                        "string",
+                        "YWN0aXZl"
+                    ]
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\PureColor",
         "kind": "enum",
         "abstract": false,
@@ -12443,6 +13870,151 @@
                 "promoted": false,
                 "type": "string",
                 "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\ScalarGetterStatusSource",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/EnumMapping/ScalarGetterStatusSource.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "getStatus",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\ScalarGetterStatusSource",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "status",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\ScalarGetterStatusSource",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\StringStatus",
+                "default": [
+                    "enum",
+                    "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\StringStatus",
+                    "Active",
+                    [
+                        "string",
+                        "YWN0aXZl"
+                    ]
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\ScalarSetterStatusTarget",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/EnumMapping/ScalarSetterStatusTarget.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "getStatus",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\ScalarSetterStatusTarget",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\StringStatus",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "this",
+                            "status"
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "setStatus",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\ScalarSetterStatusTarget",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "status",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "status",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\ScalarSetterStatusTarget",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\StringStatus",
+                "default": [
+                    "enum",
+                    "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\StringStatus",
+                    "Inactive",
+                    [
+                        "string",
+                        "aW5hY3RpdmU="
+                    ]
+                ],
                 "doc": null,
                 "attributes": []
             }
@@ -12924,6 +14496,268 @@
                 "promoted": false,
                 "type": "string",
                 "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\UnionSetterStatusTarget",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/EnumMapping/UnionSetterStatusTarget.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "getStatus",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\UnionSetterStatusTarget",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\StringStatus",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "this",
+                            "status"
+                        ]
+                    ]
+                ]
+            },
+            {
+                "name": "setStatus",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\UnionSetterStatusTarget",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "void",
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "status",
+                        "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\StringStatus|string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    }
+                ],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "status",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\UnionSetterStatusTarget",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\StringStatus",
+                "default": [
+                    "enum",
+                    "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\StringStatus",
+                    "Active",
+                    [
+                        "string",
+                        "YWN0aXZl"
+                    ]
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\UntypedEnumGetterStatusSource",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/EnumMapping/UntypedEnumGetterStatusSource.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "getStatus",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\UntypedEnumGetterStatusSource",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "status",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\UntypedEnumGetterStatusSource",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    "YWN0aXZl"
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\UntypedGetterStatusSource",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/EnumMapping/UntypedGetterStatusSource.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "getStatus",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\UntypedGetterStatusSource",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "this",
+                            "status"
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "status",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\UntypedGetterStatusSource",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\StringStatus",
+                "default": [
+                    "enum",
+                    "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\StringStatus",
+                    "Active",
+                    [
+                        "string",
+                        "YWN0aXZl"
+                    ]
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\UntypedScalarGetterStatusSource",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/EnumMapping/UntypedScalarGetterStatusSource.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "getStatus",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\UntypedScalarGetterStatusSource",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "status",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\UntypedScalarGetterStatusSource",
+                "visibility": "private",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\StringStatus",
+                "default": [
+                    "enum",
+                    "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\EnumMapping\\StringStatus",
+                    "Active",
+                    [
+                        "string",
+                        "YWN0aXZl"
+                    ]
+                ],
                 "doc": null,
                 "attributes": []
             }
@@ -14869,6 +16703,101 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Address",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/GetterOnlySource/Address.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "city",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Address",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    ""
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\AddressSource",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/GetterOnlySource/AddressSource.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [
+            [
+                "Symfony\\Component\\ObjectMapper\\Attribute\\Map",
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "string",
+                                "dGFyZ2V0"
+                            ],
+                            [
+                                "string",
+                                "U3ltZm9ueVxDb21wb25lbnRcT2JqZWN0TWFwcGVyXFRlc3RzXEZpeHR1cmVzXEdldHRlck9ubHlTb3VyY2VcQWRkcmVzcw=="
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "city",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\AddressSource",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    "UGFyaXM="
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\AnonymousPerson",
         "kind": "class",
         "abstract": false,
@@ -15386,6 +17315,283 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Customer",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/GetterOnlySource/Customer.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Customer",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "address",
+                        "type": "?Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Address",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": [],
+                        "default": [
+                            "null"
+                        ]
+                    },
+                    {
+                        "name": "name",
+                        "type": "string",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": [
+                            [
+                                "Symfony\\Component\\ObjectMapper\\Attribute\\Map",
+                                [
+                                    "array",
+                                    [
+                                        [
+                                            [
+                                                "string",
+                                                "c291cmNl"
+                                            ],
+                                            [
+                                                "string",
+                                                "bmFtZQ=="
+                                            ]
+                                        ],
+                                        [
+                                            [
+                                                "string",
+                                                "dHJhbnNmb3Jt"
+                                            ],
+                                            [
+                                                "string",
+                                                "c3RydG91cHBlcg=="
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ],
+                        "default": [
+                            "string",
+                            ""
+                        ]
+                    }
+                ],
+                "body": []
+            },
+            {
+                "name": "create",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Customer",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "self",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "address",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Customer",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "?Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Address",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Customer",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\ObjectMapper\\Attribute\\Map",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "c291cmNl"
+                                    ],
+                                    [
+                                        "string",
+                                        "bmFtZQ=="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "dHJhbnNmb3Jt"
+                                    ],
+                                    [
+                                        "string",
+                                        "c3RydG91cHBlcg=="
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Delivery",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/GetterOnlySource/Delivery.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Delivery",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "address",
+                        "type": "?Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\AddressSource",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "address",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Delivery",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Address",
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\DeliverySource",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/GetterOnlySource/DeliverySource.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [
+            [
+                "Symfony\\Component\\ObjectMapper\\Attribute\\Map",
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "string",
+                                "dGFyZ2V0"
+                            ],
+                            [
+                                "string",
+                                "U3ltZm9ueVxDb21wb25lbnRcT2JqZWN0TWFwcGVyXFRlc3RzXEZpeHR1cmVzXEdldHRlck9ubHlTb3VyY2VcRGVsaXZlcnk="
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "getAddress",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\DeliverySource",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\AddressSource",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\MagicAccount",
         "kind": "class",
         "abstract": false,
@@ -15639,6 +17845,207 @@
                 ]
             }
         ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\NonPromotedCustomer",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/GetterOnlySource/NonPromotedCustomer.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\NonPromotedCustomer",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "address",
+                        "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Address",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": []
+                    },
+                    {
+                        "name": "name",
+                        "type": "string",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "string",
+                            ""
+                        ]
+                    }
+                ],
+                "body": [
+                    [
+                        "assign",
+                        "address",
+                        [
+                            "var",
+                            "address"
+                        ]
+                    ],
+                    [
+                        "assign",
+                        "name",
+                        [
+                            "var",
+                            "name"
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "properties": [
+            {
+                "name": "address",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\NonPromotedCustomer",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Address",
+                "default": [
+                    "null"
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\NonPromotedCustomer",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    ""
+                ],
+                "doc": null,
+                "attributes": [
+                    [
+                        "Symfony\\Component\\ObjectMapper\\Attribute\\Map",
+                        [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "c291cmNl"
+                                    ],
+                                    [
+                                        "string",
+                                        "bmFtZQ=="
+                                    ]
+                                ],
+                                [
+                                    [
+                                        "string",
+                                        "dHJhbnNmb3Jt"
+                                    ],
+                                    [
+                                        "string",
+                                        "c3RydG91cHBlcg=="
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\NonPromotedShopper",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/GetterOnlySource/NonPromotedShopper.php",
+        "parent": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Shopper",
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [
+            [
+                "Symfony\\Component\\ObjectMapper\\Attribute\\Map",
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "string",
+                                "dGFyZ2V0"
+                            ],
+                            [
+                                "string",
+                                "U3ltZm9ueVxDb21wb25lbnRcT2JqZWN0TWFwcGVyXFRlc3RzXEZpeHR1cmVzXEdldHRlck9ubHlTb3VyY2VcTm9uUHJvbW90ZWRDdXN0b21lcg=="
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "getAddress",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Shopper",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\AddressSource",
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "getName",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Shopper",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            }
+        ],
+        "properties": [],
         "constants": []
     },
     {
@@ -16096,6 +18503,174 @@
                 "attributes": []
             }
         ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Shopper",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/GetterOnlySource/Shopper.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [
+            [
+                "Symfony\\Component\\ObjectMapper\\Attribute\\Map",
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "string",
+                                "dGFyZ2V0"
+                            ],
+                            [
+                                "string",
+                                "U3ltZm9ueVxDb21wb25lbnRcT2JqZWN0TWFwcGVyXFRlc3RzXEZpeHR1cmVzXEdldHRlck9ubHlTb3VyY2VcQ3VzdG9tZXI="
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "getAddress",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Shopper",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\AddressSource",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            },
+            {
+                "name": "getName",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Shopper",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": [
+                    [
+                        "return",
+                        [
+                            "value",
+                            [
+                                "string",
+                                "YW5h"
+                            ]
+                        ]
+                    ]
+                ]
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\ShopperWithTransform",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/GetterOnlySource/ShopperWithTransform.php",
+        "parent": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Shopper",
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [
+            [
+                "Symfony\\Component\\ObjectMapper\\Attribute\\Map",
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "string",
+                                "dGFyZ2V0"
+                            ],
+                            [
+                                "string",
+                                "U3ltZm9ueVxDb21wb25lbnRcT2JqZWN0TWFwcGVyXFRlc3RzXEZpeHR1cmVzXEdldHRlck9ubHlTb3VyY2VcQ3VzdG9tZXI="
+                            ]
+                        ],
+                        [
+                            [
+                                "string",
+                                "dHJhbnNmb3Jt"
+                            ],
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "U3ltZm9ueVxDb21wb25lbnRcT2JqZWN0TWFwcGVyXFRlc3RzXEZpeHR1cmVzXEdldHRlck9ubHlTb3VyY2VcQ3VzdG9tZXI="
+                                        ]
+                                    ],
+                                    [
+                                        [
+                                            "int",
+                                            1
+                                        ],
+                                        [
+                                            "string",
+                                            "Y3JlYXRl"
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "getAddress",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Shopper",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\AddressSource",
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            },
+            {
+                "name": "getName",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\GetterOnlySource\\Shopper",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": "string",
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            }
+        ],
+        "properties": [],
         "constants": []
     },
     {
@@ -31942,6 +34517,339 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\NewInInitializer\\Order",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/NewInInitializer/Order.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\NewInInitializer\\Order",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "name",
+                        "type": "string",
+                        "optional": false,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": []
+                    },
+                    {
+                        "name": "options",
+                        "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\NewInInitializer\\OrderOptions",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": [],
+                        "default": [
+                            "object",
+                            "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\NewInInitializer\\OrderOptions",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "dGFncw=="
+                                    ],
+                                    [
+                                        "array",
+                                        []
+                                    ]
+                                ]
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "history",
+                        "type": "array",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": [],
+                        "default": [
+                            "array",
+                            [
+                                [
+                                    [
+                                        "string",
+                                        "b3B0aW9ucw=="
+                                    ],
+                                    [
+                                        "object",
+                                        "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\NewInInitializer\\OrderOptions",
+                                        [
+                                            [
+                                                [
+                                                    "string",
+                                                    "dGFncw=="
+                                                ],
+                                                [
+                                                    "array",
+                                                    []
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "status",
+                        "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\NewInInitializer\\OrderStatus",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": true,
+                        "attributes": [],
+                        "default": [
+                            "enum",
+                            "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\NewInInitializer\\OrderStatus",
+                            "Pending",
+                            null
+                        ]
+                    }
+                ],
+                "body": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\NewInInitializer\\Order",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "options",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\NewInInitializer\\Order",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\NewInInitializer\\OrderOptions",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "history",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\NewInInitializer\\Order",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "array",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "status",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\NewInInitializer\\Order",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": true,
+                "type": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\NewInInitializer\\OrderStatus",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\NewInInitializer\\OrderInput",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/NewInInitializer/OrderInput.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [
+            [
+                "Symfony\\Component\\ObjectMapper\\Attribute\\Map",
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "string",
+                                "dGFyZ2V0"
+                            ],
+                            [
+                                "string",
+                                "U3ltZm9ueVxDb21wb25lbnRcT2JqZWN0TWFwcGVyXFRlc3RzXEZpeHR1cmVzXE5ld0luSW5pdGlhbGl6ZXJcT3JkZXI="
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\NewInInitializer\\OrderInput",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    "b3JkZXI="
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\NewInInitializer\\OrderOptions",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/NewInInitializer/OrderOptions.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "tags",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\NewInInitializer\\OrderOptions",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "array",
+                "default": [
+                    "array",
+                    []
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\NewInInitializer\\OrderStatus",
+        "kind": "enum",
+        "abstract": false,
+        "final": true,
+        "readonly": false,
+        "file": "Fixtures/NewInInitializer/OrderStatus.php",
+        "parent": null,
+        "interfaces": [
+            "UnitEnum"
+        ],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [
+            [
+                "Pending",
+                null
+            ]
+        ],
+        "methods": [
+            {
+                "name": "cases",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\NewInInitializer\\OrderStatus",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "array",
+                "doc": null,
+                "attributes": [],
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\NewInInitializer\\OrderStatus",
+                "visibility": "public",
+                "set_visibility": "protected",
+                "static": false,
+                "readonly": true,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": null,
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\OutgoingRename\\Source",
         "kind": "class",
         "abstract": false,
@@ -35282,6 +38190,222 @@
                 "default": [
                     "string",
                     "YW5hQGV4YW1wbGUuY29t"
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\PromotedPropertiesWithInstanceHook\\Profile",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/PromotedPropertiesWithInstanceHook/Profile.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [],
+        "backing": null,
+        "cases": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\PromotedPropertiesWithInstanceHook\\Profile",
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "by_ref": false,
+                "return": null,
+                "doc": null,
+                "attributes": [],
+                "parameters": [
+                    {
+                        "name": "fullName",
+                        "type": "string",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "string",
+                            ""
+                        ]
+                    },
+                    {
+                        "name": "nickname",
+                        "type": "?string",
+                        "optional": true,
+                        "variadic": false,
+                        "reference": false,
+                        "promoted": false,
+                        "attributes": [],
+                        "default": [
+                            "null"
+                        ]
+                    }
+                ],
+                "body": null
+            },
+            {
+                "name": "create",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\PromotedPropertiesWithInstanceHook\\Profile",
+                "visibility": "public",
+                "static": true,
+                "abstract": false,
+                "by_ref": false,
+                "return": "self",
+                "doc": null,
+                "attributes": [],
+                "parameters": [],
+                "body": null
+            }
+        ],
+        "properties": [
+            {
+                "name": "fullName",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\PromotedPropertiesWithInstanceHook\\Profile",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    ""
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "nickname",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\PromotedPropertiesWithInstanceHook\\Profile",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    "bm9uZQ=="
+                ],
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\PromotedPropertiesWithInstanceHook\\ProfileSource",
+        "kind": "class",
+        "abstract": false,
+        "final": false,
+        "readonly": false,
+        "file": "Fixtures/PromotedPropertiesWithInstanceHook/ProfileSource.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [
+            [
+                "Symfony\\Component\\ObjectMapper\\Attribute\\Map",
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "string",
+                                "dGFyZ2V0"
+                            ],
+                            [
+                                "string",
+                                "U3ltZm9ueVxDb21wb25lbnRcT2JqZWN0TWFwcGVyXFRlc3RzXEZpeHR1cmVzXFByb21vdGVkUHJvcGVydGllc1dpdGhJbnN0YW5jZUhvb2tcUHJvZmlsZQ=="
+                            ]
+                        ],
+                        [
+                            [
+                                "string",
+                                "dHJhbnNmb3Jt"
+                            ],
+                            [
+                                "array",
+                                [
+                                    [
+                                        [
+                                            "int",
+                                            0
+                                        ],
+                                        [
+                                            "string",
+                                            "U3ltZm9ueVxDb21wb25lbnRcT2JqZWN0TWFwcGVyXFRlc3RzXEZpeHR1cmVzXFByb21vdGVkUHJvcGVydGllc1dpdGhJbnN0YW5jZUhvb2tcUHJvZmlsZQ=="
+                                        ]
+                                    ],
+                                    [
+                                        [
+                                            "int",
+                                            1
+                                        ],
+                                        [
+                                            "string",
+                                            "Y3JlYXRl"
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ],
+        "backing": null,
+        "cases": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "fullName",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\PromotedPropertiesWithInstanceHook\\ProfileSource",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    "QW5h"
+                ],
+                "doc": null,
+                "attributes": []
+            },
+            {
+                "name": "nickname",
+                "class": "Symfony\\Component\\ObjectMapper\\Tests\\Fixtures\\PromotedPropertiesWithInstanceHook\\ProfileSource",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?string",
+                "default": [
+                    "null"
                 ],
                 "doc": null,
                 "attributes": []

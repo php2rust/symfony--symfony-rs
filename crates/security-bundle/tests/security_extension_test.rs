@@ -1844,6 +1844,108 @@ fn testPersistentRememberMeTokensAreBoundToTheUserProviderWhenThereAreSeveral(
     );
 }
 
+#[rstest::rstest]
+#[case::one_provider(php_array!["first" => php_array!["id" => "foo"]], "login_link")]
+#[case::several_providers(two_providers(), "login_link:foo")]
+fn testLoginLinkSignaturesAreBoundToTheUserProviderWhenThereAreSeveral(
+    #[case] providers: PhpArray,
+    #[case] expected_purpose: &str,
+) {
+    let container = compile(load_with(
+        &[("cache.app", "stdClass")],
+        php_array![
+            "providers" => providers,
+            "firewalls" => php_array!["main" => php_array![
+                "provider" => "first",
+                "login_link" => php_array![
+                    "check_route" => "login_check",
+                    "signature_properties" => php_array!["id"],
+                ],
+            ]],
+        ],
+    ));
+
+    let arguments = container
+        .get_definition("security.authenticator.login_link_signature_hasher.main")
+        .unwrap()
+        .arguments();
+    assert_eq!(
+        arguments
+            .get(&Key::from("$purpose"))
+            .or_else(|| arguments.get(&Key::Int(5))),
+        Some(&Value::from(expected_purpose))
+    );
+}
+
+#[test]
+fn testRememberMeTokenVerifierUsesTheAppCache() {
+    let container = compile(load_with(
+        &[("cache.app", "stdClass")],
+        php_array![
+            "providers" => php_array!["default" => php_array!["id" => "foo"]],
+            "firewalls" => php_array!["main" => php_array![
+                "form_login" => Value::Null,
+                "remember_me" => php_array!["secret" => "baz"],
+            ]],
+        ],
+    ));
+
+    assert_eq!(
+        container
+            .get_definition("cache.security_token_verifier")
+            .unwrap()
+            .class(),
+        Some("stdClass".to_owned())
+    );
+}
+
+#[test]
+fn testSessionIsMigratedOnLogoutWhenItIsNotInvalidated() {
+    let firewall = |name: &str, options: PhpArray| {
+        let mut logout = php_array!["path" => format!("/{name}/logout")];
+        let mut firewall = php_array![
+            "pattern" => format!("^/{name}"),
+            "http_basic" => PhpArray::new(),
+        ];
+        for (key, value) in &options {
+            if *key == Key::from("invalidate_session") {
+                logout.insert(key.clone(), value.clone());
+            } else {
+                firewall.insert(key.clone(), value.clone());
+            }
+        }
+        firewall.insert("logout", Value::Array(logout));
+        firewall
+    };
+    let container = compile(load_with(
+        &[],
+        php_array![
+            "providers" => php_array!["default" => php_array!["id" => "foo"]],
+            "firewalls" => php_array![
+                "invalidated" => firewall("invalidated", PhpArray::new()),
+                "migrated" => firewall("migrated", php_array!["invalidate_session" => false]),
+                "stateless" => firewall(
+                    "stateless",
+                    php_array!["stateless" => true, "invalidate_session" => false],
+                ),
+            ],
+        ],
+    ));
+    let listener = |firewall: &str| {
+        container
+            .get_definition(&format!("security.logout.listener.session.{firewall}"))
+            .unwrap()
+    };
+
+    assert_eq!(listener("invalidated").arguments(), PhpArray::new());
+    assert_eq!(listener("migrated").arguments(), php_array![false]);
+    assert_eq!(
+        listener("migrated").tag("kernel.event_subscriber"),
+        php_array![php_array!["dispatcher" => "security.event_dispatcher.migrated"]]
+    );
+    assert!(!container.has_definition("security.logout.listener.session.stateless"));
+}
+
 #[test]
 fn testLoginThrottlingListenerKnowsWhetherItsFirewallIsStateless() {
     let throttling = || php_array!["limiter" => "app.rate_limiter"];

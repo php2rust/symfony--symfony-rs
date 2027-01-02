@@ -248,3 +248,36 @@ pub fn mock_clock(timestamp: i64) -> symfony_clock::SharedClock {
             .expect("a mock clock"),
     )
 }
+
+/// `array_map(static fn ($event) => $event->getName(), $events)`.
+#[must_use]
+pub fn event_names(parsed: Option<&Parsed>) -> Vec<String> {
+    let events = match parsed {
+        None => &[],
+        Some(Parsed::Event(event)) => std::slice::from_ref(event),
+        Some(Parsed::List(events)) => events.as_slice(),
+    };
+    events
+        .iter()
+        .map(|event| event.remote_event().get_name().to_owned())
+        .collect()
+}
+
+/// `parse()` throws a `RejectWebhookException` with this message.
+///
+/// # Panics
+///
+/// When it does not.
+#[track_caller]
+#[expect(
+    clippy::expect_used,
+    reason = "test helper: an accepted request fails the test"
+)]
+pub fn assert_rejected(parsed: Result<Option<Parsed>>, message: &str) {
+    let error = parsed.expect_err("a RejectWebhookException");
+    assert_eq!(
+        Some(crate::ExceptionClass::RejectWebhook),
+        error.as_webhook().map(crate::Exception::class)
+    );
+    assert_eq!(message, error.message());
+}

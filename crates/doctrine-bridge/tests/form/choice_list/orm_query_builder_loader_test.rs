@@ -103,6 +103,45 @@ fn create_postgresql_entity_manager() -> Arc<EntityManager> {
     EntityManager::create(connection, config, Some(Arc::new(EventManager::new()))).unwrap()
 }
 
+#[test]
+fn testFilterOutOfRangeIntegersOnPostgreSql() {
+    check_on(
+        create_postgresql_entity_manager(),
+        &format!("{FIXTURES}SingleIntIdEntity"),
+        "id",
+        &php_array![
+            1,
+            "0",
+            "-5",
+            "2147483647",
+            "-2147483648",
+            "-2147483649",
+            "2147483648",
+            "4397945181",
+            "-4397945181",
+            "9223372036854775808"
+        ],
+        (
+            "ORMQueryBuilderLoader_getEntitiesByIds_id".to_owned(),
+            php_array![1, "0", "-5", "2147483647", "-2147483648"],
+            ArrayParameterType::Integer,
+        ),
+    );
+}
+
+#[test]
+fn testReturnEmptyWhenAllIntegersAreOutOfRangeOnPostgreSql() {
+    let em = create_postgresql_entity_manager();
+    let (loader, calls) = loader_of(em, &format!("{FIXTURES}SingleIntIdEntity"));
+
+    let entities = loader
+        .get_entities_by_ids("id", &php_array!["4397945181"])
+        .unwrap();
+
+    assert_eq!(PhpArray::new(), entities);
+    assert_eq!(0, calls.lock().unwrap().get_query);
+}
+
 #[rstest]
 #[case::GuidIdEntity("GuidIdEntity")]
 #[case::UuidIdEntity("UuidIdEntity")]

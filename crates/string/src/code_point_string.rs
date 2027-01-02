@@ -206,9 +206,11 @@ impl AbstractString for CodePointString {
 
     fn equals_to_str(&self, string: &[u8]) -> bool {
         if !string.is_empty() && self.ignore_case {
-            return string.len() == self.string.len()
-                && std::str::from_utf8(string)
-                    .is_ok_and(|s| mb::strpos(&self.string, s, 0, true) == Some(0));
+            return std::str::from_utf8(string).is_ok_and(|s| {
+                mb::strlen(s) == mb::strlen(&self.string)
+                    && mb::strpos(&self.string, s, 0, true) == Some(0)
+                    && mb::strpos(s, &self.string, 0, true) == Some(0)
+            });
         }
         string == self.string.as_bytes()
     }

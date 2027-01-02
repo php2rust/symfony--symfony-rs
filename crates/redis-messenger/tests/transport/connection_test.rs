@@ -317,6 +317,19 @@ fn testClusterFailureDoesNotExposeCredentialsInTrace() {
 }
 
 #[test]
+fn testClusterDsnWithMixedSchemesIsRejected() {
+    let e = error(Connection::from_dsn(
+        "rediss://localhost:6379,redis://localhost:6380",
+        &PhpArray::new(),
+        client(&Arc::new(MockRedis::cluster())),
+    ));
+    assert_invalid_argument(
+        &e,
+        "All the URLs of a Redis Cluster DSN must use the same scheme.",
+    );
+}
+
+#[test]
 fn testFromDsnOnUnixSocket() {
     let expected = Connection::new(
         options(vec![
@@ -623,6 +636,102 @@ fn testClusterOptionForcesRedisCluster(#[case] dsn: &str, #[case] options: PhpAr
     assert_eq!(&list(&["localhost:6379"]), hosts);
 }
 
+#[rstest]
+#[case::TLS("rediss://node1,rediss://node2:6380", vec![], &["tls://node1:6379", "tls://node2:6380"], empty())]
+#[case::TCP("redis://node1,redis://node2:6380", vec![], &["node1:6379", "node2:6380"], Value::Null)]
+#[case::explicit_context(
+    "rediss://node1?cluster=1",
+    vec![("ssl", map(vec![("verify_peer", Value::Bool(true))]))],
+    &["tls://node1:6379"],
+    map(vec![("verify_peer", Value::Bool(true))]),
+)]
+fn testClusterStreamContext(
+    #[case] dsn: &str,
+    #[case] extra: Vec<(&str, Value)>,
+    #[case] expected_hosts: &[&str],
+    #[case] ssl: Value,
+) {
+    let mut all = lazy();
+    all.union(&options(extra));
+    let connection = from_dsn(dsn, &all, None);
+
+    let Initializer::Cluster { hosts, options, .. } = connection.initializer() else {
+        panic!("not a cluster initializer");
+    };
+    assert_eq!(
+        (&list(expected_hosts), Some(&ssl)),
+        (hosts, options.get(&Key::from("ssl")))
+    );
+}
+
+/// `['scheme' => $scheme, 'host' => $host, 'port' => $port]`.
+fn sentinel_host(scheme: &str, host: &str, port: i64) -> Value {
+    map(vec![
+        ("scheme", Value::from(scheme)),
+        ("host", Value::from(host)),
+        ("port", Value::Int(port)),
+    ])
+}
+
+/// `$host` of the initializer.
+fn host_of(connection: &Connection) -> Value {
+    match connection.initializer() {
+        Initializer::Redis { host, .. } => host.clone(),
+        Initializer::Cluster { hosts, .. } => hosts.clone(),
+    }
+}
+
+#[rstest]
+#[case::main_host_with_a_port("redis://s1:26379?host[s2:26380]&sentinel=db", vec![sentinel_host("tcp", "s1", 26379), sentinel_host("tcp", "s2", 26380)], "messages")]
+#[case::main_host_without_a_port("redis://s1/queue?host[s2:26380]&sentinel=db", vec![sentinel_host("tcp", "s1", 6379), sentinel_host("tcp", "s2", 26380)], "queue")]
+#[case::TLS("rediss://s1:26379?host[s2:26380]&sentinel=db", vec![sentinel_host("tls", "s1", 26379), sentinel_host("tls", "s2", 26380)], "messages")]
+#[case::no_main_host("redis:?host[s2:26380]&sentinel=db", vec![sentinel_host("tcp", "s2", 26380)], "messages")]
+#[case::path_without_a_main_host("redis:///queue?host[s2:26380]&sentinel=db", vec![sentinel_host("tcp", "s2", 26380)], "queue")]
+#[case::password_without_a_main_host("redis://pass@?host[s2:26380]&sentinel=db", vec![sentinel_host("tcp", "s2", 26380)], "messages")]
+fn testMainHostIsKeptWhenDsnAlsoListsHosts(
+    #[case] dsn: &str,
+    #[case] expected_hosts: Vec<Value>,
+    #[case] expected_stream: &str,
+) {
+    let connection = from_dsn(dsn, &lazy(), None);
+
+    assert_eq!(
+        (list_of(expected_hosts), expected_stream),
+        (host_of(&connection), connection.stream())
+    );
+}
+
+#[rstest]
+#[case::password_with_slashes(
+    "redis://pass@?host[s1:26379]&sentinel=db&auth=sentinel-pass",
+    Value::from("pass")
+)]
+#[case::user_and_password_with_slashes("redis://user:pass@?host[s1:26379]&sentinel=db&auth=sentinel-pass", list(&["user", "pass"]))]
+#[case::password_without_slashes(
+    "redis:pass@?host[s1:26379]&sentinel=db&auth=sentinel-pass",
+    Value::from("pass")
+)]
+fn testCredentialsWithoutMainHost(#[case] dsn: &str, #[case] expected_auth: Value) {
+    let connection = from_dsn(dsn, &lazy(), None);
+
+    assert_eq!(
+        (
+            list_of(vec![sentinel_host("tcp", "s1", 26379)]),
+            (expected_auth, Value::from("sentinel-pass"))
+        ),
+        (host_of(&connection), auths(&connection))
+    );
+}
+
+#[rstest]
+#[case::no_slashes("redis:?dbindex=1")]
+#[case::slashes("redis://?dbindex=1")]
+#[case::password("redis://pass@?dbindex=1")]
+fn testFromDsnWithoutAnyHost(#[case] dsn: &str) {
+    let e = error(Connection::from_dsn(dsn, &lazy(), None));
+    assert_invalid_argument(&e, "Invalid Redis DSN: missing host.");
+}
+
 #[test]
 fn testClusterAndSentinelCannotBeUsedTogether() {
     let e = error(Connection::from_dsn(
@@ -681,6 +790,7 @@ fn testRedisClusterExceptionsAreWrapped() {
         "xreadgroup",
         "xack",
         "xclaim",
+        "eval",
         "xadd",
         "xRange",
         "xRevRange",
@@ -740,6 +850,7 @@ fn testRedisClusterExceptionsAreWrapped() {
 #[test]
 fn testPendingScanAdvancesCursorWithoutDuplicates() {
     let redis = Arc::new(create_redis_mock());
+    redis.on("xpending", Expect::any().returns(empty()));
 
     redis.on(
         "xreadgroup",
@@ -775,6 +886,7 @@ fn testPendingScanAdvancesCursorWithoutDuplicates() {
 #[test]
 fn testGetReadsThePendingMessagesAgainAfterAFailedRead() {
     let redis = Arc::new(create_redis_mock());
+    redis.on("xpending", Expect::any().returns(empty()));
     redis.on(
         "xreadgroup",
         Expect::exactly(3).callback(replies(vec![
@@ -795,6 +907,7 @@ fn testGetReadsThePendingMessagesAgainAfterAFailedRead() {
 #[test]
 fn testGetReturnsTheMessagesOfAFailedBatchAgain() {
     let redis = Arc::new(create_redis_mock());
+    redis.on("xpending", Expect::any().returns(empty()));
     redis.on(
         "xreadgroup",
         Expect::exactly(5).callback(replies(vec![
@@ -866,6 +979,7 @@ fn testGetReadsTheMessageAgainAfterAFailedReject() {
 #[test]
 fn testGetUsesFetchSizeWhenProvided() {
     let redis = Arc::new(create_redis_mock());
+    redis.on("xpending", Expect::any().returns(empty()));
 
     redis.on(
         "xreadgroup",
@@ -1563,14 +1677,32 @@ fn testFromDsnOnUnixSocketWithUser() {
     );
 }
 
+/// The arguments of `eval()` of `keepalive('redisid-123')`.
+fn assert_held_claim(args: &[Value]) {
+    assert!(string_of(&args[0]).contains("XCLAIM"));
+    assert_eq!(
+        &[
+            list(&["queue", "symfony", "consumer", "redisid-123", "JUSTID"]),
+            Value::Int(1),
+        ],
+        &args[1..]
+    );
+}
+
+fn assert_transport(e: &Throwable, message: &str) {
+    assert!(e.is_a(TRANSPORT), "{e:?}");
+    assert!(e.message().to_string().contains(message), "{e:?}");
+}
+
 #[test]
 fn testKeepalive() {
     let redis = Arc::new(create_redis_mock());
     redis.on(
-        "xclaim",
-        Expect::exactly(1)
-            .with(claim_args(0, "redisid-123"))
-            .returns(empty()),
+        "eval",
+        Expect::once().callback(|args| {
+            assert_held_claim(args);
+            Ok(empty())
+        }),
     );
 
     let connection = from_dsn("redis://localhost/queue", &PhpArray::new(), Some(&redis));
@@ -1586,10 +1718,11 @@ fn testKeepaliveWhenARedisExceptionOccurs() {
     );
     let exception = redis_exception(&message);
     redis.on(
-        "xclaim",
-        Expect::exactly(1)
-            .with(claim_args(0, "redisid-123"))
-            .throws(Arc::clone(&exception)),
+        "eval",
+        Expect::once().callback(move |args| {
+            assert_held_claim(args);
+            Err(Arc::clone(&exception))
+        }),
     );
 
     let connection = from_dsn("redis://localhost/queue", &PhpArray::new(), Some(&redis));
@@ -1601,9 +1734,25 @@ fn testKeepaliveWhenARedisExceptionOccurs() {
 }
 
 #[test]
+fn testKeepaliveWhenTheScriptFails() {
+    let redis = Arc::new(create_redis_mock());
+    redis.on("eval", Expect::once().returns(false));
+    redis.on(
+        "getLastError",
+        Expect::any().returns("ERR Error running script"),
+    );
+    redis.on("clearLastError", Expect::once());
+
+    let connection = from_dsn("redis://localhost/queue", &PhpArray::new(), Some(&redis));
+
+    let e = error(connection.keepalive("redisid-123", None));
+    assert_transport(&e, "ERR Error running script");
+}
+
+#[test]
 fn testKeepaliveWithTooSmallTtl() {
     let redis = Arc::new(create_redis_mock());
-    redis.on("xclaim", Expect::never());
+    redis.on("eval", Expect::never());
 
     let connection = from_dsn(
         "redis://localhost/queue?redeliver_timeout=1",
@@ -1623,10 +1772,11 @@ fn testKeepaliveWithTooSmallTtl() {
 fn testKeepaliveWithIntervalEqualToTtl() {
     let redis = Arc::new(create_redis_mock());
     redis.on(
-        "xclaim",
-        Expect::once()
-            .with(claim_args(0, "redisid-123"))
-            .returns(empty()),
+        "eval",
+        Expect::once().callback(|args| {
+            assert_held_claim(args);
+            Ok(empty())
+        }),
     );
 
     let connection = from_dsn(
@@ -1831,6 +1981,45 @@ fn testClaimIntervalAdvancedOnlyWhenNoClaimableMessages() {
 
     assert_eq!(None, connection.get(1).unwrap());
     assert!(connection.properties().next_claim > 0.0);
+}
+
+#[test]
+fn testClaimSkipsPendingMessagesThatAreStillBeingHandled() {
+    let redis = Arc::new(create_redis_mock());
+
+    redis.on(
+        "xreadgroup",
+        Expect::exactly(2).callback(series(vec![
+            (read_args("0", 1), empty()),
+            (read_args("0", 1), read_reply("3-0", ONE)),
+        ])),
+    );
+    let entry = |id: &str, consumer: &str, idle: i64| {
+        Value::Array(PhpArray::list([
+            Value::from(id),
+            Value::from(consumer),
+            Value::Int(idle),
+            Value::Int(1),
+        ]))
+    };
+    redis.on(
+        "xpending",
+        Expect::once().returns(list_of(vec![
+            entry("1-0", "consumer-2", 3_599_999),
+            entry("2-0", "consumer", 3_600_001),
+            entry("3-0", "consumer-3", 3_600_001),
+        ])),
+    );
+    redis.on(
+        "xclaim",
+        Expect::once()
+            .with(claim_args(3_600_000, "3-0"))
+            .returns(list(&["3-0"])),
+    );
+
+    let connection = from_dsn("redis://localhost/queue", &PhpArray::new(), Some(&redis));
+
+    assert_eq!(vec!["3-0"], get_ids(&connection, 1));
 }
 
 #[test]
@@ -2050,7 +2239,23 @@ fn testGetRunsSetupAgainWhenTheGroupIsGone() {
         }),
     );
 
-    let connection = from_dsn("redis://localhost/queue", &PhpArray::new(), Some(&redis));
+    let exists = Arc::clone(&group_exists);
+    redis.on(
+        "xpending",
+        Expect::any().callback(move |_| {
+            Ok(if exists.load(Ordering::SeqCst) {
+                empty()
+            } else {
+                Value::Bool(false)
+            })
+        }),
+    );
+
+    let connection = from_dsn(
+        "redis://localhost/queue",
+        &options(vec![("claim_interval", Value::Int(0))]),
+        Some(&redis),
+    );
     assert_eq!(vec!["1-0"], get_ids(&connection, 1));
 
     // the stream and its group are lost, like when Redis restarts without persistence
@@ -2490,4 +2695,104 @@ fn testAddBatchOnRedisClusterSendsMessagesOneByOne() {
     assert_eq!("Connection lost", c.message().to_string());
     assert!(Arc::ptr_eq(&exception, &c.previous().unwrap()));
     assert!(Arc::ptr_eq(c, d));
+}
+
+/// A mock whose stream has no message for the consumer.
+fn create_redis_mock_without_messages() -> MockRedis {
+    let redis = create_redis_mock();
+    redis.on("rawCommand", Expect::any().returns(0));
+    redis.on("xreadgroup", Expect::any().returns(empty()));
+    redis
+}
+
+#[test]
+fn testRecoveryReportsPendingFailure() {
+    let redis = Arc::new(create_redis_mock_without_messages());
+    redis.on("xpending", Expect::any().returns(false));
+    redis.on("getLastError", Expect::any().returns("XPENDING failed"));
+    redis.on("clearLastError", Expect::once());
+
+    let connection = from_dsn(
+        "redis://localhost/queue",
+        &without_auto_setup(),
+        Some(&redis),
+    );
+    assert_transport(&error(connection.get(1)), "XPENDING failed");
+}
+
+#[test]
+fn testRecoveryReportsClaimFailure() {
+    let redis = Arc::new(create_redis_mock_without_messages());
+    redis.on(
+        "xpending",
+        Expect::any().returns(pending("1-0", "other", 3_600_001)),
+    );
+    redis.on("xclaim", Expect::any().returns(false));
+    redis.on("getLastError", Expect::any().returns("XCLAIM failed"));
+    redis.on("clearLastError", Expect::once());
+
+    let connection = from_dsn(
+        "redis://localhost/queue",
+        &without_auto_setup(),
+        Some(&redis),
+    );
+    assert_transport(&error(connection.get(1)), "XCLAIM failed");
+}
+
+#[rstest]
+#[case::ack(Connection::ack)]
+#[case::reject(Connection::reject)]
+fn testCleanupFailureDoesNotUndoAcknowledgement(
+    #[case] method: fn(&Connection, &str) -> Result<(), Throwable>,
+) {
+    let redis = Arc::new(create_redis_mock());
+    redis.on("xack", Expect::once().returns(1));
+    redis.on(
+        "xdel",
+        Expect::once().throws(redis_exception("Connection lost")),
+    );
+
+    let connection = from_dsn(
+        "redis://localhost/queue",
+        &options(vec![
+            ("delete_after_ack", Value::Bool(true)),
+            ("delete_after_reject", Value::Bool(true)),
+        ]),
+        Some(&redis),
+    );
+    method(&connection, "1").unwrap();
+}
+
+#[test]
+fn testSetupReportsGroupCreationFailure() {
+    let redis = Arc::new(create_redis_mock());
+    redis.on("xgroup", Expect::any().returns(false));
+    redis.on(
+        "getLastError",
+        Expect::any().returns("OOM command not allowed when used memory > maxmemory."),
+    );
+    let connection = from_dsn("redis://localhost/queue", &PhpArray::new(), Some(&redis));
+
+    assert_transport(&error(connection.setup()), "OOM command not allowed");
+}
+
+#[test]
+fn testSetupAcceptsExistingConsumerGroup() {
+    let redis = Arc::new(create_redis_mock());
+    redis.on("xgroup", Expect::any().returns(false));
+    redis.on(
+        "getLastError",
+        Expect::any().returns("BUSYGROUP Consumer Group name already exists"),
+    );
+    redis.on("clearLastError", Expect::once());
+    let connection = from_dsn(
+        "redis://localhost/queue",
+        &options(vec![
+            ("delete_after_ack", Value::Bool(false)),
+            ("delete_after_reject", Value::Bool(false)),
+        ]),
+        Some(&redis),
+    );
+
+    connection.setup().unwrap();
 }

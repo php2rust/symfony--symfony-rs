@@ -1,9 +1,12 @@
 //! Upstream: symfony/simple-textin-notifier Tests/SimpleTextinTransportTest.php
 
+use php2rs_compatibility_tools::value::Value;
 use php2rs_rustfony_simple_textin_notifier::SimpleTextinTransport;
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
-use symfony_notifier::test::http::{Returned, callback_client, mock_client, mock_response};
+use symfony_notifier::test::http::{
+    Returned, callback_client, mock_client, mock_response, recording_client,
+};
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
@@ -112,4 +115,15 @@ fn testNoInvalidArgumentExceptionIsThrownIfFromIsValid(#[case] from: &str) {
     let sent_message = transport.send(&message).unwrap().unwrap();
 
     assert_eq!(Some("foo".to_owned()), sent_message.get_message_id());
+}
+
+#[test]
+fn testSendMessageEqualToZero() {
+    let (client, requests) = recording_client(|_, _, _| mock_response(r#"{"id":"1"}"#, 201));
+
+    create_transport_from(Some(client), "+33612345679")
+        .send(&sms("+33612345678", "0"))
+        .unwrap();
+
+    assert!(Value::from("0").identical(&requests.json("text")));
 }

@@ -12,6 +12,7 @@
 //!
 //! Upstream: symfony/twig-bridge Mime/WrappedTemplatedEmail.php
 
+use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php2rs_compatibility_tools::value::args::Parameter;
@@ -30,6 +31,8 @@ pub type SharedEmail = Arc<Mutex<Email>>;
 pub struct WrappedTemplatedEmail {
     twig: Arc<dyn TwigEnvironment>,
     message: SharedEmail,
+    /// `$images`: the URL of each image already embedded.
+    images: Arc<Mutex<HashMap<Vec<u8>, String>>>,
 }
 
 impl std::fmt::Debug for WrappedTemplatedEmail {
@@ -69,7 +72,11 @@ impl WrappedTemplatedEmail {
 
     /// `new WrappedTemplatedEmail($twig, $message)`.
     pub fn new(twig: Arc<dyn TwigEnvironment>, message: SharedEmail) -> Self {
-        Self { twig, message }
+        Self {
+            twig,
+            message,
+            images: Arc::default(),
+        }
     }
 
     fn message(&self) -> MutexGuard<'_, Email> {
@@ -109,7 +116,7 @@ impl WrappedTemplatedEmail {
     }
 
     /// `image($image, $contentType, $name)`: the image as an inline part;
-    /// its `cid:` URL.
+    /// its `cid:` URL. The same image is embedded once.
     ///
     /// # Errors
     ///
@@ -120,13 +127,26 @@ impl WrappedTemplatedEmail {
         content_type: Option<&str>,
         name: Option<&[u8]>,
     ) -> Result<String, Thrown> {
+        let key = [
+            image,
+            content_type.unwrap_or_default().as_bytes(),
+            name.unwrap_or_default(),
+        ]
+        .join(&0);
+        let images = || self.images.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(url) = images().get(&key) {
+            return Ok(url.clone());
+        }
+
         let body = self.source(image)?;
         let name = name.map_or_else(|| basename(image).to_vec(), <[u8]>::to_vec);
         let mut data_part = DataPart::new(body, Some(&name), content_type, None).map_err(thrown)?;
         data_part.as_inline();
         let content_id = data_part.get_content_id().map_err(thrown)?;
         self.message().add_part(data_part);
-        Ok(format!("cid:{content_id}"))
+        let url = format!("cid:{content_id}");
+        images().insert(key, url.clone());
+        Ok(url)
     }
 
     /// `attach($file, $name, $contentType)`.

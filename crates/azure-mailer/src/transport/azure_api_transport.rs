@@ -17,7 +17,8 @@ use symfony_http_client::Response;
 use symfony_mailer::exception::{Class, Error, Result};
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::transport::api_support::{
-    at, attachment_content_type, attachment_filename, combined_tracking, get, string, text,
+    at, attachment_content_type, attachment_filename, combined_tracking, get, inline_content_id,
+    raw_content, string, text,
 };
 use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
 use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
@@ -191,6 +192,13 @@ impl AzureApiTransport {
         self
     }
 
+    /// `setPort($port)`.
+    #[must_use]
+    pub fn set_port(self, port: Option<i64>) -> Self {
+        self.api.http.set_port(port);
+        self
+    }
+
     fn do_send_api(
         &self,
         sent_message: &mut SentMessage,
@@ -228,6 +236,17 @@ impl AzureApiTransport {
 
         if 202 != status_code {
             return Err(match response.to_array(false) {
+                Ok(result)
+                    if get(at(&result, "error"), "code").is_null()
+                        || get(at(&result, "error"), "message").is_null() =>
+                {
+                    let content = raw_content(&response)?;
+                    Error::http_transport(
+                        format!("Unable to send an email: {content} (code {status_code})."),
+                        response,
+                    )
+                    .with_code(status_code)
+                }
                 Ok(result) => {
                     let error = at(&result, "error");
                     Error::http_transport(
@@ -351,7 +370,7 @@ impl AzureApiTransport {
                 Value::from(attachment_content_type(&attachment)),
             );
             if matches!(disposition, Some(HeaderBody::Text(ref d)) if d.as_slice() == b"inline") {
-                att.insert("contentId", Value::from(attachment.get_content_id()?));
+                att.insert("contentId", string(inline_content_id(&attachment)?));
             }
             attachments.push(Value::Array(att));
         }
@@ -361,11 +380,17 @@ impl AzureApiTransport {
 
     /// `getAzureCSEndpoint()`.
     fn get_azure_cs_endpoint(&self) -> String {
-        self.api
+        let host = self
+            .api
             .http
             .host()
             .filter(|h| !h.is_empty())
-            .unwrap_or_else(|| format!("{}.communication.azure.com", self.resource_name))
+            .unwrap_or_else(|| format!("{}.communication.azure.com", self.resource_name));
+        // the endpoint is part of the signature and HTTP clients leave the default port out of the "Host" header
+        match self.api.http.port() {
+            Some(port) if port != 0 && port != 443 => format!("{host}:{port}"),
+            _ => host,
+        }
     }
 
     /// `generateAuthenticationSignature($content)`.

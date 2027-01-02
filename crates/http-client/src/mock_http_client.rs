@@ -12,11 +12,15 @@
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::net::validate_ip;
+use php2rs_compatibility_tools::value::url::parse_url;
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
 use crate::contracts::{HttpClientInterface, Response, ResponseStream};
 use crate::exception::{Exception, Result};
-use crate::http_client_trait::HttpClientTrait;
+use crate::http_client_trait::{
+    HttpClientTrait, UrlParts, call_pre_connect, dns_lookup, pre_connect_option,
+};
 use crate::response::mock_response::MockResponse;
 
 /// What a factory callback returns.
@@ -142,7 +146,29 @@ impl MockHttpClient {
             &self.default_options,
             true,
         )?;
-        let url = url.map_or_else(Vec::new, |u| u.implode());
+        let url = url.unwrap_or_default();
+        let (host, port) = host_and_port(&url);
+        let url = url.implode();
+
+        if let Some(pre_connect) = pre_connect_option(&options) {
+            // No connection is made, but the host is checked like transports do before they connect
+            let accept = |ip: &str| call_pre_connect(&pre_connect, ip, &host, port, &url);
+            let literal = host.trim_matches(['[', ']']);
+            let resolved = match options.get(&Key::from("resolve")) {
+                Some(Value::Array(resolve)) => resolve
+                    .get(&Key::from(host.as_str()))
+                    .and_then(Value::to_php_string),
+                _ => None,
+            };
+
+            if validate_ip(literal.as_bytes(), true, true) {
+                accept(literal)?;
+            } else if let Some(ip) = resolved {
+                accept(&ip.to_string_lossy())?;
+            } else {
+                dns_lookup(&host, Some(&accept))?;
+            }
+        }
 
         let returned = {
             let mut factory = self
@@ -210,6 +236,22 @@ impl MockHttpClient {
     }
 }
 
+/// The host of the URL, and its port or the default one of its scheme.
+fn host_and_port(url: &UrlParts) -> (String, i64) {
+    let parsed = parse_url(url.authority.as_deref().unwrap_or_default()).unwrap_or_default();
+    let default_port = if url.scheme.as_deref() == Some(b"http:") {
+        80
+    } else {
+        443
+    };
+    (
+        String::from_utf8_lossy(&parsed.host.unwrap_or_default()).into_owned(),
+        parsed
+            .port
+            .filter(|&port| 0 != port)
+            .unwrap_or(default_port),
+    )
+}
 impl HttpClientInterface for MockHttpClient {
     fn class_name(&self) -> &str {
         CLASS

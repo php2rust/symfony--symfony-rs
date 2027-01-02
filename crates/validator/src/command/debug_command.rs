@@ -20,6 +20,7 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
 use symfony_console::exception::{ConsoleError, Result};
+use symfony_console::formatter::output_formatter::OutputFormatter;
 use symfony_console::helper::dumper::Dumper;
 use symfony_console::helper::table::{Row, Table};
 use symfony_console::helper::table_cell::Cell;
@@ -39,6 +40,7 @@ use crate::mapping::factory::MetadataFactoryInterface;
 use crate::mapping::generic_metadata::AutoMappingStrategy;
 use crate::mapping::member_metadata::MemberMetadata;
 use crate::mapping::{CascadingStrategy, MetadataInterface, TraversalStrategy};
+use crate::php::strip_whitespace::php_strip_whitespace;
 
 /// `DebugCommand::class`.
 pub const CLASS: &str = "Symfony\\Component\\Validator\\Command\\DebugCommand";
@@ -85,7 +87,8 @@ impl DebugCommand {
     ) -> Result<()> {
         let title = format!("<info>{class}</info>");
         let mut rows: Vec<Row> = Vec::new();
-        let mut dump = Dumper::new(&*output);
+        let mut dumper = Dumper::new(&*output);
+        let mut dump = |value: Value| OutputFormatter::escape(&dumper.dump(&value));
 
         let metadata = self
             .validator
@@ -102,7 +105,7 @@ impl DebugCommand {
                 "-".to_owned(),
                 data.class,
                 data.groups.join(", "),
-                dump.dump(&Value::Array(data.options)),
+                dump(Value::Array(data.options)),
             ]));
         }
 
@@ -114,7 +117,7 @@ impl DebugCommand {
                     property_name.clone(),
                     data.class,
                     data.groups.join(", "),
-                    dump.dump(&Value::Array(data.options)),
+                    dump(Value::Array(data.options)),
                 ]));
             }
         }
@@ -178,8 +181,8 @@ impl DebugCommand {
     fn get_resources_by_path(path: &[u8]) -> Result<Vec<String>, symfony_finder::Error> {
         let mut finder = Finder::new();
         finder.files().r#in(path)?.name("*.php").sort_by_name(true);
-        let namespace_pattern = pattern(br"/namespace (.+);/");
-        let class_pattern = pattern(br"/class +([^{ ]+)/");
+        let namespace_pattern = pattern(br"/namespace ([^;]+);/");
+        let class_pattern = pattern(br"/(?<!::)class +([^{ ]+)/");
         let mut classes = Vec::new();
 
         for file in finder.get_iterator()? {
@@ -189,6 +192,8 @@ impl DebugCommand {
             }) else {
                 continue;
             };
+            // the words "namespace" and "class" can also be used in comments
+            let file_content = php_strip_whitespace(&file_content);
 
             let namespace = first_group(namespace_pattern.as_ref(), &file_content);
 

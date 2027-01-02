@@ -1,4 +1,4 @@
-//! QtFileLoaderTest.php at symfony/translation v8.2.2. Names and
+//! QtFileLoaderTest.php at symfony/translation v8.2.3. Names and
 //! assertions are PHPUnit's; the fixtures are upstream's Tests/Fixtures,
 //! copied to tests/fixtures. `getResources()` is compared as the
 //! resources' class and `__toString()`.

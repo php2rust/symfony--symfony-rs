@@ -1496,14 +1496,8 @@ impl Application {
                 Some(tokens) => argv_of(tokens)?,
             };
             match level_input.bind(definition) {
-                Err(e) if e.is_console_exception() => {
-                    if !ignores_validation_errors(node.as_ref())? {
-                        return Err(e);
-                    }
-
-                    // the node ignores validation errors, so the remaining tokens are its own
-                    break;
-                }
+                // the remaining tokens are the node's own: running it reports the error, unless it ignores validation errors
+                Err(e) if e.is_console_exception() => break,
                 bound => bound?,
             }
             let mut unparsed = level_input.get_unparsed_tokens();
@@ -1624,7 +1618,7 @@ impl Application {
     }
 
     /// `createUnknownSegmentException($segment, $path)`.
-    fn unknown_segment_exception(&self, segment: &str, path: &str) -> Result<ConsoleError> {
+    fn unknown_segment_exception(&mut self, segment: &str, path: &str) -> Result<ConsoleError> {
         let mut message = format!(
             "There is no command \"{segment}\" under \"{}\".",
             path.replace(':', " ")
@@ -1632,6 +1626,10 @@ impl Application {
 
         let mut children: Vec<String> = Vec::new();
         for name in self.get_tree_descendants(path)? {
+            if self.get(&name)?.is_hidden() {
+                continue;
+            }
+
             let child = name[path.len() + 1..]
                 .split(':')
                 .next()
@@ -2130,39 +2128,44 @@ impl Application {
                 h.signal_registry.register(
                     signal,
                     Arc::new(move |signal, _has_next| {
-                        let mut exit_code = {
-                            let mut signal_event = lock(&signal_event);
-                            let listeners = dispatcher
-                                .dispatch(&mut *signal_event, Some(console_events::SIGNAL));
-                            lock(&signal_output).push(signal_event.take_output());
-                            listeners.map_err(ConsoleError::from_throwable)?;
-                            signal_event.get_exit_code()
-                        };
+                        let handle = || -> Result<Option<i64>> {
+                            let mut exit_code = {
+                                let mut signal_event = lock(&signal_event);
+                                let listeners = dispatcher
+                                    .dispatch(&mut *signal_event, Some(console_events::SIGNAL));
+                                lock(&signal_output).push(signal_event.take_output());
+                                listeners.map_err(ConsoleError::from_throwable)?;
+                                signal_event.get_exit_code()
+                            };
 
-                        if let Some(alarm_event) = &alarm_event {
-                            let mut alarm_event = lock(alarm_event);
-                            match exit_code {
-                                Some(exit_code) => alarm_event.set_exit_code(exit_code)?,
-                                None => alarm_event.abort_exit(),
+                            if let Some(alarm_event) = &alarm_event {
+                                let mut alarm_event = lock(alarm_event);
+                                match exit_code {
+                                    Some(exit_code) => alarm_event.set_exit_code(exit_code)?,
+                                    None => alarm_event.abort_exit(),
+                                }
+                                let listeners = dispatcher.dispatch(&mut *alarm_event, None);
+                                lock(&signal_output).push(alarm_event.take_output());
+                                listeners.map_err(ConsoleError::from_throwable)?;
+                                exit_code = alarm_event.get_exit_code();
                             }
-                            let listeners = dispatcher.dispatch(&mut *alarm_event, None);
-                            lock(&signal_output).push(alarm_event.take_output());
-                            listeners.map_err(ConsoleError::from_throwable)?;
-                            exit_code = alarm_event.get_exit_code();
-                        }
 
-                        // If the command is signalable, we call the handleSignal() method
-                        if command_signals.contains(&signal)
-                            && let Some(signalable) = &signalable
-                        {
-                            exit_code = signalable.handle_signal(signal, exit_code)?;
-                        }
+                            // If the command is signalable, we call the handleSignal() method
+                            if command_signals.contains(&signal)
+                                && let Some(signalable) = &signalable
+                            {
+                                exit_code = signalable.handle_signal(signal, exit_code)?;
+                            }
+                            Ok(exit_code)
+                        };
+                        let exit_code = handle();
 
+                        // The next alarm is scheduled even when a listener or the command throws, or no alarm would follow
                         if pcntl::SIGALRM == signal {
                             application.schedule_alarm()?;
                         }
 
-                        if let Some(exit_code) = exit_code {
+                        if let Some(exit_code) = exit_code? {
                             let (input, output) = lock(&terminate_parts).clone();
                             let mut event = ConsoleTerminateEvent::new(
                                 ConsoleEvent::new(Some(terminate_command.clone()), input, output),

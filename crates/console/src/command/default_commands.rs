@@ -891,7 +891,11 @@ fn suggest_segments(
     suggestions: &mut CompletionSuggestions,
 ) -> Result<()> {
     let mut segments: Vec<String> = Vec::new();
-    for (name, _) in application.all(Some(path))? {
+    for (name, command) in application.all(Some(path))? {
+        if command.is_hidden() {
+            continue;
+        }
+
         let segment = name
             .get(path.len() + 1..)
             .and_then(|rest| rest.split(':').next())

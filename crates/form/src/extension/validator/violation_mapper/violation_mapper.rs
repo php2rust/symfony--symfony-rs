@@ -9,13 +9,17 @@ use std::fmt;
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_property_access::property_path::PropertyPathInterface;
 use symfony_property_access::property_path_builder::{PathArg, PropertyPathBuilder};
 use symfony_translation::translatable_message::TranslatableMessage;
 use symfony_translation_contracts::{TranslatableInterface, TranslatorInterface};
 use symfony_validator::constraint_violation::{ConstraintViolation, ViolationObject};
 use symfony_validator::constraint_violation_list::ViolationRef;
+use symfony_validator::mapping::class_metadata::SharedClassMetadata;
+use symfony_validator::mapping::factory::MetadataFactoryInterface;
+use symfony_validator::mapping::member_metadata::MemberMetadata;
+use symfony_validator::mapping::{CascadingStrategy, MetadataInterface};
 
 use super::ViolationMapperInterface;
 use super::mapping_rule::MappingRule;
@@ -36,6 +40,7 @@ const FILE_CONSTRAINT: &str = "Symfony\\Component\\Validator\\Constraints\\File"
 pub struct ViolationMapper {
     form_renderer: Option<Arc<dyn FormRendererInterface>>,
     translator: Option<Arc<dyn TranslatorInterface>>,
+    metadata_factory: Option<Arc<dyn MetadataFactoryInterface>>,
 }
 
 impl fmt::Debug for ViolationMapper {
@@ -187,17 +192,40 @@ fn contains(haystack: &[u8], needle: &[u8]) -> bool {
         .any(|window| window == needle)
 }
 
+/// `$value[$element] ?? null` of an array or an `\ArrayAccess`, else null.
+fn value_at(value: &Value, element: &str) -> Result<Value, Thrown> {
+    match value {
+        Value::Array(array) => Ok(array
+            .get(&Key::from_bytes(element.as_bytes()))
+            .cloned()
+            .unwrap_or(Value::Null)),
+        Value::Object(object) => {
+            let offset = Value::from(element);
+            match object.offset_exists(&offset).transpose()? {
+                Some(true) => Ok(object
+                    .offset_get(&offset)
+                    .transpose()?
+                    .unwrap_or(Value::Null)),
+                _ => Ok(Value::Null),
+            }
+        }
+        _ => Ok(Value::Null),
+    }
+}
+
 /// `$originForms`: the forms that the elements of a reconstructed property
 /// path come from, by the offset in the path.
 type OriginForms = HashMap<usize, FormRef>;
 
 /// The search of the form that a property path maps to.
-struct Matcher {
+struct Matcher<'a> {
+    metadata_factory: Option<&'a dyn MetadataFactoryInterface>,
+    root: &'a FormRef,
     allow_non_synchronized: bool,
     origin_forms: OriginForms,
 }
 
-impl Matcher {
+impl Matcher<'_> {
     /// `acceptsErrors($form)`.
     fn accepts_errors(&self, form: &FormRef) -> bool {
         self.allow_non_synchronized || form.is_synchronized()
@@ -261,6 +289,21 @@ impl Matcher {
             it.next();
         }
 
+        // The keys of the validated collection can differ from the names of its entries, e.g. when an adder appended them
+        if let Some(start_index) = start_index
+            && found.is_none_or(|(found_at_index, _)| found_at_index == start_index)
+            && let Some(entry) = self.match_entry(
+                &all_children,
+                found.map_or(&[], |(_, candidates)| candidates.as_slice()),
+                it,
+                start_index,
+            )?
+        {
+            it.seek(start_index);
+
+            return Ok(Some(entry));
+        }
+
         let Some((found_at_index, candidates)) = found else {
             // No child matched the violation path verbatim: retry with
             // camelized paths.
@@ -280,20 +323,132 @@ impl Matcher {
         self.select_candidate(candidates, it, found_at_index)
     }
 
-    /// `matchCamelizedChild($children, $it, $startIndex, $originForms)`.
+    /// The entry of a collection that holds the object that the validator
+    /// found at `start_index`, when none of the candidates holds it.
+    fn match_entry(
+        &self,
+        children: &[FormRef],
+        candidates: &[FormRef],
+        it: &mut Cursor,
+        start_index: usize,
+    ) -> Result<Option<FormRef>, Error> {
+        let mut entries = Vec::new();
+        for child in children {
+            if child
+                .get_property_path()
+                .is_some_and(|path| path.get_length() == 1 && path.is_index(0) == Ok(true))
+            {
+                let data = child.get_data()?;
+                if data.as_object().is_some() {
+                    entries.push((data, child));
+                }
+            }
+        }
+        if entries.is_empty() {
+            return Ok(None);
+        }
+
+        let Some(data) = self.get_validated_value(it, start_index)? else {
+            return Ok(None);
+        };
+        let Some((_, entry)) = entries.iter().find(|(entry, _)| entry.identical(&data)) else {
+            return Ok(None);
+        };
+        for candidate in candidates {
+            if data.identical(&candidate.get_data()?) {
+                return Ok(None);
+            }
+        }
+        Ok(Some(Arc::clone(entry)))
+    }
+
+    /// `getValidatedValue($it, $index, $originForms)`: the value that the
+    /// validator found at the given offset of the path, or nothing if the
+    /// path has the name of a form there.
+    fn get_validated_value(&self, it: &mut Cursor, index: usize) -> Result<Option<Value>, Error> {
+        // The path starts with the property paths of the origin forms, what follows is relative to the data of the last one
+        let (start, form) = match self.origin_forms.iter().max_by_key(|(start, _)| **start) {
+            Some((start, form)) => {
+                let length = form
+                    .get_property_path()
+                    .map_or_default(|path| path.get_length());
+                (start + length, form)
+            }
+            None => (0, self.root),
+        };
+
+        if index < start {
+            return Ok(None);
+        }
+
+        let mut value = form.get_data()?;
+
+        it.seek(start);
+        while it.valid() && it.key <= index {
+            let element = it.current().to_owned();
+            let is_index = it.is_index();
+            it.next();
+
+            if is_index {
+                value = match value_at(&value, &element) {
+                    Ok(value) => value,
+                    // Some collections reject string keys, e.g. \SplObjectStorage
+                    Err(_) => return Ok(None),
+                };
+                continue;
+            }
+
+            let Some(metadata) = self
+                .metadata_factory
+                .filter(|_| value.as_object().is_some())
+                .and_then(|factory| factory.get_metadata_for(&value).ok())
+            else {
+                return Ok(None);
+            };
+            let Some(metadata) = metadata.downcast_ref::<SharedClassMetadata>() else {
+                return Ok(None);
+            };
+
+            let mut member: Option<Arc<MemberMetadata>> = None;
+
+            let candidates = metadata.read().get_property_metadata_refs(&element);
+            for candidate in candidates {
+                // When both a property and its getter have constraints, the path of an entry comes from the one that cascades
+                if member.is_none()
+                    || candidate.get_cascading_strategy() == CascadingStrategy::Cascade
+                {
+                    member = Some(candidate);
+                }
+            }
+
+            value = match member {
+                Some(member) => member
+                    .get_property_value(&value)
+                    .map_err(|e| Error::php(e.to_thrown()))?,
+                None => Value::Null,
+            };
+        }
+
+        Ok(Some(value))
+    }
+
+    /// `matchCamelizedChild($id, $it, $startIndex, $originForms)`.
     fn match_camelized_child(
         &self,
         children: &[FormRef],
         it: &mut Cursor,
         start_index: usize,
     ) -> Result<Option<FormRef>, Error> {
-        let mut candidates = Vec::new();
+        let mut candidates: &[FormRef] = &[];
         let mut chunk = String::new();
         let mut found_at_index = None;
-        let mut child_paths: Vec<Option<String>> = children
-            .iter()
-            .map(|child| Some(camelize_path(child)))
-            .collect();
+        let mut camelized_children: HashMap<String, Vec<FormRef>> = HashMap::new();
+        for child in children {
+            camelized_children
+                .entry(camelize_path(child))
+                .or_default()
+                .push(child.clone());
+        }
 
         it.seek(start_index);
         while it.valid() {
@@ -306,24 +461,15 @@ impl Matcher {
                 chunk.push_str(&camelize(it.current()));
             }
 
-            for (child, slot) in children.iter().zip(&mut child_paths) {
-                let Some(child_path) = slot else { continue };
-                if *child_path == chunk {
-                    if found_at_index != Some(it.key) {
-                        candidates.clear();
-                        found_at_index = Some(it.key);
-                    }
-                    candidates.push(child.clone());
-                } else if child_path.starts_with(&chunk) {
-                    continue;
-                }
-                *slot = None;
+            if let Some(children) = camelized_children.get(&chunk) {
+                candidates = children.as_slice();
+                found_at_index = Some(it.key);
             }
             it.next();
         }
 
         found_at_index.map_or(Ok(None), |index| {
-            self.select_candidate(&candidates, it, index)
+            self.select_candidate(candidates, it, index)
         })
     }
 
@@ -379,14 +525,16 @@ impl Matcher {
 }
 
 impl ViolationMapper {
-    /// `new ViolationMapper($formRenderer, $translator)`.
+    /// `new ViolationMapper($formRenderer, $translator, $metadataFactory)`.
     pub fn new(
         form_renderer: Option<Arc<dyn FormRendererInterface>>,
         translator: Option<Arc<dyn TranslatorInterface>>,
+        metadata_factory: Option<Arc<dyn MetadataFactoryInterface>>,
     ) -> Self {
         Self {
             form_renderer,
             translator,
+            metadata_factory,
         }
     }
 
@@ -566,6 +714,8 @@ impl ViolationMapperInterface for ViolationMapper {
         }
 
         let matcher = Matcher {
+            metadata_factory: self.metadata_factory.as_deref(),
+            root: form,
             allow_non_synchronized,
             origin_forms,
         };

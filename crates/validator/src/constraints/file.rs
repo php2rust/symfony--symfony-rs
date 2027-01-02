@@ -693,15 +693,11 @@ pub fn validate_file(
         (constraint.filename_count_unit != FilenameCountUnit::Bytes).then(|| "UTF-8".to_owned())
     });
 
-    let mut invalid_filename_charset = filename_charset.is_some();
-    if invalid_filename_charset {
-        // mb_check_encoding($basename, $constraint->filenameCharset): an
-        // unknown encoding is a ValueError, and the name stays invalid.
-        let check = constraint.filename_charset.as_deref().unwrap_or("UTF-8");
-        if let Some(charset) = Charset::from_name(check) {
-            invalid_filename_charset = !charset.check(basename_bytes);
-        }
-    }
+    // mb_check_encoding($basename, $filenameCharset): an unknown encoding
+    // is a ValueError, and the name stays invalid.
+    let invalid_filename_charset = filename_charset.as_deref().is_some_and(|name| {
+        Charset::from_name(name).is_none_or(|charset| !charset.check(basename_bytes))
+    });
 
     let filename_length = if invalid_filename_charset {
         Some(0)

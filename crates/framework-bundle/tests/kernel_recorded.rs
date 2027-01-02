@@ -58,7 +58,7 @@ pub(crate) fn install() {
     // time, write the documentation links of FrameworkBundle 8.2.
     symfony_config::composer::set_installed_versions(versions.iter().map(|(name, version)| {
         let version = match name.as_str() {
-            "symfony/framework-bundle" => Some("8.2.2.0"),
+            "symfony/framework-bundle" => Some("8.2.3.0"),
             _ => version.as_deref(),
         };
         (name.as_str(), version)

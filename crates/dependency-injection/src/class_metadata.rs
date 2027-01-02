@@ -651,7 +651,7 @@ impl ClassRegistry {
     }
 
     /// The key of the class that `name` names.
-    fn resolve(&self, name: &str) -> String {
+    pub(crate) fn resolve(&self, name: &str) -> String {
         let name = key(name);
         self.aliases.get(&name).cloned().unwrap_or(name)
     }

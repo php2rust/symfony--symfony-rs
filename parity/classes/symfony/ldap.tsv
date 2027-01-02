@@ -1,4 +1,4 @@
-# symfony/ldap at 6aacab20c533ac37da5a678b08c48c942e10feae: upstream file	classes	code lines	status	rust files
+# symfony/ldap at 5647564e85b1807d8c60122fab91a9dc2cc2a88b: upstream file	classes	code lines	status	rust files
 Adapter/AbstractConnection.php	AbstractConnection	31	ported	crates/ldap/src/adapter/abstract_connection.rs
 Adapter/AbstractQuery.php	AbstractQuery	28	ported	crates/ldap/src/adapter/abstract_query.rs
 Adapter/AdapterInterface.php	AdapterInterface	8	ported	crates/ldap/src/adapter/adapter_interface.rs
@@ -10,7 +10,7 @@ Adapter/ExtLdap/Collection.php	Collection	95	ported	crates/ldap/src/adapter/ext_
 Adapter/ExtLdap/Connection.php	Connection	161	ported	crates/ldap/src/adapter/ext_ldap/connection.rs
 Adapter/ExtLdap/ConnectionOptions.php	ConnectionOptions	60	ported	crates/ldap/src/adapter/ext_ldap/connection_options.rs
 Adapter/ExtLdap/EntryManager.php	EntryManager	100	ported	crates/ldap/src/adapter/ext_ldap/entry_manager.rs
-Adapter/ExtLdap/Query.php	Query	131	ported	crates/ldap/src/adapter/ext_ldap/query.rs
+Adapter/ExtLdap/Query.php	Query	129	ported	crates/ldap/src/adapter/ext_ldap/query.rs
 Adapter/ExtLdap/UpdateOperation.php	UpdateOperation	34	ported	crates/ldap/src/adapter/ext_ldap/update_operation.rs
 Adapter/QueryInterface.php	QueryInterface	14	ported	crates/ldap/src/adapter/query_interface.rs
 Entry.php	Entry	65	ported	crates/ldap/src/entry.rs

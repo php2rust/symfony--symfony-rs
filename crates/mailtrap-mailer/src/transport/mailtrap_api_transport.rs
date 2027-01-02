@@ -15,8 +15,8 @@ use symfony_mailer::exception::{Error, Result};
 use symfony_mailer::header::{MetadataHeader, TagHeader};
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::transport::api_support::{
-    ResponseError, at, attachment_content_type, attachment_filename, html_body, status_and_array,
-    string, text, text_body, truthy,
+    ResponseError, at, attachment_content_type, attachment_filename, body_value, raw_content,
+    status_and_array, string, text,
 };
 use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
 use symfony_mailer::{EnvelopeRef, RemoteTemplateEmailExt as _, SentMessage, SharedMessage};
@@ -137,7 +137,7 @@ impl MailtrapApiTransport {
                     .map(|(_, error)| text(error))
                     .collect::<Vec<_>>()
                     .join(", "),
-                _ => String::new(),
+                _ => raw_content(&response)?,
             };
             return Err(Error::http_transport(
                 format!("Unable to send email: \"{errors}\" (status code {status_code})."),
@@ -160,7 +160,10 @@ impl MailtrapApiTransport {
         let sender = envelope.lock().get_sender()?;
         let mut payload = PhpArray::new();
         payload.insert("from", Self::encode_email(&sender)?);
-        payload.insert("to", Self::encode_emails(&email.get_to())?);
+        payload.insert(
+            "to",
+            Self::encode_emails(&AbstractApiTransport::get_recipients(email, envelope))?,
+        );
         payload.insert("cc", Self::encode_emails(&email.get_cc())?);
         payload.insert("bcc", Self::encode_emails(&email.get_bcc())?);
         if let Some(template) = template {
@@ -178,8 +181,14 @@ impl MailtrapApiTransport {
             }
         } else {
             payload.insert("subject", email.get_subject().map_or(Value::Null, string));
-            payload.insert("text", text_body(email).map_or(Value::Null, string));
-            payload.insert("html", html_body(email).map_or(Value::Null, string));
+            payload.insert(
+                "text",
+                email.get_text_body().map_or(Value::Null, body_value),
+            );
+            payload.insert(
+                "html",
+                email.get_html_body().map_or(Value::Null, body_value),
+            );
         }
         payload.insert("attachments", Value::Array(Self::get_attachments(email)?));
 
@@ -283,10 +292,10 @@ impl MailtrapApiTransport {
     fn encode_email(address: &Address) -> Result<Value> {
         let mut encoded = PhpArray::new();
         let email = address.get_encoded_address()?;
-        if truthy(&email) {
+        if !email.is_empty() {
             encoded.insert("email", string(email));
         }
-        if truthy(address.get_name()) {
+        if !address.get_name().is_empty() {
             encoded.insert("name", string(address.get_name()));
         }
         Ok(Value::Array(encoded))

@@ -1,4 +1,4 @@
-//! CharacterStreamTest.php at symfony/mime v8.2.2. `pack('C*', ...)` is a
+//! CharacterStreamTest.php at symfony/mime v8.2.3. `pack('C*', ...)` is a
 //! byte string.
 //!
 //! Upstream: symfony/mime Tests/CharacterStreamTest.php

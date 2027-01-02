@@ -35,7 +35,7 @@ use symfony_type_info::{Identifier, Type, TypeIdentifier};
 use super::abstract_normalizer::{
     self as base_fns, ALLOW_EXTRA_ATTRIBUTES, AbstractNormalizer, AllowedAttributes, CALLBACKS,
     CIRCULAR_REFERENCE_LIMIT_COUNTERS, DENORMALIZED_CONSTRUCTOR_ARGUMENTS, ENABLE_DEFAULT_GROUPS,
-    EXTRA_ATTRIBUTES_EXCEPTIONS, FILTER_BOOL, GROUPS, IGNORED_ATTRIBUTES,
+    EXTRA_ATTRIBUTES_EXCEPTIONS, ErrorCollector, FILTER_BOOL, GROUPS, IGNORED_ATTRIBUTES,
     NOT_NORMALIZABLE_VALUE_EXCEPTIONS, NormalizerBehavior, OBJECT_TO_POPULATE,
     SKIP_INVALID_ATTRIBUTES, collector, has_enough_errors,
 };
@@ -822,6 +822,31 @@ fn get_declared_attribute(class: &str, attribute: &str) -> Option<(String, Strin
     None
 }
 
+/// `isNullAllowed($class, $attribute)`: whether the declared types of the
+/// property and of its setter accept null.
+fn is_null_allowed(class: &str, attribute: &str) -> bool {
+    let Some((class, name)) = get_declared_attribute(class, attribute) else {
+        return false;
+    };
+    let Some(info) = php::class_info(&class) else {
+        return false;
+    };
+    let property = info.get_property(&name).and_then(|p| p.ty.clone());
+    let setter = info
+        .get_method(&format!("set{name}"))
+        .and_then(|method| method.parameters.first()?.ty.clone());
+    // "mixed" doesn't tell more than no type at all, so the PHPDoc decides
+    let types: Vec<_> = [property, setter]
+        .into_iter()
+        .flatten()
+        .filter(|ty| ty.to_string() != "mixed")
+        .collect();
+    !types.is_empty()
+        && types
+            .iter()
+            .all(php2rs_compatibility_tools::value::reflection::Type::allows_null)
+}
+
 /// `[$class => $class] + class_parents($class) + class_implements($class)`.
 fn class_and_ancestors(class: &str) -> Vec<String> {
     let mut classes = vec![class.to_owned()];
@@ -1394,7 +1419,14 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
     context.unset("key_type");
     context.unset("value_type");
     let mut data = data;
-    if format == Some(XML) && !matches!(data, Value::Array(_)) {
+    // an empty element can stand for null, other scalars go to the "#" key
+    if format == Some(XML)
+        && !matches!(data, Value::Array(_))
+        && (data != Value::from("")
+            || !context
+                .get_str("_union_member")
+                .is_some_and(Value::is_truthy))
+    {
         let mut wrapped = PhpArray::new();
         wrapped.insert("#", data);
         data = Value::Array(wrapped);
@@ -1513,29 +1545,33 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
             &default_groups,
         );
         let ignored_groups = base.get_ignored_groups(&context);
+        // The type property doesn't pick the class of an existing object, so it needs a group like the other attributes
+        let is_group_required =
+            extract_object_to_populate(ty, &context, Some(OBJECT_TO_POPULATE)).is_some();
         for type_property in &type_properties {
             let attribute_metadata =
                 base.get_attribute_metadata(ClassOrObject::Class(&mapped_class), type_property)?;
+            let mut attribute_groups: &[String] = attribute_metadata
+                .as_ref()
+                .map_or(&[], |metadata| metadata.get_groups());
+            if attribute_groups.is_empty() && enable_default_groups {
+                attribute_groups = &default_groups;
+            }
             let excluded = !this.is_allowed_attribute(
                 ClassOrObject::Class(&mapped_class),
                 type_property,
                 format,
                 &context,
-            )? || attribute_metadata.is_some_and(|metadata| {
-                let mut attribute_groups = metadata.get_groups();
-                if attribute_groups.is_empty() && enable_default_groups {
-                    attribute_groups = &default_groups;
-                }
-                metadata.is_ignored()
-                    || attribute_groups.iter().any(|g| ignored_groups.contains(g))
-                    || (!groups.is_empty()
-                        && !attribute_groups.is_empty()
-                        && !attribute_groups
-                            .iter()
-                            .map(String::as_str)
-                            .chain(["*"])
-                            .any(|g| groups.iter().any(|x| x == g)))
-            });
+            )? || attribute_metadata.as_ref().is_some_and(|metadata| {
+                metadata.is_ignored() || attribute_groups.iter().any(|g| ignored_groups.contains(g))
+            }) || (!groups.is_empty()
+                && (is_group_required
+                    || (attribute_metadata.is_some() && !attribute_groups.is_empty()))
+                && !attribute_groups
+                    .iter()
+                    .map(String::as_str)
+                    .chain(["*"])
+                    .any(|g| groups.iter().any(|x| x == g)));
             if excluded && !excluded_type_properties.contains(type_property) {
                 excluded_type_properties.push(type_property.clone());
             }
@@ -1700,6 +1736,11 @@ pub fn denormalize<B: ObjectNormalizerBehavior + ?Sized>(
 
         let is_denormalized = denormalized.is_some();
         let mut value = denormalized.unwrap_or(value);
+        let attribute_type = attribute_type.filter(|ty| {
+            !matches!(value, Value::Null)
+                || ty.is_nullable()
+                || !is_null_allowed(&resolved_class, &attribute)
+        });
         if let Some(attribute_type) = &attribute_type
             && !is_denormalized
         {
@@ -1847,6 +1888,13 @@ fn element_path(path: Option<&str>, key: &str) -> String {
     }
 }
 
+/// `$failedMember`: what the first type of a union that collected errors
+/// gave, and these errors with the list they belong to.
+struct FailedMember {
+    value: Value,
+    errors: Vec<(Arc<ErrorCollector>, Vec<Error>)>,
+}
+
 /// What the type loop of `validateAndDenormalize()` does after one try.
 enum Step {
     Return(Value),
@@ -1907,6 +1955,7 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
     let mut extra_attributes_exception: Option<Error> = None;
     let mut missing_constructor_arguments_exception: Option<Error> = None;
     let mut filter_bool_failed = false;
+    let mut failed_member: Option<FailedMember> = None;
     let enforce_types = !base.flag(context, DISABLE_TYPE_ENFORCEMENT, false);
     let type_conversion = base.flag(context, ENABLE_TYPE_CONVERSION, false);
     let filter_bool = context.get_str(FILTER_BOOL).is_some_and(Value::is_truthy);
@@ -2015,7 +2064,11 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                 _ => true,
             };
             if single {
-                data = Value::Array(PhpArray::list([data]));
+                data = Value::Array(if data == Value::from("") {
+                    PhpArray::new()
+                } else {
+                    PhpArray::list([data])
+                });
             }
         }
 
@@ -2062,7 +2115,12 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                     }
                     TypeIdentifier::Int => {
                         let digits = bytes.strip_prefix(b"-").unwrap_or(bytes);
-                        if ctype_digit(digits) {
+                        if ctype_digit(digits)
+                            && matches!(
+                                php2rs_compatibility_tools::value::ops::add(&data, &Value::Int(0)),
+                                Ok(Value::Int(_))
+                            )
+                        {
                             data =
                                 Value::Int(php2rs_compatibility_tools::value::ops::to_int(&data));
                         } else if enforce_types {
@@ -2263,9 +2321,11 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                     let mut child_context: Option<Context> = None;
                     let value_type_identifier = collection_value_base_type.get_type_identifier();
                     let value_is_nullable = collection_value_type.is_nullable();
-                    // a union that still has another viable member must fail over to it instead of reporting elements
+                    // a union that still has another viable member must fail over to it instead of reporting elements,
+                    // and nothing is reported when the attribute is skipped
                     let errors = collector(context, NOT_NORMALIZABLE_VALUE_EXCEPTIONS);
                     let collect_element_errors = errors.is_some()
+                        && !base.flag(context, SKIP_INVALID_ATTRIBUTES, false)
                         && types
                             .iter()
                             .filter(|t| !identified_by(t, TypeIdentifier::Null))
@@ -2406,7 +2466,7 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                 }
                 if is_union && !matches!(data, Value::Array(_) | Value::Object(_)) {
                     // object normalizers leave a scalar to the other types of the union instead of building an empty object from it
-                    child_context.insert("_union_member", Value::Bool(true));
+                    child_context.insert("_union_member", Value::Bool(ty.is_nullable()));
                 }
                 if skip {
                     if let Some(work) = &work {
@@ -2418,8 +2478,39 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
                     format,
                     &child_context,
                 )? {
+                    let collectors: Vec<(Arc<ErrorCollector>, usize)> = if is_union_type {
+                        [
+                            NOT_NORMALIZABLE_VALUE_EXCEPTIONS,
+                            EXTRA_ATTRIBUTES_EXCEPTIONS,
+                        ]
+                        .into_iter()
+                        .filter_map(|key| collector(context, key))
+                        .map(|errors| {
+                            let count = errors.len();
+                            (errors, count)
+                        })
+                        .collect()
+                    } else {
+                        Vec::new()
+                    };
                     let value =
                         denormalizer.denormalize(data.clone(), class, format, &child_context)?;
+                    // the errors that a type of a union collects make it fail, so that the next types are tried
+                    let errors: Vec<_> = collectors
+                        .into_iter()
+                        .map(|(collector, count)| {
+                            let errors = collector.split_off(count);
+                            (collector, errors)
+                        })
+                        .collect();
+                    let first = errors
+                        .iter()
+                        .find_map(|(_, errors)| errors.first())
+                        .cloned();
+                    if let Some(error) = first {
+                        failed_member.get_or_insert(FailedMember { value, errors });
+                        return Err(error);
+                    }
                     if let Some(work) = &work {
                         work.update(|work| work.redone += redo.min(work.new_size_since(before)));
                     }
@@ -2534,6 +2625,15 @@ pub fn validate_and_denormalize<B: ObjectNormalizerBehavior + ?Sized>(
         }
     }
 
+    if let Some(failed) = failed_member {
+        // no type accepts the data: report the errors of the first one that collected some
+        for (collector, errors) in failed.errors {
+            for error in errors {
+                collector.push(error);
+            }
+        }
+        return Ok(failed.value);
+    }
     if data == Value::from("") && (format == Some(XML) || format == Some(CSV)) && ty.is_nullable() {
         return Ok(Value::Null);
     }
@@ -2583,9 +2683,11 @@ pub fn denormalize_parameter<B: ObjectNormalizerBehavior + ?Sized>(
     format: Option<&str>,
 ) -> Result<Value> {
     let state = this.abstract_object_normalizer();
-    let ty = if parameter.kind == ParameterKind::Variadic || state.property_type_extractor.is_none()
-    {
+    let ty = if state.property_type_extractor.is_none() {
         None
+    } else if parameter.kind == ParameterKind::Variadic {
+        // the type of the property describes the whole list, each item is checked against the type of the parameter below
+        parameter.ty.as_ref().map(|_| Type::mixed())
     } else {
         state.get_type(&class.name, parameter_name)?
     };

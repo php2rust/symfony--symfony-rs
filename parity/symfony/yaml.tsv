@@ -1,4 +1,4 @@
-# symfony/yaml at 0125834befd5ec35e087c7b4df9d4181a4837149: upstream test	method	status	rust test
+# symfony/yaml at 3ea6ccdf20fb24765487c6e2dfc80c4b29121466: upstream test	method	status	rust test
 Tests/Command/LintCommandTest.php	LintCommandTest::testCheckSchemaDefaultsToWhetherTheValidatorIsSupported	ported	crates/yaml/tests/lint_command.rs::testCheckSchemaDefaultsToWhetherTheValidatorIsSupported
 Tests/Command/LintCommandTest.php	LintCommandTest::testComplete	ported	crates/yaml/tests/lint_command.rs::testComplete
 Tests/Command/LintCommandTest.php	LintCommandTest::testCompletePaths	ported	crates/yaml/tests/lint_command.rs::testCompletePaths
@@ -114,6 +114,7 @@ Tests/DumperTest.php	DumperTest::testDumpingTaggedValueTopLevelMultiLine	ported	
 Tests/DumperTest.php	DumperTest::testDumpingTaggedValueTopLevelScalar	ported	crates/yaml/tests/dumper_test.rs::testDumpingTaggedValueTopLevelScalar
 Tests/DumperTest.php	DumperTest::testDumpingTaggedValueWithCarriageReturnAsQuotedString	ported	crates/yaml/tests/dumper_test.rs::testDumpingTaggedValueWithCarriageReturnAsQuotedString
 Tests/DumperTest.php	DumperTest::testEscapedEscapeSequencesInQuotedScalar	ported	crates/yaml/tests/dumper_test.rs::testEscapedEscapeSequencesInQuotedScalar
+Tests/DumperTest.php	DumperTest::testForceQuotesOnValuesPreservesBlockMappingKeys	ported	crates/yaml/tests/dumper_test.rs::testForceQuotesOnValuesPreservesBlockMappingKeys
 Tests/DumperTest.php	DumperTest::testIndentationInConstructor	ported	crates/yaml/tests/dumper_test.rs::testIndentationInConstructor
 Tests/DumperTest.php	DumperTest::testInlineLevel	ported	crates/yaml/tests/dumper_test.rs::testInlineLevel
 Tests/DumperTest.php	DumperTest::testLiteralBlockIsNotUsedForCharactersItCannotContain	ported	crates/yaml/tests/dumper_test.rs::testLiteralBlockIsNotUsedForCharactersItCannotContain
@@ -144,6 +145,7 @@ Tests/InlineTest.php	InlineTest::testImplicitStringCastingOfMappingKeysThrowsExc
 Tests/InlineTest.php	InlineTest::testIsHash	ported	crates/yaml/tests/inline_test.rs::testIsHash
 Tests/InlineTest.php	InlineTest::testMappingAsMappingKeyThrowsParseException	ported	crates/yaml/tests/inline_test.rs::testMappingAsMappingKeyThrowsParseException
 Tests/InlineTest.php	InlineTest::testMappingKeysCannotBeOmitted	ported	crates/yaml/tests/inline_test.rs::testMappingKeysCannotBeOmitted
+Tests/InlineTest.php	InlineTest::testNonSpecificTagInMappingIsNotWrappedInTaggedValue	ported	crates/yaml/tests/inline_test.rs::testNonSpecificTagInMappingIsNotWrappedInTaggedValue
 Tests/InlineTest.php	InlineTest::testNotSupportedMissingValue	ported	crates/yaml/tests/inline_test.rs::testNotSupportedMissingValue
 Tests/InlineTest.php	InlineTest::testNotSupportedMissingValueBeforeAKey	ported	crates/yaml/tests/inline_test.rs::testNotSupportedMissingValueBeforeAKey
 Tests/InlineTest.php	InlineTest::testNotSupportedMissingValueBeforeAMapping	ported	crates/yaml/tests/inline_test.rs::testNotSupportedMissingValueBeforeAMapping
@@ -193,13 +195,17 @@ Tests/InlineTest.php	InlineTest::testParsePhpEnumThrowsExceptionWhenUndefined	po
 Tests/InlineTest.php	InlineTest::testParsePhpObjectThrowsExceptionOnNonStringScalar	ported	crates/yaml/tests/inline_test.rs::testParsePhpObjectThrowsExceptionOnNonStringScalar
 Tests/InlineTest.php	InlineTest::testParseQuotedMergeKeyAsRegularKey	ported	crates/yaml/tests/inline_test.rs::testParseQuotedMergeKeyAsRegularKey
 Tests/InlineTest.php	InlineTest::testParseQuotedPhpConstAndEnumKeysAsRegularKeys	ported	crates/yaml/tests/inline_test.rs::testParseQuotedPhpConstAndEnumKeysAsRegularKeys
+Tests/InlineTest.php	InlineTest::testParseQuotedPhpTagArgumentFollowedByUnexpectedCharacters	ported	crates/yaml/tests/inline_test.rs::testParseQuotedPhpTagArgumentFollowedByUnexpectedCharacters
 Tests/InlineTest.php	InlineTest::testParseQuotedReferenceLikeStringsInMapping	ported	crates/yaml/tests/inline_test.rs::testParseQuotedReferenceLikeStringsInMapping
 Tests/InlineTest.php	InlineTest::testParseQuotedReferenceLikeStringsInSequence	ported	crates/yaml/tests/inline_test.rs::testParseQuotedReferenceLikeStringsInSequence
+Tests/InlineTest.php	InlineTest::testParseQuotedScalarFollowedByZero	ported	crates/yaml/tests/inline_test.rs::testParseQuotedScalarFollowedByZero
 Tests/InlineTest.php	InlineTest::testParseQuotedTaggedStringFollowedByUnexpectedCharacters	ported	crates/yaml/tests/inline_test.rs::testParseQuotedTaggedStringFollowedByUnexpectedCharacters
 Tests/InlineTest.php	InlineTest::testParseReferences	ported	crates/yaml/tests/inline_test.rs::testParseReferences
+Tests/InlineTest.php	InlineTest::testParseReferencesToStringsContainingAColon	ported	crates/yaml/tests/inline_test.rs::testParseReferencesToStringsContainingAColon
 Tests/InlineTest.php	InlineTest::testParseScalarWithCorrectlyQuotedStringShouldReturnString	ported	crates/yaml/tests/inline_test.rs::testParseScalarWithCorrectlyQuotedStringShouldReturnString
 Tests/InlineTest.php	InlineTest::testParseScalarWithIncorrectlyDoubleQuotedStringShouldThrowException	ported	crates/yaml/tests/inline_test.rs::testParseScalarWithIncorrectlyDoubleQuotedStringShouldThrowException
 Tests/InlineTest.php	InlineTest::testParseScalarWithIncorrectlyQuotedStringShouldThrowException	ported	crates/yaml/tests/inline_test.rs::testParseScalarWithIncorrectlyQuotedStringShouldThrowException
+Tests/InlineTest.php	InlineTest::testParseScalarWithInvalidUnicodeEscapeShouldThrowException	ported	crates/yaml/tests/inline_test.rs::testParseScalarWithInvalidUnicodeEscapeShouldThrowException
 Tests/InlineTest.php	InlineTest::testParseScalarWithNonEscapedBlackslashAtTheEndShouldThrowException	ported	crates/yaml/tests/inline_test.rs::testParseScalarWithNonEscapedBlackslashAtTheEndShouldThrowException
 Tests/InlineTest.php	InlineTest::testParseScalarWithNonEscapedBlackslashShouldThrowException	ported	crates/yaml/tests/inline_test.rs::testParseScalarWithNonEscapedBlackslashShouldThrowException
 Tests/InlineTest.php	InlineTest::testParseSequenceWithEmptyElement	ported	crates/yaml/tests/inline_test.rs::testParseSequenceWithEmptyElement
@@ -228,6 +234,8 @@ Tests/InlineTest.php	InlineTest::testTagWithQuotedInteger	ported	crates/yaml/tes
 Tests/InlineTest.php	InlineTest::testTagWithUnquotedInteger	ported	crates/yaml/tests/inline_test.rs::testTagWithUnquotedInteger
 Tests/InlineTest.php	InlineTest::testTagWithoutValueInMapping	ported	crates/yaml/tests/inline_test.rs::testTagWithoutValueInMapping
 Tests/InlineTest.php	InlineTest::testTagWithoutValueInSequence	ported	crates/yaml/tests/inline_test.rs::testTagWithoutValueInSequence
+Tests/InlineTest.php	InlineTest::testTaggedScalarsInFlowMapping	ported	crates/yaml/tests/inline_test.rs::testTaggedScalarsInFlowMapping
+Tests/InlineTest.php	InlineTest::testTaggedScalarsInFlowSequence	ported	crates/yaml/tests/inline_test.rs::testTaggedScalarsInFlowSequence
 Tests/InlineTest.php	InlineTest::testTheEmptyStringIsAValidMappingKey	ported	crates/yaml/tests/inline_test.rs::testTheEmptyStringIsAValidMappingKey
 Tests/InlineTest.php	InlineTest::testUnfinishedInlineMap	ported	crates/yaml/tests/inline_test.rs::testUnfinishedInlineMap
 Tests/InlineTest.php	InlineTest::testUnquotedExclamationMarkThrows	ported	crates/yaml/tests/inline_test.rs::testUnquotedExclamationMarkThrows
@@ -242,6 +250,9 @@ Tests/ParseExceptionTest.php	ParseExceptionTest::testGetMessageWithUnicodeInFile
 Tests/ParseExceptionTest.php	ParseExceptionTest::testGettersReturnNullWhenNoFileOrSnippetIsSet	ported	crates/yaml/tests/parse_exception.rs::testGettersReturnNullWhenNoFileOrSnippetIsSet
 Tests/ParserTest.php	ParserTest::testAdditionallyIndentedLinesAreParsedAsNewLinesInFoldedBlocks	ported	crates/yaml/tests/parser_test.rs::testAdditionallyIndentedLinesAreParsedAsNewLinesInFoldedBlocks
 Tests/ParserTest.php	ParserTest::testAnchorAfterTag	ported	crates/yaml/tests/parser_test.rs::testAnchorAfterTag
+Tests/ParserTest.php	ParserTest::testAnchorOnTheFirstLineOfAMergedBlock	ported	crates/yaml/tests/parser_test.rs::testAnchorOnTheFirstLineOfAMergedBlock
+Tests/ParserTest.php	ParserTest::testAnchorOnTheFirstLineOfANestedBlock	ported	crates/yaml/tests/parser_test.rs::testAnchorOnTheFirstLineOfANestedBlock
+Tests/ParserTest.php	ParserTest::testAnchorOnTheFirstLineOfANestedBlockInASequence	ported	crates/yaml/tests/parser_test.rs::testAnchorOnTheFirstLineOfANestedBlockInASequence
 Tests/ParserTest.php	ParserTest::testAnchorOnTheRootNode	ported	crates/yaml/tests/parser_test.rs::testAnchorOnTheRootNode
 Tests/ParserTest.php	ParserTest::testBackslashInQuotedMultiLineString	ported	crates/yaml/tests/parser_test.rs::testBackslashInQuotedMultiLineString
 Tests/ParserTest.php	ParserTest::testBackslashInSingleQuotedString	ported	crates/yaml/tests/parser_test.rs::testBackslashInSingleQuotedString
@@ -263,6 +274,8 @@ Tests/ParserTest.php	ParserTest::testBooleanKeys	ported	crates/yaml/tests/parser
 Tests/ParserTest.php	ParserTest::testBuiltInTagsWithoutValue	ported	crates/yaml/tests/parser_test.rs::testBuiltInTagsWithoutValue
 Tests/ParserTest.php	ParserTest::testCanParseContentWithTrailingSpaces	ported	crates/yaml/tests/parser_test.rs::testCanParseContentWithTrailingSpaces
 Tests/ParserTest.php	ParserTest::testCanParseVeryLongValue	ported	crates/yaml/tests/parser_test.rs::testCanParseVeryLongValue
+Tests/ParserTest.php	ParserTest::testCircularReferenceToTheAnchorOfANestedBlock	ported	crates/yaml/tests/parser_test.rs::testCircularReferenceToTheAnchorOfANestedBlock
+Tests/ParserTest.php	ParserTest::testColonInACommentIsNotAMappingIndicator	ported	crates/yaml/tests/parser_test.rs::testColonInACommentIsNotAMappingIndicator
 Tests/ParserTest.php	ParserTest::testColonInMappingValueException	ported	crates/yaml/tests/parser_test.rs::testColonInMappingValueException
 Tests/ParserTest.php	ParserTest::testColonInMappingValueExceptionNotTriggeredByColonInComment	ported	crates/yaml/tests/parser_test.rs::testColonInMappingValueExceptionNotTriggeredByColonInComment
 Tests/ParserTest.php	ParserTest::testCommentAtTheRootIndent	ported	crates/yaml/tests/parser_test.rs::testCommentAtTheRootIndent
@@ -289,6 +302,7 @@ Tests/ParserTest.php	ParserTest::testEmptyValue	ported	crates/yaml/tests/parser_
 Tests/ParserTest.php	ParserTest::testEmptyValueInExpandedMappingIsSupported	ported	crates/yaml/tests/parser_test.rs::testEmptyValueInExpandedMappingIsSupported
 Tests/ParserTest.php	ParserTest::testEmptyValueInExpandedSequenceIsSupported	ported	crates/yaml/tests/parser_test.rs::testEmptyValueInExpandedSequenceIsSupported
 Tests/ParserTest.php	ParserTest::testEndOfTheDocumentMarker	ported	crates/yaml/tests/parser_test.rs::testEndOfTheDocumentMarker
+Tests/ParserTest.php	ParserTest::testErrorLineAfterTheAnchorOfANestedBlock	ported	crates/yaml/tests/parser_test.rs::testErrorLineAfterTheAnchorOfANestedBlock
 Tests/ParserTest.php	ParserTest::testEscapedQuoteInQuotedMultiLineString	ported	crates/yaml/tests/parser_test.rs::testEscapedQuoteInQuotedMultiLineString
 Tests/ParserTest.php	ParserTest::testEvalRefException	ported	crates/yaml/tests/parser_test.rs::testEvalRefException
 Tests/ParserTest.php	ParserTest::testExceptionWhenUsingUnsupportedBuiltInTags	ported	crates/yaml/tests/parser_test.rs::testExceptionWhenUsingUnsupportedBuiltInTags
@@ -297,15 +311,19 @@ Tests/ParserTest.php	ParserTest::testFilenamesAreParsedAsStringsWithoutFlag	port
 Tests/ParserTest.php	ParserTest::testFloatKeys	ported	crates/yaml/tests/parser_test.rs::testFloatKeys
 Tests/ParserTest.php	ParserTest::testFoldedStringBlockWithComments	ported	crates/yaml/tests/parser_test.rs::testFoldedStringBlockWithComments
 Tests/ParserTest.php	ParserTest::testHashLedLinesAfterMoreIndentedEmptyLinesAreBlockScalarContent	ported	crates/yaml/tests/parser_test.rs::testHashLedLinesAfterMoreIndentedEmptyLinesAreBlockScalarContent
+Tests/ParserTest.php	ParserTest::testIndentedDocument	ported	crates/yaml/tests/parser_test.rs::testIndentedDocument
 Tests/ParserTest.php	ParserTest::testIndentedDocumentMarkersAreContent	ported	crates/yaml/tests/parser_test.rs::testIndentedDocumentMarkersAreContent
 Tests/ParserTest.php	ParserTest::testInlineMappingFollowedByMoreContentIsInvalid	ported	crates/yaml/tests/parser_test.rs::testInlineMappingFollowedByMoreContentIsInvalid
 Tests/ParserTest.php	ParserTest::testInlineNotationSpanningMultipleLines	ported	crates/yaml/tests/parser_test.rs::testInlineNotationSpanningMultipleLines
 Tests/ParserTest.php	ParserTest::testInlineSequenceFollowedByMoreContentIsInvalid	ported	crates/yaml/tests/parser_test.rs::testInlineSequenceFollowedByMoreContentIsInvalid
 Tests/ParserTest.php	ParserTest::testInvalidBinaryBlockScalarAsRootNode	ported	crates/yaml/tests/parser_test.rs::testInvalidBinaryBlockScalarAsRootNode
 Tests/ParserTest.php	ParserTest::testInvalidCoreTagValueOnBlockScalar	ported	crates/yaml/tests/parser_test.rs::testInvalidCoreTagValueOnBlockScalar
+Tests/ParserTest.php	ParserTest::testInvalidIndentedDocument	ported	crates/yaml/tests/parser_test.rs::testInvalidIndentedDocument
 Tests/ParserTest.php	ParserTest::testInvalidInlineSequenceContainingStringWithEscapedQuotationCharacter	ported	crates/yaml/tests/parser_test.rs::testInvalidInlineSequenceContainingStringWithEscapedQuotationCharacter
 Tests/ParserTest.php	ParserTest::testKeyStartingWithNulByteThrowsParseExceptionWhenMappingsAreParsedAsObjects	ported	crates/yaml/tests/parser_test.rs::testKeyStartingWithNulByteThrowsParseExceptionWhenMappingsAreParsedAsObjects
+Tests/ParserTest.php	ParserTest::testKeyThatStartsWithAnAmpersandInANestedBlock	ported	crates/yaml/tests/parser_test.rs::testKeyThatStartsWithAnAmpersandInANestedBlock
 Tests/ParserTest.php	ParserTest::testLeadingCommentBlockIsIgnored	ported	crates/yaml/tests/parser_test.rs::testLeadingCommentBlockIsIgnored
+Tests/ParserTest.php	ParserTest::testLessIndentedLineAfterTheContentOfAnAnchoredBlock	ported	crates/yaml/tests/parser_test.rs::testLessIndentedLineAfterTheContentOfAnAnchoredBlock
 Tests/ParserTest.php	ParserTest::testLineBreaksAroundMoreIndentedLinesInFoldedBlocks	ported	crates/yaml/tests/parser_test.rs::testLineBreaksAroundMoreIndentedLinesInFoldedBlocks
 Tests/ParserTest.php	ParserTest::testLineNumberInException	ported	crates/yaml/tests/parser_test.rs::testLineNumberInException
 Tests/ParserTest.php	ParserTest::testMappingDuplicateKeyBlock	ported	crates/yaml/tests/parser_test.rs::testMappingDuplicateKeyBlock
@@ -348,6 +366,7 @@ Tests/ParserTest.php	ParserTest::testParseErrorReportsItsLine	ported	crates/yaml
 Tests/ParserTest.php	ParserTest::testParseExceptionNotAffectedByMultiLineStringLastResortParsing	ported	crates/yaml/tests/parser_test.rs::testParseExceptionNotAffectedByMultiLineStringLastResortParsing
 Tests/ParserTest.php	ParserTest::testParseExceptionOnDuplicate	ported	crates/yaml/tests/parser_test.rs::testParseExceptionOnDuplicate
 Tests/ParserTest.php	ParserTest::testParseFile	ported	crates/yaml/tests/parser_test.rs::testParseFile
+Tests/ParserTest.php	ParserTest::testParseFlowCollectionFollowedByATab	ported	crates/yaml/tests/parser_test.rs::testParseFlowCollectionFollowedByATab
 Tests/ParserTest.php	ParserTest::testParseHandlesLargeDocumentMarkers	ported	crates/yaml/tests/parser_test.rs::testParseHandlesLargeDocumentMarkers
 Tests/ParserTest.php	ParserTest::testParseHandlesLargeLeadingComments	ported	crates/yaml/tests/parser_test.rs::testParseHandlesLargeLeadingComments
 Tests/ParserTest.php	ParserTest::testParseHandlesLargeYamlHeaders	ported	crates/yaml/tests/parser_test.rs::testParseHandlesLargeYamlHeaders
@@ -374,6 +393,7 @@ Tests/ParserTest.php	ParserTest::testParseMultiLineMappingValue	ported	crates/ya
 Tests/ParserTest.php	ParserTest::testParseMultiLineQuotedString	ported	crates/yaml/tests/parser_test.rs::testParseMultiLineQuotedString
 Tests/ParserTest.php	ParserTest::testParseMultiLineString	ported	crates/yaml/tests/parser_test.rs::testParseMultiLineString
 Tests/ParserTest.php	ParserTest::testParseMultiLineStringWithFlags	ported	crates/yaml/tests/parser_test.rs::testParseMultiLineStringWithFlags
+Tests/ParserTest.php	ParserTest::testParseMultiLineStringWithIndentedLines	ported	crates/yaml/tests/parser_test.rs::testParseMultiLineStringWithIndentedLines
 Tests/ParserTest.php	ParserTest::testParseMultiLineStringWithInvalidType	ported	crates/yaml/tests/parser_test.rs::testParseMultiLineStringWithInvalidType
 Tests/ParserTest.php	ParserTest::testParseMultiLineUnquotedString	ported	crates/yaml/tests/parser_test.rs::testParseMultiLineUnquotedString
 Tests/ParserTest.php	ParserTest::testParseMultiLineUnquotedStringWithTrailingComment	ported	crates/yaml/tests/parser_test.rs::testParseMultiLineUnquotedStringWithTrailingComment
@@ -394,6 +414,8 @@ Tests/ParserTest.php	ParserTest::testParseRejectsInlineAliasesWhenDisabled	porte
 Tests/ParserTest.php	ParserTest::testParseRejectsUnterminatedInlineMappingsThatExceedTheNestingDepth	ported	crates/yaml/tests/parser_test.rs::testParseRejectsUnterminatedInlineMappingsThatExceedTheNestingDepth
 Tests/ParserTest.php	ParserTest::testParseRejectsUnterminatedInlineSequencesThatExceedTheNestingDepth	ported	crates/yaml/tests/parser_test.rs::testParseRejectsUnterminatedInlineSequencesThatExceedTheNestingDepth
 Tests/ParserTest.php	ParserTest::testParseStripsByteOrderMarkAtStartOfStream	ported	crates/yaml/tests/parser_test.rs::testParseStripsByteOrderMarkAtStartOfStream
+Tests/ParserTest.php	ParserTest::testParseTaggedMultiLineQuotedString	ported	crates/yaml/tests/parser_test.rs::testParseTaggedMultiLineQuotedString
+Tests/ParserTest.php	ParserTest::testParseTaggedQuotedString	ported	crates/yaml/tests/parser_test.rs::testParseTaggedQuotedString
 Tests/ParserTest.php	ParserTest::testParseUnindentedSequenceAfterBlankLines	ported	crates/yaml/tests/parser_test.rs::testParseUnindentedSequenceAfterBlankLines
 Tests/ParserTest.php	ParserTest::testParseUnindentedValueAfterBlankLineThrows	ported	crates/yaml/tests/parser_test.rs::testParseUnindentedValueAfterBlankLineThrows
 Tests/ParserTest.php	ParserTest::testParseUnterminatedQuotedStringException	ported	crates/yaml/tests/parser_test.rs::testParseUnterminatedQuotedStringException
@@ -409,6 +431,8 @@ Tests/ParserTest.php	ParserTest::testParsingNotReadableFilesThrowsException	port
 Tests/ParserTest.php	ParserTest::testPhpConstantTagFlowMappingKeyUsesTheConstantValueAsIs	ported	crates/yaml/tests/parser_test.rs::testPhpConstantTagFlowMappingKeyUsesTheConstantValueAsIs
 Tests/ParserTest.php	ParserTest::testPhpConstantTagMappingAsScalarKey	ported	crates/yaml/tests/parser_test.rs::testPhpConstantTagMappingAsScalarKey
 Tests/ParserTest.php	ParserTest::testPhpConstantTagMappingKey	ported	crates/yaml/tests/parser_test.rs::testPhpConstantTagMappingKey
+Tests/ParserTest.php	ParserTest::testQuotedScalarFollowedByComments	ported	crates/yaml/tests/parser_test.rs::testQuotedScalarFollowedByComments
+Tests/ParserTest.php	ParserTest::testQuotedScalarFollowedByUnexpectedCharacters	ported	crates/yaml/tests/parser_test.rs::testQuotedScalarFollowedByUnexpectedCharacters
 Tests/ParserTest.php	ParserTest::testReferenceResolvingInInlineStrings	ported	crates/yaml/tests/parser_test.rs::testReferenceResolvingInInlineStrings
 Tests/ParserTest.php	ParserTest::testRootLevelInlineMappingFollowedByMoreContentIsInvalid	ported	crates/yaml/tests/parser_test.rs::testRootLevelInlineMappingFollowedByMoreContentIsInvalid
 Tests/ParserTest.php	ParserTest::testScalarInSequence	ported	crates/yaml/tests/parser_test.rs::testScalarInSequence

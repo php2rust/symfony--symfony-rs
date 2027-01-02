@@ -35,7 +35,7 @@ const PLURALIZE_REGEXP: &[(&str, &str)] = &[
     // Words finishing with "al" are pluralized with a "aux" excepted
     // Les mots finissant en "al" se terminent en "aux" sauf
     (
-        "/^(bal|carnaval|caracal|chacal|choral|corral|étal|festival|récital|val)$/i",
+        "/^(bal|carnaval|caracal|chacal|choral|corral|étal|festival|récital|régal|val)$/i",
         "\\1s",
     ),
     ("/al$/i", "\\1aux"),
@@ -57,21 +57,21 @@ const PLURALIZE_REGEXP: &[(&str, &str)] = &[
 const SINGULARIZE_REGEXP: &[(&str, &str)] = &[
     // Aspirail, bail, corail, émail, fermail, soupirail, travail, vantail et vitrail font leur pluriel en -aux
     (
-        "/((aspir|b|cor|ém|ferm|soupir|trav|vant|vitr))aux$/i",
+        "/(aspir|^b|cor|ém|ferm|soupir|trav|vant|vitr)aux$/i",
         "\\1ail",
     ),
     // Words finishing with "eau" are pluralized with a "x"
     // Les mots finissant par "eau" prennent tous un "x" au pluriel
     ("/(eau)x$/i", "\\1"),
-    // Words finishing with "al" are pluralized with a "aux" expected
-    // Les mots finissant en "al" se terminent en "aux" sauf
-    (
-        "/(amir|anim|arsen|boc|can|capit|capor|chev|crist|génér|hopit|hôpit|idé|journ|littor|loc|m|mét|minér|princip|radic|termin)aux$/i",
-        "\\1al",
-    ),
     // Words finishing with "au" are pluralized with a "x" excepted "landau"
     // Les mots finissant par "au" prennent un "x" au pluriel sauf "landau"
-    ("/(au)x$/i", "\\1"),
+    (
+        "/(^|aloy|boy|esquim|^ét|fabli|flé|glu|gru|hoy|joy|matéri|noy|pré|sarr|tuy)aux$/i",
+        "\\1au",
+    ),
+    // Words finishing with "al" are pluralized with a "aux"
+    // Les mots finissant en "al" se terminent en "aux"
+    ("/aux$/i", "al"),
     // Words finishing with "eu" are pluralized with a "x" excepted "pneu", "bleu", "émeu"
     // Les mots finissant en "eu" prennent un "x" au pluriel sauf "pneu", "bleu", "émeu"
     ("/(eu)x$/i", "\\1"),
@@ -89,7 +89,7 @@ const SINGULARIZE_REGEXP: &[(&str, &str)] = &[
 
 /// A list of words which should not be inflected. (Upstream's comment
 /// says only singularize uses it; both methods check it.)
-const UNINFLECTED: &str = "/^(abcès|accès|abus|albatros|anchois|anglais|autobus|bois|brebis|carquois|cas|chas|colis|concours|corps|cours|cyprès|décès|devis|discours|dos|embarras|engrais|entrelacs|excès|fils|fois|gâchis|gars|glas|héros|intrus|jars|jus|kermès|lacis|legs|lilas|marais|mars|matelas|mépris|mets|mois|mors|obus|os|palais|paradis|parcours|pardessus|pays|plusieurs|poids|pois|pouls|printemps|processus|progrès|puits|pus|rabais|radis|recors|recours|refus|relais|remords|remous|rictus|rhinocéros|repas|rubis|sans|sas|secours|sens|souris|succès|talus|tapis|tas|taudis|temps|tiers|univers|velours|verglas|vernis|virus)$/i";
+const UNINFLECTED: &str = "/^(abcès|accès|abus|albatros|anchois|anglais|autobus|bois|brebis|carquois|cas|chas|chaux|colis|concours|corps|cours|cyprès|décès|devis|discours|dos|embarras|engrais|entrelacs|excès|faux|fils|fois|gâchis|gars|glas|héros|intrus|jars|jus|kermès|lacis|legs|lilas|marais|mars|matelas|mépris|mets|mois|mors|obus|os|palais|paradis|parcours|pardessus|pays|plusieurs|poids|pois|pouls|printemps|processus|progrès|puits|pus|rabais|radis|recors|recours|refus|relais|remords|remous|rictus|rhinocéros|repas|rubis|sans|sas|secours|sens|souris|succès|talus|tapis|tas|taudis|taux|temps|tiers|univers|velours|verglas|vernis|virus)$/i";
 
 static PLURALIZE: LazyLock<Rules> = LazyLock::new(|| compile(PLURALIZE_REGEXP));
 static SINGULARIZE: LazyLock<Rules> = LazyLock::new(|| compile(SINGULARIZE_REGEXP));

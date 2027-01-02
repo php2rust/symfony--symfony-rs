@@ -10,12 +10,13 @@ use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
+use symfony_console::ConsoleError;
 use symfony_console::application::SharedCommand;
 use symfony_dependency_injection::bundle_support::service::{add_class, typed_argument};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::{Error, ErrorKind, Result};
 use symfony_error_handler::command::error_dump_command::{
-    EntrypointLookupInterface, ErrorDumpCommand,
+    EntrypointLookupInterface, ErrorDumpCommand, ServicesResetterInterface,
 };
 use symfony_event_dispatcher::dependency_injection::{CallableObject, declare_subscriber};
 use symfony_http_kernel::services::{ERROR_RENDERER_INTERFACE, ErrorRendererObject};
@@ -241,8 +242,24 @@ impl EntrypointLookupInterface for EntrypointLookup {
     }
 }
 
+/// The `services_resetter` service.
+struct ServicesResetter(Value);
+
+impl ServicesResetterInterface for ServicesResetter {
+    fn reset(&self) -> std::result::Result<(), ConsoleError> {
+        match self
+            .0
+            .as_object()
+            .and_then(|resetter| resetter.call_method("reset", &[]))
+        {
+            Some(Err(thrown)) => Err(ConsoleError::Thrown(thrown)),
+            _ => Ok(()),
+        }
+    }
+}
+
 /// `console.command.error_dumper` (`new ErrorDumpCommand($filesystem,
-/// $errorRenderer, $entrypointLookup)`).
+/// $errorRenderer, $entrypointLookup, $servicesResetter)`).
 fn register_error_dump_command(registry: &mut ClassRegistry) {
     add_class(registry, ERROR_DUMP_COMMAND, &[], |arguments| {
         let class = ERROR_DUMP_COMMAND;
@@ -263,13 +280,17 @@ fn register_error_dump_command(registry: &mut ClassRegistry) {
         let lookup = argument(arguments, 2, "entrypointLookup");
         let lookup = (!lookup.is_null())
             .then(|| Arc::new(EntrypointLookup(lookup)) as Arc<dyn EntrypointLookupInterface>);
-        let command = ErrorDumpCommand::command(filesystem, renderer, lookup).map_err(|e| {
-            let thrown = e.into_thrown();
-            Error::new(
-                ErrorKind::Other(thrown.class.clone()),
-                thrown.message.to_string_lossy().into_owned(),
-            )
-        })?;
+        let resetter = argument(arguments, 3, "servicesResetter");
+        let resetter = (!resetter.is_null())
+            .then(|| Arc::new(ServicesResetter(resetter)) as Arc<dyn ServicesResetterInterface>);
+        let command =
+            ErrorDumpCommand::command(filesystem, renderer, lookup, resetter).map_err(|e| {
+                let thrown = e.into_thrown();
+                Error::new(
+                    ErrorKind::Other(thrown.class.clone()),
+                    thrown.message.to_string_lossy().into_owned(),
+                )
+            })?;
         Ok(SharedCommand::new(command).to_value())
     });
 }

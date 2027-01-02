@@ -12,7 +12,7 @@ use symfony_messenger::Envelope;
 use symfony_messenger::exception::{
     BatchSendFailedException, ExceptionClass, MessengerException, Result, Throwable, downcast,
 };
-use symfony_messenger::stamp::{RedeliveryStamp, stamp};
+use symfony_messenger::stamp::{RedeliveryStamp, SentForRetryStamp, stamp};
 use symfony_messenger::transport::receiver::{
     KeepaliveReceiverInterface, MessageCountAwareInterface, ReceiverInterface,
 };
@@ -150,6 +150,20 @@ fn testItIsATransport() {
     let transport = get_transport(None, None, None, None, true);
 
     assert!(is_transport(&transport));
+}
+
+#[test]
+fn testWorkerAcknowledgementKeepsTheOriginalWhenSqsHandlesRetries() {
+    let receiver = Arc::new(MockReceiver::new());
+    let transport = get_transport(None, None, Some(Arc::clone(&receiver)), None, false);
+    let envelope = Envelope::new(std_class(), vec![stamp(SentForRetryStamp::new(true))]);
+
+    receiver.mock.on("ack", Expect::never());
+    receiver
+        .mock
+        .on("reject", Expect::once().with(vec![envelope_id(&envelope)]));
+
+    transport.ack(&envelope).unwrap();
 }
 
 #[test]

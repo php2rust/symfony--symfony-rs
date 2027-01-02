@@ -327,7 +327,7 @@ pub fn testCheckboxRowWithHelp(c: &Case) {
             php_array!["label" => "foo", "help" => "really helpful text"],
         )
         .unwrap();
-    c.assert_matches_xpath(&html, "/div\n    [@class=\"form-group\"]\n    [\n        ./span[text() = \"[trans]really helpful text[/trans]\"]\n    ]\n", 1);
+    c.assert_matches_xpath(&html, "/div\n    [@class=\"form-group\"]\n    [.//input[@aria-describedby=\"name_help\"]]\n    [\n        ./span[text() = \"[trans]really helpful text[/trans]\"]\n    ]\n", 1);
 }
 
 pub fn testSingleChoice(c: &Case) {
@@ -745,7 +745,7 @@ pub fn testRadioRowWithHelp(c: &Case) {
             php_array!["label" => "foo", "help" => "really helpful text"],
         )
         .unwrap();
-    c.assert_matches_xpath(&html, "/div\n    [@class=\"form-group\"]\n    [\n        ./span[text() = \"[trans]really helpful text[/trans]\"]\n    ]\n", 1);
+    c.assert_matches_xpath(&html, "/div\n    [@class=\"form-group\"]\n    [.//input[@aria-describedby=\"name_help\"]]\n    [\n        ./span[text() = \"[trans]really helpful text[/trans]\"]\n    ]\n", 1);
 }
 
 pub fn testRange(c: &Case) {
@@ -1492,4 +1492,62 @@ pub fn testWeekText(c: &Case) {
         )
         .unwrap();
     c.assert_widget_matches_xpath(&form.create_view(None).unwrap(), &php_array!["attr" => php_array!["class" => "my&class"]], "/div\n    [@class=\"my&class\"]\n    [\n        ./input\n            [@id=\"name_year\"]\n            [@type=\"number\"]\n            [@class=\"form-control\"]\n            [@value=\"2000\"]\n        /following-sibling::input\n            [@id=\"name_week\"]\n            [@type=\"number\"]\n            [@class=\"form-control\"]\n            [@value=\"1\"]\n    ]\n    [count(./input)=2]\n").unwrap();
+}
+
+/// Renders the row of a field with two errors and a help text, whose
+/// element `element` must name the help and each error.
+fn assert_row_names_its_errors(c: &Case, type_: &str, options: PhpArray, element: &str) {
+    let form = c
+        .factory
+        .create_named("name", type_, Value::Null, options)
+        .unwrap();
+    form.add_error(FormError::message("[trans]Error 1[/trans]"))
+        .unwrap();
+    form.add_error(FormError::message("[trans]Error 2[/trans]"))
+        .unwrap();
+    let html = c
+        .render_row(
+            &form.create_view(None).unwrap(),
+            php_array!["help" => "really helpful text"],
+        )
+        .unwrap();
+
+    c.assert_matches_xpath(
+        &html,
+        &format!("//{element}[@id=\"name\"][@aria-invalid=\"true\"][starts-with(@aria-describedby, \"name_help\")]"),
+        1,
+    );
+    c.assert_matches_xpath(
+        &html,
+        &format!("//*[starts-with(@id, \"name_error\")][not(contains(//{element}[@id=\"name\"]/@aria-describedby, @id))]"),
+        0,
+    );
+}
+
+pub fn testCheckboxRowWithErrors(c: &Case) {
+    assert_row_names_its_errors(
+        c,
+        "Symfony\\Component\\Form\\Extension\\Core\\Type\\CheckboxType",
+        PhpArray::new(),
+        "input",
+    );
+}
+
+pub fn testRadioRowWithErrors(c: &Case) {
+    assert_row_names_its_errors(
+        c,
+        "Symfony\\Component\\Form\\Extension\\Core\\Type\\RadioType",
+        PhpArray::new(),
+        "input",
+    );
+}
+
+pub fn testExpandedChoiceRowWithErrors(c: &Case) {
+    let options = php_array!["choices" => php_array!["foo" => "bar"], "expanded" => true];
+    assert_row_names_its_errors(
+        c,
+        "Symfony\\Component\\Form\\Extension\\Core\\Type\\ChoiceType",
+        options,
+        "div",
+    );
 }

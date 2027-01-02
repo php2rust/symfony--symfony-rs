@@ -107,5 +107,10 @@ fn shortcut_parse(parser: &dyn ParserInterface, rows: &[(String, Vec<V>)]) {
             show(&selectors[0].get_tree().to_php_string()),
             "row {name}"
         );
+        assert_eq!(
+            args[2].int(),
+            selectors[0].get_specificity().get_value(),
+            "row {name}"
+        );
     }
 }

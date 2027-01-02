@@ -116,3 +116,23 @@ fn testSealOverwritesValueContainingBackReference() {
         vault.reveal("foo").unwrap()
     );
 }
+
+#[test]
+fn testSealTellsWhetherTheSecretWasAddedOrUpdated() {
+    let env_file = EnvFile::new("added-or-updated");
+    let vault = DotenvVault::new(&env_file.path(), Arc::new(Mutex::new(Globals::new())));
+
+    vault.seal("foo", b"old").unwrap();
+    let message = vault.get_last_message().unwrap();
+    assert!(
+        message.starts_with("Secret \"foo\" added in \""),
+        "{message}"
+    );
+
+    vault.seal("foo", b"new").unwrap();
+    let message = vault.get_last_message().unwrap();
+    assert!(
+        message.starts_with("Secret \"foo\" updated in \""),
+        "{message}"
+    );
+}

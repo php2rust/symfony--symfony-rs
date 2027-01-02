@@ -7,7 +7,8 @@ use php2rs_rustfony_scaleway_mailer::transport::ScalewayApiTransport;
 use rstest::rstest;
 use symfony_mailer::SharedMessage;
 use symfony_mailer::test::api::{
-    at, callback_client, get, header_line, json_body, json_response, string_of, strings_of,
+    assert_error_without_message, assert_json, at, callback_client, exchange, get, header_line,
+    json_body, json_response, path, string_of, strings_of, zero_bodies, zero_names,
 };
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
@@ -153,5 +154,47 @@ fn testSendThrowsForErrorResponse() {
     assert_eq!(
         "Unable to send an email: i'm a teapot (code 418).",
         error.message()
+    );
+}
+
+#[test]
+fn testSendThrowsForErrorResponseWithoutMessage() {
+    assert_error_without_message(
+        |client| transport(None, Some(client)),
+        r#"Unable to send an email: {"error":"Internal Server Error"} (code 500)."#,
+    );
+}
+
+#[test]
+fn testBodiesEqualToZero() {
+    let body = exchange(
+        |client| transport(None, Some(client)),
+        zero_bodies(),
+        None,
+        ("{}", 200),
+    )
+    .body;
+
+    assert_eq!("0", string_of(path(&body, "text")));
+    assert_eq!("0", string_of(path(&body, "html")));
+}
+
+#[test]
+fn testNamesEqualToZero() {
+    let body = exchange(
+        |client| transport(None, Some(client)),
+        zero_names(),
+        None,
+        ("{}", 200),
+    )
+    .body;
+
+    assert_json(
+        r#"{"email":"foo@example.com","name":"0"}"#,
+        path(&body, "from"),
+    );
+    assert_json(
+        r#"[{"email":"bar@example.com","name":"0"}]"#,
+        path(&body, "to"),
     );
 }

@@ -328,7 +328,7 @@ fn testCreateWithNestedArray() {
 
     render(&tree);
     assert_eq!(
-        "root\n├── child1\n├── child2\n│   ├── child2.1\n│   └── child2.2\n│      └── child2.2.1\n└── child3",
+        "root\n├── child1\n├── child2\n│   ├── child2.1\n│   └── child2.2\n│       └── child2.2.1\n└── child3",
         output.fetch_trimmed()
     );
 }

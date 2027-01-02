@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/redis-messenger Tests/Transport/RedisReceiverTest.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use php2rs_rustfony_redis_messenger::transport::{
@@ -203,6 +203,34 @@ fn testItRejectTheMessageIfThereIsAMessageDecodingFailedException(#[case] redis_
 
     assert_eq!(1, envelopes.len());
     assert_eq!(DECODING_FAILED, envelopes[0].get_message().class());
+}
+
+/// The depth of the stack is the address of a local variable here.
+#[test]
+fn testSkippingDeletedEntriesDoesNotGrowTheCallStack() {
+    let connection = Arc::new(MockConnection::new());
+    let depths = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&depths);
+    connection.on(
+        "get",
+        Expect::any().callback(move |_| {
+            let marker = 0_u8;
+            let mut depths = seen.lock().unwrap();
+            depths.push(std::ptr::from_ref(&marker).addr());
+
+            Ok(if depths.len() > 10 {
+                Value::Null
+            } else {
+                list_of(vec![entry(depths.len().to_string(), Value::Null)])
+            })
+        }),
+    );
+    connection.on("reject", Expect::exactly(10));
+
+    let receiver = receiver(&connection, Arc::new(PhpSerializer::new()));
+    assert!(receiver.get(None).unwrap().is_empty());
+    let depths = depths.lock().unwrap();
+    assert_eq!(depths.first(), depths.last());
 }
 
 #[test]

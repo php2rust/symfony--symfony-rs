@@ -7,7 +7,7 @@ use php2rs_rustfony_bandwidth_notifier::{BandwidthOptions, BandwidthTransport};
 use rstest::rstest;
 use symfony_notifier::message::{ChatMessage, SharedMessage, SmsMessage};
 use symfony_notifier::test::http::{
-    Returned, callback_client, json_encode, mock_client, mock_response,
+    Returned, callback_client, json_encode, mock_client, mock_response, recording_client,
 };
 use symfony_notifier::test::{DummyMessage, transport_test_case as test_case};
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
@@ -199,4 +199,15 @@ fn testCanSetCustomPort() {
 #[test]
 fn testCanSetCustomHostAndPort() {
     test_case::can_set_custom_host_and_port(&transport());
+}
+
+#[test]
+fn testSendMessageEqualToZero() {
+    let (client, requests) = recording_client(|_, _, _| mock_response(r#"{"id":"1"}"#, 202));
+
+    create_transport(Some(client), "+33612345679")
+        .send(&sms("+33612345678", "0", "", None))
+        .unwrap();
+
+    assert!(Value::from("0").identical(&requests.json("text")));
 }

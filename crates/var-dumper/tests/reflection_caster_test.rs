@@ -22,6 +22,7 @@ use php2rs_rustfony_var_dumper::reflection_objects::{
     ReflectionParameterObject, modifiers,
 };
 use php2rs_rustfony_var_dumper::test::var_dumper_test_trait::VarDumperTestTrait;
+use rstest::rstest;
 
 const TEST_CLASS: &str = "Symfony\\Component\\VarDumper\\Tests\\Caster\\ReflectionCasterTest";
 const TEST_FILE: &[u8] = b"/upstream/Tests/Caster/ReflectionCasterTest.php";
@@ -59,10 +60,16 @@ fn testClosureCasterExcludingVerbosity() {
 
 /// The dump of `static function (): <ty> {}`.
 fn assert_return_type(ty: &str) {
+    assert_signature(ty, ty);
+}
+
+/// The dump of `static function (): <ty> {}`, whose signature shows
+/// `shown`.
+fn assert_signature(ty: &str, shown: &str) {
     let f = closure(MethodInfo::new("{closure}").returns(ty), 374);
 
     let expected = format!(
-        "Closure(): {ty} {{\n  returnType: \"{ty}\"\n  class: \"{TEST_CLASS}\"\n  file: \"%s\"\n  line: \"%s\"\n}}"
+        "Closure(): {shown} {{\n  returnType: \"{ty}\"\n  class: \"{TEST_CLASS}\"\n  file: \"%s\"\n  line: \"%s\"\n}}"
     );
     assert_dump_matches_format(&expected, &f);
 }
@@ -70,6 +77,25 @@ fn assert_return_type(ty: &str) {
 #[test]
 fn testReturnType() {
     assert_return_type("int");
+}
+
+#[rstest]
+#[case::nullable("?Symfony\\Component\\VarDumper\\Cloner\\Stub", "?Stub")]
+#[case::union(
+    "Symfony\\Component\\VarDumper\\Cloner\\Stub|Symfony\\Component\\VarDumper\\Cloner\\Data",
+    "Stub|Data"
+)]
+#[case::intersection(
+    "Symfony\\Component\\VarDumper\\Cloner\\ClonerInterface&Symfony\\Component\\VarDumper\\Dumper\\DataDumperInterface",
+    "ClonerInterface&DataDumperInterface"
+)]
+#[case::dnf(
+    "(Symfony\\Component\\VarDumper\\Cloner\\ClonerInterface&Symfony\\Component\\VarDumper\\Dumper\\DataDumperInterface)|null",
+    "(ClonerInterface&DataDumperInterface)|null"
+)]
+#[case::named("Symfony\\Component\\VarDumper\\Cloner\\Stub", "Stub")]
+fn testNamespacedReturnTypes(#[case] return_type: &str, #[case] signature: &str) {
+    assert_signature(return_type, signature);
 }
 
 #[test]

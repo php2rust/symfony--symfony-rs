@@ -1,4 +1,4 @@
-//! FragmentUriGeneratorTest.php at symfony/http-kernel v8.2.2, on
+//! FragmentUriGeneratorTest.php at symfony/http-kernel v8.2.3, on
 //! `FragmentUriGenerator`. Names and assertions are PHPUnit's.
 //!
 //! Upstream: symfony/http-kernel Tests/Fragment/FragmentUriGeneratorTest.php

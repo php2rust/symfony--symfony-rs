@@ -739,12 +739,30 @@ const DATE_TIME_CHILD: &str = "Symfony\\Component\\Serializer\\Tests\\Normalizer
 const DATE_TIME_IMMUTABLE_CHILD: &str =
     "Symfony\\Component\\Serializer\\Tests\\Normalizer\\DateTimeImmutableChild";
 
+/// `ThrowingDateTimeImmutable`, whose `createFromFormat()` throws when the
+/// format does not match. The port does not call the method of a subclass:
+/// both give the same answer in `denormalize()`.
+const THROWING_DATE_TIME_IMMUTABLE: &str =
+    "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ThrowingDateTimeImmutable";
+
+/// `ReparsingDateTimeImmutable`, whose constructor parses a second date.
+/// The port does not run the constructor of a subclass: its answer comes
+/// from `date_parse()` of the data.
+const REPARSING_DATE_TIME_IMMUTABLE: &str =
+    "Symfony\\Component\\Serializer\\Tests\\Normalizer\\ReparsingDateTimeImmutable";
+
 /// The test file's `class DateTimeChild extends \DateTime {}` and
 /// `class DateTimeImmutableChild extends \DateTimeImmutable {}`.
 fn declare_children() {
     class_table::declare_class(ClassInfo::new(DATE_TIME_CHILD).extends_name("DateTime"));
     class_table::declare_class(
         ClassInfo::new(DATE_TIME_IMMUTABLE_CHILD).extends_name("DateTimeImmutable"),
+    );
+    class_table::declare_class(
+        ClassInfo::new(THROWING_DATE_TIME_IMMUTABLE).extends_name("DateTimeImmutable"),
+    );
+    class_table::declare_class(
+        ClassInfo::new(REPARSING_DATE_TIME_IMMUTABLE).extends_name("DateTimeImmutable"),
     );
 }
 
@@ -933,5 +951,174 @@ fn testFloatCastRoundTripThroughStringEncoders(
     assert_eq!(
         date_of(&date).unwrap().format("U.u"),
         date_of(&actual).unwrap().format("U.u")
+    );
+}
+
+const NOT_NORMALIZABLE: &str =
+    "Symfony\\Component\\Serializer\\Exception\\NotNormalizableValueException";
+
+/// `(new DateTimeNormalizer())->denormalize($data, $type, null, $context)`.
+fn denormalized(
+    data: &str,
+    ty: &str,
+    context: &PhpArray,
+) -> php2rs_rustfony_serializer::Result<Value> {
+    declare_children();
+    DateTimeNormalizer::default().denormalize(Value::from(data), ty, None, context)
+}
+
+/// `->format($format)` of a denormalized `\DateTimeImmutable`.
+fn formatted(text: &str, context: &PhpArray, format: &str) -> String {
+    let date = denormalized(text, "DateTimeImmutable", context).unwrap();
+    date_of(&date).unwrap().format(format)
+}
+
+#[test]
+fn testDenormalizeDateTimeStringNotInDefaultFormatWithClassThrowingOnFormatMismatch() {
+    let date = denormalized(
+        "2026-03-29T01:30:00.123Z",
+        THROWING_DATE_TIME_IMMUTABLE,
+        &php_array![FORMAT_KEY => Value::Null],
+    )
+    .unwrap();
+
+    assert_eq!(
+        THROWING_DATE_TIME_IMMUTABLE,
+        date.as_object().unwrap().class()
+    );
+    assert_eq!(
+        "2026-03-29T01:30:00.123+00:00",
+        DateChild::date_of(&date)
+            .unwrap()
+            .format("Y-m-d\\TH:i:s.vP")
+    );
+}
+
+#[test]
+fn testDenormalizeFormatMismatchWithClassThrowingOnFormatMismatchThrowsException() {
+    let error = denormalized(
+        "2016-01-01T00:00:00+00:00",
+        THROWING_DATE_TIME_IMMUTABLE,
+        &php_array![FORMAT_KEY => "Y-m-d|"],
+    )
+    .unwrap_err();
+
+    assert!(error.is_a(NOT_NORMALIZABLE));
+}
+
+#[rstest]
+#[case::february_30th_with_the_default_format(
+    "2020-02-30T10:00:00+00:00",
+    PhpArray::new(),
+    PhpArray::new()
+)]
+#[case::february_29th_of_a_common_year_with_the_default_format(
+    "2021-02-29T10:00:00+00:00",
+    PhpArray::new(),
+    PhpArray::new()
+)]
+#[case::april_31st_with_a_format_in_the_context(
+    "2020-04-31",
+    PhpArray::new(),
+    php_array![FORMAT_KEY => "Y-m-d|"]
+)]
+#[case::april_31st_with_a_format_in_the_default_context(
+    "31/04/2020",
+    php_array![FORMAT_KEY => "d/m/Y|"],
+    PhpArray::new()
+)]
+#[case::february_30th_with_a_default_format_that_the_constructor_reads_as_another_date(
+    "30-02-20",
+    php_array![FORMAT_KEY => "d-m-y"],
+    PhpArray::new()
+)]
+#[case::february_31st_falling_back_to_the_constructor(
+    "2020-02-31",
+    PhpArray::new(),
+    PhpArray::new()
+)]
+#[case::february_31st_falling_back_to_the_constructor_after_a_default_format_mismatch(
+    "2020-02-31",
+    php_array![FORMAT_KEY => "d/m/Y"],
+    PhpArray::new()
+)]
+fn testDenormalizeNonexistentDateThrowsException(
+    #[case] data: &str,
+    #[case] default_context: PhpArray,
+    #[case] context: PhpArray,
+) {
+    let error = DateTimeNormalizer::new(&default_context)
+        .denormalize(Value::from(data), "DateTimeImmutable", None, &context)
+        .unwrap_err();
+
+    assert!(error.is_a(NOT_NORMALIZABLE));
+}
+
+#[test]
+fn testDenormalizeNonexistentDateWithClassParsingAnotherDateInConstructorThrowsException() {
+    let error = denormalized(
+        "2020-02-30",
+        REPARSING_DATE_TIME_IMMUTABLE,
+        &PhpArray::new(),
+    )
+    .unwrap_err();
+
+    assert!(error.is_a(NOT_NORMALIZABLE));
+    assert!(error.get_message().contains("The parsed date was invalid"));
+}
+
+#[test]
+fn testDenormalizeNonexistentDateMessageContainsTheWarning() {
+    let error = denormalized(
+        "2020-04-31",
+        "DateTimeImmutable",
+        &php_array![FORMAT_KEY => "Y-m-d|"],
+    )
+    .unwrap_err();
+
+    assert!(error.is_a(NOT_NORMALIZABLE));
+    assert!(error.get_message().contains("The parsed date was invalid"));
+}
+
+#[test]
+fn testDenormalizeTrailingDataWithThePlusModifierIsAccepted() {
+    let text = "2020-01-01 trailing";
+    let context = php_array![FORMAT_KEY => "Y-m-d+"];
+    assert_eq!("2020-01-01", formatted(text, &context, "Y-m-d"));
+    let date = DateTimeNormalizer::new(&context)
+        .denormalize(Value::from(text), "DateTime", None, &PhpArray::new())
+        .unwrap();
+    assert_eq!("2020-01-01", date_of(&date).unwrap().format("Y-m-d"));
+}
+
+#[rstest]
+#[case::leap_second("2016-12-31T23:59:60+00:00", "2017-01-01T00:00:00+00:00")]
+#[case::end_of_day("2020-01-01T24:00:00+00:00", "2020-01-02T00:00:00+00:00")]
+fn testDenormalizeLeapSecondAndEndOfDayAreAccepted(#[case] data: &str, #[case] expected: &str) {
+    assert_eq!(
+        expected,
+        formatted(data, &PhpArray::new(), "Y-m-d\\TH:i:sP")
+    );
+}
+
+#[rstest]
+#[case::default_format("2020-02-29T10:00:00+00:00", PhpArray::new(), "2020-02-29")]
+#[case::format("2020-04-30", php_array![FORMAT_KEY => "Y-m-d|"], "2020-04-30")]
+#[case::constructor("2020-02-29", php_array![FORMAT_KEY => Value::Null], "2020-02-29")]
+fn testDenormalizeLastDayOfMonthIsAccepted(
+    #[case] data: &str,
+    #[case] context: PhpArray,
+    #[case] expected: &str,
+) {
+    assert_eq!(expected, formatted(data, &context, "Y-m-d"));
+}
+
+#[rstest]
+#[case::with_a_dash("2020-060", "2020-02-29")]
+#[case::without_a_dash("2021365", "2021-12-31")]
+fn testDenormalizeOrdinalDateIsAccepted(#[case] data: &str, #[case] expected: &str) {
+    assert_eq!(
+        expected,
+        formatted(data, &php_array![FORMAT_KEY => Value::Null], "Y-m-d")
     );
 }

@@ -134,42 +134,64 @@ impl FormFactory {
         Ok(classes)
     }
 
+    /// `createBuilderWithEmptyDataGuess($class, $property, $type, $data,
+    /// $options)`.
+    fn create_builder_with_empty_data_guess(
+        &self,
+        class: &str,
+        property: &str,
+        type_: &str,
+        data: Value,
+        options: PhpArray,
+    ) -> Result<FormBuilderRef, Error> {
+        let (options, guessed) = self.add_empty_data_guess(class, property, type_, options)?;
+        let builder = self.create_named_builder(property, type_, data, options)?;
+
+        if guessed {
+            // read by Form, for which a field left empty stays empty
+            builder.set_attribute("empty_data_guessed", Value::Bool(true))?;
+        }
+
+        Ok(builder)
+    }
+
     /// `addEmptyDataGuess($class, $property, $type, $options)`: derives
     /// `empty_data` from the type of the mapped property when it refuses
-    /// null.
+    /// null. Also whether the options changed.
     fn add_empty_data_guess(
         &self,
         class: &str,
         property: &str,
         type_: &str,
         mut options: PhpArray,
-    ) -> Result<PhpArray, Error> {
+    ) -> Result<(PhpArray, bool), Error> {
         let empty_data = Key::from("empty_data");
         let mapped = options
             .get(&Key::from("mapped"))
             .is_none_or(|mapped| mapped.is_null() || mapped.is_truthy());
         if options.contains_key(&empty_data) || !mapped {
-            return Ok(options);
+            return Ok((options, false));
         }
 
         let property = match property_path_option(&options) {
             None => property.to_owned(),
             Some(path) => match resolve_write_property(path) {
                 Some(property) => property,
-                None => return Ok(options),
+                None => return Ok((options, false)),
             },
         };
 
         if !self.is_scalar_input(type_)? {
-            return Ok(options);
+            return Ok((options, false));
         }
 
         let guess = self.empty_data_guesser.guess(class, &property);
-        if !guess.is_null() {
+        let guessed = !guess.is_null();
+        if guessed {
             options.insert(empty_data, guess);
         }
 
-        Ok(options)
+        Ok((options, guessed))
     }
 
     /// `new FormFactory($registry)`.
@@ -238,9 +260,8 @@ impl FormFactoryInterface for FormFactory {
         options: PhpArray,
     ) -> Result<FormBuilderRef, Error> {
         let Some(guesser) = self.registry.get_type_guesser()? else {
-            let options = self.add_empty_data_guess(class, property, TEXT_TYPE, options)?;
-
-            return self.create_named_builder(property, TEXT_TYPE, data, options);
+            return self
+                .create_builder_with_empty_data_guess(class, property, TEXT_TYPE, data, options);
         };
 
         let guess_property = property_path_option(&options)
@@ -293,8 +314,6 @@ impl FormFactoryInterface for FormFactory {
             options = php::array_merge(&[type_guess_options, &options, &attrs]);
         }
 
-        let options = self.add_empty_data_guess(class, property, &type_, options)?;
-
-        self.create_named_builder(property, &type_, data, options)
+        self.create_builder_with_empty_data_guess(class, property, &type_, data, options)
     }
 }

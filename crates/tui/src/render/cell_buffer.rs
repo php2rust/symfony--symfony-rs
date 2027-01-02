@@ -13,6 +13,7 @@
 
 use php2rs_compatibility_tools::value::numeric::float_to_string;
 
+use crate::ansi::ansi_code_tracker::colon_color;
 use crate::ansi::ansi_utils::{self, TAB_WIDTH};
 use crate::exception::{Exception, Result};
 use crate::php;
@@ -109,6 +110,31 @@ impl Code {
         match self {
             Self::Int(num) => num.to_string(),
             Self::Float(num) => float_to_string(num),
+        }
+    }
+}
+
+/// A parameter of an SGR sequence: a number, or one with colons, kept as is.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Param<'a> {
+    Number(Code),
+    Colons(&'a [u8]),
+}
+
+impl Param<'_> {
+    /// The int, where `===` compares with one.
+    fn int(self) -> Option<i64> {
+        match self {
+            Self::Number(code) => code.int(),
+            Self::Colons(_) => None,
+        }
+    }
+
+    /// The parameter in a string concatenation.
+    fn to_php_string(self) -> String {
+        match self {
+            Self::Number(code) => code.to_php_string(),
+            Self::Colons(param) => String::from_utf8_lossy(param).into_owned(),
         }
     }
 }
@@ -360,6 +386,12 @@ impl CellBuffer {
                     continue;
                 }
 
+                // Bytes that cannot start a UTF-8 character, skip
+                if matches!(ord, 0x80..=0xc1 | 0xf5..) {
+                    i += 1;
+                    continue;
+                }
+
                 // Multi-byte / Unicode: use grapheme_extract for correctness
                 let Some((grapheme, next_pos)) = php::grapheme_extract(line, i) else {
                     i += 1;
@@ -540,6 +572,10 @@ fn build_sgr(sgr: &Sgr, out: &mut Vec<u8>) {
 
 /// Parse the parameters of an SGR sequence (between "\x1b[" and 'm') into
 /// the state.
+#[expect(
+    clippy::too_many_lines,
+    reason = "upstream's method, one branch for each code"
+)]
 fn parse_sgr_inline(params: &[u8], sgr: &mut Sgr) {
     // Fast path: \x1b[0m or \x1b[m, pure reset
     if params.is_empty() || params == b"0" {
@@ -547,27 +583,45 @@ fn parse_sgr_inline(params: &[u8], sgr: &mut Sgr) {
         return;
     }
 
-    // Parse semicolon-delimited integers; other bytes are skipped
-    let mut num = Code::Int(0);
-    let mut has_num = false;
-    let mut codes = Vec::new();
-
-    for &ch in params.iter().chain(b"m") {
-        if ch.is_ascii_digit() {
-            num = num.push_digit(ch);
-            has_num = true;
-        } else if ch == b';' || ch == b'm' {
-            codes.push(if has_num { num } else { Code::Int(0) });
-            num = Code::Int(0);
-            has_num = false;
-        }
-    }
+    // Parse semicolon-delimited integers, skipping other bytes; parameters
+    // with colons are kept as is
+    let codes: Vec<Param<'_>> = params
+        .split(|&ch| ch == b';')
+        .map(|param| {
+            if param.contains(&b':') {
+                return Param::Colons(param);
+            }
+            Param::Number(
+                param
+                    .iter()
+                    .filter(|ch| ch.is_ascii_digit())
+                    .fold(Code::Int(0), |num, &ch| num.push_digit(ch)),
+            )
+        })
+        .collect();
 
     let count = codes.len();
     let int_at = |at: usize| codes.get(at).and_then(|code| code.int());
     let mut i = 0;
 
     while i < count {
+        if let Param::Colons(param) = codes[i] {
+            if param.starts_with(b"4:") {
+                // Underline styles: 4:0 is none, the others are drawn as a plain underline
+                if param == b"4:0" {
+                    sgr.attrs &= !ATTR_UNDERLINE;
+                } else {
+                    sgr.attrs |= ATTR_UNDERLINE;
+                }
+            } else {
+                match colon_color(param) {
+                    Some(38) => sgr.fg = codes[i].to_php_string(),
+                    Some(48) => sgr.bg = codes[i].to_php_string(),
+                    _ => {}
+                }
+            }
+        }
+
         // A float is past every range below.
         if let Some(c) = codes[i].int() {
             match c {
@@ -625,6 +679,14 @@ fn parse_sgr_inline(params: &[u8], sgr: &mut Sgr) {
                             sgr.bg = color;
                         }
                     }
+                }
+                // Underline colors are not stored: skip their parameters
+                58 => {
+                    i += match int_at(i + 1) {
+                        Some(5) => 2,
+                        Some(2) => 4,
+                        _ => 0,
+                    };
                 }
                 _ => {}
             }

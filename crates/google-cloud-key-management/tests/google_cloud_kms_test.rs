@@ -21,6 +21,7 @@ use crate::service_account_token_provider_test::PRIVATE_KEY;
 use crate::support::{
     Request, StaticToken, Tokens, assert_throws, assert_throws_message, counting_cancels, cut,
     decoded, mock, never, ok, plaintext, redirection, response, single, transport_exception,
+    unbuffered,
 };
 
 pub const BASE: &str = "https://cloudkms.googleapis.com/v1/";
@@ -419,6 +420,18 @@ fn encryption_error(message: &str, answer: Arc<MockResponse>) -> String {
 fn testServerErrorBubblesAsRuntimeException() {
     let body = r#"{"error":{"status":"INTERNAL","message":"kaboom"}}"#;
     encryption_error("HTTP 500", response(500, body));
+}
+
+#[test]
+fn testClientErrorIsReportedByAnUnbufferedClient() {
+    let body = r#"{"error":{"code":400,"status":"INVALID_ARGUMENT","message":"The request payload is too large."}}"#;
+    let client = unbuffered(&single(BASE, response(400, body)));
+    let result = kms(client).encrypt(KEY.as_bytes(), b"hello", b"");
+    assert_throws_message(
+        RUNTIME,
+        "Google Cloud KMS request failed (HTTP 400): \"The request payload is too large.\".",
+        result,
+    );
 }
 
 #[test]

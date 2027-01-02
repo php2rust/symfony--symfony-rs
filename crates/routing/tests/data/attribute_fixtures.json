@@ -145,13 +145,6 @@
         "interfaces": []
     },
     {
-        "name": "Collator",
-        "kind": "class",
-        "internal": true,
-        "parent": null,
-        "interfaces": []
-    },
-    {
         "name": "CompileError",
         "kind": "class",
         "internal": true,
@@ -868,96 +861,6 @@
         ]
     },
     {
-        "name": "IntlBreakIterator",
-        "kind": "class",
-        "internal": true,
-        "parent": null,
-        "interfaces": [
-            "IteratorAggregate",
-            "Traversable"
-        ]
-    },
-    {
-        "name": "IntlCalendar",
-        "kind": "class",
-        "internal": true,
-        "parent": null,
-        "interfaces": []
-    },
-    {
-        "name": "IntlChar",
-        "kind": "class",
-        "internal": true,
-        "parent": null,
-        "interfaces": []
-    },
-    {
-        "name": "IntlCodePointBreakIterator",
-        "kind": "class",
-        "internal": true,
-        "parent": "IntlBreakIterator",
-        "interfaces": []
-    },
-    {
-        "name": "IntlDateFormatter",
-        "kind": "class",
-        "internal": true,
-        "parent": null,
-        "interfaces": []
-    },
-    {
-        "name": "IntlDatePatternGenerator",
-        "kind": "class",
-        "internal": true,
-        "parent": null,
-        "interfaces": []
-    },
-    {
-        "name": "IntlException",
-        "kind": "class",
-        "internal": true,
-        "parent": "Exception",
-        "interfaces": []
-    },
-    {
-        "name": "IntlGregorianCalendar",
-        "kind": "class",
-        "internal": true,
-        "parent": "IntlCalendar",
-        "interfaces": []
-    },
-    {
-        "name": "IntlIterator",
-        "kind": "class",
-        "internal": true,
-        "parent": null,
-        "interfaces": [
-            "Iterator",
-            "Traversable"
-        ]
-    },
-    {
-        "name": "IntlPartsIterator",
-        "kind": "class",
-        "internal": true,
-        "parent": "IntlIterator",
-        "interfaces": []
-    },
-    {
-        "name": "IntlRuleBasedBreakIterator",
-        "kind": "class",
-        "internal": true,
-        "parent": "IntlBreakIterator",
-        "interfaces": []
-    },
-    {
-        "name": "IntlTimeZone",
-        "kind": "class",
-        "internal": true,
-        "parent": null,
-        "interfaces": []
-    },
-    {
         "name": "InvalidArgumentException",
         "kind": "class",
         "internal": true,
@@ -1029,24 +932,10 @@
         "interfaces": []
     },
     {
-        "name": "Locale",
-        "kind": "class",
-        "internal": true,
-        "parent": null,
-        "interfaces": []
-    },
-    {
         "name": "LogicException",
         "kind": "class",
         "internal": true,
         "parent": "Exception",
-        "interfaces": []
-    },
-    {
-        "name": "MessageFormatter",
-        "kind": "class",
-        "internal": true,
-        "parent": null,
         "interfaces": []
     },
     {
@@ -1064,20 +953,6 @@
         "kind": "class",
         "internal": true,
         "parent": "IteratorIterator",
-        "interfaces": []
-    },
-    {
-        "name": "Normalizer",
-        "kind": "class",
-        "internal": true,
-        "parent": null,
-        "interfaces": []
-    },
-    {
-        "name": "NumberFormatter",
-        "kind": "class",
-        "internal": true,
-        "parent": null,
         "interfaces": []
     },
     {
@@ -1644,17 +1519,6 @@
         "interfaces": []
     },
     {
-        "name": "ResourceBundle",
-        "kind": "class",
-        "internal": true,
-        "parent": null,
-        "interfaces": [
-            "IteratorAggregate",
-            "Traversable",
-            "Countable"
-        ]
-    },
-    {
         "name": "ReturnTypeWillChange",
         "kind": "class",
         "internal": true,
@@ -1924,13 +1788,6 @@
         "kind": "class",
         "internal": true,
         "parent": "SplFileObject",
-        "interfaces": []
-    },
-    {
-        "name": "Spoofchecker",
-        "kind": "class",
-        "internal": true,
-        "parent": null,
         "interfaces": []
     },
     {
@@ -9647,6 +9504,63 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\Routing\\Tests\\Fixtures\\Psr4Controllers\\SubNamespace\\MyController",
+        "kind": "class",
+        "internal": false,
+        "file": "ROOT/Tests/Fixtures/Psr4Controllers/SubNamespace/MyController.php",
+        "abstract": false,
+        "final": true,
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "doc": null,
+        "attributes": [
+            [
+                "Symfony\\Component\\Routing\\Attribute\\Route",
+                [
+                    "array",
+                    [
+                        [
+                            [
+                                "int",
+                                0
+                            ],
+                            [
+                                "string",
+                                "L3N1Yi9teS9yb3V0ZQ=="
+                            ]
+                        ],
+                        [
+                            [
+                                "string",
+                                "bmFtZQ=="
+                            ],
+                            [
+                                "string",
+                                "c3ViX215X3JvdXRl"
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ],
+        "methods": [
+            {
+                "name": "__invoke",
+                "returns": null,
+                "visibility": "public",
+                "static": false,
+                "abstract": false,
+                "parameters": [],
+                "return": "Symfony\\Component\\HttpFoundation\\Response",
+                "doc": null,
+                "attributes": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\Routing\\Tests\\Fixtures\\Psr4Controllers\\SubNamespace\\MyControllerWithATrait",
         "kind": "class",
         "internal": false,
@@ -9803,13 +9717,6 @@
         ]
     },
     {
-        "name": "Transliterator",
-        "kind": "class",
-        "internal": true,
-        "parent": null,
-        "interfaces": []
-    },
-    {
         "name": "Traversable",
         "kind": "interface",
         "internal": true,
@@ -9821,13 +9728,6 @@
         "kind": "class",
         "internal": true,
         "parent": "Error",
-        "interfaces": []
-    },
-    {
-        "name": "UConverter",
-        "kind": "class",
-        "internal": true,
-        "parent": null,
         "interfaces": []
     },
     {

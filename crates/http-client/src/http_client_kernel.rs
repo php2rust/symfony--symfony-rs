@@ -145,7 +145,6 @@ impl HttpClientKernel {
 
         if let ContentValue::String(content) = request.get_content(false).map_err(throwable)?
             && !content.is_empty()
-            && content.as_bytes() != b"0"
         {
             let part = TextPart::new(
                 content.as_bytes().to_vec(),

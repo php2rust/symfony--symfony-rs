@@ -1,4 +1,4 @@
-//! CompiledEventDispatcherTest.php at symfony/event-dispatcher v8.2.2.
+//! CompiledEventDispatcherTest.php at symfony/event-dispatcher v8.2.1.
 //! Names and assertions are PHPUnit's. The locator's objects are
 //! `Recorded`; PHP's `\WeakReference` is a [`Weak`].
 //!

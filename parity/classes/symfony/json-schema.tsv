@@ -1,4 +1,4 @@
-# symfony/json-schema at 0155c8be3ad78ae890de348cd14e2c0a61e42813: upstream file	classes	code lines	status	rust files
+# symfony/json-schema at b8954aaf6ac037abae0b062290c4c0c407cab6bc: upstream file	classes	code lines	status	rust files
 Attribute/JsonSchemaConstraint.php	JsonSchemaConstraint	32	ported	crates/json-schema/src/attribute.rs
 ClassSchemaResolver/ClassSchemaResolverInterface.php	ClassSchemaResolverInterface	10	ported	crates/json-schema/src/class_schema_resolver.rs
 ClassSchemaResolver/NativeClassSchemaResolver.php	NativeClassSchemaResolver	66	ported	crates/json-schema/src/class_schema_resolver/native_class_schema_resolver.rs
@@ -19,7 +19,7 @@ NullSyntax.php	NullSyntax	7	ported	crates/json-schema/src/dialect.rs
 PropertySchemaEnricher/AttributePropertySchemaEnricher.php	AttributePropertySchemaEnricher	40	ported	crates/json-schema/src/property_schema_enricher/attribute_property_schema_enricher.rs
 PropertySchemaEnricher/PropertySchema.php	PropertySchema	21	ported	crates/json-schema/src/property_schema_enricher.rs
 PropertySchemaEnricher/PropertySchemaEnricherInterface.php	PropertySchemaEnricherInterface	7	ported	crates/json-schema/src/property_schema_enricher.rs
-PropertySchemaEnricher/ValidatorPropertySchemaEnricher.php	ValidatorPropertySchemaEnricher	213	ported	crates/json-schema/src/property_schema_enricher/validator_property_schema_enricher.rs
+PropertySchemaEnricher/ValidatorPropertySchemaEnricher.php	ValidatorPropertySchemaEnricher	218	ported	crates/json-schema/src/property_schema_enricher/validator_property_schema_enricher.rs
 PropertySchemaProvider/PropertySchemaProviderInterface.php	PropertySchemaProviderInterface	8	ported	crates/json-schema/src/property_schema_provider.rs
 Resources/config/json_schema.php	-	38	ported	crates/json-schema/src/bundle/json_schema_config.rs
 Schema.php	Schema	182	ported	crates/json-schema/src/schema.rs

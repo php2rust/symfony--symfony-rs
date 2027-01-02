@@ -6,12 +6,10 @@
 //!
 //! Upstream: symfony/routing Loader/Configurator/Traits/PrefixTrait.php
 
-use std::collections::HashMap;
-
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_config::Error as ConfigError;
 
-use super::{bytes_of, key_of};
+use super::{AliasesByTarget, add_localized_aliases, bytes_of, has_localized_path, key_of};
 use crate::loader::{cfg, invalid_argument};
 use crate::php::{trim, trim_char};
 use crate::route::Route;
@@ -26,10 +24,6 @@ fn concat(parts: &[&[u8]]) -> Vec<u8> {
     parts.concat()
 }
 
-#[expect(
-    clippy::too_many_lines,
-    reason = "one function, as upstream's addPrefix()"
-)]
 /// `addPrefix($routes, $prefix, $trailingSlashOnRoot)`: `prefix` is a
 /// prefix (`string`) or the prefixes by locale (`array`).
 pub fn add_prefix(
@@ -47,20 +41,14 @@ pub fn add_prefix(
             by_locale.insert(locale.clone(), Value::string(p.clone()));
         }
 
-        let mut aliases: HashMap<Vec<u8>, Vec<PhpString>> = HashMap::new();
-        for (name, alias) in routes.aliases() {
-            aliases
-                .entry(alias.id().to_vec())
-                .or_default()
-                .push(name.clone());
-        }
+        let aliases = AliasesByTarget::of(routes);
 
         let all: Vec<(PhpString, Route)> = routes
             .all()
             .into_iter()
             .map(|(n, r)| (n.clone(), r.clone()))
             .collect();
-        for (name, route) in all {
+        for (name, route) in all.iter().cloned() {
             let root_path = |path: &PhpString| -> Vec<u8> {
                 if !trailing_slash_on_root && path.as_bytes() == b"/" {
                     Vec::new()
@@ -72,12 +60,14 @@ pub fn add_prefix(
                 None => {
                     let priority = routes.priority(&name).unwrap_or(0);
                     routes.remove(&name);
-                    let route_aliases = aliases.get(name.as_bytes()).cloned().unwrap_or_default();
-                    for alias_name in &route_aliases {
-                        routes.remove(alias_name);
-                    }
+                    let route_aliases = aliases.of_route(&name);
                     for (locale, locale_prefix) in &prefixes {
                         let locale_bytes = key_of(locale);
+                        let localized_name = concat(&[&name, b".", &locale_bytes]);
+                        if has_localized_path(&all, &localized_name, &name) {
+                            add_localized_aliases(routes, &route_aliases, &locale_bytes)?;
+                            continue;
+                        }
                         let mut localized = route.clone();
                         localized
                             .set_default(b"_locale", locale.to_value())
@@ -94,16 +84,8 @@ pub fn add_prefix(
                         localized
                             .set_path(concat(&[locale_prefix, &root_path(route.path())]))
                             .map_err(cfg)?;
-                        let localized_name = concat(&[&name, b".", &locale_bytes]);
-                        routes.add(localized_name.clone(), localized, priority);
-                        for alias_name in &route_aliases {
-                            routes
-                                .add_alias(
-                                    &concat(&[alias_name, b".", &locale_bytes]),
-                                    &localized_name,
-                                )
-                                .map_err(cfg)?;
-                        }
+                        routes.add(localized_name, localized, priority);
+                        add_localized_aliases(routes, &route_aliases, &locale_bytes)?;
                     }
                 }
                 Some(locale) => {

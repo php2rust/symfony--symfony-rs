@@ -20,7 +20,7 @@ use php2rs_rustfony_security_bundle::dependency_injection::MainConfiguration;
 use php2rs_rustfony_security_bundle::dependency_injection::security::user_provider::InMemoryFactory;
 
 # fn main() -> Result<(), Box<dyn std::error::Error>> {
-# symfony_config::composer::set_installed_versions([("symfony/security-bundle", Some("8.2.2.0"))]);
+# symfony_config::composer::set_installed_versions([("symfony/security-bundle", Some("8.2.3.0"))]);
 let configuration = MainConfiguration::new(vec![], vec![Arc::new(InMemoryFactory::new())]);
 let config = php_array![
     "providers" => php_array![

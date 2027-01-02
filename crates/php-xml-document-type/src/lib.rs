@@ -1,14 +1,17 @@
-//! `XmlEncoder::hasDocumentType()`, and the conversion that libxml leaves
-//! to iconv. Upstream's patterns, all possessive, are read here by hand.
+//! Whether libxml could parse a document type in an XML document: the
+//! method `hasDocumentType()` that symfony/config's `XmlUtils` and
+//! symfony/serializer's `XmlEncoder` both have, and the conversion that
+//! libxml leaves to iconv. Upstream's patterns, all possessive, are read
+//! here by hand.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/serializer Encoder/XmlEncoder.php
 
+mod iconv;
+
 use std::borrow::Cow;
 use std::ops::Range;
-
-use crate::php::iconv;
 
 const DOCTYPE: &[u8] = b"<!DOCTYPE";
 
@@ -237,7 +240,7 @@ fn prolog_length(text: &[u8], offset: usize) -> Option<usize> {
     }
 }
 
-/// `hasDocumentType($data)`: whether libxml could parse a document type in
+/// `hasDocumentType($content)`: whether libxml could parse a document type in
 /// the document, since it processes its internal subset before it can be
 /// refused.
 pub fn has_document_type(data: &[u8]) -> bool {

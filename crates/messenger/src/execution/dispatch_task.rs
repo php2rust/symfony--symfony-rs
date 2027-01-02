@@ -29,7 +29,8 @@ use super::{
 use crate::Envelope;
 use crate::event_listener::resident_memory;
 use crate::exception::{
-    HandlerFailedException, Result, Throwable, WrappedExceptions, downcast, thrown,
+    DelayedMessageHandlingException, HandlerFailedException, Result, Throwable, WrappedExceptions,
+    downcast, envelope_of, thrown,
 };
 use crate::handler::handler_descriptor::HandlerDescriptor;
 use crate::message_bus::MessageBusInterface;
@@ -219,7 +220,11 @@ impl Run<'_> {
 
                 // when the bus throws, its exception wins over the acks sent during the dispatch
                 dispatching.store(false, Ordering::SeqCst);
-                let envelope = decorate_failed_envelope(&message.envelope);
+                let envelope = decorate_failed_envelope(&get_failed_envelope(
+                    &message.envelope,
+                    &e,
+                    &sent_stamps,
+                ));
                 let error = sanitize_error(&e, &envelope);
                 return self.send_handled(request_id, envelope, Some(error));
             }
@@ -328,7 +333,7 @@ impl Run<'_> {
             return Ok(());
         }
 
-        for (_, deferred_message) in self.unacks.pop_flushable(force, clock::microtime()) {
+        for (handler, deferred_message) in self.unacks.pop_flushable(force, clock::microtime()) {
             let request_id = deferred_message.context;
             let envelope = deferred_message.envelope.clone();
             let failure = self.dispatch_flush(
@@ -371,14 +376,16 @@ impl Run<'_> {
                 continue;
             }
 
-            match envelope.last(NoAutoAckStamp::CLASS) {
-                Some(stamp) => {
-                    self.defer(&stamp, request_id, &envelope, &deferred_message.acked);
-                }
-                None if !deferred_message.is_acked() => {
-                    self.send_handled(request_id, envelope.without_all(AckStamp::CLASS), None)?;
-                }
-                None => {}
+            if envelope.last(NoAutoAckStamp::CLASS).is_some() {
+                self.unacks.add(
+                    handler,
+                    request_id,
+                    envelope,
+                    &deferred_message.acked,
+                    clock::microtime(),
+                );
+            } else if !deferred_message.is_acked() {
+                self.send_handled(request_id, envelope.without_all(AckStamp::CLASS), None)?;
             }
         }
         Ok(())
@@ -509,6 +516,27 @@ fn send_batch_ack(channel: &dyn TaskChannel, request_id: u64, ack: Option<AckEnt
     }
 
     send_handled(channel, request_id, envelope, e)
+}
+
+/// `getFailedEnvelope($sentEnvelope, $e)`: the envelope that the failure
+/// carries, so that a retry skips the handlers that succeeded.
+fn get_failed_envelope(
+    sent_envelope: &Envelope,
+    e: &Throwable,
+    sent_stamps: &StampsByClass,
+) -> Envelope {
+    let Some(mut envelope) = envelope_of(e) else {
+        return sent_envelope.clone();
+    };
+
+    if downcast::<DelayedMessageHandlingException>(e).is_some() {
+        // a retry must run the handlers again to dispatch the delayed messages, except the ones from earlier attempts
+        envelope = envelope
+            .without_all(HandledStamp::CLASS)
+            .with(sent_envelope.all_of(HandledStamp::CLASS).iter().cloned());
+    }
+
+    without_added_non_sendable_stamps(&envelope, sent_stamps)
 }
 
 /// `withoutAddedNonSendableStamps()`: removes the non-sendable stamps that

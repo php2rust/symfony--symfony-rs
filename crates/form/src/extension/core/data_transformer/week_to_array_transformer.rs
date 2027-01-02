@@ -36,7 +36,7 @@ fn parse(value: &[u8]) -> Option<(i64, i64)> {
 
 impl DataTransformerInterface for WeekToArrayTransformer {
     fn transform(&self, value: &Value) -> Result<Value, Error> {
-        if value.is_null() {
+        if value.is_null() || value.identical(&Value::from("")) {
             let mut result = PhpArray::new();
             result.insert(Key::from("year"), Value::Null);
             result.insert(Key::from("week"), Value::Null);

@@ -230,3 +230,85 @@ fn testMovingMessagesToIntlDomainsWhenTheTargetHasBothDomains() -> TestResult {
     );
     Ok(())
 }
+
+#[test]
+fn testMovingNewMessagesToIntlDomainsKeepsExistingNonIntlMessages() -> TestResult {
+    let source = catalogue(&[
+        (
+            "messages",
+            messages(&[("existing_plain", "Existing Plain")]),
+        ),
+        (
+            "messages+intl-icu",
+            messages(&[("existing_intl", "Existing ICU")]),
+        ),
+    ]);
+    let target = catalogue(&[(
+        "messages",
+        messages(&[
+            ("existing_plain", "Existing Plain"),
+            ("existing_intl", "Existing ICU"),
+            ("new_msg", "New Message"),
+        ]),
+    )]);
+
+    let mut operation = Operation::new(source, target)?;
+    operation.move_messages_to_intl_domains_if_possible(Batch::New, true)?;
+    let result = operation.get_result();
+
+    assert_eq!(
+        messages(&[
+            ("existing_intl", "Existing ICU"),
+            ("new_msg", "New Message")
+        ]),
+        result.all(Some(b"messages+intl-icu"))
+    );
+    assert_eq!(
+        messages(&[
+            ("existing_intl", "Existing ICU"),
+            ("new_msg", "New Message"),
+            ("existing_plain", "Existing Plain"),
+        ]),
+        result.all(Some(b"messages"))
+    );
+    Ok(())
+}
+
+#[test]
+fn testMovingObsoleteMessagesToIntlDomainsKeepsExistingNonIntlMessages() -> TestResult {
+    let source = catalogue(&[
+        (
+            "messages",
+            messages(&[
+                ("kept_plain", "Kept Plain"),
+                ("obsolete_plain", "Obsolete Plain"),
+            ]),
+        ),
+        ("messages+intl-icu", messages(&[("kept_intl", "Kept ICU")])),
+    ]);
+    let target = catalogue(&[(
+        "messages",
+        messages(&[("kept_plain", "Kept Plain"), ("kept_intl", "Kept ICU")]),
+    )]);
+
+    let mut operation = Operation::new(source, target)?;
+    operation.move_messages_to_intl_domains_if_possible(Batch::Obsolete, true)?;
+    let result = operation.get_result();
+
+    assert_eq!(
+        messages(&[
+            ("kept_intl", "Kept ICU"),
+            ("obsolete_plain", "Obsolete Plain")
+        ]),
+        result.all(Some(b"messages+intl-icu"))
+    );
+    assert_eq!(
+        messages(&[
+            ("kept_intl", "Kept ICU"),
+            ("obsolete_plain", "Obsolete Plain"),
+            ("kept_plain", "Kept Plain"),
+        ]),
+        result.all(Some(b"messages"))
+    );
+    Ok(())
+}

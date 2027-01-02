@@ -257,6 +257,38 @@ fn test_create_request_keeps_the_query_string_of_the_uri_without_query_params() 
     );
 }
 
+#[test]
+fn test_create_request_ignores_content_header_names_with_underscores_in_server_params() {
+    let mut server_request = ServerRequest::new(
+        "1.1",
+        vec![
+            ("Content-Type", vec!["text/plain"]),
+            ("Content_Type", vec!["application/json"]),
+            ("Content_Length", vec!["999"]),
+        ],
+        Stream::default(),
+        "/",
+        "POST",
+        Uri::shared(""),
+    );
+    server_request.server = strings(&[
+        ("CONTENT_TYPE", "application/json"),
+        ("CONTENT_LENGTH", "999"),
+    ]);
+
+    let request = factory().create_request(&server_request, false).unwrap();
+
+    assert_eq!(
+        (Some("text/plain".into()), None, false, false),
+        (
+            request.headers().get("Content-Type", None),
+            request.headers().get("Content-Length", None),
+            request.server().has("CONTENT_TYPE"),
+            request.server().has("CONTENT_LENGTH"),
+        )
+    );
+}
+
 #[rstest]
 #[case::underscores_only(vec![("X_Forwarded_For", vec!["127.0.0.1"])], vec![], vec![])]
 #[case::dash_and_underscores(
@@ -399,6 +431,70 @@ fn test_create_uploaded_file() {
             moved_content,
         )
     );
+}
+
+#[test]
+fn test_create_request_removes_the_temporary_files_of_uploads() {
+    let psr17_factory = Psr17Factory;
+    let uploaded_file = psr17_factory
+        .create_uploaded_file(
+            psr17_factory.create_stream(b"An uploaded file.").unwrap(),
+            Some(17),
+            UPLOAD_ERR_OK,
+            Some(b"myfile.txt"),
+            Some(b"text/plain"),
+        )
+        .unwrap();
+    let server_request = psr17_factory
+        .create_server_request(
+            b"POST",
+            UriArg::String("http://localhost/".into()),
+            PhpArray::new(),
+        )
+        .unwrap()
+        .with_uploaded_files(vec![(
+            Key::from("file"),
+            UploadedFileEntry::File(uploaded_file),
+        )])
+        .unwrap();
+
+    let request = factory().create_request(&server_request, false).unwrap();
+    let path = file_bag::uploaded_file(&request.files().get("file", Value::Null))
+        .unwrap()
+        .get_pathname()
+        .to_vec();
+    let path = String::from_utf8(path).unwrap();
+
+    assert_eq!("An uploaded file.", fs::read_to_string(&path).unwrap());
+
+    drop(request);
+
+    assert!(!fs::exists(&path).unwrap());
+}
+
+#[test]
+fn test_create_uploaded_file_keeps_the_moved_file() {
+    let uploaded_file = create_uploaded_file(
+        "An uploaded file.",
+        UPLOAD_ERR_OK,
+        "myfile.txt",
+        "text/plain",
+    );
+    let symfony_uploaded_file = factory().create_uploaded_file(uploaded_file).unwrap();
+    let tmp_dir = env::temp_dir();
+    let filename = format!("sf_psr-http-message-bridge_kept_{}", std::process::id());
+    symfony_uploaded_file
+        .move_to(
+            tmp_dir.to_string_lossy().as_bytes(),
+            Some(filename.as_bytes()),
+        )
+        .unwrap();
+
+    drop(symfony_uploaded_file);
+
+    let target = tmp_dir.join(&filename);
+    assert_eq!("An uploaded file.", fs::read_to_string(&target).unwrap());
+    fs::remove_file(target).unwrap();
 }
 
 #[test]

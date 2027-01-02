@@ -12,6 +12,7 @@
     reason = "Twig environments and extensions are Rc"
 )]
 
+use std::collections::HashSet;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -93,15 +94,26 @@ fn render_panel(message: AnyMessage, attachment: &Attachment, delete_file: bool)
         false,
     ));
 
+    render_panel_of_listener(listener, || {
+        if delete_file {
+            std::fs::remove_file(&attachment.0).unwrap();
+        }
+    })
+}
+
+/// `renderPanelOfListener($listener, $deleteFile)`; `before_render` deletes
+/// the file.
+fn render_panel_of_listener(
+    listener: Arc<MessageLoggerListener>,
+    before_render: impl FnOnce(),
+) -> String {
     let mut collector = MessageDataCollector::new(listener);
     collector.collect(&Request::default(), &Response::default(), None);
 
     // the profiler renders the panel from the stored profile, long after the request
     let collector = MessageDataCollector::from_serialized(&collector.serialize());
 
-    if delete_file {
-        std::fs::remove_file(&attachment.0).unwrap();
-    }
+    before_render();
 
     let twig = Environment::with_options(
         vec![Rc::new(WebProfilerExtension::new(None))],
@@ -218,4 +230,51 @@ fn testPanelRendersAnEmailWithoutSender() {
     assert!(panel.contains("The raw message cannot be generated."));
     assert!(!panel.contains("The message has no body."));
     assert!(!panel.contains("Download as EML file"));
+}
+
+/// The names that start with `prefix` and stand between `start` and a `"`.
+pub fn names<'a>(panel: &'a str, start: &str, prefix: &str) -> Vec<&'a str> {
+    panel
+        .split(start)
+        .skip(1)
+        .filter_map(|rest| rest.split_once('"'))
+        .map(|(name, _)| name)
+        .filter(|name| name.starts_with(prefix))
+        .collect()
+}
+
+#[test]
+fn testPanelLinksEachRowToTheEmailOfItsTransport() {
+    let listener = Arc::new(MessageLoggerListener::new(None));
+    for transport in ["main", "backup"] {
+        for subject in ["First", "Second"] {
+            let mut email = Email::new(None, None);
+            email.from(["fabien@example.com"]).unwrap();
+            email.to(["helene@example.com"]).unwrap();
+            email.subject(subject).unwrap();
+            email.text(Some("Hello!".into()), "utf-8").unwrap();
+            let message = SharedMessage::new(AnyMessage::from(email));
+            let envelope = Envelope::create(&message).unwrap();
+            listener.on_message(&MessageEvent::new(
+                message,
+                EnvelopeRef::new(envelope),
+                transport,
+                false,
+            ));
+        }
+    }
+
+    let panel = render_panel_of_listener(listener, || {});
+
+    let rows: String = panel
+        .split("<tr ")
+        .skip(1)
+        .filter_map(|rest| rest.split_once('>'))
+        .map(|(attributes, _)| attributes)
+        .collect();
+    let targets = names(&rows, "data-target=\"#", "email-");
+    let ids = names(&panel, "id=\"", "email-");
+
+    assert_eq!(4, ids.iter().collect::<HashSet<_>>().len());
+    assert_eq!(ids, targets);
 }

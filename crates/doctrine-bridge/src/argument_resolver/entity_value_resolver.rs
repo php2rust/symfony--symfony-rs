@@ -12,8 +12,10 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::object::Closure;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
+use php2rust_doctrine_dbal::Exception as DbalException;
 use php2rust_doctrine_orm::entity_manager_interface::entity_manager_of;
-use php2rust_doctrine_persistence::{ManagerRegistry, ObjectManager};
+use php2rust_doctrine_orm::exception::sql_state;
+use php2rust_doctrine_persistence::{ManagerRegistry, ObjectManager, php_reflection};
 use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::argument_resolver::ValueResolverInterface;
@@ -47,6 +49,14 @@ pub(crate) fn is_conversion_exception(thrown: &Thrown) -> bool {
     NOT_FOUND_EXCEPTIONS[1..]
         .iter()
         .any(|class| thrown.class.eq_ignore_ascii_case(class))
+}
+
+/// Whether the database rejected a value that does not fit the type of its
+/// column, as `PostgreSQL` does for `abc` or 4397945181 in an integer one:
+/// `isInvalidValue()` of a `DriverException`.
+pub(crate) fn is_invalid_value(thrown: &Thrown) -> bool {
+    php_reflection::thrown_is_a(thrown, DbalException::DRIVER_EXCEPTION)
+        && matches!(sql_state(thrown).as_deref(), Some("22003" | "22P02"))
 }
 
 /// `try { ... } catch (NoResultException|ConversionException) { return null; }`.
@@ -437,7 +447,7 @@ pub(crate) fn find_by_id(
         cache_provider.evict_entity(class, id)?;
     }
 
-    null_on_not_found(
+    null_on_not_found_or_invalid(
         manager
             .get_repository(class)
             .and_then(|repository| repository.find(id))
@@ -497,6 +507,14 @@ pub(crate) fn find_via_closure(
     )
 }
 
+/// [`null_on_not_found()`], also for a value that the database rejects.
+fn null_on_not_found_or_invalid(result: Result<Value, Thrown>) -> Result<Value, Thrown> {
+    match result {
+        Err(thrown) if is_invalid_value(&thrown) => Ok(Value::Null),
+        other => null_on_not_found(other),
+    }
+}
+
 /// `findByCriteria($manager, $options, $criteria)`: finds a list of
 /// entities by criteria. (A `NoResultException` is not caught here.)
 pub(crate) fn find_by_criteria(
@@ -511,7 +529,9 @@ pub(crate) fn find_by_criteria(
         Ok(objects) => Ok(Value::Array(PhpArray::list(
             objects.into_iter().map(Value::Object),
         ))),
-        Err(thrown) if is_conversion_exception(&thrown) => Ok(Value::Array(PhpArray::new())),
+        Err(thrown) if is_conversion_exception(&thrown) || is_invalid_value(&thrown) => {
+            Ok(Value::Array(PhpArray::new()))
+        }
         Err(thrown) => Err(thrown),
     }
 }
@@ -522,7 +542,7 @@ pub(crate) fn find_one_by_criteria(
     class: &str,
     criteria: &PhpArray,
 ) -> Result<Value, Thrown> {
-    null_on_not_found(
+    null_on_not_found_or_invalid(
         manager
             .get_repository(class)
             .and_then(|repository| repository.find_one_by(criteria))

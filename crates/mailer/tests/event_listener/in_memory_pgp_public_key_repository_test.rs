@@ -28,6 +28,23 @@ fn testReturnsTheConfiguredKeyPath() {
 }
 
 #[test]
+fn testIgnoresTheCaseOfTheAddress() {
+    let repository = InMemoryPgpPublicKeyRepository::new([
+        ("jane@example.com", "/path/to/jane.asc"),
+        ("John@example.com", "/path/to/john.asc"),
+    ]);
+
+    assert_eq!(
+        Some("/path/to/jane.asc"),
+        find(&repository, "Jane@Example.com").as_deref()
+    );
+    assert_eq!(
+        Some("/path/to/john.asc"),
+        find(&repository, "john@example.com").as_deref()
+    );
+}
+
+#[test]
 fn testReturnsNullForUnknownAddress() {
     let repository =
         InMemoryPgpPublicKeyRepository::new([("jane@example.com", "/path/to/jane.asc")]);

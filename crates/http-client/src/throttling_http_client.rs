@@ -15,8 +15,8 @@ use crate::contracts::{HttpClientInterface, Response, ResponseStream};
 use crate::decorator_trait::DecoratorTrait;
 use crate::exception::{Exception, Result};
 
-/// `ThrottlingHttpClient`: after each request, waits until the limiter has
-/// a token for the next one.
+/// `ThrottlingHttpClient`: reserves a token before each request, which
+/// waits until the limiter has it.
 pub struct ThrottlingHttpClient<C> {
     client: C,
     rate_limiter: Arc<dyn LimiterInterface>,
@@ -53,13 +53,13 @@ impl<C: HttpClientInterface> HttpClientInterface for ThrottlingHttpClient<C> {
     }
 
     fn request(&self, method: &str, url: &[u8], options: PhpArray) -> Result<Response> {
-        let response = self.client.request(method, url, options)?;
-
-        let wait_duration = self
+        let reservation = self
             .rate_limiter
             .reserve(1, None)
-            .map_err(|e| Exception::other(e.class().to_owned(), e.message()))?
-            .get_wait_duration();
+            .map_err(|e| Exception::other(e.class().to_owned(), e.message()))?;
+        let response = self.client.request(method, url, options)?;
+
+        let wait_duration = reservation.get_wait_duration();
         if 0.0 < wait_duration {
             let pause = response.get_info(Some("pause_handler"));
             if callback::is_callable(&pause) {
@@ -83,13 +83,9 @@ impl<C: HttpClientInterface> HttpClientInterface for ThrottlingHttpClient<C> {
     fn reset(&self) {
         // `traitReset()`.
         self.decorated_reset();
-        // `ResetInterface::reset()` has no error: a storage that fails to
-        // delete the state leaves it.
-        self.rate_limiter.reset().ok();
     }
 
     fn shutdown(&self) {
         self.decorated_shutdown();
-        self.rate_limiter.reset().ok();
     }
 }

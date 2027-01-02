@@ -203,3 +203,80 @@ impl EventDispatcherInterface for MockDispatcher {
         Ok(())
     }
 }
+
+type Supports = dyn Fn(&dyn MessageInterface) -> bool + std::marker::Send + Sync;
+type Sends = dyn Fn(&SharedMessage) -> php2rs_rustfony_notifier::Result<SentMessage>
+    + std::marker::Send
+    + Sync;
+
+/// A mocked `TransportInterface` with `willReturnCallback()`.
+pub struct CallbackTransport {
+    supports: Box<Supports>,
+    send: Box<Sends>,
+    send_calls: AtomicUsize,
+}
+
+impl CallbackTransport {
+    /// A transport that supports the messages `supports` accepts.
+    pub fn with_supports(
+        supports: impl Fn(&dyn MessageInterface) -> bool + std::marker::Send + Sync + 'static,
+        send: impl Fn(&SharedMessage) -> php2rs_rustfony_notifier::Result<SentMessage>
+        + std::marker::Send
+        + Sync
+        + 'static,
+    ) -> Arc<Self> {
+        Arc::new(Self {
+            supports: Box::new(supports),
+            send: Box::new(send),
+            send_calls: AtomicUsize::new(0),
+        })
+    }
+
+    /// A transport that supports each message.
+    pub fn new(
+        send: impl Fn(&SharedMessage) -> php2rs_rustfony_notifier::Result<SentMessage>
+        + std::marker::Send
+        + Sync
+        + 'static,
+    ) -> Arc<Self> {
+        Self::with_supports(|_| true, send)
+    }
+
+    /// The transport, shared.
+    pub fn shared(self: &Arc<Self>) -> SharedTransport {
+        self.clone()
+    }
+
+    /// How many times `send()` was called.
+    pub fn send_calls(&self) -> usize {
+        self.send_calls.load(Ordering::SeqCst)
+    }
+}
+
+impl TransportInterface for CallbackTransport {
+    fn send(
+        &self,
+        message: &SharedMessage,
+    ) -> php2rs_rustfony_notifier::Result<Option<SentMessage>> {
+        self.send_calls.fetch_add(1, Ordering::SeqCst);
+        (self.send)(message).map(Some)
+    }
+
+    fn supports(&self, message: &dyn MessageInterface) -> bool {
+        (self.supports)(message)
+    }
+
+    fn to_string(&self) -> String {
+        String::new()
+    }
+}
+
+/// `new SentMessage($message, $transport)`.
+pub fn sent(message: &SharedMessage, transport: &str) -> SentMessage {
+    SentMessage::new(message.clone(), transport, PhpArray::new())
+}
+
+/// `$message === $expected`.
+pub fn is_same(message: &dyn MessageInterface, expected: &SharedMessage) -> bool {
+    std::ptr::addr_eq(message, Arc::as_ptr(expected))
+}

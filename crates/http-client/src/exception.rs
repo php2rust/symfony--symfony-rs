@@ -1,6 +1,6 @@
 //! Port of the exceptions of symfony/http-client: `InvalidArgumentException`,
 //! `TransportException`, `TimeoutException`, `JsonException`,
-//! `EventSourceException`, `ChunkCacheItemNotFoundException`, `HarEntryNotFoundException`, and `ClientException`, `RedirectionException`
+//! `EventSourceException`, `BlockedHostException`, `ChunkCacheItemNotFoundException`, `HarEntryNotFoundException`, and `ClientException`, `RedirectionException`
 //! and `ServerException` with `HttpExceptionTrait`'s message.
 //!
 //! An [`Exception`] is a concrete class (its [`Kind`]), a message, a code,
@@ -8,7 +8,7 @@
 //! throwables (a `\RuntimeException` that a mock body throws, a PHP
 //! engine error) are [`Kind::Other`] with their class name.
 //!
-//! Upstream: symfony/http-client Exception/InvalidArgumentException.php Exception/TransportException.php Exception/TimeoutException.php Exception/JsonException.php Exception/EventSourceException.php Exception/ChunkCacheItemNotFoundException.php Exception/HarEntryNotFoundException.php Exception/ClientException.php Exception/RedirectionException.php Exception/ServerException.php Exception/HttpExceptionTrait.php
+//! Upstream: symfony/http-client Exception/InvalidArgumentException.php Exception/TransportException.php Exception/TimeoutException.php Exception/JsonException.php Exception/EventSourceException.php Exception/BlockedHostException.php Exception/ChunkCacheItemNotFoundException.php Exception/HarEntryNotFoundException.php Exception/ClientException.php Exception/RedirectionException.php Exception/ServerException.php Exception/HttpExceptionTrait.php
 
 use std::fmt;
 
@@ -29,6 +29,9 @@ pub enum Kind {
     /// `ChunkCacheItemNotFoundException` (extends `TransportException`):
     /// `CachingHttpClient` misses a cached chunk of a response.
     ChunkCacheItemNotFound,
+    /// `BlockedHostException` (extends `TransportException`): the host of a
+    /// request, or its IP, is blocked.
+    BlockedHost,
     /// `HarEntryNotFoundException` (extends `TransportException`): a HAR
     /// file has no response for a request.
     HarEntryNotFound,
@@ -56,6 +59,7 @@ impl Kind {
             Self::Transport => "TransportException",
             Self::Timeout => "TimeoutException",
             Self::ChunkCacheItemNotFound => "ChunkCacheItemNotFoundException",
+            Self::BlockedHost => "BlockedHostException",
             Self::HarEntryNotFound => "HarEntryNotFoundException",
             Self::Json => "JsonException",
             Self::EventSource => "EventSourceException",
@@ -77,6 +81,7 @@ impl Kind {
             Self::ChunkCacheItemNotFound => {
                 "Symfony\\Component\\HttpClient\\Exception\\ChunkCacheItemNotFoundException"
             }
+            Self::BlockedHost => "Symfony\\Component\\HttpClient\\Exception\\BlockedHostException",
             Self::HarEntryNotFound => {
                 "Symfony\\Component\\HttpClient\\Exception\\HarEntryNotFoundException"
             }
@@ -104,6 +109,7 @@ impl Kind {
             Self::InvalidArgument
             | Self::Transport
             | Self::ChunkCacheItemNotFound
+            | Self::BlockedHost
             | Self::HarEntryNotFound => ExceptionInterface::Transport,
             Self::Timeout => ExceptionInterface::Timeout,
             Self::Json | Self::EventSource => ExceptionInterface::Decoding,
@@ -123,7 +129,10 @@ impl Kind {
             | Self::Client
             | Self::Redirection
             | Self::Server => &["RuntimeException", "Exception"],
-            Self::Timeout | Self::ChunkCacheItemNotFound | Self::HarEntryNotFound => &[
+            Self::Timeout
+            | Self::ChunkCacheItemNotFound
+            | Self::BlockedHost
+            | Self::HarEntryNotFound => &[
                 "Symfony\\Component\\HttpClient\\Exception\\TransportException",
                 "RuntimeException",
                 "Exception",

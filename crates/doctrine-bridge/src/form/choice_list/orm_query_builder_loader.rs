@@ -16,6 +16,7 @@
 use std::fmt;
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::value::string::strnatcmp;
 use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use php2rust_doctrine_dbal::platforms::AbstractPlatform;
 use php2rust_doctrine_dbal::types::TypeProvider;
@@ -147,6 +148,26 @@ fn is_integer_like(value: &Value) -> bool {
     };
     let int = php2rs_compatibility_tools::value::ops::to_int(value);
     text.as_bytes() == int.to_string().as_bytes()
+}
+
+/// Whether an integer (or its text) fits in a `PostgreSQL` column of
+/// `type`: `$min === (string) $v || 0 >= strnatcmp(ltrim((string) $v,
+/// '-0'), $max)`.
+fn fits_in_column(value: &Value, r#type: &str) -> bool {
+    let (min, max): (&[u8], &[u8]) = match r#type {
+        "smallint" => (b"-32768", b"32767"),
+        "integer" => (b"-2147483648", b"2147483647"),
+        _ => (b"-9223372036854775808", b"9223372036854775807"),
+    };
+    let Some(text) = value.to_php_string() else {
+        return false;
+    };
+    let text = text.as_bytes();
+    let digits = text
+        .iter()
+        .position(|byte| !matches!(byte, b'-' | b'0'))
+        .map_or(&[][..], |start| &text[start..]);
+    text == min || strnatcmp(digits, max).is_le()
 }
 
 /// `GuidType::class`.
@@ -293,10 +314,15 @@ impl EntityLoaderInterface for OrmQueryBuilderLoader {
         let r#type = metadata.get_type_of_field(identifier).map_err(php)?;
         let mut values: Vec<Value> = values.values().cloned().collect();
         let parameter_type = match r#type.as_deref() {
-            Some("integer" | "bigint" | "smallint") => {
+            Some(name @ ("integer" | "bigint" | "smallint")) => {
                 // Filter out non-integer values (e.g. ""). If we don't, some
                 // databases such as PostgreSQL fail.
                 values.retain(is_integer_like);
+                let platform = qb.get_entity_manager().get_database_platform();
+                if !values.is_empty() && platform_helper::is_postgresql(platform) {
+                    // PostgreSQL also fails on integers that don't fit in the column
+                    values.retain(|value| fits_in_column(value, name));
+                }
                 ArrayParameterType::Integer
             }
             Some(name)

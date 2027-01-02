@@ -1774,3 +1774,178 @@ impl Widget for CountingParentWidget {
         Some(self)
     }
 }
+
+#[rstest]
+#[case::padding(Style::new().with_padding(Padding::new(0, 10, 0, 10)))]
+#[case::left_padding(Style::new().with_padding(Padding::new(0, 0, 0, 10)))]
+#[case::right_padding(Style::new().with_padding(Padding::new(0, 10, 0, 0)))]
+#[case::border(Style::new().with_border(Border::all(1, None, None).unwrap()))]
+#[case::left_border(Style::new().with_border(Border::new(0, 0, 0, 3, None, None).unwrap()))]
+#[case::border_and_padding(
+    Style::new()
+        .with_padding(Padding::new(1, 3, 1, 2))
+        .with_border(Border::new(1, 2, 1, 2, None, None).unwrap())
+)]
+fn testWidgetPositionTrackingInABoxNarrowerThanItsChrome(#[case] style: Style) {
+    for columns in 1..=12 {
+        let root = ContainerWidget::new();
+        let boxed = ContainerWidget::new();
+        set_style(&boxed, style.clone());
+        root.add(boxed.clone());
+        let text = TextWidget::new("x");
+        boxed.add(text.clone());
+
+        let renderer = Renderer::new();
+        let lines = render(&renderer, &root, columns, 10);
+        let rect = rect_of(&renderer, &text);
+
+        assert_eq!(
+            "x",
+            text_at(&lines, rect, 1),
+            "On {columns} columns, the text is not drawn at row {}, column {}.",
+            rect.row,
+            rect.col
+        );
+    }
+}
+
+/// `mb_substr(AnsiUtils::stripAnsiCodes($lines[$rect->row]), $rect->col, $length)`.
+fn text_at(lines: &Lines, rect: php2rs_rustfony_tui::render::WidgetRect, length: usize) -> String {
+    show(visible(&lines[usize::try_from(rect.row).unwrap()]))
+        .chars()
+        .skip(usize::try_from(rect.col).unwrap())
+        .take(length)
+        .collect()
+}
+
+fn bordered_text() -> Rc<TextWidget> {
+    let text = TextWidget::new("Hello");
+    set_style(
+        &text,
+        Style::new().with_border_array(&[1], None, None).unwrap(),
+    );
+    text
+}
+
+/// The tree of testBorderFollowsTheColorsOfAnAncestor: the root and the
+/// red box.
+fn red_box() -> (Rc<ContainerWidget>, Rc<ContainerWidget>) {
+    let row = ContainerWidget::new();
+    set_style(&row, Style::new().with_direction(Direction::Horizontal));
+    row.add(bordered_text());
+    let boxed = ContainerWidget::new();
+    set_style(&boxed, Style::new().with_color("red").unwrap());
+    boxed.add(row);
+    let root = ContainerWidget::new();
+    root.add(boxed.clone());
+
+    (root, boxed)
+}
+
+#[rstest]
+#[case::color(|boxed: &Rc<ContainerWidget>| set_style(boxed, Style::new().with_color("green").unwrap()))]
+#[case::background(|boxed: &Rc<ContainerWidget>| {
+    let style = Style::new().with_color("red").unwrap();
+    set_style(boxed, style.with_background("blue").unwrap());
+})]
+#[case::class(|boxed: &Rc<ContainerWidget>| {
+    boxed.base().add_style_class("alert");
+})]
+fn testBorderFollowsTheColorsOfAnAncestor(#[case] change: fn(&Rc<ContainerWidget>)) {
+    let style_sheet =
+        StyleSheet::new([(".alert", Style::new().with_background("yellow").unwrap())]);
+
+    let (root, boxed) = red_box();
+    let renderer = Renderer::with(Some(&style_sheet), None);
+    let before = render(&renderer, &root, 20, 5);
+    change(&boxed);
+    let after = render(&renderer, &root, 20, 5);
+
+    let (expected, boxed) = red_box();
+    change(&boxed);
+    assert_ne!(before, after);
+    assert_eq!(
+        render(&Renderer::with(Some(&style_sheet), None), &expected, 20, 5),
+        after
+    );
+}
+
+#[test]
+fn testBorderFollowsColorsThatAreEqualAsNumbers() {
+    let boxed = ContainerWidget::new();
+    set_style(&boxed, Style::new().with_background("#000000").unwrap());
+    boxed.add(bordered_text());
+    let root = ContainerWidget::new();
+    root.add(boxed.clone());
+    let renderer = Renderer::new();
+    render(&renderer, &root, 20, 5);
+
+    set_style(&boxed, Style::new().with_background("#00e676").unwrap());
+
+    assert_contains("48;2;0;230;118", &render(&renderer, &root, 20, 5)[0]);
+}
+
+#[test]
+fn testBorderFollowsTheColorsOfANewParent() {
+    let boxed = ContainerWidget::new();
+    boxed.add(bordered_text());
+    let red = ContainerWidget::new();
+    set_style(&red, Style::new().with_color("red").unwrap());
+    let green = ContainerWidget::new();
+    set_style(&green, Style::new().with_color("green").unwrap());
+    let root = ContainerWidget::new();
+    root.add(red.clone()).add(green.clone());
+    let renderer = Renderer::new();
+
+    red.add(boxed.clone());
+    let before = render(&renderer, &root, 20, 5);
+    red.remove(&widget_ref(&boxed));
+    green.add(boxed);
+    let after = render(&renderer, &root, 20, 5);
+
+    assert_eq!(3, after.len());
+    assert_ne!(before, after);
+    assert_contains("\x1b[32m", &after[1]);
+    assert_not_contains("\x1b[31m", after.concat());
+}
+
+#[rstest]
+#[case::left(Style::new().with_text_align(TextAlign::Left))]
+#[case::center(Style::new().with_text_align(TextAlign::Center))]
+#[case::right(Style::new().with_text_align(TextAlign::Right))]
+#[case::center_in_a_box(
+    Style::new()
+        .with_padding(Padding::new(1, 2, 0, 1))
+        .with_border(Border::all(1, None, None).unwrap())
+        .with_text_align(TextAlign::Center)
+)]
+#[case::with_align(Style::new().with_align(Align::Center).with_text_align(TextAlign::Center))]
+#[case::horizontal(
+    Style::new()
+        .with_direction(Direction::Horizontal)
+        .with_text_align(TextAlign::Right)
+)]
+fn testWidgetPositionTrackingInATextAlignedContainer(#[case] style: Style) {
+    let renderer = Renderer::new();
+    let root = ContainerWidget::new();
+    let boxed = ContainerWidget::new();
+    set_style(&boxed, style);
+    root.add(boxed.clone());
+    let text = TextWidget::new("a");
+    let nested = ContainerWidget::new();
+    boxed.add(text.clone()).add(nested.clone());
+    let nested_text = TextWidget::new("xyz");
+    nested.add(nested_text.clone());
+
+    // The nested container is cached after the first frame
+    for content in ["a", "b", "abcdef"] {
+        text.set_text(content);
+        let lines = render(&renderer, &root, 16, 10);
+
+        let rect = rect_of(&renderer, &text);
+        assert_eq!(content, text_at(&lines, rect, content.len()));
+        let rect = rect_of(&renderer, &nested_text);
+        assert_eq!("xyz", text_at(&lines, rect, 3));
+        assert_eq!(rect.col, rect_of(&renderer, &nested).col);
+    }
+}

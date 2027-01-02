@@ -21,6 +21,7 @@ use psr_cache::{CacheItemPoolInterface, Throwable, Ttl};
 use rstest::rstest;
 use sha2::{Digest, Sha256};
 use symfony_cache::ArrayAdapter;
+use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::exception::message_of;
 use symfony_security_core::Error;
@@ -36,6 +37,23 @@ const ACCESS_TOKEN: &str = "an.access.token";
 const NOW: &str = "2026-09-22 10:00:00";
 const BAD_CREDENTIALS_EXCEPTION: &str =
     "Symfony\\Component\\Security\\Core\\Exception\\BadCredentialsException";
+
+/// `setUp()`: `Request::setTrustedHosts(['^api\\.example\\.com$'])`;
+/// `tearDown()` (on drop): `Request::setTrustedHosts([])`.
+struct TrustedHosts;
+
+impl TrustedHosts {
+    fn set_up() -> Self {
+        Request::set_trusted_hosts(["^api\\.example\\.com$"]).unwrap();
+        Self
+    }
+}
+
+impl Drop for TrustedHosts {
+    fn drop(&mut self) {
+        Request::set_trusted_hosts(Vec::<&str>::new()).unwrap();
+    }
+}
 
 fn rsa_jwk() -> Jwk {
     Jwk::new(php_array![
@@ -180,6 +198,7 @@ fn check(
     request: &RequestHandle,
     claims: &PhpArray,
 ) -> Result<(), Throwable> {
+    let _tear_down = TrustedHosts::set_up();
     constraint.check(request, ACCESS_TOKEN, claims)
 }
 
@@ -656,4 +675,20 @@ fn testTheChallengeTellsAnInvalidProofFromAnInvalidToken() {
     );
     let invalid_token = constraint.get_challenge(Some(&Error::new(Class::BadCredentials, "")));
     assert!(!invalid_token.parameters.contains_key(&Key::from("error")));
+}
+
+#[rstest]
+fn testItRequiresTrustedHosts() {
+    let request = request_with(&create_proof(&PhpArray::new()));
+
+    let e = create_constraint()
+        .check(&request, ACCESS_TOKEN, &bound())
+        .unwrap_err();
+
+    assert!(instance_of(&*e, "LogicException"), "{e:?}");
+    assert!(
+        message_of(&*e)
+            .to_string_lossy()
+            .contains("DPoP authentication requires trusted hosts to be configured")
+    );
 }

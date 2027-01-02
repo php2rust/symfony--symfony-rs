@@ -1,4 +1,4 @@
-# symfony/engagespot-notifier at 75a0d32e16d60c736341ac1eb4902f3a5c666aac: upstream file	classes	code lines	status	rust files
+# symfony/engagespot-notifier at 76e03f8576b00a5c0a98b1b797e99bdee26bcff0: upstream file	classes	code lines	status	rust files
 EngagespotOptions.php	EngagespotOptions	47	ported	crates/engagespot-notifier/src/engagespot_options.rs
 EngagespotTransport.php	EngagespotTransport	80	ported	crates/engagespot-notifier/src/engagespot_transport.rs
 EngagespotTransportFactory.php	EngagespotTransportFactory	23	ported	crates/engagespot-notifier/src/engagespot_transport_factory.rs

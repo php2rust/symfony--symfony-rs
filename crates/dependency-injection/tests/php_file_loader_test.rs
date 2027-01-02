@@ -1,5 +1,5 @@
 //! Tests/Loader/PhpFileLoaderTest.php at symfony/dependency-injection
-//! v8.2.2. Names and assertions are PHPUnit's; a data provider's rows
+//! v8.2.3. Names and assertions are PHPUnit's; a data provider's rows
 //! run in a loop. Each PHP file of `Fixtures/config` the tests load is
 //! ported below as a Rust function ([`fixture_files`]), registered on
 //! the loader under the file's path; the fixture classes are class
@@ -611,6 +611,32 @@ fn fixture_files() -> Vec<(&'static str, PhpFile)> {
             }),
         ),
         (
+            "array_config_alias",
+            PhpFile::array(|| {
+                php_array![
+                    "services" => php_array![
+                        "_defaults" => php_array!["public" => true],
+                        f("Bar") => Value::Null,
+                        f("BarInterface") => service(&f("Bar")),
+                        "expression_factory" => php_array![
+                            "class" => f("Bar"),
+                            "factory" => expr("service(\"bar_factory\").getDefaultBar()"),
+                        ],
+                        "stack" => php_array![
+                            "public" => true,
+                            "stack" => php_array![
+                                php_array![
+                                    "class" => "stdClass",
+                                    "arguments" => php_array![service(".inner")],
+                                ],
+                                service(&f("Bar")),
+                            ],
+                        ],
+                    ],
+                ]
+            }),
+        ),
+        (
             "array_config_tagged_iterator",
             PhpFile::array(|| {
                 php_array![
@@ -1143,6 +1169,7 @@ fn testConfig() {
         "from_callable",
         "env_param",
         "array_config",
+        "array_config_alias",
         "array_config_tagged_iterator",
         "object_array_config",
         "return_when_env",

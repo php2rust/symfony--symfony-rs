@@ -8,13 +8,13 @@ use php2rs_rustfony_tui::ansi::AnsiUtils;
 use php2rs_rustfony_tui::event::{EventDispatcher, InputEvent, TickEvent};
 use php2rs_rustfony_tui::input::{Keybindings, key};
 use php2rs_rustfony_tui::render::{RenderContext, Renderer};
-use php2rs_rustfony_tui::style::{Style, StyleSheet};
+use php2rs_rustfony_tui::style::{Direction, Style, StyleSheet};
 use php2rs_rustfony_tui::terminal::env::{getenv, putenv};
 use php2rs_rustfony_tui::terminal::terminal_interface::{Callback, InputCallback};
 use php2rs_rustfony_tui::terminal::{ScreenBuffer, TerminalInterface, VirtualTerminal};
 use php2rs_rustfony_tui::widget::{
-    AbstractWidget, ContainerWidget, InputWidget, Lines, SelectItem, SelectListWidget, TextWidget,
-    Widget, WidgetRef, same_widget,
+    AbstractWidget, ContainerWidget, InputWidget, Lines, MarkdownWidget, ParentInterface,
+    SelectItem, SelectListWidget, TextWidget, Widget, WidgetRef, downcast, same_widget,
 };
 use php2rs_rustfony_tui::{Exception, Result, Tui, TuiOptions};
 use rstest::rstest;
@@ -966,7 +966,7 @@ type StopRunner = fn(&Rc<Tui>, &Terminal, Rc<dyn Fn()>);
 
 fn from_a_scheduled_callback(tui: &Rc<Tui>, _terminal: &Terminal, stop: Rc<dyn Fn()>) {
     tui.schedule_interval(move || stop(), 0.001).unwrap();
-    usleep(2000);
+    usleep(50_000); // On Windows, a sleep can end about 15 ms early
     tui.tick();
 }
 
@@ -1359,4 +1359,424 @@ fn testKeepsRunningOnceStdinIsGone() {
         "The TUI ended while STDIN was gone (exit code {exit_code}, signal {signal}): {errors}"
     );
     assert_eq!("", errors);
+}
+
+fn new_base() -> AbstractWidget {
+    AbstractWidget::new(&["class@anonymous"])
+}
+
+fn directed(direction: Direction) -> Rc<ContainerWidget> {
+    let container = ContainerWidget::new();
+    container
+        .base()
+        .set_style(Some(Rc::new(Style::new().with_direction(direction))));
+    container
+}
+
+fn titled(text: &str, class: &str) -> Rc<TextWidget> {
+    let text = TextWidget::new(text);
+    text.base().add_style_class(class);
+    text
+}
+
+/// A widget in two containers: the outer one.
+fn nested(widgets: impl IntoIterator<Item = WidgetRef>) -> WidgetRef {
+    let inner = ContainerWidget::new();
+    for widget in widgets {
+        inner.add(widget);
+    }
+    let outer = ContainerWidget::new();
+    outer.add(inner);
+    outer
+}
+
+fn counting_widget() -> Rc<CountingWidget> {
+    AbstractWidget::share(CountingWidget {
+        base: new_base(),
+        renders: Cell::new(0),
+    })
+}
+
+#[rstest]
+#[case::vertical(Direction::Vertical)]
+#[case::horizontal(Direction::Horizontal)]
+fn testDescendantsChangedWhileDetachedAreRenderedOnceAttachedAgain(#[case] direction: Direction) {
+    let terminal = terminal(40, 10);
+    let tui = Tui::new(terminal.clone());
+    let parent = directed(direction);
+    tui.add(parent.clone());
+    let text = TextWidget::new("Before");
+    let outer = nested([text.clone() as WidgetRef]);
+    parent.add(outer.clone());
+
+    tui.start();
+    tui.process_render().unwrap();
+    assert_contains("Before", output(&terminal));
+
+    parent.remove(&outer);
+    text.set_text("After");
+    terminal.borrow_mut().clear_output();
+    parent.add(outer);
+    tui.request_render(true);
+    tui.process_render().unwrap();
+
+    assert_contains("After", output(&terminal));
+    assert_not_contains("Before", output(&terminal));
+}
+
+#[rstest]
+#[case::vertical(Direction::Vertical)]
+#[case::horizontal(Direction::Horizontal)]
+fn testUnchangedWidgetsAreNotRenderedAgainOnceAttachedAgain(#[case] direction: Direction) {
+    let widget = counting_widget();
+    let terminal = terminal(40, 10);
+    let tui = Tui::new(terminal.clone());
+    let parent = directed(direction);
+    tui.add(parent.clone());
+    let outer = nested([widget.clone() as WidgetRef]);
+    parent.add(outer.clone());
+
+    tui.start();
+    tui.process_render().unwrap();
+    let renders = widget.renders.get();
+
+    parent.remove(&outer);
+    terminal.borrow_mut().clear_output();
+    parent.add(outer);
+    tui.request_render(true);
+    tui.process_render().unwrap();
+
+    assert_contains("drawn", output(&terminal));
+    assert_eq!(renders, widget.renders.get());
+}
+
+#[test]
+fn testStyleSheetAddedAfterTheFirstFrameIsApplied() {
+    let terminal = terminal(40, 10);
+    let tui = Tui::new(terminal.clone());
+    tui.add(titled("Top", "title"));
+    tui.add(nested([
+        titled("Nested", "title") as WidgetRef,
+        titled("Secret", "secret"),
+    ]));
+    tui.add_style_sheet(&StyleSheet::new([(
+        ".secret",
+        Style::new().with_hidden(true),
+    )]));
+
+    tui.start();
+    tui.process_render().unwrap();
+    assert_not_contains("\x1b[1m", output(&terminal));
+    assert_not_contains("Secret", output(&terminal));
+    terminal.borrow_mut().clear_output();
+
+    tui.add_style_sheet(&StyleSheet::new([
+        (".title", Style::new().with_bold(true)),
+        (".secret", Style::new().with_hidden(false)),
+    ]));
+    tui.process_render().unwrap();
+
+    assert_contains("\x1b[1mTop", output(&terminal));
+    assert_contains("\x1b[1mNested", output(&terminal));
+    assert_contains("Secret", output(&terminal));
+}
+
+#[test]
+fn testStyleSheetAddedWhileAWidgetIsDetachedIsAppliedOnceAttachedAgain() {
+    let terminal = terminal(40, 10);
+    let tui = Tui::new(terminal.clone());
+    let outer = nested([titled("Nested", "title") as WidgetRef]);
+    tui.add(outer.clone());
+
+    tui.start();
+    tui.process_render().unwrap();
+
+    tui.remove(&outer);
+    tui.add_style_sheet(&StyleSheet::new([(".title", Style::new().with_bold(true))]));
+    tui.process_render().unwrap();
+    terminal.borrow_mut().clear_output();
+
+    tui.add(outer);
+    tui.request_render(false);
+    tui.process_render().unwrap();
+
+    assert_contains("\x1b[1mNested", output(&terminal));
+}
+
+#[test]
+fn testWidgetsAreNotRenderedAgainOnceAttachedAgainWithTheSameStyleSheet() {
+    let widget = counting_widget();
+    let tui = Tui::new(terminal(40, 10));
+    let outer = nested([widget.clone() as WidgetRef]);
+    tui.add(outer.clone());
+    tui.add_style_sheet(&StyleSheet::new([(".title", Style::new().with_bold(true))]));
+
+    tui.start();
+    tui.process_render().unwrap();
+    let renders = widget.renders.get();
+
+    tui.remove(&outer);
+    tui.add(outer);
+    tui.request_render(false);
+    tui.process_render().unwrap();
+
+    assert_eq!(renders, widget.renders.get());
+}
+
+/// The anonymous widget of testAWidgetInvalidatedWhileItRendersIsRenderedAgain.
+struct LoadingWidget {
+    base: AbstractWidget,
+    loaded: Cell<bool>,
+}
+
+impl Widget for LoadingWidget {
+    fn base(&self) -> &AbstractWidget {
+        &self.base
+    }
+
+    fn render(&self, _context: &RenderContext) -> Result<Lines> {
+        if self.loaded.replace(true) {
+            return Ok(vec![b"loaded".to_vec()]);
+        }
+
+        self.base.invalidate();
+
+        Ok(vec![b"loading".to_vec()])
+    }
+}
+
+#[test]
+fn testAWidgetInvalidatedWhileItRendersIsRenderedAgain() {
+    let terminal = terminal(40, 10);
+    let tui = Tui::new(terminal.clone());
+    let row = directed(Direction::Horizontal);
+    tui.add(row.clone());
+    let column = ContainerWidget::new();
+    row.add(column.clone());
+    column.add(AbstractWidget::share(LoadingWidget {
+        base: new_base(),
+        loaded: Cell::new(false),
+    }));
+
+    tui.start();
+    tui.tick();
+    tui.tick();
+
+    assert_contains("loaded", output(&terminal));
+    terminal.borrow_mut().clear_output();
+
+    tui.request_render(true);
+    tui.tick();
+
+    assert_contains("loaded", output(&terminal));
+    assert_not_contains("loading", output(&terminal));
+}
+
+/// The anonymous widget of testAWidgetInvalidatedBeforeItRendersIsNotRenderedForever.
+struct TitledWidget {
+    base: AbstractWidget,
+    renders: Cell<i64>,
+    title: RefCell<Vec<u8>>,
+}
+
+impl Widget for TitledWidget {
+    fn base(&self) -> &AbstractWidget {
+        &self.base
+    }
+
+    fn before_render(&self) {
+        self.title.replace(b"title".to_vec());
+        self.base.invalidate();
+    }
+
+    fn render(&self, _context: &RenderContext) -> Result<Lines> {
+        self.renders.set(self.renders.get() + 1);
+
+        Ok(vec![self.title.borrow().clone()])
+    }
+}
+
+#[test]
+fn testAWidgetInvalidatedBeforeItRendersIsNotRenderedForever() {
+    let widget = AbstractWidget::share(TitledWidget {
+        base: new_base(),
+        renders: Cell::new(0),
+        title: RefCell::default(),
+    });
+    let terminal = terminal(40, 10);
+    let tui = Tui::new(terminal.clone());
+    let row = directed(Direction::Horizontal);
+    tui.add(row.clone());
+    // Measured, then rendered
+    widget
+        .base()
+        .set_style(Some(Rc::new(Style::new().with_flex(Some(0)))));
+    row.add(widget.clone());
+
+    tui.start();
+    tui.tick();
+    tui.tick();
+    assert_contains("title", output(&terminal));
+
+    let renders = widget.renders.get();
+    tui.tick();
+    tui.tick();
+
+    assert_eq!(renders, widget.renders.get());
+}
+
+/// The anonymous widget of testAWidgetUpdatingASiblingBeforeItRendersIsNotRenderedForever.
+struct SiblingUpdatingWidget {
+    base: AbstractWidget,
+    syncs: Cell<i64>,
+    status: Rc<TextWidget>,
+}
+
+impl Widget for SiblingUpdatingWidget {
+    fn base(&self) -> &AbstractWidget {
+        &self.base
+    }
+
+    fn before_render(&self) {
+        self.syncs.set(self.syncs.get() + 1);
+        self.status.base().invalidate();
+    }
+
+    fn render(&self, _context: &RenderContext) -> Result<Lines> {
+        Ok(vec![b"widget".to_vec()])
+    }
+}
+
+#[test]
+fn testAWidgetUpdatingASiblingBeforeItRendersIsNotRenderedForever() {
+    let tui = Tui::new(terminal(40, 10));
+    let status = TextWidget::new("status");
+    tui.add(status.clone());
+    let widget = AbstractWidget::share(SiblingUpdatingWidget {
+        base: new_base(),
+        syncs: Cell::new(0),
+        status,
+    });
+    tui.add(widget.clone());
+
+    tui.start();
+    tui.tick();
+    tui.tick();
+    let syncs = widget.syncs.get();
+    tui.tick();
+    tui.tick();
+
+    assert_eq!(syncs, widget.syncs.get());
+}
+
+/// The anonymous widget of testAWidgetRemovingItselfBeforeItRendersIsNotDrawnAgain.
+struct ToastWidget {
+    base: AbstractWidget,
+}
+
+impl Widget for ToastWidget {
+    fn base(&self) -> &AbstractWidget {
+        &self.base
+    }
+
+    fn before_render(&self) {
+        if let (Some(parent), Some(this)) = (self.base.get_parent(), self.base.this())
+            && let Some(container) = parent.as_container()
+        {
+            container.remove(&this);
+        }
+    }
+
+    fn render(&self, _context: &RenderContext) -> Result<Lines> {
+        Ok(vec![b"toast".to_vec()])
+    }
+}
+
+#[test]
+fn testAWidgetRemovingItselfBeforeItRendersIsNotDrawnAgain() {
+    let terminal = terminal(40, 10);
+    let tui = Tui::new(terminal.clone());
+    let row = directed(Direction::Horizontal);
+    tui.add(row.clone());
+    row.add(AbstractWidget::share(ToastWidget { base: new_base() }));
+    row.add(TextWidget::new("text"));
+
+    tui.start();
+    tui.tick();
+    tui.tick();
+    terminal.borrow_mut().clear_output();
+    tui.request_render(true);
+    tui.tick();
+
+    assert_contains("text", output(&terminal));
+    assert_not_contains("toast", output(&terminal));
+}
+
+/// The anonymous widget of
+/// testAWidgetSettingTheSameTextOnAChildWhileItRendersIsNotRenderedForever.
+struct TitleParentWidget {
+    base: AbstractWidget,
+    renders: Cell<i64>,
+    title: WidgetRef,
+    set_title: fn(&WidgetRef),
+}
+
+impl ParentInterface for TitleParentWidget {
+    fn all(&self) -> Vec<WidgetRef> {
+        vec![Rc::clone(&self.title)]
+    }
+}
+
+impl Widget for TitleParentWidget {
+    fn base(&self) -> &AbstractWidget {
+        &self.base
+    }
+
+    fn render(&self, context: &RenderContext) -> Result<Lines> {
+        self.renders.set(self.renders.get() + 1);
+        (self.set_title)(&self.title);
+
+        self.base
+            .get_context()
+            .expect("an attached widget")
+            .render_widget(&self.title, context)
+    }
+
+    fn as_parent(&self) -> Option<&dyn ParentInterface> {
+        Some(self)
+    }
+}
+
+#[rstest]
+#[case::text(TextWidget::new(""), |title: &WidgetRef| {
+    downcast::<TextWidget>(title).unwrap().set_text("title");
+})]
+#[case::markdown(MarkdownWidget::new(""), |title: &WidgetRef| {
+    downcast::<MarkdownWidget>(title).unwrap().set_text("title");
+})]
+fn testAWidgetSettingTheSameTextOnAChildWhileItRendersIsNotRenderedForever(
+    #[case] title: WidgetRef,
+    #[case] set_title: fn(&WidgetRef),
+) {
+    let widget = AbstractWidget::share(TitleParentWidget {
+        base: new_base(),
+        renders: Cell::new(0),
+        title,
+        set_title,
+    });
+    let terminal = terminal(40, 10);
+    let tui = Tui::new(terminal.clone());
+    tui.add(widget.clone());
+
+    tui.start();
+    tui.tick();
+    tui.tick();
+    tui.tick();
+    assert_contains("title", output(&terminal));
+
+    let renders = widget.renders.get();
+    tui.tick();
+    tui.tick();
+
+    assert_eq!(renders, widget.renders.get());
 }

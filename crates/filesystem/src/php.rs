@@ -931,6 +931,55 @@ pub fn fopen_write(filename: &[u8]) -> Result<std::fs::File, String> {
         .map_err(|e| failed(&reason(&e)))
 }
 
+/// `stream_copy_to_stream($source, $target)`: the bytes copied, or `None`
+/// (PHP's false) with the warning when a read or a write fails. PHP writes
+/// a local file as one block, so its warning names all the bytes that a
+/// failed write left.
+pub fn stream_copy_to_stream(
+    source: &mut std::fs::File,
+    target: &mut std::fs::File,
+) -> Boxed<Option<u64>> {
+    use std::io::{Read, Write};
+
+    let failed = |operation: &str, bytes: u64, e: &std::io::Error| Boxed {
+        value: None,
+        warning: Some(format!(
+            "stream_copy_to_stream(): {operation} of {bytes} bytes failed with errno={} {}",
+            e.raw_os_error().unwrap_or(0),
+            reason(e)
+        )),
+    };
+    let size = source.metadata().map_or(0, |m| m.len());
+    let mut copied = 0;
+    let mut buffer = vec![0; 65536];
+    loop {
+        let read = match source.read(&mut buffer) {
+            Ok(0) => break,
+            Ok(read) => read,
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(e) => return failed("Read", 8192, &e),
+        };
+        let mut block = &buffer[..read];
+        while !block.is_empty() {
+            match target.write(block) {
+                Ok(written) => {
+                    block = &block[written..];
+                    copied += written as u64;
+                }
+                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+                Err(e) => {
+                    let left = size.saturating_sub(copied).max(block.len() as u64);
+                    return failed("Write", left, &e);
+                }
+            }
+        }
+    }
+    Boxed {
+        value: Some(copied),
+        warning: None,
+    }
+}
+
 /// `unlink($filename)` with the warning PHP gives on failure.
 pub fn unlink_boxed(filename: &[u8]) -> Boxed<bool> {
     let failed = |reason: String| Boxed {

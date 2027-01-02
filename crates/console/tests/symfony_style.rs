@@ -16,10 +16,12 @@
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use php2rs_rustfony_console::ConsoleError;
 use php2rs_rustfony_console::command::command::{Code, Command, SUCCESS};
+use php2rs_rustfony_console::console_events::QUESTION_ANSWERED;
 use php2rs_rustfony_console::env::putenv;
+use php2rs_rustfony_console::event::question_answered_event::QuestionAnsweredEvent;
 use php2rs_rustfony_console::formatter::output_formatter::OutputFormatter;
 use php2rs_rustfony_console::helper::helper::Helper;
 use php2rs_rustfony_console::helper::table::Row;
@@ -30,13 +32,18 @@ use php2rs_rustfony_console::input::input::Input;
 use php2rs_rustfony_console::output::console_section_output::{
     ConsoleSectionOutput, Sections, SharedStream,
 };
+use php2rs_rustfony_console::output::null_output::NullOutput;
 use php2rs_rustfony_console::output::output::{
     OUTPUT_NORMAL, OUTPUT_PLAIN, OUTPUT_RAW, OutputInterface, StreamOutput, VERBOSITY_DEBUG,
     VERBOSITY_NORMAL, VERBOSITY_QUIET,
 };
 use php2rs_rustfony_console::output::test_output::MemoryStream;
+use php2rs_rustfony_console::question::question::Question;
 use php2rs_rustfony_console::style::symfony_style::{DefinitionItem, SymfonyStyle};
 use php2rs_rustfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
+use rstest::rstest;
+use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener};
+use symfony_validator::constraints::not_blank::{NotBlank, NotBlankOptions};
 
 use crate::question_helper::{get_input_stream, streamable};
 
@@ -1165,5 +1172,157 @@ fn a_new_style_goes_on_from_the_last_written_bytes() -> R {
     drop(style);
 
     assert_eq!(expected.get_stream(), output.get_stream());
+    Ok(())
+}
+
+/// What a style writes to an undecorated buffer.
+fn styled(write: impl Fn(&mut SymfonyStyle<'_>) -> R) -> Result<String, ConsoleError> {
+    let input = Input::array(PhpArray::new(), None)?;
+    let mut output = buffered_output();
+    write(&mut SymfonyStyle::new(&input, &mut output)?)?;
+    Ok(String::from_utf8_lossy(output.get_stream()).into_owned())
+}
+
+#[test]
+fn testListingIndentsTheLinesOfAnItem() -> R {
+    assert_eq!(
+        " * first\n     nested\n\n   second\n * third\n\n",
+        styled(|io| io.listing(&["first\n  nested\n\nsecond", "third"]))?
+    );
+    Ok(())
+}
+
+#[test]
+fn testListingKeepsTheItemsThatAreIndentedAlready() -> R {
+    assert_eq!(
+        " * first\n     * nested\n\n * second\n\n",
+        styled(|io| io.listing(&["first\n     * nested\n", "second"]))?
+    );
+    Ok(())
+}
+
+#[test]
+fn testTitleAndSectionUnderlineTheLongestLine() -> R {
+    assert_eq!(
+        "\nLong title\nend\n==========\n\nab\nabcd\n----\n\nÅland\n-----\n\n",
+        styled(|io| {
+            io.title("Long title\nend")?;
+            io.section("<info>ab</info>\nabcd")?;
+            io.section("Åland")
+        })?
+    );
+    Ok(())
+}
+
+fn strings(values: &[&str]) -> PhpArray {
+    PhpArray::list(values.iter().map(|value| Value::from(*value)))
+}
+
+fn numbers(values: &[i64]) -> PhpArray {
+    PhpArray::list(values.iter().map(|value| Value::Int(*value)))
+}
+
+#[rstest]
+#[case::value_that_is_not_a_key(strings(&["a", "b"]), "b".into(), false, "b".into(), "b")]
+#[case::key(strings(&["a", "b"]), 1.into(), false, "b".into(), "b")]
+#[case::value_whose_key_is_another_value(numbers(&[1, 2, 4, 8]), 2.into(), false, 2.into(), "2")]
+#[case::string_value_whose_key_is_another_value(strings(&["1", "2", "3"]), "3".into(), false, "3".into(), "3")]
+#[case::value_whose_string_key_is_another_value(
+    php_array! { "a" => "b", "b" => "a" },
+    "b".into(),
+    false,
+    "a".into(),
+    "b"
+)]
+#[case::multiselect_value_whose_key_is_another_value(
+    strings(&["1", "2", "3"]), "2".into(), true, strings(&["2"]).into(), "2"
+)]
+#[case::multiselect_number_whose_key_is_another_value(
+    numbers(&[1, 2, 4, 8]), "2".into(), true, numbers(&[2]).into(), "2"
+)]
+#[case::multiselect_values_that_are_keys(
+    strings(&["1", "2", "3"]), "1,2".into(), true, strings(&["1", "2"]).into(), "1, 2"
+)]
+#[case::multiselect_value_with_a_comma(
+    strings(&["a, b", "c"]), "a, b".into(), true, strings(&["a, b"]).into(), "a, b"
+)]
+#[case::duplicated_value(strings(&["a", "a", "b"]), "a".into(), false, "a".into(), "a")]
+#[case::false_for_a_zero_whose_key_is_a_value(numbers(&[0, 1]), false.into(), false, 0.into(), "0")]
+#[case::float_that_truncates_to_another_value(
+    strings(&["1", "0.5", "1.5"]), 1.5.into(), false, "1.5".into(), "1.5"
+)]
+fn testChoiceReturnsTheDefault(
+    #[case] choices: PhpArray,
+    #[case] default: Value,
+    #[case] multi_select: bool,
+    #[case] expected: Value,
+    #[case] prompt: &str,
+) -> R {
+    let answer = Arc::new(Mutex::new(Value::Null));
+    let given = Arc::clone(&answer);
+    let mut command = Command::new(Some("sfstyle"), None)?;
+    command.set_code(Code::closure(move |input, output| {
+        *given.lock().expect("lock") = SymfonyStyle::new(input, output)?.choice(
+            "Pick",
+            choices.clone(),
+            default.clone(),
+            multi_select,
+        )?;
+        Ok(SUCCESS)
+    }));
+    let mut tester = CommandTester::new(command);
+
+    for interactive in [true, false] {
+        tester.set_inputs([""]);
+        tester.execute(
+            PhpArray::new(),
+            ExecuteOptions {
+                interactive: Some(interactive),
+                ..ExecuteOptions::default()
+            },
+        )?;
+        let answer = std::mem::take(&mut *answer.lock().expect("lock"));
+        assert!(expected.identical(&answer), "{answer:?} !== {expected:?}");
+        if interactive {
+            let display = tester.get_display(false)?;
+            assert!(display.contains(&format!("Pick [{prompt}]:")), "{display}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn testGetErrorStyleKeepsTheEventDispatcher() -> R {
+    let dispatcher = EventDispatcher::new();
+    let answers = Arc::new(Mutex::new(Vec::new()));
+    let given = Arc::clone(&answers);
+    dispatcher
+        .add_listener(
+            QUESTION_ANSWERED,
+            Listener::closure(move |event, _, _| {
+                let event = event
+                    .downcast_mut::<QuestionAnsweredEvent>()
+                    .expect("an answer");
+                given.lock().expect("lock").push(event.value.clone());
+                Ok(())
+            }),
+            0,
+        )
+        .expect("addListener");
+
+    let input = streamable(&get_input_stream("foo\n"));
+    let mut question = Question::new("Name?", Value::Null);
+    question.set_constraints(vec![symfony_validator::console_question::constraint(
+        Arc::new(NotBlank::new(NotBlankOptions::default())),
+    )]);
+
+    let mut output = NullOutput::new();
+    let io = SymfonyStyle::new(&input, &mut output)?.with_dispatcher(Some(Arc::new(dispatcher)));
+
+    assert_eq!(
+        Value::from("foo"),
+        io.get_error_style()?.ask_question(&question)?
+    );
+    assert_eq!(vec![Value::from("foo")], *answers.lock().expect("lock"));
     Ok(())
 }

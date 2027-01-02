@@ -13,10 +13,12 @@ use std::sync::{Arc, Mutex};
 use monolog::formatter::LogstashFormatter;
 use monolog::handler::{FormattableHandlerInterface, HandlerInterface};
 use monolog::{Level, LevelSpec, LogRecord};
+use php2rs_compatibility_tools::php_array;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use php2rs_rustfony_monolog_bridge::handler::{
     ElasticsearchLogstashHandler, ElasticsearchLogstashOptions,
 };
+use rstest::rstest;
 use symfony_http_client::{MockHttpClient, MockResponse, ResponseFactory, Returned};
 
 use crate::record_factory::RecordFactory;
@@ -156,5 +158,50 @@ fn testHandleBatch() {
     assert_single_request(
         &requests,
         &format!("{header}\n{INFO_LINE}\n\n{header}\n{second}\n\n"),
+    );
+}
+
+/// Upstream reads the file of `error_log`; here the error log is the
+/// standard error, so the test starts itself again and reads that of the
+/// new process.
+#[rstest]
+#[case::unauthorized("case_1_unauthorized", 401)]
+#[case::too_many_requests("case_2_too_many_requests", 429)]
+#[case::service_unavailable("case_3_service_unavailable", 503)]
+fn testErrorResponsesDoNotThrow(#[case] name: &str, #[case] status_code: i64) {
+    const INSIDE: &str = "ELASTICSEARCH_ERROR_RESPONSES_INSIDE";
+    if std::env::var_os(INSIDE).is_some() {
+        let client = MockHttpClient::with_factory(ResponseFactory::callback(move |_, _, _| {
+            Ok(Returned::from(MockResponse::new(
+                "{}",
+                php_array!["http_code" => status_code],
+            )))
+        }));
+        let handler = handler(Arc::new(client), "1.0.0");
+        handler.handle(info_record()).unwrap();
+        drop(handler);
+        return;
+    }
+
+    let output = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", "--nocapture"])
+        .arg(format!(
+            "elasticsearch_logstash_handler_test::testErrorResponsesDoNotThrow::{name}"
+        ))
+        .env(INSIDE, "1")
+        .output()
+        .unwrap();
+    let logs = String::from_utf8_lossy(&output.stderr);
+
+    assert!(output.status.success(), "{logs}");
+    assert!(
+        logs.contains("Could not push logs to Elasticsearch:"),
+        "{logs}"
+    );
+    assert!(
+        logs.contains(&format!(
+            "HTTP {status_code} returned for \"http://es:9200/_bulk\"."
+        )),
+        "{logs}"
     );
 }

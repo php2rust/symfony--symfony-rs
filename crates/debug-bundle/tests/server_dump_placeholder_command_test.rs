@@ -39,7 +39,7 @@ fn text(data: &Json, key: &str) -> String {
 #[case::synopsis("synopsis")]
 #[case::format_description("format_description")]
 fn test_copies_the_replaced_command(data: Json, #[case] key: &str) {
-    let mut command = command();
+    let command = command();
     let actual = match key {
         "name" => command.get_name().unwrap().to_owned(),
         "description" => command.get_description().to_owned(),

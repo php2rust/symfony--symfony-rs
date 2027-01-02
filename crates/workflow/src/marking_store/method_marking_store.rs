@@ -95,11 +95,7 @@ impl MethodMarkingStore {
                 .get_method(method)
                 .filter(|m| m.visibility == Visibility::Public)
             {
-                let ty = if info.number_of_required_parameters() > 0 {
-                    info.parameters.first().and_then(|p| p.ty.clone())
-                } else {
-                    None
-                };
+                let ty = info.parameters.first().and_then(|p| p.ty.clone());
                 return Ok((Method::Method, self.backed_enum(ty.as_ref())));
             }
             match class.get_property(&self.property) {

@@ -57,8 +57,14 @@ fn cache_default_provider(container: &mut ContainerBuilder) -> Result<()> {
 
 type File = fn(&mut ContainerBuilder) -> Result<()>;
 
+type Configure = Box<dyn Fn(&mut ContainerBuilder) -> Result<()> + Send + Sync>;
+
 /// `createContainerFromFile($file, $configure)`.
-fn create_container_from_file(file: File, configure: Option<File>) -> ContainerBuilder {
+fn create_container_from_file(
+    file: File,
+    configure: impl Into<Option<Configure>>,
+) -> ContainerBuilder {
+    let configure = configure.into();
     let dir = env!("CARGO_MANIFEST_DIR");
     let container = container(
         &registry(register_classes),
@@ -79,7 +85,9 @@ fn create_container_from_file(file: File, configure: Option<File>) -> ContainerB
         move |arguments: &ConfigArguments| {
             let mut container = lock(&arguments.container);
             file(&mut container)?;
-            configure.map_or(Ok(()), |configure| configure(&mut container))
+            configure
+                .as_ref()
+                .map_or(Ok(()), |configure| configure(&mut container))
         },
     )
     .unwrap()
@@ -205,12 +213,12 @@ fn testTheDefaultProviderDeducesTheAdapterFromTheDsn() {
 fn testAPoolCanBeAChildOfAPoolDeclaredByAnotherExtension() {
     let container = create_container_from_file(
         cache,
-        Some(|container| {
+        Box::new(|container: &mut ContainerBuilder| {
             let acme = Definition::child("cache.system");
             acme.add_tag("cache.pool", PhpArray::new());
             container.set_definition("cache.acme", acme)?;
             Ok(())
-        }),
+        }) as Configure,
     );
 
     assert_eq!(
@@ -223,7 +231,7 @@ fn testAPoolCanBeAChildOfAPoolDeclaredByAnotherExtension() {
 fn testCompileTimeOptionsResolveEnvVarsWhileTheProviderStaysDynamic() {
     let mut container = create_container_from_file(
         cache_default_provider,
-        Some(|container| {
+        Box::new(|container: &mut ContainerBuilder| {
             container.set_parameter("env(CACHE_PREFIX)", "my-app")?;
             container.set_parameter("env(CACHE_ADAPTER)", "cache.adapter.array")?;
             container.set_parameter("env(CACHE_TAGS)", "0")?;
@@ -238,7 +246,7 @@ fn testCompileTimeOptionsResolveEnvVarsWhileTheProviderStaysDynamic() {
                 ]),
             )?;
             Ok(())
-        }),
+        }) as Configure,
     );
 
     assert_eq!(
@@ -255,5 +263,91 @@ fn testCompileTimeOptionsResolveEnvVarsWhileTheProviderStaysDynamic() {
         container
             .resolve_env_placeholders(dsn, &EnvFormat::Placeholder, None)
             .unwrap()
+    );
+}
+
+#[rstest]
+#[case::app("cache.app.taggable")]
+#[case::pool_without_tags(".cache.foo.taggable")]
+#[case::pool_with_tags("cache.bar")]
+fn testTheTagAwarePoolsAreReset(#[case] id: &str) {
+    let container = create_container_from_file(cache, None);
+
+    assert_eq!(
+        php_array![php_array!["method" => "reset", "on_shutdown" => "flag"]],
+        container.get_definition(id).unwrap().tag("kernel.reset")
+    );
+}
+
+#[test]
+fn testAPoolConfiguredWithADsnIsClearedResetAndPruned() {
+    let container = create_container_from_file(cache_default_provider, None);
+
+    let app = container.get_definition("cache.app").unwrap();
+    assert!(app.has_method_call("setLogger"));
+    let tags = app.tag("cache.pool");
+    let tag = tags.get(&Key::Int(0)).and_then(Value::as_array).unwrap();
+    for (attribute, expected) in [
+        ("clearer", Value::from("cache.default_clearer")),
+        ("reset", Value::from("reset")),
+        ("pruneable", Value::Bool(true)),
+    ] {
+        assert_eq!(
+            Some(&expected),
+            tag.get(&Key::from(attribute)),
+            "{attribute}"
+        );
+    }
+}
+
+/// `providePoolsWithAProviderOnly()`.
+#[rstest]
+#[case::dsn("cache.adapter.filesystem", "redis://localhost", None)]
+#[case::dsn_of_another_kind_than_cache_app("cache.adapter.redis", "sqlite::memory:", None)]
+#[case::dsn_when_cache_app_is_natively_tag_aware(
+    "cache.adapter.redis_tag_aware",
+    "redis://localhost",
+    Some("RedisTagAwareAdapter")
+)]
+#[case::connection_when_cache_app_takes_no_provider("cache.adapter.filesystem", "my_redis", None)]
+#[case::dbal_connection(
+    "cache.adapter.doctrine_dbal",
+    "my_connection",
+    Some("DoctrineDbalAdapter")
+)]
+#[case::psr6_pool("cache.adapter.psr6", "my_pool", Some("ProxyAdapter"))]
+fn testAPoolWithAProviderOnly(
+    #[case] app_adapter: &'static str,
+    #[case] provider: &'static str,
+    #[case] expected_class: Option<&str>,
+) {
+    let container = create_container_from_file(
+        cache,
+        Box::new(move |container: &mut ContainerBuilder| {
+            container.load_from_extension(
+                "cache",
+                Some(php_array![
+                    "app" => app_adapter,
+                    "pools" => php_array![
+                        "cache.provider_only" => php_array!["provider" => provider],
+                    ],
+                ]),
+            )?;
+            Ok(())
+        }) as Configure,
+    );
+
+    let pool = container.get_definition("cache.provider_only").unwrap();
+    let expected_factory = match expected_class {
+        Some(_) => Value::Null,
+        None => factory("createAdapter"),
+    };
+    assert_eq!(expected_factory, pool.factory());
+    assert_eq!(
+        Some(format!(
+            "Symfony\\Component\\Cache\\Adapter\\{}",
+            expected_class.unwrap_or("AdapterInterface")
+        )),
+        pool.class()
     );
 }

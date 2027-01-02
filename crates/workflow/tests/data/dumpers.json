@@ -87,6 +87,160 @@
             "<BR/><I>Workflow description</I>"
         ]
     ],
+    "GraphvizDumperTest::testDumpMetadataValueTypes#empty list": [
+        [
+            "contains",
+            " label=<value: []>"
+        ],
+        [
+            "contains",
+            "[label=<<B>a</B><BR/>value: []>"
+        ],
+        [
+            "contains",
+            "[label=<<B>t1</B><BR/>value: []>"
+        ]
+    ],
+    "GraphvizDumperTest::testDumpMetadataValueTypes#false": [
+        [
+            "contains",
+            " label=<value: 0>"
+        ],
+        [
+            "contains",
+            "[label=<<B>a</B><BR/>value: 0>"
+        ],
+        [
+            "contains",
+            "[label=<<B>t1</B><BR/>value: 0>"
+        ]
+    ],
+    "GraphvizDumperTest::testDumpMetadataValueTypes#float": [
+        [
+            "contains",
+            " label=<value: 1.5>"
+        ],
+        [
+            "contains",
+            "[label=<<B>a</B><BR/>value: 1.5>"
+        ],
+        [
+            "contains",
+            "[label=<<B>t1</B><BR/>value: 1.5>"
+        ]
+    ],
+    "GraphvizDumperTest::testDumpMetadataValueTypes#integer": [
+        [
+            "contains",
+            " label=<value: 42>"
+        ],
+        [
+            "contains",
+            "[label=<<B>a</B><BR/>value: 42>"
+        ],
+        [
+            "contains",
+            "[label=<<B>t1</B><BR/>value: 42>"
+        ]
+    ],
+    "GraphvizDumperTest::testDumpMetadataValueTypes#list": [
+        [
+            "contains",
+            " label=<value: [&quot;ROLE_A&quot;,&quot;ROLE_B&quot;]>"
+        ],
+        [
+            "contains",
+            "[label=<<B>a</B><BR/>value: [&quot;ROLE_A&quot;,&quot;ROLE_B&quot;]>"
+        ],
+        [
+            "contains",
+            "[label=<<B>t1</B><BR/>value: [&quot;ROLE_A&quot;,&quot;ROLE_B&quot;]>"
+        ]
+    ],
+    "GraphvizDumperTest::testDumpMetadataValueTypes#map": [
+        [
+            "contains",
+            " label=<value: {&quot;path&quot;:&quot;a/é&quot;,&quot;tag&quot;:&quot;&lt;b&gt;&quot;}>"
+        ],
+        [
+            "contains",
+            "[label=<<B>a</B><BR/>value: {&quot;path&quot;:&quot;a/é&quot;,&quot;tag&quot;:&quot;&lt;b&gt;&quot;}>"
+        ],
+        [
+            "contains",
+            "[label=<<B>t1</B><BR/>value: {&quot;path&quot;:&quot;a/é&quot;,&quot;tag&quot;:&quot;&lt;b&gt;&quot;}>"
+        ]
+    ],
+    "GraphvizDumperTest::testDumpMetadataValueTypes#null": [
+        [
+            "contains",
+            " label=<value: >"
+        ],
+        [
+            "contains",
+            "[label=<<B>a</B><BR/>value: >"
+        ],
+        [
+            "contains",
+            "[label=<<B>t1</B><BR/>value: >"
+        ]
+    ],
+    "GraphvizDumperTest::testDumpMetadataValueTypes#object": [
+        [
+            "contains",
+            " label=<value: {&quot;max&quot;:3}>"
+        ],
+        [
+            "contains",
+            "[label=<<B>a</B><BR/>value: {&quot;max&quot;:3}>"
+        ],
+        [
+            "contains",
+            "[label=<<B>t1</B><BR/>value: {&quot;max&quot;:3}>"
+        ]
+    ],
+    "GraphvizDumperTest::testDumpMetadataValueTypes#string": [
+        [
+            "contains",
+            " label=<value: Editors>"
+        ],
+        [
+            "contains",
+            "[label=<<B>a</B><BR/>value: Editors>"
+        ],
+        [
+            "contains",
+            "[label=<<B>t1</B><BR/>value: Editors>"
+        ]
+    ],
+    "GraphvizDumperTest::testDumpMetadataValueTypes#stringable": [
+        [
+            "contains",
+            " label=<value: A &amp; B>"
+        ],
+        [
+            "contains",
+            "[label=<<B>a</B><BR/>value: A &amp; B>"
+        ],
+        [
+            "contains",
+            "[label=<<B>t1</B><BR/>value: A &amp; B>"
+        ]
+    ],
+    "GraphvizDumperTest::testDumpMetadataValueTypes#true": [
+        [
+            "contains",
+            " label=<value: 1>"
+        ],
+        [
+            "contains",
+            "[label=<<B>a</B><BR/>value: 1>"
+        ],
+        [
+            "contains",
+            "[label=<<B>t1</B><BR/>value: 1>"
+        ]
+    ],
     "GraphvizDumperTest::testDumpWithListenersFoldsListenersIntoTransitionMetadata": [
         [
             "contains",
@@ -239,6 +393,18 @@
         [
             "equals",
             "@startuml\nallow_mixing\ntitle ComplexDiagram\nskinparam titleBorderRoundCorner 15\nskinparam titleBorderThickness 2\nskinparam state {\n    BackgroundColor<<initial>> #87b741\n    BackgroundColor<<marked>> #3887C6\n    BorderColor #3887C6\n    BorderColor<<marked>> Black\n    FontColor<<marked>> White\n}\nskinparam agent {\n    BackgroundColor #ffffff\n    BorderColor #3887C6\n}\nstate \"a\" <<initial>>\nstate \"b\"\nstate \"c\" <<marked>>\nstate \"d\"\nstate \"e\" <<marked>>\nstate \"f\"\nstate \"g\"\nagent \"t1\"\nagent \"t2\"\nagent \"t3\"\nagent \"t4\"\nagent \"t5\"\nagent \"t6\"\n\"a\" --> \"t1\"\n\"t1\" --> \"b\"\n\"t1\" --> \"c\"\n\"b\" --> \"t2\"\n\"t2\" --> \"d\"\n\"c\" --> \"t2\"\n\"d\" -[#Green]-> \"t3\": \"<font color=Red>My custom transition label 1</font>\"\n\"t3\" -[#Green]-> \"e\": \"<font color=Red>My custom transition label 1</font>\"\n\"d\" --> \"t4\"\n\"t4\" --> \"f\"\n\"e\" --> \"t5\"\n\"t5\" --> \"g\"\n\"f\" --> \"t6\"\n\"t6\" --> \"g\"\n@enduml\n"
+        ]
+    ],
+    "PlantUmlDumperTest::testDumpWorkflowWithoutMarking#4": [
+        [
+            "equals",
+            "@startuml\nallow_mixing\ntitle SameNameDiagram\nskinparam titleBorderRoundCorner 15\nskinparam titleBorderThickness 2\nskinparam state {\n    BackgroundColor<<initial>> #87b741\n    BackgroundColor<<marked>> #3887C6\n    BorderColor #3887C6\n    BorderColor<<marked>> Black\n    FontColor<<marked>> White\n}\nskinparam agent {\n    BackgroundColor #ffffff\n    BorderColor #3887C6\n}\nstate \"a\" <<initial>>\nstate \"b\"\nstate \"c\"\nagent \"a_to_bc\"\nagent \"b_to_c\"\nagent \"to_a\" as transition_2\nagent \"to_a\" as transition_3\n\"a\" --> \"a_to_bc\"\n\"a_to_bc\" --> \"b\"\n\"a_to_bc\" --> \"c\"\n\"b\" --> \"b_to_c\"\n\"b_to_c\" --> \"c\"\n\"b\" --> transition_2\ntransition_2 --> \"a\"\n\"c\" --> transition_3\ntransition_3 --> \"a\"\n@enduml\n"
+        ]
+    ],
+    "PlantUmlDumperTest::testDumpWorkflowWithoutMarking#5": [
+        [
+            "equals",
+            "@startuml\nallow_mixing\ntitle SameNameDiagram\nskinparam titleBorderRoundCorner 15\nskinparam titleBorderThickness 2\nskinparam state {\n    BackgroundColor<<initial>> #87b741\n    BackgroundColor<<marked>> #3887C6\n    BorderColor #3887C6\n    BorderColor<<marked>> Black\n    FontColor<<marked>> White\n}\nskinparam agent {\n    BackgroundColor #ffffff\n    BorderColor #3887C6\n}\nstate \"draft\" <<initial>>\nstate \"published\"\nagent \"published\" as transition_0\n\"draft\" --> transition_0\ntransition_0 --> \"published\"\n@enduml\n"
         ]
     ],
     "StateMachineGraphvizDumperTest::testDumpWithMarking": [

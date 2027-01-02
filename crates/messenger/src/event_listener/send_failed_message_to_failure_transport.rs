@@ -12,8 +12,11 @@ use psr_log::{Context, ContextValue, LoggerInterface};
 use super::subscriber;
 use crate::container::ContainerInterface;
 use crate::event::{WorkerMessageFailedEvent, WorkerMessageSkipEvent};
-use crate::exception::Result;
-use crate::stamp::{DelayStamp, RedeliveryStamp, SentToFailureTransportStamp, Stamp};
+use crate::exception::{ExceptionClass, MessengerException, Result};
+use crate::stamp::{
+    DelayStamp, ReceivedStamp, RedeliveryStamp, SentToFailureTransportStamp, Stamp,
+    TransportMessageIdStamp,
+};
 use crate::transport::sender::SenderInterface;
 
 /// `SendFailedMessageToFailureTransportListener`.
@@ -128,31 +131,57 @@ impl SendFailedMessageToFailureTransportListener {
     ///
     /// # Errors
     ///
-    /// What the failure sender throws.
+    /// What the failure sender throws; a `RuntimeException` when no failure
+    /// sender takes the message back.
     pub fn on_message_skip(&self, event: &mut WorkerMessageSkipEvent) -> Result<()> {
         let mut envelope = event.get_envelope().clone();
         let mut sender_name = event.get_receiver_name().to_owned();
 
-        if envelope.last(SentToFailureTransportStamp::CLASS).is_some() {
+        let failure_transport_name = if envelope.last(SentToFailureTransportStamp::CLASS).is_some()
+        {
             envelope = envelope
                 .with([Arc::new(SentToFailureTransportStamp::new(sender_name.as_str())) as Stamp]);
-        } else if let Some((transport_name, _)) = self
-            .failure_transports_by_name
-            .iter()
-            .find(|(_, failure_transport)| *failure_transport == sender_name)
+            if self.failure_senders.has(&sender_name) {
+                None
+            } else {
+                envelope
+                    .last_of::<ReceivedStamp>(ReceivedStamp::CLASS)
+                    .map(|stamp| stamp.get_transport_name().to_owned())
+            }
+        } else {
+            Some(sender_name.clone())
+        };
+
+        // a message that was not sent to the failure transport after
+        // failing, or whose original transport has no failure transport
+        // anymore, goes back to the failure transport it was received from,
+        // whose sender is keyed by the transports that fail to it
+        if let Some(name) = failure_transport_name
+            && let Some((transport_name, _)) = self
+                .failure_transports_by_name
+                .iter()
+                .find(|(_, failure_transport)| *failure_transport == name)
         {
-            // a message that was not sent to the failure transport after
-            // failing goes back to the failure transport it was received
-            // from, whose sender is keyed by the transports that fail to it
             sender_name.clone_from(transport_name);
         }
 
-        if !self.failure_senders.has(&sender_name) {
-            return Ok(());
-        }
-        if let Some(sender) = self.failure_senders.get(&sender_name) {
-            sender.send(envelope.with([Arc::new(DelayStamp::new(0)) as Stamp]))?;
-        }
+        let Some(sender) = self
+            .failure_senders
+            .has(&sender_name)
+            .then(|| self.failure_senders.get(&sender_name))
+            .flatten()
+        else {
+            return Err(MessengerException::new(
+                ExceptionClass::Runtime,
+                format!(
+                    "Cannot requeue the skipped message because no failure sender is configured for \"{sender_name}\"."
+                ),
+            )
+            .into());
+        };
+
+        let envelope = sender.send(envelope.with([Arc::new(DelayStamp::new(0)) as Stamp]))?;
+        event.add_stamps(envelope.last(TransportMessageIdStamp::CLASS));
         Ok(())
     }
 }

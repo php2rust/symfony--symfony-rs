@@ -168,12 +168,14 @@ fn int_priority(value: &Value) -> i64 {
     }
 }
 
-/// `PriorityTaggedServiceUtil::applyConstraints($services, $classById,
+/// `PriorityTaggedServiceUtil::applyConstraints($services, $classesById,
 /// $tagName, $container)`: moves the services, already sorted by
 /// priority, where their "before" and "after" constraints need them.
+/// `classes_by_id` is the class of each service, followed by the ones
+/// it decorates.
 pub(crate) fn apply_constraints(
     services: Vec<Found>,
-    class_by_id: &IdMap<Option<String>>,
+    classes_by_id: &IdMap<Vec<String>>,
     tag_name: &str,
     container: &ContainerBuilder,
 ) -> Result<Vec<Found>> {
@@ -203,10 +205,13 @@ pub(crate) fn apply_constraints(
         if !service.constraint.is_empty() {
             constraints.insert(key.as_str(), service.constraint.clone());
         }
-        if let Some(Some(class)) = class_by_id.get(&id) {
-            aliases
-                .get_or_insert_with(class, Vec::new)
-                .push(key.clone());
+        let classes = classes_by_id.get(&id).map_or(&[][..], Vec::as_slice);
+        for (at, class) in classes.iter().enumerate() {
+            if !classes[..at].contains(class) {
+                aliases
+                    .get_or_insert_with(class, Vec::new)
+                    .push(key.clone());
+            }
         }
         entries.insert(key, service);
     }
@@ -279,7 +284,7 @@ pub fn find_and_sort_tagged_services(
     let registry = container.class_registry();
     let mut services: Vec<Found> = Vec::new();
     let mut constrained = false;
-    let mut class_by_id: IdMap<Option<String>> = IdMap::new();
+    let mut classes_by_id: IdMap<Vec<String>> = IdMap::new();
     let tagged = container.find_tagged_service_ids(&tag_name, true)?;
     for (service_id, attributes) in tagged.iter() {
         if exclude.iter().any(|e| e == service_id) {
@@ -307,7 +312,7 @@ pub fn find_and_sort_tagged_services(
         } else {
             None
         };
-        class_by_id.insert(service_id, class.clone());
+        let mut classes: Vec<String> = class.iter().cloned().collect();
         let reflector = match &class {
             Some(class) => container.get_reflection_class(Some(class), true)?,
             None => None,
@@ -366,11 +371,28 @@ pub fn find_and_sort_tagged_services(
             } else {
                 None
             };
+            classes.extend(inner_class.clone());
         }
+        classes_by_id.insert(service_id, classes);
         let inner_reflector = match &inner_class {
             Some(class) => container.get_reflection_class(Some(class), true)?,
             None => None,
         };
+
+        // a decorator that doesn't declare its place takes the one of the decorated service
+        let declares_place = default_attribute_priority.is_some()
+            || [&attribute_before, &attribute_after]
+                .into_iter()
+                .flatten()
+                .any(Value::is_truthy);
+        if !declares_place && let Some(inner) = &inner_reflector {
+            for attribute in class_attributes(inner, AS_TAGGED_ITEM) {
+                let as_tagged_item::Arguments { before, after, .. } =
+                    as_tagged_item::Arguments::from_attribute(attribute);
+                attribute_before = attribute_before.or(Some(before).filter(|v| !v.is_null()));
+                attribute_after = attribute_after.or(Some(after).filter(|v| !v.is_null()));
+            }
+        }
 
         let mut attributes: Vec<Value> = attributes.values().cloned().collect();
         let mut i = 0;
@@ -412,7 +434,13 @@ pub fn find_and_sort_tagged_services(
                         method,
                         &tag_name,
                         Some("priority"),
-                    )?;
+                    )?
+                    .or_else(|| {
+                        class_attributes(inner, AS_TAGGED_ITEM)
+                            .next()
+                            .map(|a| as_tagged_item::Arguments::from_attribute(a).priority)
+                            .filter(|v| !v.is_null())
+                    });
                 }
             }
             // a service that declared no priority is placed by its "before"/"after" constraints
@@ -537,7 +565,7 @@ pub fn find_and_sort_tagged_services(
     });
 
     if constrained {
-        services = apply_constraints(services, &class_by_id, &tag_name, container)?;
+        services = apply_constraints(services, &classes_by_id, &tag_name, container)?;
     }
 
     let mut refs = PhpArray::new();

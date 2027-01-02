@@ -10,6 +10,7 @@ use php2rs_rustfony_validator::constraints::url::{Url, UrlOptions, UrlValidator}
 use php2rs_rustfony_validator::constraints::{Names, Normalizer};
 use php2rs_rustfony_validator::exception::{Class, Error};
 use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
+use rstest::rstest;
 
 fn test_case() -> ConstraintValidatorTestCase {
     ConstraintValidatorTestCase::new(|| Arc::new(UrlValidator))
@@ -120,6 +121,17 @@ fn testExpectsStringCompatibleType() {
         result,
         Err(ref error) if matches!(error.class, Class::UnexpectedValue(_))
     ));
+}
+
+/// Over `getLongUrls()`.
+#[rstest]
+#[case::path("", "a")]
+#[case::path_with_many_segments("", "a/")]
+#[case::query("?q=", "a%20")]
+#[case::fragment("#", "a%20")]
+fn testValidLongUrls(#[case] prefix: &str, #[case] repeated: &str) -> Result<(), Error> {
+    let url = format!("https://example.com/{prefix}{}", repeated.repeat(20000));
+    assert_valid(&url, require_tld(true))
 }
 
 #[test]
@@ -353,7 +365,7 @@ const VALID_RELATIVE_URLS: [&str; 4] = [
 ];
 
 /// `getValidUrls()`.
-const VALID_URLS: [&str; 85] = [
+const VALID_URLS: [&str; 88] = [
     "http://a.pl",
     "http://www.example.com",
     "http://tt.example.com",
@@ -437,6 +449,9 @@ const VALID_URLS: [&str; 85] = [
     "http://বিডিআইএ.বাংলা",
     "http://www.example.com/คนแซ่ลี้/",
     "http://www.example.com/か/",
+    "http://www.example.com/?q=คนแซ่ลี้",
+    "http://www.example.com/#คนแซ่ลี้",
+    "http://www.example.com/?q=हिन्दी#इतिहास",
     "https://l.o_g~i!n$u's(e)r*n+a,m;e=:p.a_s~s!w$o'r(d)*+,;=secret@ftp.example.com/path/file.tar.gz",
     "https://l(o)g%40in:pa$$+word%20secret@ftp.example.com/path/file.tar.gz",
 ];
@@ -470,7 +485,7 @@ const INVALID_RELATIVE_URLS: [&str; 14] = [
 ];
 
 /// `getInvalidUrls()`.
-const INVALID_URLS: [&str; 38] = [
+const INVALID_URLS: [&str; 44] = [
     "example.com",
     "://example.com",
     "http ://example.com",
@@ -506,6 +521,12 @@ const INVALID_URLS: [&str; 38] = [
     "http://.m.example.com",
     "http://wwww.example..com",
     "http://.www.example.com",
+    "http://exam<ple.com",
+    "http://exam>ple.com",
+    "http://exam^ple.com",
+    "http://exam`ple.com",
+    "http://exam|ple.com",
+    "http://www.exam|ple.com/path",
     "http://example.co-",
     "http://example.co-/path",
     "http:///path",

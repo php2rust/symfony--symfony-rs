@@ -29,6 +29,9 @@ const ABSOLUTE_URL: i64 = 0;
 /// `RouteNotFoundException::class`.
 const ROUTE_NOT_FOUND: &str = "Symfony\\Component\\Routing\\Exception\\RouteNotFoundException";
 
+/// `InvalidParameterException::class`.
+const INVALID_PARAMETER: &str = "Symfony\\Component\\Routing\\Exception\\InvalidParameterException";
+
 /// The namespace of the classes that implement routing's
 /// `ExceptionInterface`.
 const ROUTING_EXCEPTIONS: &str = "Symfony\\Component\\Routing\\Exception\\";
@@ -38,6 +41,9 @@ const ROUTING_EXCEPTIONS: &str = "Symfony\\Component\\Routing\\Exception\\";
 pub enum Error {
     /// `HttpKernel`'s `HttpException` with this status and no message.
     HttpStatus(i64),
+    /// `HttpKernel`'s `HttpException` with this status, for what the router
+    /// throws: its message, and itself as the previous exception.
+    Http(i64, symfony_dependency_injection::Error),
     /// A `\RuntimeException`.
     Runtime(String),
     /// What the router throws.
@@ -51,7 +57,7 @@ impl std::fmt::Display for Error {
         match self {
             Self::HttpStatus(_) => Ok(()),
             Self::Runtime(message) => f.write_str(message),
-            Self::Router(error) => f.write_str(&error.message()),
+            Self::Http(_, error) | Self::Router(error) => f.write_str(&error.message()),
             Self::HttpFoundation(error) => f.write_str(&error.message().to_string_lossy()),
         }
     }
@@ -153,9 +159,28 @@ fn diff_key(a: &PhpArray, b: &PhpArray) -> PhpArray {
     kept
 }
 
-/// `parse_url($url, \PHP_URL_HOST)`.
+/// `getUrlHost($url)`: the host of a generated URL, byte for byte.
+///
+/// `parse_url()` is not used because it replaces control characters, and
+/// more bytes depending on the locale.
 fn host_of(url: &PhpString) -> Option<Vec<u8>> {
-    parse_url(url.as_bytes())?.host
+    // `#^(?:[a-zA-Z][a-zA-Z0-9+.\-]*+:)?//([^/?\#\\]*+)#`
+    let url = url.as_bytes();
+    let rest = url.strip_prefix(b"//").or_else(|| {
+        let is_scheme = |b: &&u8| b.is_ascii_alphanumeric() || b"+.-".contains(*b);
+        let end = url.iter().take_while(is_scheme).count();
+        let (scheme, rest) = url.split_at(end);
+        scheme
+            .first()
+            .filter(|first| first.is_ascii_alphabetic())
+            .and_then(|_| rest.strip_prefix(b"://"))
+    })?;
+    let end = rest.iter().take_while(|b| !b"/?#\\".contains(b)).count();
+    // `/:[0-9]*+$/D`
+    let host = &rest[..end];
+    let port = host.iter().rev().take_while(|b| b.is_ascii_digit()).count();
+    let without_port = host[..end - port].strip_suffix(b":");
+    Some(without_port.unwrap_or(host).to_vec())
 }
 
 /// Other values that fit common route requirements, including valid IPv6
@@ -278,6 +303,9 @@ impl RedirectController {
                 attributes = array_merge(&query, &attributes);
             }
 
+            // "_stateless" and "_firewall" are about the source route
+            attributes.remove(&Key::from("_stateless"));
+            attributes.remove(&Key::from("_firewall"));
             for name in [
                 "route",
                 "permanent",
@@ -300,7 +328,7 @@ impl RedirectController {
 
         let status_code = status_code(permanent, keep_request_method);
 
-        let mut url = self.generate(route, attributes.clone())?;
+        let mut url = self.generate_url(route, attributes.clone())?;
 
         // the query string is chosen by the client: it may fill query parameters and path placeholders of the
         // target route, but not its host, which would make the redirection point to a site of its choosing;
@@ -320,7 +348,7 @@ impl RedirectController {
                 attributes.remove(name);
                 query.remove(name);
             }
-            url = self.generate(route, attributes.clone())?;
+            url = self.generate_url(route, attributes.clone())?;
         }
 
         Ok(RedirectResponse::new(
@@ -328,6 +356,24 @@ impl RedirectController {
             status_code,
             Vec::<(&str, &str)>::new(),
         )?)
+    }
+
+    /// `generateUrl($route, $attributes)`.
+    fn generate_url(&self, route: &str, attributes: PhpArray) -> Result<PhpString> {
+        let url = self.generate(route, attributes).map_err(|e| {
+            if e.class() == INVALID_PARAMETER {
+                Error::Http(404, e)
+            } else {
+                Error::Router(e)
+            }
+        })?;
+
+        // the generator returns an empty string instead of throwing when requirements are not strict
+        if url.is_empty() {
+            return Err(Error::HttpStatus(404));
+        }
+
+        Ok(url)
     }
 
     /// `$this->router->generate($route, $parameters, ABSOLUTE_URL)`.

@@ -1,5 +1,5 @@
 //! ImmutableEventDispatcherTest.php at symfony/event-dispatcher
-//! v8.2.2. Names and assertions are
+//! v8.2.1. Names and assertions are
 //! PHPUnit's; the PHPUnit mock is `Inner`, which records each call.
 //!
 //! In PHP the inner dispatcher may return another event object; here the

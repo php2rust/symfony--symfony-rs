@@ -1,4 +1,4 @@
-# symfony/loco-translation-provider at 2b00ffd82e9b3a0084e193c5cfa38171ace573b2: upstream test	method	status	rust test
+# symfony/loco-translation-provider at 3786b3b85171623b0882b93f492e7ccdf53f3279: upstream test	method	status	rust test
 Tests/LocoProviderFactoryTest.php	LocoProviderFactoryTest::testCreate	ported	crates/loco-translation-provider/tests/loco_provider_factory_test.rs::testCreate
 Tests/LocoProviderFactoryTest.php	LocoProviderFactoryTest::testIncompleteDsnException	ported	crates/loco-translation-provider/tests/loco_provider_factory_test.rs::testIncompleteDsnException
 Tests/LocoProviderFactoryTest.php	LocoProviderFactoryTest::testSupports	ported	crates/loco-translation-provider/tests/loco_provider_factory_test.rs::testSupports

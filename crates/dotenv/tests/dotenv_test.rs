@@ -1,4 +1,4 @@
-//! DotenvTest.php at symfony/dotenv 4ea87b35c75f7052309ec9735c0eb5c1fd7d2182.
+//! DotenvTest.php at symfony/dotenv b94ed27e2f747c848860262f69e746cc3f172949.
 //! Names and assertions are PHPUnit's. PHP's process globals (`$_ENV`,
 //! `$_SERVER`, `putenv()`) are a fresh `Globals` per test, so upstream's
 //! cleanup of them is only kept where a test resets between its cases.
@@ -25,7 +25,7 @@ use serde_json::Value as Json;
 type TestResult = Result<(), Box<dyn std::error::Error + Send + Sync>>;
 
 /// Rows upstream's providers add only off Windows (at their end).
-const UNIX_ONLY_PARSE_ROWS: usize = 6;
+const UNIX_ONLY_PARSE_ROWS: usize = 14;
 const UNIX_ONLY_FORMAT_ERROR_ROWS: usize = 1;
 
 fn provider(test: &str) -> Vec<Vec<Value>> {
@@ -211,6 +211,161 @@ fn testLoad() -> TestResult {
 
     assert_eq!(Some("BAR".to_owned()), getenv(&g, "FOO"));
     assert_eq!(Some("BAZ".to_owned()), getenv(&g, "BAR"));
+    Ok(())
+}
+
+#[test]
+fn testLoadDefinesVarsAssignedWithADefaultValue() -> TestResult {
+    let mut g = Globals::new();
+    let tmpdir = TempDir::new();
+    let path = tmpdir.tempnam();
+    write(&path, "FOO=\nBAR=${FOO:=foo}\nBAZ=${QUX:=a\\\\b}\n");
+
+    Dotenv::new().use_putenv(true).load(&mut g, &[&path])?;
+
+    assert_eq!(Some("foo".to_owned()), get(&g.env, "FOO"));
+    assert_eq!(Some("foo".to_owned()), get(&g.env, "BAR"));
+    assert_eq!(Some("a\\b".to_owned()), get(&g.env, "BAZ"));
+    assert_eq!(Some("a\\b".to_owned()), get(&g.env, "QUX"));
+    assert_eq!(Some("a\\b".to_owned()), get(&g.server, "QUX"));
+    assert_eq!(Some("a\\b".to_owned()), getenv(&g, "QUX"));
+    Ok(())
+}
+
+#[test]
+fn testReferencingAlreadyLoadedVarDoesNotReExpandOrExecuteCommands() -> TestResult {
+    let mut g = Globals::new();
+    let tmpdir = TempDir::new();
+    let path1 = tmpdir.tempnam();
+    let path2 = tmpdir.tempnam();
+    let path3 = tmpdir.tempnam();
+
+    write(
+        &path1,
+        "OTHER=leaked\nFOO='secret$OTHER'\nBS='a\\\\b'\nCMD='$(echo PWNED)'\n",
+    );
+    write(&path2, "BAR=${FOO}\nBAR_BS=${BS}\nBAR_CMD=${CMD}\n");
+    write(&path3, "TEST_ENV_KEY=${FOO}\n");
+    write(&format!("{path3}.secretleaked"), "LEAKED_FILE=1\n");
+
+    Dotenv::new().load(&mut g, &[&path1])?;
+    Dotenv::new().load(&mut g, &[&path2])?;
+
+    assert_eq!(Some("secret$OTHER".to_owned()), get(&g.env, "BAR"));
+    assert_eq!(Some("a\\\\b".to_owned()), get(&g.env, "BAR_BS"));
+    assert_eq!(Some("$(echo PWNED)".to_owned()), get(&g.env, "BAR_CMD"));
+
+    let parsed = Dotenv::new().parse(&mut g, b"BAR_BS=${BS}", ".env")?;
+    assert_eq!(Some("a\\\\b".to_owned()), get(&parsed, "BAR_BS"));
+
+    Dotenv::new().load_env(
+        &mut g,
+        &path3,
+        Some("TEST_ENV_KEY"),
+        "dev",
+        &["test"],
+        false,
+    )?;
+    assert_eq!(Some("secret$OTHER".to_owned()), get(&g.env, "TEST_ENV_KEY"));
+    assert_eq!(None, get(&g.env, "LEAKED_FILE"));
+    Ok(())
+}
+
+#[test]
+fn testParseKeepsTheBackslashesOfALoadedVarItRedefines() -> TestResult {
+    let mut g = Globals::new();
+    set(&mut g.server, "SYMFONY_DOTENV_VARS", "FOO");
+    set(&mut g.env, "SYMFONY_DOTENV_VARS", "FOO");
+
+    let values = Dotenv::new().parse(&mut g, b"FOO='foo\\\\bar'\nBAR=${FOO}", ".env")?;
+
+    assert_eq!(Some("foo\\\\bar".to_owned()), get(&values, "BAR"));
+    Ok(())
+}
+
+#[test]
+#[cfg_attr(windows, ignore = "File names cannot contain backslashes on Windows.")]
+fn testLoadEnvKeepsBackslashesOfReferencedVarsInTheEnvKey() -> TestResult {
+    let mut g = Globals::new();
+    let tmpdir = TempDir::new();
+    let path1 = tmpdir.tempnam();
+    let path2 = tmpdir.tempnam();
+
+    write(&path1, "FOO='a\\\\b'\n");
+    write(&path2, "BAR='c\\\\d'\nTEST_APP_ENV=${FOO}${BAR}\n");
+    write(&format!("{path2}.a\\\\bc\\\\d"), "PICKED=1\n");
+
+    Dotenv::new().load(&mut g, &[&path1])?;
+    Dotenv::new().load_env(
+        &mut g,
+        &path2,
+        Some("TEST_APP_ENV"),
+        "dev",
+        &["test"],
+        false,
+    )?;
+
+    assert_eq!(Some("a\\\\bc\\\\d".to_owned()), get(&g.env, "TEST_APP_ENV"));
+    assert_eq!(Some("1".to_owned()), get(&g.env, "PICKED"));
+    Ok(())
+}
+
+#[test]
+fn testLoadDoesNotMixReferencedValuesWithTheTextAroundThem() -> TestResult {
+    let tmpdir = TempDir::new();
+    let path = tmpdir.tempnam();
+    for args in provider("testLoadDoesNotMixReferencedValuesWithTheTextAroundThem") {
+        let data = text(&args[0]);
+        let expected = Some(text(&args[1]));
+        write(&path, &data);
+
+        let parsed = Dotenv::new().parse(&mut Globals::new(), data.as_bytes(), ".env")?;
+        assert_eq!(expected, get(&parsed, "BAZ"), "{data}");
+
+        let mut g = Globals::new();
+        Dotenv::new().use_putenv(true).load(&mut g, &[&path])?;
+
+        assert_eq!(expected, get(&g.env, "BAZ"), "{data}");
+        assert_eq!(expected, get(&g.server, "BAZ"), "{data}");
+        assert_eq!(expected, getenv(&g, "BAZ"), "{data}");
+    }
+    Ok(())
+}
+
+#[test]
+fn testLoadVariableReferencingSelfReferencingVariable() -> TestResult {
+    let tmpdir = TempDir::new();
+    let path = tmpdir.tempnam();
+    let entries = |value: &Value| -> Vec<(String, String)> {
+        let Value::Array(array) = value else {
+            return Vec::new();
+        };
+        array
+            .iter()
+            .map(|(name, value)| (text(&name.to_value()), text(value)))
+            .collect()
+    };
+    for args in provider("testLoadVariableReferencingSelfReferencingVariable") {
+        let data = text(&args[0]);
+        let reversed = data.lines().rev().collect::<Vec<_>>().join("\n");
+        for content in [data, reversed] {
+            write(&path, &content);
+
+            let mut g = Globals::new();
+            for (name, value) in args.get(2).map_or_default(entries) {
+                set(&mut g.env, &name, &value);
+                set(&mut g.server, &name, &value);
+            }
+            Dotenv::new().use_putenv(true).overload(&mut g, &[&path])?;
+
+            for (name, value) in entries(&args[1]) {
+                let value = Some(value);
+                assert_eq!(value, get(&g.env, &name), "{content}");
+                assert_eq!(value, get(&g.server, &name), "{content}");
+                assert_eq!(value, getenv(&g, &name), "{content}");
+            }
+        }
+    }
     Ok(())
 }
 
@@ -809,6 +964,16 @@ fn testLoadSelfReferencingVariableWithSuffix() -> TestResult {
     // Base file sets original value, override file appends suffix
     write(&base_path, "MY_VAR=original");
     write(&override_path, "MY_VAR=\"${MY_VAR}_suffix\"");
+
+    reset_context(&mut g);
+    let mut dotenv = Dotenv::new().use_putenv(true);
+    dotenv.load(&mut g, &[&base_path])?;
+    dotenv.load(&mut g, &[&override_path])?;
+
+    assert_eq!(Some("original_suffix".to_owned()), getenv(&g, "MY_VAR"));
+
+    // Test with the suffix out of the quotes
+    write(&override_path, "MY_VAR=\"$MY_VAR\"_suffix");
 
     reset_context(&mut g);
     let mut dotenv = Dotenv::new().use_putenv(true);

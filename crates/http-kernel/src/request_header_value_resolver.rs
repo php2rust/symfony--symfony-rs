@@ -19,6 +19,7 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use crate::argument_resolver::{VALUE_RESOLVER_CLASS, ValueResolverInterface};
 use crate::controller_metadata::ArgumentMetadata;
 use crate::exception::{HttpArgs, HttpException, PhpClass, PhpException, Throwable};
+use crate::query_parameter_value_resolver::missing_value;
 use crate::value_resolver::near_miss;
 
 /// `Symfony\Component\HttpFoundation\AcceptHeader`.
@@ -191,7 +192,8 @@ impl ValueResolverInterface for RequestHeaderValueResolver {
             if !argument.is_variadic() && argument.has_class_type() {
                 if !request.with(|r| r.headers().has(&name_str)) {
                     if argument.is_nullable() || argument.has_default_value() {
-                        return Ok(Vec::new());
+                        // don't let the next resolvers look for a value elsewhere, as EntityValueResolver does with the "id" attribute
+                        return Ok(vec![missing_value(argument)?]);
                     }
 
                     return Err(missing());

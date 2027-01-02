@@ -1,5 +1,5 @@
 //! Debug/TraceableEventDispatcherTest.php at symfony/event-dispatcher
-//! v8.2.2. Names and assertions are
+//! v8.2.1. Names and assertions are
 //! PHPUnit's. `assertArrayHasKey('stub', ...)` holds by construction (the
 //! info is a struct). The two tests that read private properties by
 //! reflection are unit tests in `src/debug/traceable_event_dispatcher.rs`.

@@ -1,4 +1,4 @@
-//! WithLogLevelTest.php at symfony/http-kernel v8.2.2.
+//! WithLogLevelTest.php at symfony/http-kernel v8.2.3.
 //!
 //! Upstream: symfony/http-kernel Tests/Attribute/WithLogLevelTest.php
 

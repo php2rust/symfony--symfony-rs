@@ -79,6 +79,11 @@ impl Map {
         self.first_key_is_short_code
     }
 
+    /// `isset($map[$key])`.
+    pub(crate) fn contains(&self, key: &str) -> bool {
+        self.entries.contains_key(key.as_bytes())
+    }
+
     /// `strtr($string, $map)`: at each offset, the longest key that
     /// matches is replaced; elsewhere bytes are copied.
     pub(crate) fn strtr(&self, string: &[u8]) -> Vec<u8> {

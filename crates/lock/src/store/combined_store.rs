@@ -32,12 +32,21 @@ pub struct CombinedStore {
 impl CombinedStore {
     /// `new CombinedStore($stores, $strategy)`. Upstream refuses an item
     /// that is not a `PersistingStoreInterface`; the type does here.
-    pub fn new(stores: Vec<Store>, strategy: Strategy) -> Self {
-        Self {
+    ///
+    /// # Errors
+    ///
+    /// `InvalidArgumentException` for an empty list of stores.
+    pub fn new(stores: Vec<Store>, strategy: Strategy) -> Result<Self> {
+        if stores.is_empty() {
+            return Err(Exception::invalid_argument(
+                "At least one store must be specified.",
+            ));
+        }
+        Ok(Self {
             stores,
             strategy,
             logger: None,
-        }
+        })
     }
 
     /// `setLogger($logger)`.
@@ -66,6 +75,7 @@ impl CombinedStore {
     fn save_all(&self, key: &Key, save_one: impl Fn(&Store) -> Result<()>) -> Result<()> {
         let mut success_count = 0;
         let mut failure_count = 0;
+        let mut failure: Option<Exception> = None;
         let stores_count = self.count();
         for store in &self.stores {
             match save_one(store) {
@@ -80,6 +90,9 @@ impl CombinedStore {
                             ("exception", exception_context(&e)),
                         ],
                     );
+                    if failure.is_none() || e.is_conflicted() {
+                        failure = Some(e);
+                    }
                     failure_count += 1;
                 }
                 Err(e) => return Err(e),
@@ -100,7 +113,7 @@ impl CombinedStore {
         );
         // Clean up potential locks.
         self.delete(key)?;
-        Err(Exception::conflicted())
+        Err(failure.unwrap_or_else(Exception::conflicted))
     }
 }
 

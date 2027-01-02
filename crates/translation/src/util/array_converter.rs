@@ -146,6 +146,10 @@ impl ArrayConverter {
 
     /// `getKeyParts($key)`.
     fn get_key_parts(key: &[u8]) -> Vec<Vec<u8>> {
+        if key.windows(2).any(|pair| pair == b"..") {
+            return vec![key.to_vec()];
+        }
+
         let parts: Vec<&[u8]> = key.split(|b| *b == b'.').collect();
         let parts_count = parts.len();
 

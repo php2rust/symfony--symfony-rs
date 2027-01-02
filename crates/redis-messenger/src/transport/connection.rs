@@ -40,6 +40,7 @@ pub const CLASS: &str = "Symfony\\Component\\Messenger\\Bridge\\Redis\\Transport
 const MAX_PIPELINE_COMMANDS: usize = 1000;
 const MAX_PIPELINE_SIZE: usize = 1_048_576;
 const LISTING_BATCH_SIZE: i64 = 100;
+const PENDING_PAGE_SIZE: usize = 100;
 
 /// `DEFAULT_OPTIONS`, in upstream's order.
 fn default_options() -> Vec<(&'static str, Value)> {
@@ -86,6 +87,15 @@ if message[1] then
     redis.call('ZADD', KEYS[1], 'XX', ARGV[2], message[1])
 end
 return message";
+
+/// `CLAIM_HELD_MESSAGE_SCRIPT`: claims a pending message only if the
+/// consumer still owns it. `replicate_commands()` allows the write after
+/// `XPENDING` on Redis < 7.0 with "lua-replicate-commands no".
+const CLAIM_HELD_MESSAGE_SCRIPT: &str = "redis.replicate_commands()
+if redis.call('XPENDING', KEYS[1], ARGV[1], ARGV[3], ARGV[3], 1, ARGV[2])[1] then
+    return redis.call('XCLAIM', KEYS[1], ARGV[1], ARGV[2], 0, ARGV[3], unpack(ARGV, 4))
+end
+return {}";
 
 /// The SSL context options that upstream reads as booleans.
 const BOOLEAN_SSL_OPTIONS: [&str; 7] = [
@@ -659,6 +669,15 @@ impl Connection {
                 ))])),
                 other => other.clone(),
             };
+            // phpredis needs a stream context to use TLS for nodes discovered after connecting.
+            if matches!(get_or_null(&options, "ssl"), Value::Null)
+                && let Value::Array(hosts) = &hosts
+                && hosts.values().next().is_some_and(|host| {
+                    matches!(host, Value::String(host) if host.as_bytes().starts_with(b"tls://"))
+                })
+            {
+                options.insert("ssl", Value::Array(PhpArray::new()));
+            }
             Initializer::Cluster {
                 redis,
                 hosts,
@@ -870,6 +889,11 @@ impl Connection {
                         "Missing host in DSN, it must be defined when using Redis Cluster.",
                     ));
                 }
+                if get_or_null(host_params, "scheme") != scheme {
+                    return Err(invalid_argument(
+                        "All the URLs of a Redis Cluster DSN must use the same scheme.",
+                    ));
+                }
                 let mut host = string_of(&get_or_null(host_params, "host"));
                 if tls {
                     host = format!("tls://{host}");
@@ -1054,7 +1078,31 @@ impl Connection {
                     entry.union(&parameters);
                     out.insert(host.clone(), Value::Array(entry));
                 }
-                params.insert("host", Value::Array(PhpArray::list(out.values().cloned())));
+                let main_host = match get(&params, "host") {
+                    Some(Value::String(_)) => {
+                        let host = string_of(&get_or_null(&params, "host"));
+                        let port = Some(get_or_null(&params, "port"))
+                            .filter(|port| !matches!(port, Value::Null))
+                            .unwrap_or_else(|| get_or_null(&options, "port"));
+                        let host = if tls {
+                            host.strip_prefix("tls://").unwrap_or(&host)
+                        } else {
+                            &host
+                        };
+                        let mut entry = PhpArray::new();
+                        entry.insert("scheme", Value::from(tcp_scheme));
+                        entry.insert("host", Value::from(host));
+                        entry.insert("port", port);
+                        Some(Value::Array(entry))
+                    }
+                    _ => None,
+                };
+                params.insert(
+                    "host",
+                    Value::Array(PhpArray::list(
+                        main_host.into_iter().chain(out.values().cloned()),
+                    )),
+                );
             }
         }
 
@@ -1072,6 +1120,9 @@ impl Connection {
                 }
             }
         } else {
+            if !is_set(&params, "path") {
+                return Err(invalid_argument("Invalid Redis DSN: missing host."));
+            }
             options.insert("host", get_or_null(&params, "path"));
             options.insert("port", Value::Int(0));
         }
@@ -1124,6 +1175,11 @@ impl Connection {
                 auth = Some(a);
             }
             url = format!("file:{slashes}{}", &rest[consumed..]);
+        }
+
+        // parse_url() rejects "//" when no host nor path follows
+        if let Some(rest) = url.strip_prefix("file://?") {
+            url = format!("file:?{rest}");
         }
 
         let Some(parsed) = php2rs_compatibility_tools::value::url::parse_url(url.as_bytes()) else {
@@ -1193,61 +1249,66 @@ impl Connection {
 
     /// `claimOldPendingMessages()`.
     fn claim_old_pending_messages(&self) -> Result<()> {
+        let Some(id) = self.find_abandoned_message()? else {
+            self.state().next_claim = microtime() + self.claim_interval;
+
+            return Ok(());
+        };
+
         let redis = self.get_redis()?;
-
-        let pending_messages = match redis.xpending(&self.stream, &self.group, "-", "+", 1) {
-            Ok(v) => v,
-            Err(e) if is_redis_exception(&e) => {
-                self.drop_redis();
-                return Err(transport_from(e));
-            }
-            Err(e) => return Err(e),
-        };
-        let pending_message = match &pending_messages {
-            Value::Array(a) if !a.is_empty() => a.get(&Key::Int(0)).cloned(),
-            _ => None,
-        };
-
-        let Some(pending_message) = pending_message.filter(Value::is_truthy) else {
-            self.state().next_claim = microtime() + self.claim_interval;
-
-            return Ok(());
-        };
-        let field = |i: i64| match &pending_message {
-            Value::Array(a) => a.get(&Key::Int(i)).cloned().unwrap_or(Value::Null),
-            _ => Value::Null,
-        };
-
-        if field(1) == Value::from(self.consumer.as_str()) {
-            self.state().next_claim = microtime() + self.claim_interval;
-
-            return Ok(());
-        }
-
-        if less_than(&field(2), self.redeliver_timeout) {
-            self.state().next_claim = microtime() + self.claim_interval;
-
-            return Ok(());
-        }
-
-        match redis.xclaim(
+        let claimed = self.redis_call(redis.xclaim(
             &self.stream,
             &self.group,
             &self.consumer,
             self.redeliver_timeout,
-            &[string_of(&field(0))],
+            &[id],
             &["JUSTID"],
-        ) {
-            Ok(_) => {
-                self.state().last_pending_message_id = Some("0".to_owned());
-                Ok(())
+        ))?;
+        self.check_pending_result(claimed, "XCLAIM")?;
+
+        self.state().last_pending_message_id = Some("0".to_owned());
+
+        Ok(())
+    }
+
+    /// `findAbandonedMessage()`.
+    fn find_abandoned_message(&self) -> Result<Option<String>> {
+        let mut start = "-".to_owned();
+        let consumer = Value::from(self.consumer.as_str());
+
+        loop {
+            let pending_messages = self.get_pending_messages(&start)?;
+
+            for pending_message in pending_messages.values() {
+                let field = |i: i64| match pending_message {
+                    Value::Array(message) => {
+                        message.get(&Key::Int(i)).cloned().unwrap_or(Value::Null)
+                    }
+                    _ => Value::Null,
+                };
+                let id = string_of(&field(0));
+                // Messages that are still being handled must not hide the abandoned ones that come after them
+                if field(1) != consumer && !less_than(&field(2), self.redeliver_timeout) {
+                    return Ok(Some(id));
+                }
+                // Exclusive ranges need Redis 6.2: the next page starts with the last message of this one
+                start = id;
             }
-            Err(e) if is_redis_exception(&e) => {
-                self.drop_redis();
-                Err(transport_from(e))
+
+            if PENDING_PAGE_SIZE != pending_messages.len() {
+                return Ok(None);
             }
-            Err(e) => Err(e),
         }
+    }
+
+    /// `getPendingMessages($start)`.
+    fn get_pending_messages(&self, start: &str) -> Result<PhpArray> {
+        let redis = self.get_redis()?;
+        let count = i64::try_from(PENDING_PAGE_SIZE).unwrap_or(i64::MAX);
+        let messages =
+            self.redis_call(redis.xpending(&self.stream, &self.group, start, "+", count))?;
+
+        self.check_pending_result(messages, "XPENDING")
     }
 
     /// `get($fetchSize)`.
@@ -1373,7 +1434,7 @@ impl Connection {
                 .unwrap_or_default();
             let decoded = decode_assoc(queued.as_bytes(), 512, false).unwrap_or(Value::Null);
             let (body, headers) = match &decoded {
-                Value::Array(d) => (
+                Value::Array(d) if is_queued_message(d) => (
                     get(d, "body")
                         .cloned()
                         .unwrap_or_else(|| queued_message.clone()),
@@ -1538,9 +1599,7 @@ impl Connection {
 
             // the ack decides the outcome: the entry may already be gone from the stream (e.g. trimmed), deleting it is best effort
             if acknowledged.is_truthy() && delete {
-                if redis.xdel(&self.stream, &ids)? == Value::Bool(false) {
-                    redis.clear_last_error();
-                }
+                self.delete_stream_entry(&redis, &ids)?;
             } else if !acknowledged.is_truthy() && delete {
                 // entries listed with find() or findAll() were never delivered to the group, deleting them is the only way to ack them
                 acknowledged = redis.xdel(&self.stream, &ids)?;
@@ -1573,6 +1632,23 @@ impl Connection {
         self.state().inflight_ids.remove(&Key::from(id));
 
         Ok(())
+    }
+
+    /// `deleteStreamEntry($redis, $id)`.
+    fn delete_stream_entry(&self, redis: &Client, ids: &[String]) -> Result<()> {
+        match redis.xdel(&self.stream, ids) {
+            Ok(deleted) => {
+                if deleted == Value::Bool(false) {
+                    redis.clear_last_error();
+                }
+                Ok(())
+            }
+            Err(e) if is_redis_exception(&e) => {
+                self.drop_redis();
+                Ok(())
+            }
+            Err(e) => Err(e),
+        }
     }
 
     /// `add($body, $headers, $delayInMs)`.
@@ -1862,17 +1938,19 @@ impl Connection {
     pub fn setup(&self) -> Result<()> {
         let redis = self.get_redis()?;
 
-        if let Err(e) = redis.xgroup("CREATE", &self.stream, &self.group, &Value::Int(0), true) {
-            if is_redis_exception(&e) {
-                self.drop_redis();
-                return Err(transport_from(e));
-            }
-            return Err(e);
-        }
+        let created = self.redis_call(redis.xgroup(
+            "CREATE",
+            &self.stream,
+            &self.group,
+            &Value::Int(0),
+            true,
+        ))?;
 
-        // group might already exist, ignore
-        if redis.get_last_error().is_some_and(|e| !e.is_empty()) {
-            redis.clear_last_error();
+        if let Some(error) = last_error(&redis)
+            && created == Value::Bool(false)
+            && !error.starts_with("BUSYGROUP ")
+        {
+            return Err(transport(error));
         }
 
         if self.delete_after_ack || self.delete_after_reject {
@@ -1912,22 +1990,63 @@ impl Connection {
             )));
         }
 
+        // a late keepalive must not take back a message that another consumer claimed after the redeliver timeout
+        self.claim_held_message(id, &["JUSTID"])
+    }
+
+    /// `claimHeldMessage($id, ...$options)`.
+    fn claim_held_message(&self, id: &str, options: &[&str]) -> Result<()> {
         let redis = self.get_redis()?;
-        match redis.xclaim(
-            &self.stream,
-            &self.group,
-            &self.consumer,
-            0,
-            &[id.to_owned()],
-            &["JUSTID"],
-        ) {
-            Ok(_) => Ok(()),
-            Err(e) if is_redis_exception(&e) => {
-                self.drop_redis();
-                Err(transport_from(e))
-            }
-            Err(e) => Err(e),
+        let args: Vec<Value> = [&self.stream, &self.group, &self.consumer, id]
+            .into_iter()
+            .chain(options.iter().copied())
+            .map(Value::from)
+            .collect();
+        let claimed = self.redis_call(redis.eval(CLAIM_HELD_MESSAGE_SCRIPT, &args, 1))?;
+
+        // an empty array means that there is nothing left to claim
+        if claimed == Value::Bool(false) {
+            return Err(transport(last_error(&redis).unwrap_or_else(|| {
+                format!("Could not claim redis message \"{id}\".")
+            })));
         }
+
+        Ok(())
+    }
+
+    /// What a command of the client gave; the client's exception drops the
+    /// client, and is wrapped in a `TransportException`.
+    fn redis_call(&self, result: Result<Value>) -> Result<Value> {
+        result.map_err(|e| {
+            if is_redis_exception(&e) {
+                self.drop_redis();
+                transport_from(e)
+            } else {
+                e
+            }
+        })
+    }
+
+    /// `checkPendingResult($result, $command)`.
+    fn check_pending_result(&self, result: Value, command: &str) -> Result<PhpArray> {
+        if let Value::Array(result) = result {
+            return Ok(result);
+        }
+
+        let redis = self.get_redis()?;
+        let error = redis.get_last_error().unwrap_or_default();
+        redis.clear_last_error();
+
+        if self.recreate_missing_group && error.starts_with("NOGROUP") {
+            // the next read creates the group again
+            return Ok(PhpArray::new());
+        }
+
+        Err(transport(if error.is_empty() || error == "0" {
+            format!("Could not run \"{command}\" on the Redis stream.")
+        } else {
+            error
+        }))
     }
 
     /// `cleanup()`.
@@ -2308,6 +2427,19 @@ fn json_encode(value: &PhpArray) -> Result<String> {
         (_, Some(error)) => Err(transport(error.message())),
         (None, None) => Err(transport("Unknown error")),
     }
+}
+
+/// Whether a decoded delayed message has the `body` and `headers` that
+/// `add()` takes. Others are external payloads, which are added as they
+/// are.
+fn is_queued_message(message: &PhpArray) -> bool {
+    matches!(
+        get(message, "body"),
+        None | Some(Value::Null | Value::String(_))
+    ) && matches!(
+        get(message, "headers"),
+        None | Some(Value::Null | Value::Array(_))
+    )
 }
 
 /// `$value < $int`.

@@ -5,6 +5,7 @@
 
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::intl::Locale;
 use php2rs_compatibility_tools::value::date_interval::DateInterval;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_form::exception::Error;
@@ -700,5 +701,25 @@ fn testSubmitNullUsesDateEmptyData() -> Result<(), Error> {
         assert_date_interval_equals(&expected_data, &form.get_norm_data()?);
         assert_date_interval_equals(&expected_data, &form.get_data()?);
     }
+    Ok(())
+}
+
+#[test]
+fn testSubmitIntegersInALocaleWithOtherDigits() -> Result<(), Error> {
+    Locale::set_default("ar@numbers=arab");
+
+    let form = create(Value::Null, arr!["widget" => "integer"])?;
+    form.submit(
+        Value::Array(arr!["years" => "7", "months" => "6", "days" => "5"]),
+        true,
+    )?;
+
+    assert!(form.is_synchronized());
+    assert_date_interval_equals(&interval("P7Y6M5D")?, &form.get_data()?);
+    assert_identical(
+        &Value::from("7"),
+        &var(&child(&form.create_view(None)?, "years"), "value"),
+    );
+    Locale::set_default("en");
     Ok(())
 }

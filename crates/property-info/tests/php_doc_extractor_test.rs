@@ -907,9 +907,49 @@ fn testUnknownPseudoType() {
 #[test]
 fn testScalarPseudoType() {
     let extractor = extractor();
-    assert_eq!(
-        get_type(&extractor, &fixture("PseudoTypeDummy"), "scalarPseudoType"),
-        Some(obj("scalar"))
+    let scalar = || {
+        union(vec![
+            Type::int(),
+            Type::float(),
+            Type::string(),
+            Type::bool(),
+        ])
+    };
+    check_rows(
+        &extractor,
+        rows_of(
+            &fixture("PseudoTypeDummy"),
+            vec![
+                ("scalarPseudoType", Some(scalar())),
+                ("nullableScalarPseudoType", Some(nullable(scalar()))),
+                ("scalarPseudoTypeCollection", Some(array(scalar()))),
+            ],
+        ),
+    );
+}
+
+#[test]
+fn testGroupedAndCallableTypes() {
+    let int_or_string = || union(vec![Type::int(), Type::string()]);
+    check_rows(
+        &extractor(),
+        rows_of(
+            &fixture("PseudoTypeDummy"),
+            vec![
+                ("intOrArrayShape", None),
+                ("nullableGroup", Some(nullable(int_or_string()))),
+                ("groupWithNull", Some(nullable(int_or_string()))),
+                // type-resolver 2 reads "numeric" as a pseudo type
+                ("nullableNumericPseudoType", None),
+                ("intOrNumericPseudoType", None),
+                // type-resolver 2 reads the signature of a callable
+                ("callableWithSignature", Some(Type::callable())),
+                (
+                    "nullableClosureWithSignature",
+                    Some(nullable(Type::callable())),
+                ),
+            ],
+        ),
     );
 }
 
@@ -1014,6 +1054,8 @@ fn testPseudoType() {
                 ("intMaskOf", Some(Type::int())),
                 ("conditional", None),
                 ("offsetAccess", None),
+                ("nullableArrayShape", None),
+                ("nullableNonEmptyList", None),
             ],
         ),
     );
@@ -1230,6 +1272,27 @@ fn testInheritedTypes() {
             "addedNative",
             Some(items()),
         ),
+        // native type that fits the inherited type
+        (
+            fixture("PhpDocInheritance\\AddsNativeTypes"),
+            "collection",
+            Some(nullable(
+                Type::collection(
+                    obj("Traversable"),
+                    Some(fobj("PhpDocInheritance\\Item")),
+                    Some(Type::int()),
+                    IsList::No,
+                )
+                .unwrap(),
+            )),
+        ),
+        // native type more precise than mixed
+        (fixture("PhpDocInheritance\\AddsNativeTypes"), "id", None),
+        // native type more precise than the inherited types of the accessor
+        // and of the mutator
+        (fixture("PhpDocInheritance\\AddsNativeTypes"), "owner", None),
+        // native array more precise than an inherited iterable
+        (fixture("PhpDocInheritance\\AddsNativeTypes"), "lines", None),
         // docblock with a description only
         (
             fixture("PhpDocInheritance\\ChildDummy"),

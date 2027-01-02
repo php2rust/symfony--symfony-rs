@@ -411,56 +411,50 @@ impl Input {
 
     /// `ArgvInput::getFirstArgumentPosition()`.
     fn get_first_argument_position(&self, tokens: &[String]) -> Result<Option<usize>> {
-        let mut is_option = false;
-        for (i, token) in tokens.iter().enumerate() {
-            if token.starts_with('-') {
-                if token.contains('=') || i + 1 >= tokens.len() {
-                    continue;
-                }
-                // A long option's name is everything after "--"; for
-                // a short option set, only the last one can take a
-                // value separated by a space.
-                let b = token.as_bytes();
-                let name = if b.get(1) == Some(&b'-') {
-                    String::from_utf8_lossy(&b[2..]).into_owned()
-                } else {
-                    String::from_utf8_lossy(&b[b.len() - 1..]).into_owned()
-                };
-                // isset(): a null value counts as unset
-                let has = |n: &str| {
-                    self.options
-                        .get(&Key::from(n))
-                        .is_some_and(|v| !v.is_null())
-                };
-                if !has(&name) && !self.definition.has_shortcut(&name) {
-                    // noop
-                } else {
-                    let resolved = if has(&name) {
-                        name
-                    } else {
-                        self.definition.shortcut_to_name(&name)?
-                    };
-                    if has(&resolved)
-                        && self
-                            .options
-                            .get(&Key::from(resolved.as_str()))
-                            .is_some_and(|v| {
-                                v.as_string()
-                                    .is_some_and(|s| s.as_bytes() == tokens[i + 1].as_bytes())
-                            })
-                    {
-                        is_option = true;
-                    }
-                }
+        let mut i = 0;
+        while let Some(token) = tokens.get(i) {
+            if token == "--" {
+                return Ok((i + 1 < tokens.len()).then_some(i + 1));
+            }
+            if token == "-" || !token.starts_with('-') {
+                return Ok(Some(i));
+            }
+            let can_take_next = tokens.get(i + 1).is_some_and(|next| !next.starts_with('-'))
+                && !token.contains('=');
+            i += 1;
+            if !can_take_next {
                 continue;
             }
-            if is_option {
-                is_option = false;
-                continue;
+
+            let takes_next = if let Some(name) = token.strip_prefix("--") {
+                self.definition.has_option(name) && self.definition.get_option(name)?.accept_value()
+            } else {
+                self.short_options_take_next_token(&token.as_bytes()[1..])?
+            };
+            if takes_next {
+                i += 1;
             }
-            return Ok(Some(i));
         }
         Ok(None)
+    }
+
+    /// Whether the last option of the short option set takes a value that
+    /// is not in the token.
+    fn short_options_take_next_token(&self, shortcuts: &[u8]) -> Result<bool> {
+        for (j, shortcut) in shortcuts.iter().enumerate() {
+            let Ok(shortcut) = std::str::from_utf8(std::slice::from_ref(shortcut)) else {
+                continue;
+            };
+            if self.definition.has_shortcut(shortcut)
+                && self
+                    .definition
+                    .get_option_for_shortcut(shortcut)?
+                    .accept_value()
+            {
+                return Ok(j + 1 == shortcuts.len());
+            }
+        }
+        Ok(false)
     }
 
     /// `hasParameterOption($values, $onlyParams)`.
@@ -657,11 +651,8 @@ impl Input {
                         tokens.push(key.to_owned());
                     }
                 }
-                _ if matches!(v, Value::Null | Value::Bool(true))
-                    || v.as_string().is_some_and(PhpString::is_empty) =>
-                {
-                    tokens.push(key.to_owned());
-                }
+                _ if matches!(v, Value::Null | Value::Bool(true)) => tokens.push(key.to_owned()),
+                _ if matches!(v, Value::Bool(false)) => {}
                 _ if short => tokens.extend([key.to_owned(), php_text(v)]),
                 _ => tokens.push(format!("{key}={}", php_text(v))),
             }
@@ -685,17 +676,17 @@ impl Input {
                             " "
                         };
                         let one = |v: &Value| {
-                            let text = php_text(v);
-                            if loose_equals_str(v, "") {
+                            if v.is_null() {
                                 param.clone()
                             } else {
-                                format!("{param}{glue}{}", Self::escape_token(&text))
+                                format!("{param}{glue}{}", Self::escape_token(&php_text(v)))
                             }
                         };
                         match value.as_array() {
                             Some(list) => params.extend(list.values().map(one)),
                             // a flag: `--verbose` for `true`
                             None if matches!(value, Value::Bool(true)) => params.push(param),
+                            None if matches!(value, Value::Bool(false)) => {}
                             None => params.push(one(value)),
                         }
                     } else {
@@ -715,18 +706,17 @@ impl Input {
             Source::Argv { tokens, .. } => tokens
                 .iter()
                 .map(|token| {
-                    // {^(-[^=]+=)(.+)}: `.` stops at a newline, and what
-                    // follows it is dropped
+                    // {^(-[^=]+=)(.+)}s
                     if token.starts_with('-')
                         && let Some(eq) = token.find('=')
                         && eq > 1
                     {
-                        let value = token[eq + 1..].split('\n').next().unwrap_or_default();
+                        let value = &token[eq + 1..];
                         if !value.is_empty() {
                             return format!("{}{}", &token[..=eq], Self::escape_token(value));
                         }
                     }
-                    if !token.is_empty() && !token.starts_with('-') {
+                    if !token.starts_with('-') {
                         return Self::escape_token(token);
                     }
                     token.clone()

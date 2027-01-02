@@ -8,6 +8,9 @@ use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
+#[cfg(feature = "rate-limiter")]
+use symfony_rate_limiter::RateLimiterFactoryInterface;
+
 use crate::exception::Result;
 use crate::sent_message::SentMessage;
 use crate::shared::{EnvelopeRef, SharedMessage};
@@ -32,6 +35,15 @@ pub trait TransportInterface: Any + fmt::Display + Send + Sync {
     /// (`$transport instanceof AbstractTransport`).
     fn abstract_transport(&self) -> Option<&AbstractTransport> {
         None
+    }
+
+    /// `setRateLimiterFactory($rateLimiterFactory)` of a transport that
+    /// extends `AbstractTransport`; another one ignores it.
+    #[cfg(feature = "rate-limiter")]
+    fn set_rate_limiter_factory(&self, rate_limiter_factory: Arc<dyn RateLimiterFactoryInterface>) {
+        if let Some(transport) = self.abstract_transport() {
+            transport.set_rate_limiter_factory(rate_limiter_factory);
+        }
     }
 
     /// `stop()` of an `SmtpTransport`, a `SendmailTransport` or a

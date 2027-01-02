@@ -84,7 +84,7 @@ fn classes() -> Arc<ClassRegistry> {
 /// The kernel's container: `TwigExtension` loaded, the services
 /// registered and autoconfigured, compiled with `AttributeExtensionPass`.
 fn boot(services: &[&str]) -> symfony_dependency_injection::Result<ContainerBuilder> {
-    symfony_config::composer::set_installed_versions([("symfony/twig-bundle", Some("8.2.1.0"))]);
+    symfony_config::composer::set_installed_versions([("symfony/twig-bundle", Some("8.2.3.0"))]);
     let parameters = php_array![
         "kernel.cache_dir" => "/var/cache",
         "kernel.build_dir" => "/var/cache",

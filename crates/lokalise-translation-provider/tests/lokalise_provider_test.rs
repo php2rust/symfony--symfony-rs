@@ -1251,3 +1251,123 @@ fn testDeleteProcessWhenLocalTranslationsMatchLokaliseTranslations() {
 
     assert_eq!(mock_http_client.get_requests_count(), 0);
 }
+
+/// A `DELETE` whose body must be `expected`.
+fn delete_keys(expected: &'static str) -> FactoryItem {
+    call(
+        "DELETE",
+        Some(KEYS_URL),
+        move |options| assert_eq!(text(option(options, "body")), expected),
+        response("", 200),
+    )
+}
+
+#[rstest]
+fn testDeleteTreatsACommaAsPartOfTheKey() {
+    let find_keys: FactoryFn = Arc::new(|_, _, options| {
+        // without a filter, the key with a comma is in the answer
+        let has_filter = !text(at(option(options, "query"), "filter_keys")).is_empty();
+        Ok(Returned::Response(json_response(
+            if has_filter {
+                r#"{"keys": [{"key_name": {"web": "city"}, "key_id": 1}, {"key_name": {"web": "state"}, "key_id": 2}]}"#
+            } else {
+                r#"{"keys": [{"key_name": {"web": "city"}, "key_id": 1}, {"key_name": {"web": "state"}, "key_id": 2}, {"key_name": {"web": "city,state"}, "key_id": 3}]}"#
+            },
+            200,
+        )))
+    });
+    let http_client = client_with_base_uri(vec![
+        FactoryItem::Callback(find_keys),
+        delete_keys(r#"{"keys":[3]}"#),
+    ]);
+
+    provider(Arc::clone(&http_client))
+        .delete(&bag(vec![catalogue(
+            "en",
+            &[("messages", &[("city,state", "Location")])],
+        )]))
+        .unwrap();
+
+    assert_eq!(http_client.get_requests_count(), 2);
+}
+
+#[rstest]
+fn testDeleteKeysWithTheSameNameInSeveralDomains() {
+    let http_client = client_with_base_uri(vec![
+        FactoryItem::Response(created("title", 29)),
+        FactoryItem::Response(created("title", 92)),
+        delete_keys(r#"{"keys":[29,92]}"#),
+    ]);
+
+    provider(Arc::clone(&http_client))
+        .delete(&bag(vec![catalogue(
+            "en",
+            &[
+                ("messages", &[("title", "Home")]),
+                ("admin", &[("title", "Admin")]),
+            ],
+        )]))
+        .unwrap();
+
+    assert_eq!(http_client.get_requests_count(), 3);
+}
+
+#[rstest]
+fn testRateLimitedBulkUpdateFails() {
+    let provider = provider(client_with_base_uri(vec![
+        FactoryItem::Response(json_response(r#"{"languages": [{"lang_iso": "en"}]}"#, 200)),
+        FactoryItem::Response(created("title", 29)),
+        FactoryItem::Response(json_response(r#"{"error": {"code": 429}}"#, 429)),
+    ]));
+
+    assert_thrown(
+        provider.write(&bag(vec![catalogue(
+            "en",
+            &[("messages", &[("title", "Title")])],
+        )])),
+        PROVIDER_EXCEPTION,
+        "Unable to create/update translations to Lokalise.",
+    );
+}
+
+#[rstest]
+fn testNumericKeysAreKeptWhenLokaliseReturnsSeveralPages() {
+    let page = |key_name: &str, key_id: i64| {
+        let mut headers = PhpArray::new();
+        headers.insert("x-pagination-total-count", Value::from("5001"));
+        let mut info = PhpArray::new();
+        info.insert("response_headers", Value::Array(headers));
+        let keys =
+            format!(r#"{{"keys": [{{"key_name": {{"web": "{key_name}"}}, "key_id": {key_id}}}]}}"#);
+        FactoryItem::Response(JsonMockResponse::new(&decode(&keys), info).unwrap())
+    };
+    let http_client = client_with_base_uri(vec![
+        FactoryItem::Response(json_response(r#"{"languages": [{"lang_iso": "en"}]}"#, 200)),
+        page("404", 29),
+        page("500", 92),
+        call(
+            "PUT",
+            Some(KEYS_URL),
+            |options| {
+                let body = body(options);
+                let ids: Vec<String> = at(&body, "keys")
+                    .as_array()
+                    .unwrap()
+                    .values()
+                    .map(|key| text(at(key, "key_id")))
+                    .collect();
+                assert_eq!(ids, ["29", "92"]);
+            },
+            response("", 200),
+        ),
+    ]);
+
+    provider(Arc::clone(&http_client))
+        .write(&bag(vec![catalogue(
+            "en",
+            &[("messages", &[("404", "Not found"), ("500", "Server error")])],
+        )]))
+        .unwrap();
+
+    assert_eq!(http_client.get_requests_count(), 4);
+}

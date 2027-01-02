@@ -12,7 +12,6 @@ use std::fmt;
 use std::rc::Rc;
 
 use indexmap::IndexMap;
-use php2rs_compatibility_tools::value::clock;
 use php2rs_compatibility_tools::value::numeric::float_to_string;
 
 use crate::exception::{Exception, Result};
@@ -83,7 +82,7 @@ impl TickScheduler {
             Scheduled {
                 callback: Rc::new(RefCell::new(callback)),
                 interval: interval_seconds,
-                next_run_at: clock::microtime() + interval_seconds,
+                next_run_at: php::hrtime() + interval_seconds,
             },
         );
 
@@ -95,13 +94,13 @@ impl TickScheduler {
         self.intervals.borrow_mut().shift_remove(id);
     }
 
-    /// Runs the callbacks that are due at `now` (default `microtime(true)`).
+    /// Runs the callbacks that are due at `now` (default `hrtime(true) / 1e9`).
     pub fn run_due(&self, now: Option<f64>) {
         if self.intervals.borrow().is_empty() {
             return;
         }
 
-        let now = now.unwrap_or_else(clock::microtime);
+        let now = now.unwrap_or_else(php::hrtime);
         let intervals: Vec<(String, Scheduled)> = self
             .intervals
             .borrow()
@@ -150,7 +149,7 @@ impl TickScheduler {
     }
 
     /// The seconds until the next callback is due at `now` (default
-    /// `microtime(true)`), at least 0.001; `None` without callbacks.
+    /// `hrtime(true) / 1e9`), at least 0.001; `None` without callbacks.
     #[must_use]
     pub fn get_next_delay(&self, now: Option<f64>) -> Option<f64> {
         let next_at = self
@@ -160,7 +159,7 @@ impl TickScheduler {
             .map(|interval| interval.next_run_at)
             .reduce(php::min)?;
 
-        let now = now.unwrap_or_else(clock::microtime);
+        let now = now.unwrap_or_else(php::hrtime);
 
         Some(php::max(0.001, next_at - now))
     }

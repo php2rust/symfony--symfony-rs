@@ -192,17 +192,26 @@ impl HttpFoundationFactoryInterface for HttpFoundationFactory {
         let mut headers = Vec::new();
         for (name, values) in psr_request.get_headers() {
             // HeaderBag reads "_" as "-": like web servers, ignore these names so that they can't stand in for others,
-            // also when the server copied them to the HTTP_* parameters
+            // also when the server copied them to the HTTP_* parameters, or to CONTENT_TYPE and CONTENT_LENGTH
             if name.as_bytes().contains(&b'_') {
-                let mut key = b"HTTP_".to_vec();
-                key.extend(name.as_bytes().iter().map(|&c| {
-                    if c == b'-' {
-                        b'_'
-                    } else {
-                        c.to_ascii_uppercase()
-                    }
-                }));
-                server.remove(&Key::from(PhpString::from(key)));
+                let key: Vec<u8> = name
+                    .as_bytes()
+                    .iter()
+                    .map(|&c| {
+                        if c == b'-' {
+                            b'_'
+                        } else {
+                            c.to_ascii_uppercase()
+                        }
+                    })
+                    .collect();
+                server.remove(&Key::from(PhpString::from(
+                    [&b"HTTP_"[..], &key[..]].concat(),
+                )));
+
+                if matches!(&key[..], b"CONTENT_TYPE" | b"CONTENT_LENGTH") {
+                    server.remove(&Key::from(PhpString::from(key)));
+                }
                 continue;
             }
             headers.push((name, values));

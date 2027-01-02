@@ -780,7 +780,7 @@
         ]
     },
     "click.json": {
-        "payload": "{\n  \"mandrill_events\": [\n    {\n      \"ts\": 1365109999,\n      \"event\": \"click\",\n      \"msg\": {\n        \"ts\": 1365109999,\n        \"subject\": \"Foo bar\",\n        \"email\": \"foo@example.com\",\n        \"sender\": \"bar@example.com\",\n        \"tags\": [\n          \"my_tag_1\",\n          \"my_tag_2\"\n        ],\n        \"smtp_events\": null,\n        \"opens\": [\n          {\n            \"ts\": 1365110000\n          }\n        ],\n        \"clicks\": [\n          {\n            \"ts\": 1365110000,\n            \"url\": \"https://www.example.com\"\n          }\n        ],\n        \"state\": \"sent\",\n        \"metadata\": {\n          \"mandrill-var-1\": \"foo\",\n          \"mandrill-var-2\": \"bar\"\n        },\n        \"_id\": \"7761630\",\n        \"_version\": \"123\",\n        \"subaccount\": null,\n        \"diag\": null,\n        \"bounce_description\": null,\n        \"template\": null\n      }\n    }\n  ],\n  \"X-Mandrill-Signature\": \"FHs+BP+LHbBXUOYmNx/zeZ6x7q4=\"\n}\n",
+        "payload": "{\n  \"mandrill_events\": [\n    {\n      \"ts\": 1365110000,\n      \"event\": \"click\",\n      \"msg\": {\n        \"ts\": 1365109999,\n        \"subject\": \"Foo bar\",\n        \"email\": \"foo@example.com\",\n        \"sender\": \"bar@example.com\",\n        \"tags\": [\n          \"my_tag_1\",\n          \"my_tag_2\"\n        ],\n        \"smtp_events\": null,\n        \"opens\": [\n          {\n            \"ts\": 1365110000\n          }\n        ],\n        \"clicks\": [\n          {\n            \"ts\": 1365110000,\n            \"url\": \"https://www.example.com\"\n          }\n        ],\n        \"state\": \"sent\",\n        \"metadata\": {\n          \"mandrill-var-1\": \"foo\",\n          \"mandrill-var-2\": \"bar\"\n        },\n        \"_id\": \"7761630\",\n        \"_version\": \"123\",\n        \"subaccount\": null,\n        \"diag\": null,\n        \"bounce_description\": null,\n        \"template\": null\n      }\n    }\n  ],\n  \"X-Mandrill-Signature\": \"nYQCmaE3ONWgyGzpPdLSETqYiZQ=\"\n}\n",
         "expected": [
             "array",
             [
@@ -828,7 +828,7 @@
                                             ],
                                             [
                                                 "int",
-                                                1365109999
+                                                1365110000
                                             ]
                                         ],
                                         [
@@ -1113,9 +1113,9 @@
                                 ],
                                 [
                                     "datetime",
-                                    "2013-04-04T21:13:19.000000+00:00",
+                                    "2013-04-04T21:13:20.000000+00:00",
                                     "+00:00",
-                                    "1365109999"
+                                    "1365110000"
                                 ]
                             ],
                             [
@@ -1939,7 +1939,7 @@
         ]
     },
     "hard_bounce.json": {
-        "payload": "{\n  \"mandrill_events\": [\n    {\n      \"ts\": 1365109999,\n      \"event\": \"hard_bounce\",\n      \"msg\": {\n        \"ts\": 1365109999,\n        \"subject\": \"Foo bar\",\n        \"email\": \"foo@example.com\",\n        \"sender\": \"bar@example.com\",\n        \"tags\": [\n          \"my_tag_1\",\n          \"my_tag_2\"\n        ],\n        \"smtp_events\": null,\n        \"opens\": null,\n        \"clicks\": null,\n        \"state\": \"sent\",\n        \"metadata\": {\n          \"mandrill-var-1\": \"foo\",\n          \"mandrill-var-2\": \"bar\"\n        },\n        \"_id\": \"7761633\",\n        \"_version\": \"123\",\n        \"subaccount\": null,\n        \"diag\": null,\n        \"bounce_description\": \"hard bounce\",\n        \"template\": null\n      }\n    }\n  ],\n  \"X-Mandrill-Signature\": \"NR/1sMq6vu/iOHHcRz6sptTyb2c=\"\n}\n",
+        "payload": "{\n  \"mandrill_events\": [\n    {\n      \"ts\": 1365110000,\n      \"event\": \"hard_bounce\",\n      \"msg\": {\n        \"ts\": 1365109999,\n        \"subject\": \"Foo bar\",\n        \"email\": \"foo@example.com\",\n        \"sender\": \"bar@example.com\",\n        \"tags\": [\n          \"my_tag_1\",\n          \"my_tag_2\"\n        ],\n        \"smtp_events\": null,\n        \"opens\": null,\n        \"clicks\": null,\n        \"state\": \"sent\",\n        \"metadata\": {\n          \"mandrill-var-1\": \"foo\",\n          \"mandrill-var-2\": \"bar\"\n        },\n        \"_id\": \"7761633\",\n        \"_version\": \"123\",\n        \"subaccount\": null,\n        \"diag\": null,\n        \"bounce_description\": \"hard bounce\",\n        \"template\": null\n      }\n    }\n  ],\n  \"X-Mandrill-Signature\": \"GxXx81584NsVK7Wxw9vF/WfDJh0=\"\n}\n",
         "expected": [
             "array",
             [
@@ -1987,7 +1987,7 @@
                                             ],
                                             [
                                                 "int",
-                                                1365109999
+                                                1365110000
                                             ]
                                         ],
                                         [
@@ -2217,9 +2217,9 @@
                                 ],
                                 [
                                     "datetime",
-                                    "2013-04-04T21:13:19.000000+00:00",
+                                    "2013-04-04T21:13:20.000000+00:00",
                                     "+00:00",
-                                    "1365109999"
+                                    "1365110000"
                                 ]
                             ],
                             [
@@ -2311,7 +2311,7 @@
         ]
     },
     "opens.json": {
-        "payload": "{\n  \"mandrill_events\": [\n    {\n      \"ts\": 1365109999,\n      \"event\": \"open\",\n      \"msg\": {\n        \"ts\": 1365109999,\n        \"subject\": \"Foo bar\",\n        \"email\": \"foo@example.com\",\n        \"sender\": \"bar@example.com\",\n        \"tags\": [\n          \"my_tag_1\",\n          \"my_tag_2\"\n        ],\n        \"smtp_events\": null,\n        \"opens\": [\n          {\n            \"ts\": 1365110000\n          }\n        ],\n        \"clicks\": null,\n        \"state\": \"sent\",\n        \"metadata\": {\n          \"mandrill-var-1\": \"foo\",\n          \"mandrill-var-2\": \"bar\"\n        },\n        \"_id\": \"7761634\",\n        \"_version\": \"123\",\n        \"subaccount\": null,\n        \"diag\": null,\n        \"bounce_description\": null,\n        \"template\": null\n      }\n    }\n  ],\n  \"X-Mandrill-Signature\": \"47rODVxCjmwbf8ZXdhJk09rmIlY=\"\n}\n",
+        "payload": "{\n  \"mandrill_events\": [\n    {\n      \"ts\": 1365110000,\n      \"event\": \"open\",\n      \"msg\": {\n        \"ts\": 1365109999,\n        \"subject\": \"Foo bar\",\n        \"email\": \"foo@example.com\",\n        \"sender\": \"bar@example.com\",\n        \"tags\": [\n          \"my_tag_1\",\n          \"my_tag_2\"\n        ],\n        \"smtp_events\": null,\n        \"opens\": [\n          {\n            \"ts\": 1365110000\n          }\n        ],\n        \"clicks\": null,\n        \"state\": \"sent\",\n        \"metadata\": {\n          \"mandrill-var-1\": \"foo\",\n          \"mandrill-var-2\": \"bar\"\n        },\n        \"_id\": \"7761634\",\n        \"_version\": \"123\",\n        \"subaccount\": null,\n        \"diag\": null,\n        \"bounce_description\": null,\n        \"template\": null\n      }\n    }\n  ],\n  \"X-Mandrill-Signature\": \"3WYn5uT+B+PSeRDonVMDZtbWTUk=\"\n}\n",
         "expected": [
             "array",
             [
@@ -2359,7 +2359,7 @@
                                             ],
                                             [
                                                 "int",
-                                                1365109999
+                                                1365110000
                                             ]
                                         ],
                                         [
@@ -2611,9 +2611,9 @@
                                 ],
                                 [
                                     "datetime",
-                                    "2013-04-04T21:13:19.000000+00:00",
+                                    "2013-04-04T21:13:20.000000+00:00",
                                     "+00:00",
-                                    "1365109999"
+                                    "1365110000"
                                 ]
                             ],
                             [

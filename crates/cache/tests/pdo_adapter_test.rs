@@ -6,15 +6,19 @@
 //!
 //! Upstream: symfony/cache Tests/Adapter/PdoAdapterTest.php Tests/Adapter/AbstractPdoAdapterTestCase.php Tests/Adapter/AdapterTestCase.php
 
-use std::sync::Weak;
+use std::sync::{Arc, Weak};
 
-use php2rs_compatibility_tools::value::Value;
 use php2rs_compatibility_tools::value::clock::sleep;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_cache::pdo_adapter::{ConnOrDsn, Options, PdoAdapter, PdoConnection};
 use php2rs_rustfony_cache::{AdapterInterface, PruneableInterface};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Ttl};
+use rstest::{Context, rstest};
+use symfony_cache_contracts::NamespacedPoolInterface as _;
 
-use crate::abstract_pdo_adapter_test_case::{self as pdo_cases, PdoCase, RecordingPdo, dsn};
+use crate::abstract_pdo_adapter_test_case::{
+    self as pdo_cases, MissingTable, PdoCase, RecordingPdo, dsn,
+};
 use crate::adapter_test_case::{self as cases, time_sensitive};
 
 /// `createCachePool($defaultLifetime)`.
@@ -135,6 +139,11 @@ fn testNamespaces() {
 }
 
 #[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    cases::test_delete_items_keeps_deferred_items_when_a_key_is_invalid::<Case>();
+}
+
+#[test]
 fn testDefaultLifeTime() {
     cases::test_default_life_time::<Case>();
 }
@@ -220,4 +229,140 @@ fn testLifetimeIsNotAddedToTimeOnPostgreSQL() {
     for query in queries {
         assert!(!query.contains("item_lifetime + item_time"), "{query}");
     }
+}
+
+#[test]
+fn testClearPreservesPrefixesWithDifferentCase() {
+    pdo_cases::clear_preserves_prefixes_with_different_case::<Case>();
+}
+
+fn save(pool: &PdoAdapter, key: &[u8], value: &str) -> bool {
+    let mut item = pool.get_item(key).unwrap();
+    item.set(Value::from(value));
+    pool.save(&item)
+}
+
+#[test]
+fn testLongKeyUpdateSurvivesSubNamespaceRecreation() {
+    let pool = cases::create_cache_pool::<Case>("testLongKeyUpdateSurvivesSubNamespaceRecreation");
+    let reports = |pool: &PdoAdapter| pool.with_sub_namespace(b"reports").unwrap();
+    let key = [b'k'; 250];
+    save(&reports(&pool), &key, "old");
+
+    pool.has_item(&key).unwrap();
+    assert!(save(&reports(&pool), &key, "new"));
+
+    let other = <Case as cases::Case>::create(&pool.dir(), 0);
+    assert_eq!(
+        Value::from("new"),
+        reports(&other).get_item(&key).unwrap().get()
+    );
+}
+
+#[test]
+fn testLongKeysWithTheSameXxh128HashDoNotCollide() {
+    let key = |first: u8, second: u8| {
+        [
+            &[0xb8, 0xfe, 0x6c, 0x39, first, 0, 0, 0][..],
+            &[b'-'; 56],
+            &[0x7c, 0x01, 0x81, 0x2c, second, 0, 0, 0],
+            &[b'-'; 184],
+        ]
+        .concat()
+    };
+    let (key1, key2) = (key(1, 2), key(2, 1));
+    assert_eq!(
+        twox_hash::XxHash3_128::oneshot(&key1),
+        twox_hash::XxHash3_128::oneshot(&key2)
+    );
+
+    let cache = cases::create_cache_pool::<Case>("testLongKeysWithTheSameXxh128HashDoNotCollide");
+    assert!(save(&cache, &key1, "value 1"));
+
+    assert!(!cache.get_item(&key2).unwrap().is_hit());
+}
+
+/// `provideOperationsOnLockedDatabase()`.
+#[rstest]
+#[case::delete_item("IMMEDIATE", |pool: &PdoAdapter| pool.delete_item(b"key").unwrap())]
+#[case::delete_items("IMMEDIATE", |pool: &PdoAdapter| pool.delete_items(&[b"key1", b"key2"]).unwrap())]
+#[case::clear("IMMEDIATE", |pool: &PdoAdapter| pool.clear())]
+#[case::prune("IMMEDIATE", |pool: &PdoAdapter| pool.prune())]
+#[case::prune_locked_for_reading_too("EXCLUSIVE", |pool: &PdoAdapter| pool.prune())]
+fn testLockedDatabaseIsReported(
+    #[context] context: Context,
+    #[case] lock: &str,
+    #[case] operation: fn(&PdoAdapter) -> bool,
+) {
+    let directory = cases::create_cache_pool::<Case>(&format!(
+        "testLockedDatabaseIsReported-{}",
+        context.case.unwrap()
+    ));
+    let dsn = dsn(&directory.dir());
+    // \PDO::ATTR_TIMEOUT => 0
+    let mut options = PhpArray::new();
+    options.insert(
+        "db_connection_options",
+        Value::Array(std::iter::once((2, Value::Int(0))).collect()),
+    );
+    let options = Options::from_array(&options);
+    let pdo = PdoAdapter::create(ConnOrDsn::Dsn(dsn.clone()), b"", 0, options, None)
+        .unwrap()
+        .get_connection()
+        .unwrap();
+    let pool = PdoAdapter::create(ConnOrDsn::Pdo(pdo), b"ns", 0, Options::default(), None).unwrap();
+    let other = PdoConnection::new(&dsn).unwrap();
+    other.exec(&format!("BEGIN {lock}")).unwrap();
+
+    let result = operation(&pool);
+    other.exec("ROLLBACK").unwrap();
+    assert!(!result);
+}
+
+#[test]
+fn testMissingTableIsNotReported() {
+    let dsn = ConnOrDsn::Dsn("sqlite::memory:".to_owned());
+    let pool = PdoAdapter::create(dsn, b"", 0, Options::default(), None).unwrap();
+
+    assert!(pool.delete_item(b"key").unwrap());
+    assert!(pool.clear());
+    assert!(pool.prune());
+}
+
+/// `provideMissingTableErrors()`.
+#[rstest]
+#[case::mysql("mysql", "42S02", 1146, "Table 'db.cache_items' doesn't exist")]
+#[case::oci(
+    "oci",
+    "HY000",
+    942,
+    "OCIStmtExecute: ORA-00942: table or view does not exist"
+)]
+#[case::pgsql("pgsql", "42P01", 7, "ERROR:  relation \"cache_items\" does not exist")]
+#[case::sqlsrv("sqlsrv", "42S02", 208, "Invalid object name 'cache_items'.")]
+#[case::sqlsrv_truncate(
+    "sqlsrv",
+    "42000",
+    4701,
+    "Cannot find the object \"cache_items\" because it does not exist or you do not have permissions."
+)]
+fn testMissingTableIsNotReportedOnExecution(
+    #[case] driver: &'static str,
+    #[case] sql_state: &'static str,
+    #[case] code: i64,
+    #[case] message: &'static str,
+) {
+    let pdo = PdoConnection::from_connection(
+        Arc::new(MissingTable {
+            sql_state,
+            code,
+            message,
+        }),
+        driver,
+    );
+    let pool = PdoAdapter::create(ConnOrDsn::Pdo(pdo), b"", 0, Options::default(), None).unwrap();
+
+    assert!(pool.delete_item(b"key").unwrap());
+    assert!(pool.clear());
+    assert!(pool.prune());
 }

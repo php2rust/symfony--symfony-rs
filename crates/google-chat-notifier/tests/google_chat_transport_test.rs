@@ -9,7 +9,7 @@ use symfony_http_client::{MockBody, MockResponse, Response};
 use symfony_notifier::message::{ChatMessage, SharedMessage};
 use symfony_notifier::notification::Notification;
 use symfony_notifier::test::http::{
-    Returned, callback_client, mock_client, mock_response, responses_client, text,
+    Returned, callback_client, mock_client, mock_response, recording_client, responses_client, text,
 };
 use symfony_notifier::test::messages::{chat, chat_with, dummy, options, sms};
 use symfony_notifier::test::{TestOptions, transport_test_case as test_case};
@@ -258,4 +258,14 @@ fn testSendFailureDoesNotExposeCredentials(#[case] case: &str) {
         assert!(!e.to_string().contains("secretToken"), "{e}");
         current = e.source();
     }
+}
+
+#[test]
+fn testSendMessageEqualToZero() {
+    let (client, requests) =
+        recording_client(|_, _, _| mock_response(r#"{"name":"spaces/a/messages/1"}"#, 200));
+
+    create_transport(Some(client)).send(&chat("0")).unwrap();
+
+    assert!(Value::from("0").identical(&requests.json("text")));
 }

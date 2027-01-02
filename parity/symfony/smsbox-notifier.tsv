@@ -1,4 +1,4 @@
-# symfony/smsbox-notifier at 03c66c2482296ad9a5044076804e39ab69cdf2c2: upstream test	method	status	rust test
+# symfony/smsbox-notifier at b238b7de9d772a34bce4a6674e3d085eadd238dc: upstream test	method	status	rust test
 Tests/Enum/ModeTest.php	ModeTest::testModeValues	ported	crates/smsbox-notifier/tests/enum/mode_test.rs::testModeValues
 Tests/SmsboxOptionsTest.php	SmsboxOptionsTest::testDateInWrongFormat	ported	crates/smsbox-notifier/tests/smsbox_options_test.rs::testDateInWrongFormat
 Tests/SmsboxOptionsTest.php	SmsboxOptionsTest::testDateIsCalledWithDateTime	ported	crates/smsbox-notifier/tests/smsbox_options_test.rs::testDateIsCalledWithDateTime
@@ -25,11 +25,18 @@ Tests/SmsboxTransportTest.php	SmsboxTransportTest::testBasicQuerySucceded	ported
 Tests/SmsboxTransportTest.php	SmsboxTransportTest::testCanSetCustomHost	ported	crates/smsbox-notifier/tests/smsbox_transport_test.rs::testCanSetCustomHost
 Tests/SmsboxTransportTest.php	SmsboxTransportTest::testCanSetCustomHostAndPort	ported	crates/smsbox-notifier/tests/smsbox_transport_test.rs::testCanSetCustomHostAndPort
 Tests/SmsboxTransportTest.php	SmsboxTransportTest::testCanSetCustomPort	ported	crates/smsbox-notifier/tests/smsbox_transport_test.rs::testCanSetCustomPort
+Tests/SmsboxTransportTest.php	SmsboxTransportTest::testExpertModeFromOptionsSendsSender	ported	crates/smsbox-notifier/tests/smsbox_transport_test.rs::testExpertModeFromOptionsSendsSender
+Tests/SmsboxTransportTest.php	SmsboxTransportTest::testExpertModeSendsSender	ported	crates/smsbox-notifier/tests/smsbox_transport_test.rs::testExpertModeSendsSender
+Tests/SmsboxTransportTest.php	SmsboxTransportTest::testExpertModeSendsSenderOfMessage	ported	crates/smsbox-notifier/tests/smsbox_transport_test.rs::testExpertModeSendsSenderOfMessage
+Tests/SmsboxTransportTest.php	SmsboxTransportTest::testExpertModeSendsSenderOfOptionsBeforeSenderOfMessage	ported	crates/smsbox-notifier/tests/smsbox_transport_test.rs::testExpertModeSendsSenderOfOptionsBeforeSenderOfMessage
 Tests/SmsboxTransportTest.php	SmsboxTransportTest::testQueryDateTime	ported	crates/smsbox-notifier/tests/smsbox_transport_test.rs::testQueryDateTime
 Tests/SmsboxTransportTest.php	SmsboxTransportTest::testQuerySuccededWithOptions	ported	crates/smsbox-notifier/tests/smsbox_transport_test.rs::testQuerySuccededWithOptions
 Tests/SmsboxTransportTest.php	SmsboxTransportTest::testQueryVariable	ported	crates/smsbox-notifier/tests/smsbox_transport_test.rs::testQueryVariable
+Tests/SmsboxTransportTest.php	SmsboxTransportTest::testQueryVariableIgnoresNumbersOutsidePlaceholders	ported	crates/smsbox-notifier/tests/smsbox_transport_test.rs::testQueryVariableIgnoresNumbersOutsidePlaceholders
+Tests/SmsboxTransportTest.php	SmsboxTransportTest::testQueryVariableWithoutPlaceholder	ported	crates/smsbox-notifier/tests/smsbox_transport_test.rs::testQueryVariableWithoutPlaceholder
 Tests/SmsboxTransportTest.php	SmsboxTransportTest::testSmsboxInvalidPhoneNumber	ported	crates/smsbox-notifier/tests/smsbox_transport_test.rs::testSmsboxInvalidPhoneNumber
 Tests/SmsboxTransportTest.php	SmsboxTransportTest::testSmsboxOptionsInvalidDateTimeAndDate	ported	crates/smsbox-notifier/tests/smsbox_transport_test.rs::testSmsboxOptionsInvalidDateTimeAndDate
+Tests/SmsboxTransportTest.php	SmsboxTransportTest::testStandardModeDoesNotSendSenderOfMessage	ported	crates/smsbox-notifier/tests/smsbox_transport_test.rs::testStandardModeDoesNotSendSenderOfMessage
 Tests/SmsboxTransportTest.php	SmsboxTransportTest::testSupportedMessages	ported	crates/smsbox-notifier/tests/smsbox_transport_test.rs::testSupportedMessages
 Tests/SmsboxTransportTest.php	SmsboxTransportTest::testToString	ported	crates/smsbox-notifier/tests/smsbox_transport_test.rs::testToString
 Tests/SmsboxTransportTest.php	SmsboxTransportTest::testUnsupportedMessages	ported	crates/smsbox-notifier/tests/smsbox_transport_test.rs::testUnsupportedMessages
@@ -38,3 +45,5 @@ Tests/Webhook/SmsboxRequestParserTest.php	SmsboxRequestParserTest::testAllowedIp
 Tests/Webhook/SmsboxRequestParserTest.php	SmsboxRequestParserTest::testDefaultRejectsUnknownIp	ported	crates/smsbox-notifier/tests/webhook/smsbox_request_parser_test.rs::testDefaultRejectsUnknownIp
 Tests/Webhook/SmsboxRequestParserTest.php	SmsboxRequestParserTest::testParse	ported	crates/smsbox-notifier/tests/webhook/smsbox_request_parser_test.rs::testParse
 Tests/Webhook/SmsboxRequestParserTest.php	SmsboxRequestParserTest::testProviderIpsExposed	ported	crates/smsbox-notifier/tests/webhook/smsbox_request_parser_test.rs::testProviderIpsExposed
+Tests/Webhook/SmsboxRequestParserTest.php	SmsboxRequestParserTest::testStatusesWithoutEventAreIgnored	ported	crates/smsbox-notifier/tests/webhook/smsbox_request_parser_test.rs::testStatusesWithoutEventAreIgnored
+Tests/Webhook/SmsboxRequestParserTest.php	SmsboxRequestParserTest::testSuccessfulResponseIsA200	ported	crates/smsbox-notifier/tests/webhook/smsbox_request_parser_test.rs::testSuccessfulResponseIsA200

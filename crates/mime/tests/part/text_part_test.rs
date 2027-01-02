@@ -1,11 +1,11 @@
-//! TextPartTest.php at symfony/mime v8.2.2. A resource is a
+//! TextPartTest.php at symfony/mime v8.2.3. A resource is a
 //! `php2rs_rustfony_mime::stream::Stream`. testConstructorWithNonStringOrResource
 //! is `n/a` (Rust's types refuse a `stdClass` body). The `serialize()`
 //! tests use `php2rs_rustfony_mime::serialization`.
 //!
 //! Upstream: symfony/mime Tests/Part/TextPartTest.php
 
-use std::io::Read;
+use std::io::{self, Read, Seek, SeekFrom};
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, Value, base64};
@@ -19,7 +19,7 @@ use php2rs_rustfony_mime::stream::Stream;
 use rstest::rstest;
 
 use super::{headers, join, parameterized, unstructured};
-use crate::common::{fixture, gadget, std_class};
+use crate::common::{failing_stream, fixture, gadget, pipe, stalled_stream, std_class};
 
 #[test]
 fn testConstructor() {
@@ -396,4 +396,95 @@ fn testSetContentTypeParameterOverwritesAndSurvivesSerialization() {
     };
     assert!(content_type(&n).contains("method=REQUEST"));
     assert!(!content_type(&n).contains("PUBLISH"));
+}
+
+#[test]
+fn testFormDataBodyCannotEndBeforeEof() {
+    let mut part = TextPart::plain(stalled_stream()).unwrap();
+    part.set_disposition("form-data");
+
+    assert_eq!(Class::Runtime, part.get_body().unwrap_err().class());
+}
+
+#[test]
+fn testBodyReadFailsWhenRewindFails() {
+    /// Can seek one time.
+    struct FailedRewind(bool);
+    impl Read for FailedRewind {
+        fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {
+            Ok(0)
+        }
+    }
+    impl Seek for FailedRewind {
+        fn seek(&mut self, _: SeekFrom) -> io::Result<u64> {
+            if std::mem::take(&mut self.0) {
+                Ok(7)
+            } else {
+                Err(io::Error::other("stream_seek() gives false"))
+            }
+        }
+    }
+
+    let part = TextPart::plain(Stream::seekable(FailedRewind(true))).unwrap();
+
+    let error = part.get_body().unwrap_err();
+    assert_eq!(Class::Runtime, error.class());
+    assert_eq!("Unable to rewind the content stream.", error.message());
+}
+
+#[test]
+fn testNonSeekableBodyReadFailureIsReported() {
+    /// Fails one time, then is at its end.
+    struct FailsOnce(bool);
+    impl Read for FailsOnce {
+        fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {
+            if std::mem::take(&mut self.0) {
+                Err(io::Error::other("PSFS_ERR_FATAL"))
+            } else {
+                Ok(0)
+            }
+        }
+    }
+
+    let part = TextPart::plain(Stream::forward(FailsOnce(true))).unwrap();
+    let messages = [0, 1].map(|_| part.get_body().unwrap_err().message().to_owned());
+
+    assert_eq!(
+        ["Unable to copy the message body stream."; 2],
+        messages.each_ref().map(String::as_str)
+    );
+}
+
+#[test]
+fn testNonSeekableResourceCanBeReadSeveralTimes() {
+    let body = "a".repeat(20_000).into_bytes();
+    let part = || TextPart::new(pipe(body.clone()), Some("utf-8"), "plain", Some("8bit")).unwrap();
+
+    let p = part();
+    assert_eq!(body, p.get_body().unwrap());
+    assert_eq!(body, p.body_to_string().unwrap());
+    assert_eq!(body, join(p.body_to_iterable().unwrap()));
+
+    let p = part();
+    assert_eq!(body, join(p.body_to_iterable().unwrap()));
+    assert_eq!(body, join(p.body_to_iterable().unwrap()));
+    assert_eq!(body, p.get_body().unwrap());
+}
+
+#[rstest]
+#[case::base64("base64")]
+#[case::eight_bit("8bit")]
+fn testStreamReadFailure(#[case] encoding: &str) {
+    let part = TextPart::new(failing_stream(), None, "plain", Some(encoding)).unwrap();
+
+    let error = part.body_to_iterable().unwrap_err();
+    assert_eq!(Class::Runtime, error.class());
+}
+
+#[test]
+fn testSerializationFailsWhenTheBodyCannotBeRead() {
+    let part = TextPart::plain(failing_stream()).unwrap();
+
+    let error = serialize_part(&mut Part::Text(part)).unwrap_err();
+    assert_eq!(Class::Runtime, error.class());
 }

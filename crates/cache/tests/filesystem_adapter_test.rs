@@ -7,7 +7,8 @@
 //! Upstream: symfony/cache Tests/Adapter/FilesystemAdapterTest.php Tests/Adapter/AdapterTestCase.php
 
 use php2rs_compatibility_tools::value::Value;
-use php2rs_rustfony_cache::FilesystemAdapter;
+use php2rs_rustfony_cache::abstract_adapter::Backend as _;
+use php2rs_rustfony_cache::{AdapterInterface as _, FilesystemAdapter};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 
 use crate::adapter_test_case as cases;
@@ -100,6 +101,11 @@ fn testNamespaces() {
 }
 
 #[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    cases::test_delete_items_keeps_deferred_items_when_a_key_is_invalid::<Case>();
+}
+
+#[test]
 fn testDefaultLifeTime() {
     cases::test_default_life_time::<Case>();
 }
@@ -154,4 +160,65 @@ fn testSaveWhenTheDirectoryWasRemoved() {
         in_directory(&directory).get_item(b"foo").unwrap().get()
     );
     std::fs::remove_dir_all(directory).unwrap();
+}
+
+/// `testClearPrefixKeepsUnrelatedDeferredUpdates`.
+pub fn clear_prefix_keeps_unrelated_deferred_updates<C: cases::Case>() {
+    let cache = cases::create_cache_pool::<C>("testClearPrefixKeepsUnrelatedDeferredUpdates");
+    let item = |key: &[u8], value: &str| {
+        let mut item = cache.get_item(key).unwrap();
+        item.set(Value::from(value));
+        item
+    };
+    cache.save(&item(b"orders", "old"));
+    cache.save_deferred(&item(b"orders", "new"));
+    cache.save_deferred(&item(b"products", "discard"));
+
+    assert!(cache.clear_prefix(b"prod"));
+    assert!(cache.commit());
+    assert_eq!(Value::from("new"), cache.get_item(b"orders").unwrap().get());
+    assert!(!cache.has_item(b"products").unwrap());
+}
+
+#[test]
+fn testClearPrefixKeepsUnrelatedDeferredUpdates() {
+    clear_prefix_keeps_unrelated_deferred_updates::<Case>();
+}
+
+/// `testFailedWriteRemovesPartialFile` in the separate process.
+#[cfg(unix)]
+pub fn failed_write_removes_partial_file(test: &str) {
+    let directory = removed_directory(test);
+    let pool = in_directory(&directory);
+    let mut item = pool.get_item(b"report").unwrap();
+    item.set(Value::from("x".repeat(131_072)));
+
+    assert!(!pool.save(&item));
+    let files = std::fs::read_dir(directory.join("ns")).unwrap();
+    assert_eq!(
+        0,
+        files
+            .filter(|f| f.as_ref().unwrap().path().is_file())
+            .count()
+    );
+    std::fs::remove_dir_all(directory).unwrap();
+}
+
+#[cfg(unix)]
+#[test]
+fn testFailedWriteRemovesPartialFile() {
+    if cases::with_limited_file_size("filesystem_adapter_test::testFailedWriteRemovesPartialFile") {
+        failed_write_removes_partial_file("testFailedWriteRemovesPartialFile");
+    }
+}
+
+/// `testFailedRemovalOfExpiredItemFailsCommit`.
+pub fn failed_removal_of_expired_item(test: &str) {
+    let pool = cases::create_cache_pool::<Case>(test);
+    cases::failed_removal_of_expired_item_fails_commit(pool.backend().duplicate());
+}
+
+#[test]
+fn testFailedRemovalOfExpiredItemFailsCommit() {
+    failed_removal_of_expired_item("testFailedRemovalOfExpiredItemFailsCommit");
 }

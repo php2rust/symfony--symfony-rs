@@ -1,4 +1,4 @@
-# symfony/process at c21d3df8c98c303cfe0dc215979fd79a5ebda99d: upstream test	method	status	rust test
+# symfony/process at 3c4db0b39b5a401d2093e164e33983e550791201: upstream test	method	status	rust test
 Tests/CreateNewConsoleTest.php	CreateNewConsoleTest::testItReturnsFastAfterStart	ported	crates/process/tests/create_new_console_test.rs::testItReturnsFastAfterStart
 Tests/CreateNewConsoleTest.php	CreateNewConsoleTest::testOptionCreateNewConsole	ported	crates/process/tests/create_new_console_test.rs::testOptionCreateNewConsole
 Tests/ExecutableFinderTest.php	ExecutableFinderTest::testEmptyDirInPath	ported	crates/process/tests/executable_finder_test.rs::testEmptyDirInPath
@@ -35,12 +35,15 @@ Tests/ProcessFailedExceptionTest.php	ProcessFailedExceptionTest::testProcessFail
 Tests/ProcessTest.php	ProcessTest::testAllOutputIsActuallyReadOnTermination	n/a: reads Process's private proc_open() resource and pipes through reflection	
 Tests/ProcessTest.php	ProcessTest::testCallbackIsExecutedForOutput	ported	crates/process/tests/process_test.rs::testCallbackIsExecutedForOutput
 Tests/ProcessTest.php	ProcessTest::testCallbackIsExecutedForOutputWheneverOutputIsDisabled	ported	crates/process/tests/process_test.rs::testCallbackIsExecutedForOutputWheneverOutputIsDisabled
+Tests/ProcessTest.php	ProcessTest::testCallbackReceivesOutputReadByStartOnce	ported	crates/process/tests/process_test.rs::testCallbackReceivesOutputReadByStartOnce
 Tests/ProcessTest.php	ProcessTest::testCallbacksAreExecutedWithStart	ported	crates/process/tests/process_test.rs::testCallbacksAreExecutedWithStart
 Tests/ProcessTest.php	ProcessTest::testChainedCommandsOutput	ported	crates/process/tests/process_test.rs::testChainedCommandsOutput
 Tests/ProcessTest.php	ProcessTest::testChainedProcesses	ported	crates/process/tests/process_test.rs::testChainedProcesses
 Tests/ProcessTest.php	ProcessTest::testCheckTimeoutOnNonStartedProcess	ported	crates/process/tests/process_test.rs::testCheckTimeoutOnNonStartedProcess
 Tests/ProcessTest.php	ProcessTest::testCheckTimeoutOnStartedProcess	ported	crates/process/tests/process_test.rs::testCheckTimeoutOnStartedProcess
 Tests/ProcessTest.php	ProcessTest::testCheckTimeoutOnTerminatedProcess	ported	crates/process/tests/process_test.rs::testCheckTimeoutOnTerminatedProcess
+Tests/ProcessTest.php	ProcessTest::testCheckingProcessStatusWhileReadingInputDoesNotSkipOrRepeatChunks	ported	crates/process/tests/process_test.rs::testCheckingProcessStatusWhileReadingInputDoesNotSkipOrRepeatChunks
+Tests/ProcessTest.php	ProcessTest::testDestructUnstartedProcessWithCreateNewConsole	ported	crates/process/tests/process_test.rs::testDestructUnstartedProcessWithCreateNewConsole
 Tests/ProcessTest.php	ProcessTest::testDisableOutputDisablesTheOutput	ported	crates/process/tests/process_test.rs::testDisableOutputDisablesTheOutput
 Tests/ProcessTest.php	ProcessTest::testDisableOutputWhileIdleTimeoutIsSet	ported	crates/process/tests/process_test.rs::testDisableOutputWhileIdleTimeoutIsSet
 Tests/ProcessTest.php	ProcessTest::testDisableOutputWhileRunningThrowsException	ported	crates/process/tests/process_test.rs::testDisableOutputWhileRunningThrowsException
@@ -80,6 +83,7 @@ Tests/ProcessTest.php	ProcessTest::testGetPidIsNullBeforeStart	ported	crates/pro
 Tests/ProcessTest.php	ProcessTest::testIdleTimeout	ported	crates/process/tests/process_test.rs::testIdleTimeout
 Tests/ProcessTest.php	ProcessTest::testIdleTimeoutNotExceededWhenOutputIsSent	ported	crates/process/tests/process_test.rs::testIdleTimeoutNotExceededWhenOutputIsSent
 Tests/ProcessTest.php	ProcessTest::testIgnoringSignal	ported	crates/process/tests/process_test.rs::testIgnoringSignal
+Tests/ProcessTest.php	ProcessTest::testIncompleteOutputIsReported	n/a: the output is kept in memory, not in a php://temp stream that can fail	
 Tests/ProcessTest.php	ProcessTest::testIncrementalOutput	ported	crates/process/tests/process_test.rs::testIncrementalOutput
 Tests/ProcessTest.php	ProcessTest::testIncrementalOutputDoesNotRequireAnotherCall	ported	crates/process/tests/process_test.rs::testIncrementalOutputDoesNotRequireAnotherCall
 Tests/ProcessTest.php	ProcessTest::testInheritStdio	ported	crates/process/tests/process_test.rs::testInheritStdio
@@ -90,6 +94,9 @@ Tests/ProcessTest.php	ProcessTest::testInheritStdioWhileRunning	ported	crates/pr
 Tests/ProcessTest.php	ProcessTest::testInheritStdioWhileTtyIsEnabled	ported	crates/process/tests/process_test.rs::testInheritStdioWhileTtyIsEnabled
 Tests/ProcessTest.php	ProcessTest::testInheritStdioWithInput	ported	crates/process/tests/process_test.rs::testInheritStdioWithInput
 Tests/ProcessTest.php	ProcessTest::testInheritStdioWritesAfterWhatTheCurrentProcessWroteToAFile	ported	crates/process/tests/process_test.rs::testInheritStdioWritesAfterWhatTheCurrentProcessWroteToAFile
+Tests/ProcessTest.php	ProcessTest::testInputReadFailureIsNotTreatedAsEndOfInput	ported	crates/process/tests/process_test.rs::testInputReadFailureIsNotTreatedAsEndOfInput
+Tests/ProcessTest.php	ProcessTest::testInputStreamCanFeedAnotherProcess	ported	crates/process/tests/process_test.rs::testInputStreamCanFeedAnotherProcess
+Tests/ProcessTest.php	ProcessTest::testInputStreamClosedBeforeTheProcessStarts	ported	crates/process/tests/process_test.rs::testInputStreamClosedBeforeTheProcessStarts
 Tests/ProcessTest.php	ProcessTest::testInputStreamOnEmpty	ported	crates/process/tests/process_test.rs::testInputStreamOnEmpty
 Tests/ProcessTest.php	ProcessTest::testInputStreamWithCallable	ported	crates/process/tests/process_test.rs::testInputStreamWithCallable
 Tests/ProcessTest.php	ProcessTest::testInputStreamWithGenerator	ported	crates/process/tests/process_test.rs::testInputStreamWithGenerator
@@ -105,6 +112,7 @@ Tests/ProcessTest.php	ProcessTest::testIteratorInput	ported	crates/process/tests
 Tests/ProcessTest.php	ProcessTest::testIteratorInputDoesNotWaitForOutput	ported	crates/process/tests/process_test.rs::testIteratorInputDoesNotWaitForOutput
 Tests/ProcessTest.php	ProcessTest::testIteratorOutput	ported	crates/process/tests/process_test.rs::testIteratorOutput
 Tests/ProcessTest.php	ProcessTest::testIteratorOutputComesInBoundedPiecesWhenWrittenFasterThanRead	ported	crates/process/tests/process_test.rs::testIteratorOutputComesInBoundedPiecesWhenWrittenFasterThanRead
+Tests/ProcessTest.php	ProcessTest::testIteratorStreamIsNotReopenedAfterPartialWrites	ported	crates/process/tests/process_test.rs::testIteratorStreamIsNotReopenedAfterPartialWrites
 Tests/ProcessTest.php	ProcessTest::testKillSignalTerminatesProcessCleanly	ported	crates/process/tests/process_test.rs::testKillSignalTerminatesProcessCleanly
 Tests/ProcessTest.php	ProcessTest::testLiveStreamAsInput	ported	crates/process/tests/process_test.rs::testLiveStreamAsInput
 Tests/ProcessTest.php	ProcessTest::testLongRunningProcessWithMultipleCallsToProcGetStatus	ported	crates/process/tests/process_test.rs::testLongRunningProcessWithMultipleCallsToProcGetStatus
@@ -120,13 +128,16 @@ Tests/ProcessTest.php	ProcessTest::testNegativeTimeoutFromSetter	ported	crates/p
 Tests/ProcessTest.php	ProcessTest::testNonBlockingNorClearingIteratorOutput	ported	crates/process/tests/process_test.rs::testNonBlockingNorClearingIteratorOutput
 Tests/ProcessTest.php	ProcessTest::testNotIgnoringSignal	ported	crates/process/tests/process_test.rs::testNotIgnoringSignal
 Tests/ProcessTest.php	ProcessTest::testNotTerminableInputPipe	ported	crates/process/tests/process_test.rs::testNotTerminableInputPipe
+Tests/ProcessTest.php	ProcessTest::testOutputAfterSignalInterruptsWait	n/a: Rust runs no code of the program between two instructions when a signal arrives (pcntl_async_signals())	
 Tests/ProcessTest.php	ProcessTest::testPTYCommand	ported	crates/process/tests/process_test.rs::testPTYCommand
 Tests/ProcessTest.php	ProcessTest::testPathResolutionOnWindows	ported	crates/process/tests/process_test.rs::testPathResolutionOnWindows
+Tests/ProcessTest.php	ProcessTest::testPipesWithHighFileDescriptors	ported	crates/process/tests/process_test.rs::testPipesWithHighFileDescriptors
 Tests/ProcessTest.php	ProcessTest::testPreparedCommand	ported	crates/process/tests/process_test.rs::testPreparedCommand
 Tests/ProcessTest.php	ProcessTest::testPreparedCommandMulti	ported	crates/process/tests/process_test.rs::testPreparedCommandMulti
 Tests/ProcessTest.php	ProcessTest::testPreparedCommandWithMissingValue	ported	crates/process/tests/process_test.rs::testPreparedCommandWithMissingValue
 Tests/ProcessTest.php	ProcessTest::testPreparedCommandWithNoValues	ported	crates/process/tests/process_test.rs::testPreparedCommandWithNoValues
 Tests/ProcessTest.php	ProcessTest::testPreparedCommandWithQuoteInIt	ported	crates/process/tests/process_test.rs::testPreparedCommandWithQuoteInIt
+Tests/ProcessTest.php	ProcessTest::testProcessExitsDuringInputCallback	ported	crates/process/tests/process_test.rs::testProcessExitsDuringInputCallback
 Tests/ProcessTest.php	ProcessTest::testProcessIsNotSignaled	ported	crates/process/tests/process_test.rs::testProcessIsNotSignaled
 Tests/ProcessTest.php	ProcessTest::testProcessIsSignaledIfStopped	ported	crates/process/tests/process_test.rs::testProcessIsSignaledIfStopped
 Tests/ProcessTest.php	ProcessTest::testProcessPipes	ported	crates/process/tests/process_test.rs::testProcessPipes
@@ -135,6 +146,7 @@ Tests/ProcessTest.php	ProcessTest::testProcessThrowsExceptionWhenExternallySigna
 Tests/ProcessTest.php	ProcessTest::testProcessWithoutTermSignal	ported	crates/process/tests/process_test.rs::testProcessWithoutTermSignal
 Tests/ProcessTest.php	ProcessTest::testRawCommandLine	ported	crates/process/tests/process_test.rs::testRawCommandLine
 Tests/ProcessTest.php	ProcessTest::testReadSupportIsDisabledWithoutCallback	ported	crates/process/tests/process_test.rs::testReadSupportIsDisabledWithoutCallback
+Tests/ProcessTest.php	ProcessTest::testReadingBothOutputsDoesNotConsumeTheIterator	ported	crates/process/tests/process_test.rs::testReadingBothOutputsDoesNotConsumeTheIterator
 Tests/ProcessTest.php	ProcessTest::testRestart	ported	crates/process/tests/process_test.rs::testRestart
 Tests/ProcessTest.php	ProcessTest::testRunProcessWithTimeout	ported	crates/process/tests/process_test.rs::testRunProcessWithTimeout
 Tests/ProcessTest.php	ProcessTest::testSetBadEnv	ported	crates/process/tests/process_test.rs::testSetBadEnv
@@ -147,6 +159,7 @@ Tests/ProcessTest.php	ProcessTest::testSignal	ported	crates/process/tests/proces
 Tests/ProcessTest.php	ProcessTest::testSignalProcessNotRunning	ported	crates/process/tests/process_test.rs::testSignalProcessNotRunning
 Tests/ProcessTest.php	ProcessTest::testSimpleInputStream	ported	crates/process/tests/process_test.rs::testSimpleInputStream
 Tests/ProcessTest.php	ProcessTest::testStartAfterATimeout	ported	crates/process/tests/process_test.rs::testStartAfterATimeout
+Tests/ProcessTest.php	ProcessTest::testStartCallbackSeesOutputReadByWaitUntil	ported	crates/process/tests/process_test.rs::testStartCallbackSeesOutputReadByWaitUntil
 Tests/ProcessTest.php	ProcessTest::testStartIsNonBlocking	ported	crates/process/tests/process_test.rs::testStartIsNonBlocking
 Tests/ProcessTest.php	ProcessTest::testStatus	ported	crates/process/tests/process_test.rs::testStatus
 Tests/ProcessTest.php	ProcessTest::testStderrNotMixedWithStdout	ported	crates/process/tests/process_test.rs::testStderrNotMixedWithStdout
@@ -164,15 +177,21 @@ Tests/ProcessTest.php	ProcessTest::testTermSignalTerminatesProcessCleanly	ported
 Tests/ProcessTest.php	ProcessTest::testThatProcessDoesNotThrowWarningDuringRun	n/a: checks PHP's error_get_last() (no PHP warnings in Rust)	
 Tests/ProcessTest.php	ProcessTest::testTimeoutWhenInputStreamOnEmptyProvidesNoInput	ported	crates/process/tests/process_test.rs::testTimeoutWhenInputStreamOnEmptyProvidesNoInput
 Tests/ProcessTest.php	ProcessTest::testTtyWhileStdioIsInherited	ported	crates/process/tests/process_test.rs::testTtyWhileStdioIsInherited
+Tests/ProcessTest.php	ProcessTest::testUnreadableInputDoesNotPreventRunningTheProcess	ported	crates/process/tests/process_test.rs::testUnreadableInputDoesNotPreventRunningTheProcess
 Tests/ProcessTest.php	ProcessTest::testUpdateStatus	ported	crates/process/tests/process_test.rs::testUpdateStatus
 Tests/ProcessTest.php	ProcessTest::testValidInput	ported	crates/process/tests/process_test.rs::testValidInput
+Tests/ProcessTest.php	ProcessTest::testWaitCallbackReceivesPendingOutput	ported	crates/process/tests/process_test.rs::testWaitCallbackReceivesPendingOutput
+Tests/ProcessTest.php	ProcessTest::testWaitDoesNotThrowWhenTheProcessDiesFromAnEarlierSignal	ported	crates/process/tests/process_test.rs::testWaitDoesNotThrowWhenTheProcessDiesFromAnEarlierSignal
 Tests/ProcessTest.php	ProcessTest::testWaitStoppedDeadProcess	ported	crates/process/tests/process_test.rs::testWaitStoppedDeadProcess
+Tests/ProcessTest.php	ProcessTest::testWaitUntilAfterWaitDoesNotSeeOutputReadByStart	ported	crates/process/tests/process_test.rs::testWaitUntilAfterWaitDoesNotSeeOutputReadByStart
 Tests/ProcessTest.php	ProcessTest::testWaitUntilCallbackIsNotCalledAnymoreAfterItThrew	ported	crates/process/tests/process_test.rs::testWaitUntilCallbackIsNotCalledAnymoreAfterItThrew
 Tests/ProcessTest.php	ProcessTest::testWaitUntilCanReturnFalse	ported	crates/process/tests/process_test.rs::testWaitUntilCanReturnFalse
+Tests/ProcessTest.php	ProcessTest::testWaitUntilSeesOutputReadByStart	ported	crates/process/tests/process_test.rs::testWaitUntilSeesOutputReadByStart
 Tests/ProcessTest.php	ProcessTest::testWaitUntilSeesOutputWrittenBeforeItIsCalled	ported	crates/process/tests/process_test.rs::testWaitUntilSeesOutputWrittenBeforeItIsCalled
 Tests/ProcessTest.php	ProcessTest::testWaitUntilSeesOutputWrittenWhileItsCallbackRuns	ported	crates/process/tests/process_test.rs::testWaitUntilSeesOutputWrittenWhileItsCallbackRuns
 Tests/ProcessTest.php	ProcessTest::testWaitUntilSpecificOutput	ported	crates/process/tests/process_test.rs::testWaitUntilSpecificOutput
 Tests/ProcessTest.php	ProcessTest::testWaitUntilWhileStdioIsInherited	ported	crates/process/tests/process_test.rs::testWaitUntilWhileStdioIsInherited
+Tests/ProcessTest.php	ProcessTest::testWaitWithCallbackDoesNotRestartIterationAfterTermination	ported	crates/process/tests/process_test.rs::testWaitWithCallbackDoesNotRestartIterationAfterTermination
 Tests/ProcessTest.php	ProcessTest::testWrongSignal	ported	crates/process/tests/process_test.rs::testWrongSignal
 Tests/ProcessTest.php	ProcessTest::testZeroAsOutput	ported	crates/process/tests/process_test.rs::testZeroAsOutput
 Tests/ProcessWindowsEnvBlockTest.php	ProcessWindowsEnvBlockTest::testStartDoesNotThrowForEmptyEnv	ported	crates/process/tests/process_windows_env_block_test.rs::testStartDoesNotThrowForEmptyEnv

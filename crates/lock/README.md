@@ -6,7 +6,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Lock
 
-Private workspace crate: a port of `symfony/lock` v8.2.1 (`1304282f`).
+Private workspace crate: a port of `symfony/lock` v8.2.3 (`b467b2cd`).
 MIT; Symfony source and tests copyright Fabien Potencier. No PHP source
 code is used. Unofficial, not affiliated with or endorsed by Symfony or
 PHP.
@@ -32,7 +32,7 @@ lock.release().unwrap();
 | `Lock`: blocking and non-blocking acquire (100 ms ± 10 ms retries on stores that cannot wait), read locks with the fallback to write locks, TTL refresh, release checks, the log messages and their contexts, auto-release when the last handle is dropped (`__destruct()`) | `Lock.php`, `LockInterface.php`, `SharedLockInterface.php` | LockTest (31) |
 | `LockFactory`, `NoLock` | `LockFactory.php`, `NoLock.php` | LockFactoryTest |
 | Stores: in memory (read locks, promotion, demotion), `flock()` files (PHP's file names, read locks, blocking waits, promotion that releases a failed read lock, directory checks, `with_remove_on_release()`: the file of an exclusive lock removed on release, and the locked file compared with the one at its path), combined stores with the consensus and unanimous strategies, the null store | `Store/InMemoryStore.php`, `Store/FlockStore.php`, `Store/CombinedStore.php`, `Store/NullStore.php`, `Strategy/*.php`, `Test/AbstractStoreTestCase.php` | InMemoryStoreTest, FlockStoreTest, FlockStoreRemoveOnReleaseTest, CombinedStoreTest (12 of 29), NullStoreTest, the strategy tests |
-| `RedisStore` (feature `redis`): write and read locks in a sorted set per resource, upstream's Lua scripts byte for byte (`EVALSHA`, `SCRIPT LOAD` after `NOSCRIPT`), the server's `TIME` check, `WRONGTYPE` and other error replies as `LockStorageException`, the reserved `__write__` member, the Symfony 5.1 string keys refused; over symfony/cache's `\Redis`, `RedisProxy`, `\RedisArray`, `\RedisCluster` and Predis clients | `Store/RedisStore.php`, `Tests/Store/ExpiringStoreTestTrait.php` | RedisStoreTest, RedisArrayStoreTest, RedisClusterStoreTest, PredisStoreWithExceptionsTest, PredisStoreWithoutExceptionsTest (16 of 17), CombinedStoreTest (29 of 29), RedisProxyStoreFactoryTest |
+| `RedisStore` (feature `redis`): write and read locks in a sorted set per resource, upstream's Lua scripts byte for byte (`EVALSHA`, `EVAL` after `NOSCRIPT`), the server's `TIME` check, `WRONGTYPE` and other error replies as `LockStorageException`, the reserved `__write__` member, the Symfony 5.1 string keys refused; over symfony/cache's `\Redis`, `RedisProxy`, `\RedisArray`, `\RedisCluster` and Predis clients | `Store/RedisStore.php`, `Tests/Store/ExpiringStoreTestTrait.php` | RedisStoreTest, RedisArrayStoreTest, RedisClusterStoreTest, PredisStoreWithExceptionsTest, PredisStoreWithoutExceptionsTest (16 of 17), CombinedStoreTest (29 of 29), RedisProxyStoreFactoryTest |
 | `MemcachedStore` (feature `memcached`): one key per lock (`add()`, then `cas()` to refresh or release it), expirations over 30 days as a Unix time capped at 2038, key names that memcached rejects hashed (text or binary protocol, prefix included); over symfony/cache's ext-memcached client or a `MemcachedInterface` | `Store/MemcachedStore.php` | MemcachedStoreTest (14 of 15) |
 | `PdoStore` (feature `pdo`): one row per lock (key name, unique token, expiry from the database clock), the SQL of each driver (`sqlite`, `pgsql`, `mysql`, `oci`, `sqlsrv`), `INSERT ... ON CONFLICT` on PostgreSQL so a conflict does not abort a surrounding transaction, the table made on first use, the garbage collection probability; over a `PdoInterface` (PDO's methods that the store calls) with a `Pdo` for `sqlite:`, `pgsql:` and `mysql:` DSNs | `Store/PdoStore.php`, `Store/DatabaseTableTrait.php` | PdoStoreTest (19 of 20) |
 | `DoctrineDbalStore` (feature `doctrine-dbal`): the same table over a Doctrine DBAL connection or URL, the table made with DBAL's schema (also inside a transaction on PostgreSQL, SQLite and SQL Server), `configureSchema()` | `Store/DoctrineDbalStore.php` | DoctrineDbalStoreTest (25 of 26) |
@@ -82,10 +82,9 @@ the key names.
   session.
 - **Relay.** `RedisStore` takes no `Relay\Relay` or `Relay\Cluster`
   connection: Relay is not ported (as in symfony/cache).
-- **Predis `SCRIPT LOAD`.** The store loads a script on a Predis client
-  with a raw command; its error reply becomes the same
-  `LockStorageException` that upstream's `handlePredisError()` makes,
-  with or without the `exceptions` option.
+- **Key names.** The resource of a `Key` is a `String`, so a name that is
+  not UTF-8 (the data set `not UTF-8` of
+  `testKeyNamesThatPostgreSqlCannotStore`) cannot be given.
 - **PDO.** `PdoStore` takes a `PdoInterface`: the PDO methods the store
   calls (`prepare()`, `exec()`, the error mode, the driver name,
   `inTransaction()`). `php2rs_rustfony_lock::pdo` is the workspace's

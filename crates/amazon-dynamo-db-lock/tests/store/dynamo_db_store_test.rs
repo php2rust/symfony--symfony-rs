@@ -1,5 +1,6 @@
 //! Upstream: symfony/amazon-dynamo-db-lock Tests/Store/DynamoDbStoreTest.php
 
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use async_aws_core::SharedHttpClient;
@@ -352,6 +353,106 @@ fn at(value: &Value, path: &[&str]) -> Value {
             .unwrap_or(Value::Null),
         _ => Value::Null,
     })
+}
+
+#[test]
+fn testRefreshIsScopedToTheOwnerToken() {
+    let requests: Arc<Mutex<Vec<Value>>> = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&requests);
+    let http: SharedHttpClient = Arc::new(MockHttpClient::new(
+        ResponseFactory::callback(move |_, _, options| {
+            let body = options
+                .get(&ArrayKey::from("body"))
+                .and_then(Value::to_php_string)
+                .unwrap_or_default();
+            seen.lock()
+                .unwrap()
+                .push(json::decode_assoc(body.as_bytes(), 512, false).unwrap());
+            Ok(Returned::from(MockResponse::new(
+                b"{}".to_vec(),
+                json_info(None),
+            )))
+        }),
+        None,
+    ));
+
+    let store = DynamoDbStore::new(
+        ClientOrDsn::Client(create_client(http)),
+        &array(&table("table")),
+        None,
+        DynamoDbStore::DEFAULT_INITIAL_TTL,
+    )
+    .unwrap();
+
+    let key = Key::new(format!("{CLASS}::testRefreshIsScopedToTheOwnerToken"));
+    store.save(&key).unwrap();
+    store.put_off_expiration(&key, 30.0).unwrap();
+
+    let requests = requests.lock().unwrap();
+    assert_eq!(requests.len(), 2);
+    assert_eq!(
+        at(&requests[1], &["ConditionExpression"]),
+        Value::from("#token = :token")
+    );
+    assert_eq!(
+        at(&requests[1], &["ExpressionAttributeNames"]),
+        Value::Array(array(&[("#token", Value::from("key_token"))]))
+    );
+    assert_eq!(
+        at(&requests[1], &["ExpressionAttributeValues"]),
+        Value::Array(array(&[(
+            ":token",
+            at(&requests[0], &["Item", "key_token"])
+        )]))
+    );
+}
+
+#[test]
+fn testRefreshOfALockHeldBySomeoneElse() {
+    let body = json::encode(
+        &Value::Array(array(&[
+            (
+                "__type",
+                Value::from("com.amazonaws.dynamodb.v20120810#ConditionalCheckFailedException"),
+            ),
+            ("message", Value::from("The conditional request failed")),
+        ])),
+        0,
+        512,
+    )
+    .unwrap()
+    .json
+    .unwrap();
+    let requests = AtomicUsize::new(0);
+    let mock = Arc::new(MockHttpClient::new(
+        ResponseFactory::callback(move |_, _, _| {
+            Ok(Returned::from(
+                if requests.fetch_add(1, Ordering::SeqCst) > 0 {
+                    MockResponse::new(body.clone().into_bytes(), json_info(Some(400)))
+                } else {
+                    MockResponse::new(b"{}".to_vec(), json_info(None))
+                },
+            ))
+        }),
+        None,
+    ));
+    let http: SharedHttpClient = Arc::clone(&mock) as SharedHttpClient;
+
+    let store = DynamoDbStore::new(
+        ClientOrDsn::Client(create_client(http)),
+        &array(&table("table")),
+        None,
+        DynamoDbStore::DEFAULT_INITIAL_TTL,
+    )
+    .unwrap();
+
+    let key = Key::new(format!("{CLASS}::testRefreshOfALockHeldBySomeoneElse"));
+    store.save(&key).unwrap();
+
+    let e = store.put_off_expiration(&key, 30.0).unwrap_err();
+    assert!(e.is_conflicted(), "{e:?}");
+
+    assert_eq!(2, mock.get_requests_count());
 }
 
 #[test]

@@ -9,6 +9,7 @@
 use php2rs_compatibility_tools::value::vars::parse_str;
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use php2rs_rustfony_http_client::recorder::redactor::{DefaultRedactor, RedactorInterface as _};
+use rstest::rstest;
 
 use crate::php::{at, strings};
 
@@ -437,4 +438,91 @@ fn testRedactBodyLeavesUntouchedFormBodyByteIdentical() {
     let given = "a.b=1&a.b=2&foo=bar";
 
     assert_eq!(given, body(&DefaultRedactor::default(), given));
+}
+
+#[rstest]
+#[case::field_without_a_value(
+    "user=a&password=%5BREDACTED%5D&remember",
+    "user=a&password=x&remember"
+)]
+#[case::field_without_a_value_first("remember&password=%5BREDACTED%5D", "remember&password=x")]
+#[case::empty_pairs("&user=a&&password=%5BREDACTED%5D&", "&user=a&&password=x&")]
+#[case::final_newline("password=%5BREDACTED%5D\r\n", "password=x\r\n")]
+#[case::unencoded_spaces(
+    "message=a b&password=%5BREDACTED%5D&user=a",
+    "message=a b&password=x y&user=a"
+)]
+#[case::many_fields(
+    &("a=b&".repeat(20000) + "password=%5BREDACTED%5D"),
+    &("a=b&".repeat(20000) + "password=x")
+)]
+fn testRedactBodyMasksFormsWithAnyKindOfPairs(#[case] expected: &str, #[case] given: &str) {
+    assert_eq!(expected, body(&DefaultRedactor::default(), given));
+}
+
+#[rstest]
+#[case::html(
+    "<!DOCTYPE html>\n<script src=\"https://example.com/js?v=3&key=x\"></script>\n<p>Hello</p>"
+)]
+#[case::html_without_spaces_before_the_first_ampersand(
+    "<title>a&b</title><a href=\"/?a=1&token=x\">c</a> <p>Hello</p>"
+)]
+#[case::script("(()=>{var u=\"/?a=1&token=x\";f(u)})()")]
+#[case::plain_text("See https://example.com/?a=1&token=x for more")]
+fn testRedactBodyLeavesTextsWithUrlsUntouched(#[case] given: &str) {
+    assert_eq!(given, body(&DefaultRedactor::default(), given));
+}
+
+#[rstest]
+#[case("\r\n")]
+#[case("\n")]
+fn testRedactBodyMasksMultipartFields(#[case] eol: &str) {
+    let given = concat!(
+        "--boundary\n",
+        "Content-Disposition: form-data; name=\"user[name]\"\n",
+        "\n",
+        "bob\n",
+        "--boundary\n",
+        "Content-Type: text/plain; charset=utf-8\n",
+        "Content-Disposition: form-data; name=\"user[password]\"\n",
+        "\n",
+        "x\n",
+        "\n",
+        "y\n",
+        "--boundary\n",
+        "content-disposition: form-data; filename=\"token\"; name=file\n",
+        "Content-Type: application/json\n",
+        "\n",
+        "{\"id\": 1, \"access_token\": \"x\"}\n",
+        "--boundary--\n",
+    );
+    let expected = given
+        .replace("x\n\ny", "[REDACTED]")
+        .replace("\"x\"", "\"[REDACTED]\"");
+
+    assert_eq!(
+        expected.replace('\n', eol),
+        body(&DefaultRedactor::default(), &given.replace('\n', eol))
+    );
+}
+
+#[rstest]
+#[case::json_lines(
+    "{\"id\": 1}\n{\"password\": \"[REDACTED]\"}\r\n\n[{\"token\": \"[REDACTED]\"}]\nnot json\n",
+    "{\"id\": 1}\n{\"password\": \"x\"}\r\n\n[{\"token\": \"x\"}]\nnot json\n"
+)]
+#[case::server_sent_events(
+    "event: login\ndata: {\"access_token\": \"[REDACTED]\"}\n\ndata:{\"token\":\"[REDACTED]\"}\n\ndata: [DONE]\n\n",
+    "event: login\ndata: {\"access_token\": \"x\"}\n\ndata:{\"token\":\"x\"}\n\ndata: [DONE]\n\n"
+)]
+#[case::server_sent_event_with_data_on_several_lines(
+    "data: {\ndata:   \"token\": \"[REDACTED]\",\ndata:   \"id\": 1\ndata: }\n\n",
+    "data: {\ndata:   \"token\": {\ndata:     \"value\": \"x\"\ndata:   },\ndata:   \"id\": 1\ndata: }\n\n"
+)]
+#[case::server_sent_events_without_an_empty_line_in_between(
+    "data: {\"token\": \"[REDACTED]\"}\ndata: {\"token\": \"[REDACTED]\"}\n",
+    "data: {\"token\": \"x\"}\ndata: {\"token\": \"x\"}\n"
+)]
+fn testRedactBodyMasksEachJsonDocument(#[case] expected: &str, #[case] given: &str) {
+    assert_eq!(expected, body(&DefaultRedactor::default(), given));
 }

@@ -6,7 +6,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony WebLink
 
-Private workspace crate: a port of `symfony/web-link` v8.2.2 (`5a8a847d`).
+Private workspace crate: a port of `symfony/web-link` v8.2.3 (`8ecb8aea`).
 MIT; Symfony source and tests copyright Fabien Potencier. No PHP source
 code is used. Unofficial, not affiliated with or endorsed by Symfony or
 PHP.

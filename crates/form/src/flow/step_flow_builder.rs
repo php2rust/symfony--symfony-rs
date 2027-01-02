@@ -211,9 +211,11 @@ impl StepFlowBuilder {
         self
     }
 
-    /// `getSteps()`: the child steps.
+    /// `getSteps()`: the child steps, the highest priority first.
     pub fn get_steps(&self) -> Vec<(String, StepRef)> {
-        self.state().children.clone()
+        let mut steps = self.state().children.clone();
+        steps.sort_by_key(|(_, step)| std::cmp::Reverse(step.get_priority()));
+        steps
     }
 
     /// `hasStep($name)`, at any depth.

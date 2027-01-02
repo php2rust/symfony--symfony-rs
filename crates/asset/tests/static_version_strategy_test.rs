@@ -35,3 +35,45 @@ fn testApplyVersion() -> TestResult {
     }
     Ok(())
 }
+
+fn assert_versions(configs: &[(&str, Option<&str>, &str)]) -> TestResult {
+    for (path, format, expected) in configs {
+        let strategy = StaticVersionStrategy::new("v1", format.map(str::as_bytes));
+        assert_eq!(s(&strategy.apply_version(path.as_bytes())?), *expected);
+    }
+    Ok(())
+}
+
+#[test]
+fn testApplyVersionKeepsTheFragmentAfterTheVersion() -> TestResult {
+    // getPathsWithFragment()
+    assert_versions(&[
+        ("sprite.svg#icon", None, "sprite.svg?v1#icon"),
+        ("/sprite.svg#icon", None, "/sprite.svg?v1#icon"),
+        ("sprite.svg#icon", Some("%2$s/%1$s"), "v1/sprite.svg#icon"),
+        ("sprite.svg#", None, "sprite.svg?v1#"),
+    ])
+}
+
+#[test]
+fn testApplyVersionKeepsTheQueryString() -> TestResult {
+    // getPathsWithQueryString()
+    assert_versions(&[
+        ("app.js?debug=1", None, "app.js?debug=1&v1"),
+        (
+            "/img.php?id=5&w=10",
+            Some("%s?version=%s"),
+            "/img.php?id=5&w=10&version=v1",
+        ),
+        ("app.js?debug=1", Some("%1$s?v=%2$s"), "app.js?debug=1&v=v1"),
+        ("sprite.svg?x=1#icon", None, "sprite.svg?x=1&v1#icon"),
+        ("sprite.svg#icon?x", None, "sprite.svg?v1#icon?x"),
+        ("app.js?debug=1", Some("%s&v=%s"), "app.js?debug=1&v=v1"),
+        ("app.js?debug=1", Some("%2$s/%1$s"), "v1/app.js?debug=1"),
+        (
+            "app.js?debug=1",
+            Some("proxy?file=%s&v=%s"),
+            "proxy?file=app.js?debug=1&v=v1",
+        ),
+    ])
+}

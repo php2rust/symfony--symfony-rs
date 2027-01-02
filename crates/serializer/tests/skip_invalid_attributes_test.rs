@@ -305,3 +305,19 @@ fn testOptionCanBeSetInTheDefaultContext() {
         assert_eq!(Value::Int(1), read(&dummy, "page"));
     }
 }
+
+#[test]
+fn testAListWithAnInvalidElementIsSkippedWhenCollectingErrors() {
+    let dummy = denormalize(
+        php_array!["ids" => php_array![1, "nope"], "names" => php_array!["foo"]],
+        "SkipInvalidListDummy",
+        &php_array![
+            SKIP_INVALID_ATTRIBUTES => true,
+            COLLECT_DENORMALIZATION_ERRORS => true,
+        ],
+    )
+    .unwrap();
+
+    assert_eq!(Value::from(PhpArray::new()), read(&dummy, "ids"));
+    assert_eq!(Value::from(php_array!["foo"]), read(&dummy, "names"));
+}

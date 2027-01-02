@@ -1,5 +1,5 @@
 //! Tests/Compiler/AutowirePassTest.php at symfony/dependency-injection
-//! v8.2.2. Names and assertions are PHPUnit's; a data provider's cases
+//! v8.2.3. Names and assertions are PHPUnit's; a data provider's cases
 //! run in one test, in order. `assertEquals()` is PHP's `==`
 //! (`loose_equals`); `assertEquals($class, $reference)` compares the
 //! reference's id. The fixture classes of `autowiring_classes.php` (and
@@ -55,6 +55,7 @@ use php2rs_rustfony_dependency_injection::service_object::call_method;
 use php2rs_rustfony_dependency_injection::{
     ContainerBuilder, ErrorKind, InvalidBehavior, Reference, Result, ServiceObject,
 };
+use rstest::rstest;
 use symfony_expression_language::Expression;
 
 const NS: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Compiler\\";
@@ -392,6 +393,20 @@ fn fixtures() -> Arc<ClassRegistry> {
             attribute("Target", php_array!["foo"]),
         )])),
     );
+    // classes declared in AutowirePassTest.php
+    let union = format!("{}|{}", c("CollisionInterface"), c("AnotherInterface"));
+    for (combination, type_) in [("Intersection", &intersection), ("Union", &union)] {
+        add(
+            k(&format!("{combination}ClassesWithCollisionTarget")).with_method(ctor(vec![with(
+                p("argument", type_),
+                attribute("Target", php_array!["collision"]),
+            )])),
+        );
+        add(k(&format!("{combination}ClassesWithSnakeCaseArgument"))
+            .with_method(ctor(vec![p("my_collision", type_)])));
+    }
+    add(k("CollisionAndAnother")
+        .with_interfaces(&[&c("CollisionInterface"), &c("AnotherInterface")]));
     add(i("YetAnotherInterface"));
     add(k("CompositeTypeClasses").with_method(ctor(vec![p(
         "collision",
@@ -523,6 +538,10 @@ fn fixtures() -> Arc<ClassRegistry> {
         with(
             p("optional", "?string").with_default(Value::Null),
             attribute("Autowire", php_array!["env" => "OPTIONAL"]),
+        ),
+        with(
+            p("untyped", "").with_default(Value::Null),
+            attribute("Autowire", php_array!["env" => "UNTYPED"]),
         ),
     ])));
     add(i("AsDecoratorInterface"));
@@ -1239,6 +1258,103 @@ fn testGuessableIntersectionTypeWithTarget() {
         .find_definition(&string(&a_definition.argument(0).unwrap()))
         .unwrap();
     assert!(container.get_definition("b").unwrap().ptr_eq(&found));
+}
+
+/// The container of the tests of a combined type with an alias for only
+/// one of the types: `service` is the class of the service with the
+/// alias `$alias` of `AnotherInterface`, `a` has `class`.
+fn container_with_an_alias_for_one_type(
+    service: &str,
+    alias: &str,
+    class: &str,
+) -> ContainerBuilder {
+    let mut container = container();
+    container.register("named", Some(service)).unwrap();
+    container
+        .register_alias_for_argument("named", &c("AnotherInterface"), Some(alias), None)
+        .unwrap();
+    container
+        .register("b", Some(&c("CollisionInterface")))
+        .unwrap();
+    container.set_alias(&c("AnotherInterface"), "b").unwrap();
+    container.set_alias(&c("CollisionInterface"), "b").unwrap();
+    container
+        .register("a", Some(class))
+        .unwrap()
+        .set_autowired(true);
+    container
+}
+
+#[test]
+fn testIntersectionTypeWithTargetThatMatchesOnlyOneOfTheTypes() {
+    let mut container = container_with_an_alias_for_one_type(
+        &c("AnotherInterface"),
+        "collision",
+        &c("IntersectionClassesWithCollisionTarget"),
+    );
+
+    let error = autowire(&mut container).unwrap_err();
+    assert!(
+        error
+            .message()
+            .contains("Cannot autowire service \"a\": argument \"$argument\""),
+        "{}",
+        error.message()
+    );
+}
+
+#[test]
+fn testIntersectionTypeWithNamedAliasThatMatchesOnlyOneOfTheTypes() {
+    let mut container = container_with_an_alias_for_one_type(
+        &c("AnotherInterface"),
+        "my_collision",
+        &c("IntersectionClassesWithSnakeCaseArgument"),
+    );
+
+    autowire(&mut container).unwrap();
+
+    assert_eq!(
+        "b",
+        string(
+            &arguments(&container, "a")
+                .get(&Key::Int(0))
+                .unwrap()
+                .clone()
+        )
+    );
+}
+
+fn combined_type_with_an_alias_for_one_type(class: &str, service: &str, alias: &str) {
+    let mut container = container_with_an_alias_for_one_type(&c(service), alias, &c(class));
+
+    autowire(&mut container).unwrap();
+
+    assert_eq!(
+        format!("{} ${alias}", c("AnotherInterface")),
+        string(
+            &arguments(&container, "a")
+                .get(&Key::Int(0))
+                .unwrap()
+                .clone()
+        )
+    );
+}
+
+#[rstest]
+#[case::intersection_with_a_target("IntersectionClassesWithCollisionTarget", "CollisionAndAnother")]
+#[case::union_with_a_target("UnionClassesWithCollisionTarget", "AnotherInterface")]
+fn testCombinedTypeWithAnAliasForOnlyOneOfTheTypes(#[case] class: &str, #[case] service: &str) {
+    combined_type_with_an_alias_for_one_type(class, service, "collision");
+}
+
+#[rstest]
+#[case::intersection("IntersectionClassesWithSnakeCaseArgument", "CollisionAndAnother")]
+#[case::union("UnionClassesWithSnakeCaseArgument", "AnotherInterface")]
+fn testLegacyCombinedTypeWithANamedAliasForOnlyOneOfTheTypes(
+    #[case] class: &str,
+    #[case] service: &str,
+) {
+    combined_type_with_an_alias_for_one_type(class, service, "myCollision");
 }
 
 #[test]
@@ -3274,6 +3390,7 @@ fn testAutowireAttributeWithEnvVar() {
     };
     assert!(Value::from("%env(bool:ENABLED)%").identical(&resolved(&mut container, 0)));
     assert!(Value::from("%env(default::OPTIONAL)%").identical(&resolved(&mut container, 1)));
+    assert!(Value::from("%env(default::UNTYPED)%").identical(&resolved(&mut container, 2)));
 }
 
 // ----- extras: what AutowireAsDecoratorPass alone leaves -----

@@ -212,6 +212,32 @@ $results['testToolbarIsLoadedWithTheNoncesOfThePage'] = $test(static function (K
     ]];
 });
 
+// testToolbarHasNoJavascriptUrl: the number of links that clear the Ajax
+// requests, and of links with a "javascript:" URL.
+$results['testToolbarHasNoJavascriptUrl'] = $test(static function (KernelBrowser $client) use ($response) {
+    $client->request('GET', '/');
+    $crawler = $client->request('GET', '/_wdt/'.$client->getResponse()->headers->get('X-Debug-Token'));
+
+    return $response($client) + [
+        'clear' => $crawler->filter('a.sf-toolbar-ajax-clear')->count(),
+        'javascript' => $crawler->filter('a[href^="javascript:"]')->count(),
+    ];
+});
+
+// testSearchResultsLinkToTheOtherProfileType: the texts of the current tab
+// and of the other tabs, for each of provideProfileTypes().
+$results['testSearchResultsLinkToTheOtherProfileType'] = [];
+foreach (['request', 'command'] as $type) {
+    $results['testSearchResultsLinkToTheOtherProfileType'][] = $test(static function (KernelBrowser $client) use ($response, $type) {
+        $crawler = $client->request('GET', '/_profiler/empty/search/results?limit=10&type='.$type);
+
+        return $response($client) + [
+            'current' => $crawler->filter('nav.tab-navigation > a[aria-current="page"]')->extract(['_text']),
+            'other' => $crawler->filter('nav.tab-navigation > a:not([aria-current])')->extract(['_text']),
+        ];
+    });
+}
+
 // testDownloadFontAction: the response.
 $results['testDownloadFontAction'] = $test(static function (KernelBrowser $client) use ($response) {
     $client->request('GET', '/_profiler/font/JetBrainsMono.woff2');

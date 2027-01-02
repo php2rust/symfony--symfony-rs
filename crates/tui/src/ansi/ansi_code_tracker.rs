@@ -122,6 +122,14 @@ impl AnsiCodeTracker {
         out
     }
 
+    /// `getBackgroundCode()`: the sequence of the current background
+    /// alone, empty without one.
+    pub fn get_background_code(&self) -> Vec<u8> {
+        self.bg_color
+            .as_ref()
+            .map_or_else(Vec::new, |color| format!("\x1b[{color}m").into_bytes())
+    }
+
     /// `hasActiveCodes()`.
     pub fn has_active_codes(&self) -> bool {
         self.bold
@@ -160,6 +168,20 @@ impl AnsiCodeTracker {
             out.extend_from_slice(b"\x1b]8;;\x07");
         }
         out
+    }
+
+    /// `AnsiCodeTracker::showsSpaces($style)`: whether a space shows
+    /// something with the style, like a background or an underline.
+    pub fn shows_spaces(style: &[u8]) -> bool {
+        if style.is_empty() {
+            return false;
+        }
+
+        let mut tracker = Self::new();
+        tracker.process(style);
+
+        // Exactly the attributes that would bleed into the padding of a line
+        !tracker.get_line_end_reset().is_empty()
     }
 
     /// `processText($text)`: update the state from every sequence of the
@@ -214,7 +236,10 @@ impl AnsiCodeTracker {
                 continue;
             }
             if parts[i].contains(&b':') {
-                // Other colon forms, like 38:2::R:G:B colors, are not tracked
+                // Colors are kept as is; other colon forms are not tracked
+                if let Some(code) = colon_color(parts[i]) {
+                    self.set_color(code, text(parts[i]));
+                }
                 i += 1;
                 continue;
             }
@@ -304,6 +329,27 @@ impl AnsiCodeTracker {
             _ => self.underline_color = Some(value),
         }
     }
+}
+
+/// `COLON_COLOR_PATTERN`, `/^([345]8):(?:5|2:\d*:\d*):\d*/`: the code (38,
+/// 48 or 58) of a color written with colons, as `38:5:N`, `38:2:R:G:B` or
+/// `38:2:ID:R:G:B`.
+pub(crate) fn colon_color(param: &[u8]) -> Option<i64> {
+    let (code, rest) = match param {
+        [tens @ b'3'..=b'5', b'8', b':', rest @ ..] => (i64::from(tens - b'0') * 10 + 8, rest),
+        _ => return None,
+    };
+    let is_color = rest.starts_with(b"5:")
+        || rest.strip_prefix(b"2:").is_some_and(|components| {
+            let mut fields = components.split(|&b| b == b':');
+            let mut digits = || {
+                fields
+                    .next()
+                    .is_some_and(|field| field.iter().all(u8::is_ascii_digit))
+            };
+            digits() && digits() && fields.next().is_some()
+        });
+    is_color.then_some(code)
 }
 
 /// The length of an OSC 8 sequence at `at`:

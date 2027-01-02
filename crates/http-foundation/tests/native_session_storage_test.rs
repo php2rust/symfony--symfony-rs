@@ -1,5 +1,5 @@
 //! Session/Storage/NativeSessionStorageTest.php at symfony/http-foundation
-//! v8.2.2. Names and assertions are PHPUnit's; each test runs on a
+//! v8.2.3. Names and assertions are PHPUnit's; each test runs on a
 //! thread of its own, as PHPUnit runs it in a process of its own. Session
 //! files go to a save path of the test's own ([`native_session`]).
 //! `testCreatingManyInstancesDoesNotLeakMemory` is `n/a` (parity
@@ -366,6 +366,28 @@ fn tampered_cookie() {
         );
     });
     php_session::set_session_id("&~[");
+}
+
+#[test]
+fn testRegenerateInvalidSessionIdWhenSaveHandlerIsAlreadyRegistered() -> TestResult {
+    let _save_path = SavePath::set_up();
+    ini_set("save_handler", "files");
+
+    // the first instance changes the "session.save_handler" ini setting to "user"
+    NativeSessionStorage::new(&PhpArray::new(), None, None)?;
+    assert_eq!(Some(PhpString::from("user")), ini_get("save_handler"));
+
+    tampered_cookie();
+    let storage = NativeSessionStorage::new(&PhpArray::new(), None, None)?;
+
+    assert_eq!(
+        Some("files".to_owned()),
+        storage.get_save_handler().get_save_handler_name()
+    );
+    assert!(storage.start()?);
+    assert!(valid_id(session_id().as_bytes()));
+    storage.save()?;
+    Ok(())
 }
 
 #[test]

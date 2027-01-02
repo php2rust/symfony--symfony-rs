@@ -22,8 +22,8 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
-use symfony_stopwatch::Stopwatch;
 use symfony_stopwatch::php::Number;
+use symfony_stopwatch::{Stopwatch, StopwatchEvent};
 
 use super::command::{Command, CommandHandler};
 use super::signalable_command_interface::SignalableCommandInterface;
@@ -128,7 +128,7 @@ impl SignalableCommandInterface for TracedSignals {
                 .unwrap_or(Value::Int(0))
         };
         let times = php2rs_compatibility_tools::value::ops::to_int(&field("handled")) + 1;
-        let duration = add(&field("duration"), event.get_duration());
+        let duration = add(&field("duration"), last_duration(&event));
         let memory = php2rs_compatibility_tools::value::ops::to_int(&field("memory"))
             .max(event.get_memory() >> 20);
         trace.handled_signals.insert(
@@ -141,6 +141,13 @@ impl SignalableCommandInterface for TracedSignals {
         );
         Ok(exit)
     }
+}
+
+/// `$event->getLastPeriod()->getDuration()`.
+fn last_duration(event: &StopwatchEvent) -> Number {
+    event
+        .get_last_period()
+        .map_or_else(|| event.get_duration(), |period| period.get_duration())
 }
 
 /// `$total + $number`.
@@ -231,7 +238,7 @@ impl Handler {
         if let Ok(exit_code) = &result {
             trace.exit_code = Some(*exit_code);
         }
-        trace.duration = format!("{} ms", number_string(event.get_duration()));
+        trace.duration = format!("{} ms", number_string(last_duration(&event)));
         trace.max_memory_usage = format!("{} MiB", event.get_memory() >> 20);
         trace.input = Some(input.to_php_string());
         let arguments = input.get_arguments();

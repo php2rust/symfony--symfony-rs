@@ -355,6 +355,10 @@ namespace {
         'n?.["k"] ?? "d"', 'arr?.["x"] ?? "d"', 'arr?.["missing"] ?? "d"', 's?.[0] ?? "d"', 'a?.[0] ?? "d"', 'std?.["p"] ?? "d"', 'ao?.["x"] ?? "d"',
         'arr?.["y"]?.["q"] ?? "d"', 'n.a.b() ?? "d"', 'n?.a.b() ?? "d"', 'arr[n.a] ?? "d"', 'arr?.[s?.["x"]] ?? "d"',
         's matches "/x/u"', '"a\xff" matches "/a/u"', '1 /* 2', "'a\nb' ~\t\"c\td\"",
+        // "not" after a punctuation
+        '[not f, 1]', '[1,not t]', 's[not t]', '{a:not f}', 'f ?not f:not (not f)', '!not f', 'true==not f', '{not : 1}', '{not f}',
+        'obj.not (1)', '1not f', 'anot f', '_not f', "\u{e9}not f", '}not f', '"a"not f', '(a)not in [1]', '[1,not in]', '-not f', 'a ,not f',
+        'obj. not in [0]', 'n?. starts with()', 'n?. not()', 'n. matches(1)',
         '   ', '/* only a comment */', 'a // b', 'a ** ** b', 'a === === b', 'a in [', '"a" "b"', '1 2', 'true false', 'a.b.c.d.e',
     ];
     $el = new ExpressionLanguage(new NoCache());
@@ -450,6 +454,12 @@ namespace {
     $compiled[] = ['((counter.next() ?: 0) ?: 0) ?: 0', ['counter'], ['counter' => new ElCounter()]];
     $compiled[] = ['1 + bar ?? 2', [], []];
     $compiled[] = ['foo?.[bar?.["baz"]] ?? "default"', ['foo', 'bar'], ['foo' => [], 'bar' => 'bar']];
+    foreach (['[not foo, 1]', '[1,not foo]', '["a", "b"][not foo]', 'both(true,not foo)', '{a:not foo}', 'foo ?not foo:not (not foo)',
+        '!not foo', 'true==not foo', '{not : 1}'] as $expression) {
+        $compiled[] = [$expression, ['foo'], ['foo' => false]];
+    }
+    $el = new ExpressionLanguage(new NoCache());
+    $el->register('both', static fn ($a, $b) => \sprintf('(%s && %s)', $a, $b), static fn ($values, $a, $b) => $a && $b);
     $out['compiled'] = [];
     foreach ($compiled as [$expression, $names, $variables]) {
         $source = run(static fn () => $el->compile($expression, $names))[0];

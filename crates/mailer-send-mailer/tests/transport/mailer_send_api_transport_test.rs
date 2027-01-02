@@ -2,18 +2,22 @@
 //!
 //! Upstream: symfony/mailer-send-mailer Tests/Transport/MailerSendApiTransportTest.php
 
+use std::sync::Arc;
+
 use php2rs_compatibility_tools::value::{PhpArray, Value, base64};
 use php2rs_rustfony_mailer_send_mailer::transport::MailerSendApiTransport;
 use rstest::rstest;
-use symfony_http_client::mock_http_client::Returned;
+use symfony_http_client::mock_http_client::{ResponseFactory, Returned};
 use symfony_http_client::response::MockResponse;
-use symfony_mailer::SharedMessage;
+use symfony_http_client::{HttpClientInterface as _, MockHttpClient};
 use symfony_mailer::test::api::{
-    array, at, callback_client, envelope, get, has_key, json_body, json_response, path, string_of,
-    template_email, tracked_email,
+    array, assert_error_without_message, assert_inline_content_id, assert_json, at,
+    callback_client, envelope, exchange, get, has_key, json_body, json_response, mail as api_mail,
+    path, string_of, template_email, tracked_email, zero_bodies,
 };
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
+use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
 use symfony_mime::part::{Body, DataPart};
 use symfony_mime::{Address, Email};
 
@@ -307,4 +311,127 @@ fn testTagHeadersThrowsForTooManyTags() {
 
     assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\TransportException"));
     assert_eq!(TOO_MANY_TAGS, error.message());
+}
+
+#[test]
+fn testAcceptedEmailWithUnbufferedWarnings() {
+    let factory = ResponseFactory::callback(|_, _, _| {
+        let mut headers = PhpArray::new();
+        headers.insert("x-message-id", Value::from("test_message_id"));
+        let mut info = PhpArray::new();
+        info.insert("http_code", Value::from(202));
+        info.insert("response_headers", Value::Array(headers));
+        Ok(Returned::from(MockResponse::new(
+            r#"{"warnings":[{"type":"SOME_SUPPRESSED"}]}"#,
+            info,
+        )))
+    });
+    let mut options = PhpArray::new();
+    options.insert("buffer", Value::Bool(false));
+    let client = MockHttpClient::new(factory, None)
+        .with_options(options)
+        .expect("options");
+    let mut email = api_mail("foo@example.com", &["a@example.com", "b@example.com"]);
+    email
+        .text(Some(Body::from("Hello")), "utf-8")
+        .expect("text");
+
+    let sent = transport(Some(Arc::new(client)))
+        .send(&SharedMessage::new(email), None)
+        .expect("sent")
+        .expect("a message");
+
+    assert_eq!("test_message_id", sent.get_message_id());
+}
+
+#[test]
+fn testSendThrowsWhenAllSuppressedWithoutMessage() {
+    let mut email = mail();
+    email
+        .text(Some(Body::from("Lorem ipsum.")), "utf-8")
+        .expect("text");
+
+    let error = exchange(
+        |client| transport(Some(client)),
+        email,
+        None,
+        (r#"{"warnings":[{"type":"ALL_SUPPRESSED"}]}"#, 202),
+    )
+    .sent
+    .expect_err("an HttpTransportException");
+
+    assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\HttpTransportException"));
+    assert!(
+        error
+            .message()
+            .contains("Unable to send an email: All suppressed")
+    );
+}
+
+#[rstest]
+#[case::word(Some("logo"), Some("logo"))]
+#[case::file_name(Some("my-logo.min-2.png"), Some("my-logo.min-2.png"))]
+#[case::name_with_an_at_sign(Some("logo@2x-dark.min-2.png"), Some("logo@2x-dark.min-2.png"))]
+#[case::no_name(None, None)]
+#[case::name_with_a_space(Some("my logo.png"), None)]
+#[case::name_with_a_trailing_line_feed(Some("logo.png\n"), None)]
+#[case::name_with_consecutive_dots(Some("logo..png"), None)]
+fn testInlineAttachmentWithoutContentId(
+    #[case] name: Option<&str>,
+    #[case] expected: Option<&str>,
+) {
+    assert_inline_content_id(
+        |client| transport(Some(client)),
+        |body| string_of(path(body, "attachments.0.id")),
+        name,
+        expected,
+    );
+}
+
+#[test]
+fn testSendThrowsForErrorResponseWithoutMessage() {
+    assert_error_without_message(
+        |client| transport(Some(client)),
+        r#"Unable to send an email: {"error":"Internal Server Error"} (code 500)."#,
+    );
+}
+
+#[test]
+fn testBodiesEqualToZero() {
+    let body = exchange(
+        |client| transport(Some(client)),
+        zero_bodies(),
+        None,
+        ("{}", 200),
+    )
+    .body;
+
+    assert_eq!("0", string_of(path(&body, "text")));
+    assert_eq!("0", string_of(path(&body, "html")));
+}
+
+#[test]
+fn testSenderNameEqualToZero() {
+    let mut email = api_mail("foo@example.com", &["bar@example.com"]);
+    email
+        .text(Some(Body::from("Hello")), "utf-8")
+        .expect("text");
+    let envelope = Envelope::new(
+        address("foo@example.com", "0"),
+        vec![address("bar@example.com", "")],
+    )
+    .expect("an envelope");
+
+    let body = exchange(
+        |client| transport(Some(client)),
+        email,
+        Some(&EnvelopeRef::new(envelope)),
+        ("{}", 202),
+    )
+    .body;
+
+    assert_json(
+        r#"{"email":"foo@example.com","name":"0"}"#,
+        path(&body, "from"),
+    );
 }

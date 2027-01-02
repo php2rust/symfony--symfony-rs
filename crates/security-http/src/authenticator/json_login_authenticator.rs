@@ -135,7 +135,7 @@ impl JsonLoginAuthenticator {
                     None,
                 ));
             }
-            Err(e) if e.is_a("Symfony\\Component\\PropertyAccess\\Exception\\AccessException") => {
+            Err(e) if is_missing_key(&e) => {
                 return Err(bad_request(
                     format!("The key \"{username_path}\" must be provided."),
                     Some(Arc::new(e)),
@@ -167,7 +167,7 @@ impl JsonLoginAuthenticator {
                     None,
                 ));
             }
-            Err(e) if e.is_a("Symfony\\Component\\PropertyAccess\\Exception\\AccessException") => {
+            Err(e) if is_missing_key(&e) => {
                 return Err(bad_request(
                     format!("The key \"{password_path}\" must be provided."),
                     Some(Arc::new(e)),
@@ -359,4 +359,11 @@ impl AuthenticatorInterface for JsonLoginAuthenticator {
         .map_err(|e| -> Throwable { Arc::new(e) })?;
         Ok(Some(Handle::new(Response::from(response))))
     }
+}
+
+/// `catch (AccessException|UnexpectedTypeException $e)`: nothing is at the
+/// path, or a scalar is in place of the nested data.
+fn is_missing_key(e: &symfony_property_access::exception::Error) -> bool {
+    e.is_a("Symfony\\Component\\PropertyAccess\\Exception\\AccessException")
+        || e.is_a("Symfony\\Component\\PropertyAccess\\Exception\\UnexpectedTypeException")
 }

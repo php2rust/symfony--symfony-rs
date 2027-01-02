@@ -109,7 +109,7 @@ impl UnicodeString {
     /// `folded($compat)`.
     #[must_use]
     pub fn folded_compat(&self, compat: bool) -> Self {
-        au::folded(self, compat)
+        au::folded(self, compat).renormalize()
     }
 
     /// `normalize($form)`, `$form` a `Normalizer` constant.
@@ -138,7 +138,7 @@ impl UnicodeString {
     /// `localeLower($locale)`.
     #[must_use]
     pub fn locale_lower(&self, locale: &str) -> Self {
-        au::locale_lower(self, locale)
+        au::locale_lower(self, locale).renormalize()
     }
 
     /// `localeLower($locale, $regexp)`: only the parts that `$regexp` matches.
@@ -149,7 +149,7 @@ impl UnicodeString {
     /// `localeUpper($locale)`.
     #[must_use]
     pub fn locale_upper(&self, locale: &str) -> Self {
-        au::locale_upper(self, locale)
+        au::locale_upper(self, locale).renormalize()
     }
 
     /// `localeUpper($locale, $regexp)`: only the parts that `$regexp` matches.
@@ -160,7 +160,7 @@ impl UnicodeString {
     /// `localeTitle($locale)`.
     #[must_use]
     pub fn locale_title(&self, locale: &str) -> Self {
-        au::locale_title(self, locale)
+        au::locale_title(self, locale).renormalize()
     }
 
     /// `localeTitle($locale, $regexp)`: only the parts that `$regexp` matches.
@@ -330,6 +330,14 @@ impl AbstractString for UnicodeString {
         }
     }
 
+    fn renormalize(mut self) -> Self {
+        // Without chars from U+0300 (combining accents, Hangul jamo...), a string is always in NFC
+        if self.string.bytes().any(|b| b >= 0xcc) {
+            self.string = nfc(&self.string);
+        }
+        self
+    }
+
     fn with_same_case(&self, string: Vec<u8>) -> Self {
         let mut str = self.with_string(string);
         str.ignore_case = self.ignore_case;
@@ -355,7 +363,7 @@ impl AbstractString for UnicodeString {
     }
 
     fn camel(&self) -> Result<Self> {
-        au::camel(self)
+        Ok(au::camel(self)?.renormalize())
     }
 
     #[expect(
@@ -394,8 +402,18 @@ impl AbstractString for UnicodeString {
         if suffix.is_empty() {
             return false;
         }
-        let start = self.string.len() as i64 - suffix.len() as i64;
-        let grapheme = self.extract(suffix.len(), start);
+        // Case variants can differ in byte length, e.g. "ß" and "ẞ"
+        let length = if self.ci() {
+            self.string
+                .char_indices()
+                .rev()
+                .nth(mb::strlen(&suffix) - 1)
+                .map_or(self.string.len(), |(i, _)| self.string.len() - i)
+        } else {
+            suffix.len()
+        };
+        let start = self.string.len() as i64 - length as i64;
+        let grapheme = self.extract(length, start);
         let found = if self.ci() {
             mb::strpos(grapheme, &suffix, 0, true) == Some(0)
         } else {
@@ -409,14 +427,15 @@ impl AbstractString for UnicodeString {
             return false;
         };
         if !string.is_empty() && self.ci() {
-            return string.len() == self.string.len()
-                && mb::strpos(&self.string, &string, 0, true) == Some(0);
+            return mb::strlen(&string) == mb::strlen(&self.string)
+                && mb::strpos(&self.string, &string, 0, true) == Some(0)
+                && mb::strpos(&string, &self.string, 0, true) == Some(0);
         }
         string == self.string
     }
 
     fn folded(&self) -> Self {
-        au::folded(self, true)
+        self.folded_compat(true)
     }
 
     fn index_of_str(&self, needle: &[u8], offset: i64) -> Option<usize> {
@@ -459,7 +478,7 @@ impl AbstractString for UnicodeString {
     }
 
     fn lower(&self) -> Self {
-        au::lower(self)
+        au::lower(self).renormalize()
     }
 
     fn lower_matches(&self, regexp: &[u8]) -> Result<Self> {
@@ -515,7 +534,7 @@ impl AbstractString for UnicodeString {
     }
 
     fn reverse(&self) -> Self {
-        au::reverse(self)
+        au::reverse(self).renormalize()
     }
 
     fn slice(&self, start: i64, length: Option<i64>) -> Self {
@@ -530,7 +549,7 @@ impl AbstractString for UnicodeString {
     }
 
     fn snake(&self) -> Result<Self> {
-        au::snake(self)
+        Ok(au::snake(self)?.renormalize())
     }
 
     #[expect(
@@ -591,7 +610,7 @@ impl AbstractString for UnicodeString {
         if prefix.is_empty() {
             return false;
         }
-        let grapheme = self.extract(prefix.len(), 0);
+        let grapheme = intl::extract_maxchars(&self.string, mb::strlen(&prefix));
         if self.ci() {
             return mb::strpos(grapheme, &prefix, 0, true) == Some(0);
         }
@@ -599,7 +618,7 @@ impl AbstractString for UnicodeString {
     }
 
     fn title(&self, all_words: bool) -> Result<Self> {
-        au::title(self, all_words)
+        Ok(au::title(self, all_words)?.renormalize())
     }
 
     fn title_matches(&self, regexp: &[u8]) -> Result<Self> {
@@ -660,7 +679,7 @@ impl AbstractString for UnicodeString {
     }
 
     fn upper(&self) -> Self {
-        au::upper(self)
+        au::upper(self).renormalize()
     }
 
     fn upper_matches(&self, regexp: &[u8]) -> Result<Self> {

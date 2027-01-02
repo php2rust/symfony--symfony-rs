@@ -159,13 +159,15 @@ fn ancestors(registry: &ClassRegistry, class: &str) -> Vec<String> {
 
 /// `is_a($class, $type, true)`.
 fn is_a(registry: &ClassRegistry, class: &str, type_: &str) -> bool {
-    key(class) == key(type_) || is_subclass_of(registry, class, type_)
+    registry.resolve(class) == registry.resolve(type_) || is_subclass_of(registry, class, type_)
 }
 
 /// `is_subclass_of($class, $type)`.
 fn is_subclass_of(registry: &ClassRegistry, class: &str, type_: &str) -> bool {
-    let type_ = key(type_);
-    ancestors(registry, class).iter().any(|a| key(a) == type_)
+    let type_ = registry.resolve(type_);
+    ancestors(registry, class)
+        .iter()
+        .any(|a| registry.resolve(a) == type_)
 }
 
 /// `method_exists($class, $method)`.

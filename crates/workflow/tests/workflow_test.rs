@@ -7,8 +7,8 @@ use php2rs_rustfony_workflow::event::{EnteredEvent, GuardEvent, TransitionEvent,
 use php2rs_rustfony_workflow::marking_store::{MarkingStoreInterface, MethodMarkingStore};
 use php2rs_rustfony_workflow::workflow_interface::same_workflow;
 use php2rs_rustfony_workflow::{
-    Arc as WfArc, Class, Definition, InitialPlaces, Marking, TransitionBlocker, Workflow,
-    WorkflowEvents, WorkflowInterface,
+    Arc as WfArc, Class, Definition, InitialPlaces, Marking, TransitionBlocker,
+    TransitionBlockerList, Workflow, WorkflowEvents, WorkflowInterface,
 };
 use rstest::rstest;
 use symfony_event_dispatcher::{
@@ -1192,4 +1192,83 @@ fn testWithArcAndWeight() {
 
     apply("join");
     assert_eq!(marking(&[("finished", 1)]), subject.get_marking());
+}
+
+#[test]
+fn testBuildTransitionBlockerListChecksAllSameNamedTransitions() {
+    let message = |blockers: &TransitionBlockerList| {
+        let blocker = blockers.iter().next().unwrap();
+        blocker.get_message().to_owned()
+    };
+    let named = |names: &[&str]| names.iter().map(|&n| n.to_owned()).collect::<Vec<_>>();
+
+    let blocked = transition("publish", ["review"], ["live"]);
+    let allowed = transition("publish", ["approved"], ["live"]);
+    let marking_blocked = transition("publish", ["draft"], ["live"]);
+    let definition1 = definition(
+        &named(&["review", "approved", "draft", "live"]),
+        vec![blocked.clone(), allowed, marking_blocked],
+    );
+    let dispatcher = Arc::new(EventDispatcher::new());
+    add(
+        &dispatcher,
+        "workflow.guard",
+        listener(move |event| {
+            let event = event.downcast_mut::<GuardEvent>().unwrap();
+            if event
+                .get_transition()
+                .is_some_and(|t| Arc::ptr_eq(t, &blocked))
+            {
+                event.set_blocked_by(true, Some("Review required."), Some(WORKFLOW_TEST));
+            }
+        }),
+    );
+    let workflow = workflow_with(definition1, dispatcher, Workflow::UNNAMED);
+    let subject = Subject::with(Value::Array(places_array(&[
+        ("review", 1),
+        ("approved", 1),
+    ])));
+
+    assert!(can(&workflow, &subject, "publish"));
+    let list = workflow
+        .build_transition_blocker_list(&subject.object(), "publish")
+        .unwrap();
+    assert!(list.is_empty());
+
+    subject.set_marking(&[("review", 1)]);
+    let blockers = workflow
+        .build_transition_blocker_list(&subject.object(), "publish")
+        .unwrap();
+    assert_eq!(1, blockers.iter().count());
+    assert_eq!("Review required.", message(&blockers));
+
+    let first_blocked = transition("go", ["a"], ["x"]);
+    let second_blocked = transition("go", ["b"], ["y"]);
+    let definition2 = definition(
+        &named(&["a", "b", "x", "y"]),
+        vec![first_blocked.clone(), second_blocked],
+    );
+    let dispatcher = Arc::new(EventDispatcher::new());
+    add(
+        &dispatcher,
+        "workflow.guard",
+        listener(move |event| {
+            let event = event.downcast_mut::<GuardEvent>().unwrap();
+            let first = event
+                .get_transition()
+                .is_some_and(|t| Arc::ptr_eq(t, &first_blocked));
+            let text = if first { "Blocked A." } else { "Blocked B." };
+            event.set_blocked_by(true, Some(text), Some(WORKFLOW_TEST));
+        }),
+    );
+    let workflow = workflow_with(definition2, dispatcher, Workflow::UNNAMED);
+    let subject = Subject::with(Value::Array(places_array(&[("a", 1), ("b", 1)])));
+    let list = workflow
+        .build_transition_blocker_list(&subject.object(), "go")
+        .unwrap();
+    assert_eq!("Blocked B.", message(&list));
+
+    let error = workflow.apply(&subject.object(), "go", none()).unwrap_err();
+    let apply_list = error.get_transition_blocker_list().unwrap();
+    assert_eq!(message(&list), message(apply_list));
 }

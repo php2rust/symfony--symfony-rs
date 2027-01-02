@@ -1744,3 +1744,51 @@ fn testWriteProviderExceptions(#[case] row: usize) {
         ]
     );
 }
+
+#[rstest]
+fn testReadDoesNotUseTheFallbackLocaleOfAnotherLocale() {
+    let fallback_locales = Arc::new(Mutex::new(Vec::new()));
+    let download_locale = || {
+        let fallback_locales = Arc::clone(&fallback_locales);
+        callback(move |_, _, options| {
+            let fallback_locale = option(options, "query")
+                .as_array()
+                .unwrap()
+                .get(&Key::from("fallback_locale_id"))
+                .map(text);
+            fallback_locales.lock().unwrap().push(fallback_locale);
+
+            MockResponse::new(
+                "<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
+                PhpArray::new(),
+            )
+        })
+    };
+    let responses = vec![
+        init_locales(None),
+        download_locale(),
+        download_locale(),
+        download_locale(),
+        download_locale(),
+    ];
+
+    let provider = TestCase::default().create_provider(
+        Some(client(responses)),
+        Some("api.phrase.com/api/v2"),
+        None,
+        true,
+    );
+
+    provider
+        .read(&list(&["messages"]), &list(&["en_GB", "de"]))
+        .unwrap();
+    provider
+        .read(&list(&["messages"]), &list(&["de", "en_GB"]))
+        .unwrap();
+
+    let de = Some("de".to_owned());
+    assert_eq!(
+        *fallback_locales.lock().unwrap(),
+        [de.clone(), None, None, de]
+    );
+}

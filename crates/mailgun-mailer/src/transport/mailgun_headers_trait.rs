@@ -16,6 +16,21 @@ enum Change {
     Metadata(String, String, Vec<u8>),
 }
 
+/// `addTrackingHeaders($headers)` (protected; public here for upstream's
+/// `ReflectionMethod` tests): an explicit `X-Mailgun-Track-*` header wins over
+/// the generic one.
+///
+/// # Errors
+///
+/// When a header cannot be added.
+pub fn add_tracking_headers(headers: &mut Headers) -> symfony_mime::Result<()> {
+    TrackingHeader::replace_with_native(
+        headers,
+        ("X-Mailgun-Track-Opens", ["yes", "no"]),
+        ("X-Mailgun-Track-Clicks", ["yes", "no"]),
+    )
+}
+
 /// `addMailgunHeaders($message)` of `trait MailgunHeadersTrait` (private;
 /// public here for upstream's `ReflectionMethod` tests): the tags become
 /// `X-Mailgun-Tag` headers and the metadata one `X-Mailgun-Variables`
@@ -55,12 +70,6 @@ pub fn add_mailgun_headers(headers: &mut Headers) -> Result<()> {
             }
         }
     }
-
-    TrackingHeader::replace_with_native(
-        headers,
-        ("X-Mailgun-Track-Opens", ["yes", "no"]),
-        ("X-Mailgun-Track-Clicks", ["yes", "no"]),
-    )?;
 
     if !metadata.is_empty() {
         // json_encode($metadata): an array of strings always encodes

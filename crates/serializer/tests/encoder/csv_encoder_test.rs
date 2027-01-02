@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/serializer Tests/Encoder/CsvEncoderTest.php
 
-use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
 use php2rs_compatibility_tools::value::object::{ArrayIterator, ArrayObject};
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, php_array};
@@ -13,6 +13,8 @@ use php2rs_rustfony_serializer::encoder::csv_encoder::{
 use php2rs_rustfony_serializer::encoder::{DecoderInterface, EncoderInterface};
 use php2rs_rustfony_serializer::exception::Class;
 use rstest::rstest;
+
+use crate::fixtures::generator;
 
 #[expect(
     clippy::needless_pass_by_value,
@@ -864,34 +866,6 @@ fn testEndOfLinePassedInConstructor() {
     );
 }
 
-/// A generator over pairs: it can be traversed once.
-#[derive(Debug)]
-struct Generator(Mutex<Option<Vec<(Value, Value)>>>);
-
-impl PhpObject for Generator {
-    fn class(&self) -> &'static str {
-        "Generator"
-    }
-
-    fn properties(&self) -> PhpArray {
-        PhpArray::new()
-    }
-
-    fn instance_of(&self, class: &str) -> bool {
-        matches!(class, "Traversable" | "Iterator")
-    }
-
-    fn traverse(&self) -> Option<Result<Vec<(Value, Value)>, Thrown>> {
-        Some(self.0.lock().unwrap().take().ok_or_else(|| {
-            Thrown::new(
-                "Exception",
-                "Cannot traverse an already closed generator",
-                0,
-            )
-        }))
-    }
-}
-
 /// `new \IteratorIterator($iterator)`.
 #[derive(Debug)]
 struct IteratorIterator(Value);
@@ -936,7 +910,7 @@ fn testIterable() {
             data(),
         )))),
         // generator
-        Value::new_object(Generator(Mutex::new(Some(pairs)))),
+        generator(pairs),
     ];
     for data in cases {
         assert_eq!(enc(data), "foo,bar\nhello,\"hey ho\"\nhi,\"let's go\"\n");
@@ -1021,4 +995,119 @@ fn testDecodeWithoutHeaderKeepsColumnsMissingFromTheFirstRow() {
             php_array!["id" => "e", "user" => php_array!["name" => "f"], 2 => "g"],
         ]),
     );
+}
+
+#[test]
+fn testEncodeDuplicateHeaders() {
+    let context = php_array![HEADERS_KEY => php_array!["name", "id", "name"]];
+    let rows = php_array![php_array!["id" => 1, "name" => "Alice", "city" => "Paris"]];
+
+    assert_eq!(
+        "name,id,city\nAlice,1,Paris\n",
+        encode(&CsvEncoder::default(), a(rows), &context)
+    );
+}
+
+/// `provideNullAndNestedValues()`.
+#[rstest]
+#[case::null_first(
+    php_array![
+        php_array!["id" => 1, "user" => Value::Null],
+        php_array!["id" => 2, "user" => php_array!["name" => Value::Null, "city" => "Paris"]],
+    ],
+    "id,user.name,user.city,user\n1,,,\n2,,Paris,\n",
+    php_array![
+        php_array!["id" => "1", "user" => ""],
+        php_array!["id" => "2", "user" => php_array!["name" => "", "city" => "Paris"]],
+    ]
+)]
+#[case::nested_first(
+    php_array![
+        php_array!["id" => 2, "user" => php_array!["name" => Value::Null, "city" => "Paris"]],
+        php_array!["id" => 1, "user" => Value::Null],
+    ],
+    "id,user,user.name,user.city\n2,,,Paris\n1,,,\n",
+    php_array![
+        php_array!["id" => "2", "user" => php_array!["name" => "", "city" => "Paris"]],
+        php_array!["id" => "1", "user" => ""],
+    ]
+)]
+#[case::several_levels(
+    php_array![
+        php_array!["a" => Value::Null],
+        php_array!["a" => php_array!["b" => Value::Null, "c" => 1]],
+        php_array!["a" => php_array!["b" => php_array!["d" => 2], "c" => 3]],
+    ],
+    "a,a.b,a.c,a.b.d\n,,,\n,,1,\n,,3,2\n",
+    php_array![
+        php_array!["a" => ""],
+        php_array!["a" => php_array!["b" => "", "c" => "1"]],
+        php_array!["a" => php_array!["b" => php_array!["d" => "2"], "c" => "3"]],
+    ]
+)]
+fn testDecodeNullAndNestedValuesOfTheSameKey(
+    #[case] data: PhpArray,
+    #[case] csv: &str,
+    #[case] expected: PhpArray,
+) {
+    assert_eq!(csv, enc(a(data)));
+    assert_same(&dec(csv), &a(expected));
+}
+
+#[test]
+fn testDecodeLongNestedHeadersOnManyRows() {
+    let rows = "1,2\n".repeat(50_000);
+
+    let start = Instant::now();
+    dec(&format!("foo.a,foo.b\n{rows}"));
+    let short_duration = start.elapsed();
+
+    let name = "foo".repeat(200_000);
+
+    let start = Instant::now();
+    let result = dec(&format!("{name}.a,{name}.b\n{rows}"));
+    let duration = start.elapsed();
+
+    // The length of the names should not matter when reading the rows
+    assert!(
+        duration < Duration::from_secs(5) || duration < 5 * short_duration,
+        "{duration:?}, {short_duration:?}"
+    );
+    let result = result.as_array().unwrap();
+    assert_eq!(50_000, result.len());
+    assert_same(
+        result.get(&49_999.into()).unwrap(),
+        &a(php_array![name.as_str() => php_array!["a" => "1", "b" => "2"]]),
+    );
+}
+
+/// The pairs of `yield from $rows` for lists of rows.
+fn yield_from(lists: &[PhpArray; 2]) -> Vec<(Value, Value)> {
+    lists
+        .iter()
+        .flat_map(|list| {
+            list.iter()
+                .map(|(key, value)| (key.to_value(), value.clone()))
+                .collect::<Vec<_>>()
+        })
+        .collect()
+}
+
+#[test]
+fn testEncodeRowsWithRepeatedIteratorKeys() {
+    let rows = generator(yield_from(&[
+        php_array![php_array!["id" => 1], php_array!["id" => 2]],
+        php_array![php_array!["id" => 3], php_array!["id" => 4]],
+    ]));
+
+    assert_eq!("id\n1\n2\n3\n4\n", enc(rows));
+}
+
+#[test]
+fn testEncodeAssociativeIteratorAsOneRow() {
+    let row = Value::new_object(ArrayIterator::new(
+        php_array!["user" => php_array!["id" => 1], "name" => "Alice"],
+    ));
+
+    assert_eq!("user.id,name\n1,Alice\n", enc(row));
 }

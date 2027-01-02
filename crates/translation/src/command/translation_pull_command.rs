@@ -10,7 +10,7 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::url::parse_url;
-use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_console::ConsoleError;
 use symfony_console::attribute::as_command::AsCommand;
 use symfony_console::command::command::{Command, CommandHandler};
@@ -229,8 +229,11 @@ impl CommandHandler for TranslationPullCommand {
         write_options.insert(Key::from("as_tree"), Value::Bool(as_tree != 0));
         write_options.insert(Key::from("inline"), Value::Int(as_tree));
 
-        if domains.is_empty() {
-            domains = strings(&Value::Array(get_domains(provider.as_ref())?));
+        // method_exists($provider, 'getDomains')
+        if domains.is_empty()
+            && let Some(provider_domains) = provider.filtering_domains()
+        {
+            domains = strings(&Value::Array(provider_domains));
         }
 
         let provider_translations = provider
@@ -357,20 +360,6 @@ pub(crate) fn provider(
     name: &Value,
 ) -> Result<Arc<dyn ProviderInterface>> {
     collection.get(&string(name)).map_err(thrown)
-}
-
-/// `$provider->getDomains()`: an `\Error` for a provider without it.
-fn get_domains(provider: &dyn ProviderInterface) -> Result<PhpArray> {
-    provider.filtering_domains().ok_or_else(|| {
-        ConsoleError::Thrown(Thrown::new(
-            "Error",
-            format!(
-                "Call to undefined method {}::getDomains()",
-                provider.class()
-            ),
-            0,
-        ))
-    })
 }
 
 /// `parse_url($provider, PHP_URL_SCHEME)` in a `%s` (`''` for `null`).

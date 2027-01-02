@@ -6,7 +6,7 @@
 //!
 //! Upstream: symfony/cache Tests/Adapter/PhpFilesAdapterAppendOnlyTest.php Tests/Adapter/PhpFilesAdapterTest.php Tests/Adapter/AdapterTestCase.php
 
-use crate::adapter_test_case as cases;
+use crate::{adapter_test_case as cases, php_files_adapter_test as file_cases};
 
 type Case = cases::PhpFilesCase<true>;
 
@@ -88,4 +88,39 @@ fn testErrorsDontInvalidate() {
 #[test]
 fn testNamespaces() {
     cases::test_namespaces::<Case>();
+}
+
+#[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    cases::test_delete_items_keeps_deferred_items_when_a_key_is_invalid::<Case>();
+}
+
+#[test]
+fn testKeysWithTheSameXxh128HashDoNotShareTheirFile() {
+    file_cases::keys_with_the_same_xxh128_hash_do_not_share_their_file(
+        "testKeysWithTheSameXxh128Hash-append-only",
+    );
+}
+
+#[cfg(unix)]
+#[test]
+fn testSaveDoesNotChangeAFileThatIsBeingRead() {
+    file_cases::save_does_not_change_a_file_that_is_being_read::<Case>();
+}
+
+#[test]
+fn testSaveDoesNotWaitWhenTheFileIsNotWritable() {
+    file_cases::save_does_not_wait_when_the_file_is_not_writable::<Case>();
+}
+
+#[cfg(unix)]
+#[test]
+fn testSaveWhenTheFileIsDeletedWhileItIsBeingRead() {
+    file_cases::save_when_the_file_is_deleted_while_it_is_being_read::<Case>();
+}
+
+#[cfg(windows)]
+#[test]
+fn testSaveKeepsTheCurrentTimeOfTheFileOnWindows() {
+    file_cases::save_keeps_the_current_time_of_the_file::<Case>();
 }

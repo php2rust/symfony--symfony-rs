@@ -1,4 +1,4 @@
-# symfony/linked-in-notifier at 95e6cdc694e18aef308c6e0055c65692a427d2a2: upstream file	classes	code lines	status	rust files
+# symfony/linked-in-notifier at 6bb62a053a7ae3dcb636f344c5597b0981cf7585: upstream file	classes	code lines	status	rust files
 LinkedInAuthorType.php	LinkedInAuthorType	14	ported	crates/linked-in-notifier/src/linked_in_author_type.rs
 LinkedInOptions.php	LinkedInOptions	82	ported	crates/linked-in-notifier/src/linked_in_options.rs
 LinkedInTransport.php	LinkedInTransport	90	ported	crates/linked-in-notifier/src/linked_in_transport.rs

@@ -1,4 +1,4 @@
-//! FormDataPartTest.php at symfony/mime v8.2.2. The fields are a PHP
+//! FormDataPartTest.php at symfony/mime v8.2.3. The fields are a PHP
 //! array of [`FormKey`]s and [`FormValue`]s, with the keys PHP gives them.
 //! testExceptionOnFormFieldsWithDisallowedTypesInsideArray and
 //! testGetPartsThrowsOnUnexpectedFieldType are `n/a` (Rust's types refuse
@@ -9,6 +9,8 @@
 //!
 //! Upstream: symfony/mime Tests/Part/Multipart/FormDataPartTest.php
 
+use std::time::{Duration, Instant};
+
 use php2rs_compatibility_tools::regex::Pcre;
 use php2rs_compatibility_tools::value::{PhpArray, Value, base64};
 use php2rs_rustfony_mime::part::multipart::{FormKey, FormValue};
@@ -17,7 +19,7 @@ use php2rs_rustfony_mime::serialization::{
     serialize_part, serialize_part_data, serialize_payload, unserialize_part,
 };
 
-use crate::common::{fixture, new_headers};
+use crate::common::{fixture, new_headers, pipe};
 
 fn configured(mut part: TextPart, name: &str) -> TextPart {
     part.set_disposition("form-data");
@@ -471,4 +473,39 @@ fn testPayloadSerializedBeforeSymfony82IsStillForcedTo8bit() {
         panic!("not a DataPart");
     };
     assert_eq!("8bit", transfer_encoding(&parts_of([part])[0]));
+}
+
+/// `bodyToIterable()` gives a list, so the resource is at its end before
+/// the first chunk; the part does not keep a copy of it, as upstream.
+#[test]
+fn testNonSeekableResourceIsStreamed() {
+    let resource = pipe("a".repeat(20_000));
+    let part = DataPart::new(resource.clone(), None, None, None).unwrap();
+    let parts = MultipartPart::form_data([(FormKey::from("file"), FormValue::from(part))])
+        .get_parts()
+        .unwrap();
+
+    let chunks = parts[0].body_to_iterable().unwrap();
+
+    assert_eq!(20_000, chunks.concat().len());
+    assert!(chunks.len() > 1);
+    assert!(!resource.is_seekable());
+}
+
+#[test]
+fn testLongInvalidUtf8FileName() {
+    let render = |length: usize| {
+        let part = DataPart::new("content", Some(&vec![0xe9; length]), None, None).unwrap();
+        let part = MultipartPart::form_data([(FormKey::from("file"), FormValue::from(part))]);
+        let start = Instant::now();
+        let string = part.to_string().unwrap();
+        (start.elapsed(), string)
+    };
+    let (short_duration, _) = render(25_600);
+    let (duration, string) = render(256_000);
+
+    // Ten times more bytes should take about ten times longer, not a hundred
+    assert!(duration < Duration::from_secs(1) || duration < 25 * short_duration);
+    let name = b"filename*=utf-8''";
+    assert!(string.windows(name.len()).any(|found| found == name));
 }

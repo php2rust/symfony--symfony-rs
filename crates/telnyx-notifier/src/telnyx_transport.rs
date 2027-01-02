@@ -151,13 +151,12 @@ impl TelnyxTransport {
                 return Err(Error::http_transport("Unable to send the SMS.", &response));
             }
 
-            // `'...: '.$detail ?? 'Unknown reason'`: the concatenation binds
-            // first, so the default never applies.
+            let detail = match get(get(at(&error, "errors"), 0), "detail") {
+                Value::Null => "Unknown reason".to_owned(),
+                detail => text(detail),
+            };
             return Err(Error::http_transport(
-                format!(
-                    "Unable to send the SMS: {}",
-                    text(get(get(at(&error, "errors"), 0), "detail"))
-                ),
+                format!("Unable to send the SMS: {detail}"),
                 &response,
             ));
         }

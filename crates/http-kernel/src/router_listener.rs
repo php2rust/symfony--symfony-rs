@@ -585,6 +585,15 @@ fn scheme_redirect(
             redirect_controller::Error::HttpStatus(status) => {
                 HttpException::new(status, HttpArgs::default()).throwable()
             }
+            redirect_controller::Error::Http(status, e) => HttpException::new(
+                status,
+                HttpArgs {
+                    message: e.message().into(),
+                    previous: Some(Arc::new(e)),
+                    ..HttpArgs::default()
+                },
+            )
+            .throwable(),
             e => Arc::new(e) as Throwable,
         })?;
     Ok(Some(Handle::new(Response::from(response))))

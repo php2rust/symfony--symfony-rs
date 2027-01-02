@@ -35,6 +35,8 @@ pub struct ProfilerExtension {
     /// `$events`: the event of each template profile entered and not yet
     /// left (an `SplObjectStorage`, by profile identity).
     events: RefCell<Vec<(Rc<Profile>, StopwatchEvent)>>,
+    /// `$activeProfiles`.
+    active_profiles: RefCell<Vec<Rc<Profile>>>,
 }
 
 impl ProfilerExtension {
@@ -48,7 +50,22 @@ impl ProfilerExtension {
             parent: BaseProfilerExtension::new(profile),
             stopwatch,
             events: RefCell::new(Vec::new()),
+            active_profiles: RefCell::new(Vec::new()),
         }
+    }
+
+    /// `reset()`: leaves the profiles of the templates that failed.
+    pub fn reset(&self) {
+        // Twig doesn't leave the profiles of the templates that throw
+        loop {
+            let profile = self.active_profiles.borrow_mut().pop();
+            let Some(profile) = profile else {
+                break;
+            };
+            self.parent.leave(&profile);
+        }
+
+        self.events.borrow_mut().clear();
     }
 }
 
@@ -68,12 +85,14 @@ impl ProfilerHooks for ProfilerExtension {
             }
         }
 
+        self.active_profiles.borrow_mut().push(Rc::clone(profile));
         self.parent.enter(profile);
     }
 
     /// `leave($profile)`: `parent::leave()`, then a template profile stops
     /// its event.
     fn leave(&self, profile: &Rc<Profile>) {
+        self.active_profiles.borrow_mut().pop();
         self.parent.leave(profile);
 
         if self.stopwatch.is_some() && profile.is_template() {

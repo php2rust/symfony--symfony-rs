@@ -93,6 +93,13 @@ fn options() -> PhpArray {
 #[case::trans_tag("{% trans %}new key{% endtrans %}", &[("new key", "messages")])]
 #[case::trans_tag_spaces("{% trans %}  new key  {% endtrans %}", &[("new key", "messages")])]
 #[case::trans_tag_domain(r#"{% trans from "domain" %}new key{% endtrans %}"#, &[("new key", "domain")])]
+#[case::trans_tag_percent("{% trans %}100%% new{% endtrans %}", &[("100% new", "messages")])]
+#[case::trans_tag_value("{% trans %}%value%%% new{% endtrans %}", &[("%value%% new", "messages")])]
+#[case::trans_tag_with(
+    r#"{% trans with {"%value%": 5} from "domain" %}%value%%% new{% endtrans %}"#,
+    &[("%value%% new", "domain")]
+)]
+#[case::trans_filter_percent(r#"{{ "100%% new" | trans }}"#, &[("100%% new", "messages")])]
 #[case::set_trans(r#"{% set foo = "new key" | trans %}"#, &[("new key", "messages")])]
 #[case::ternary(
     r#"{{ 1 ? "new key" | trans : "another key" | trans }}"#,

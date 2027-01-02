@@ -396,6 +396,47 @@ fn testAcceptSignatureHashValid(property_accessor: PropertyAccessorRef) {
         .unwrap();
 }
 
+/// `':'.base64_encode('foo').'_'.base64_encode('bar')`: the squashed
+/// parameters `['foo' => 'bar']`.
+const SQUASHED_PARAMETERS: &str = ":Zm9v_YmFy";
+
+#[rstest]
+fn testAcceptSignatureHashWithParameters(property_accessor: PropertyAccessorRef) {
+    let user = test_signature_user("john", "my-password");
+    let hasher = hasher(property_accessor, &["password"]);
+
+    let expires = time() + 3600;
+    let parameters = php_array!["foo" => "bar"];
+    let hash = hasher
+        .compute_signature_hash_with(&user, expires, &parameters)
+        .unwrap();
+
+    hasher
+        .accept_signature_hash_with("john", expires, &hash, &parameters)
+        .unwrap();
+
+    assert_is_a(
+        hasher.accept_signature_hash(&format!("john{SQUASHED_PARAMETERS}"), expires, &hash),
+        INVALID_SIGNATURE,
+    );
+}
+
+#[rstest]
+fn testAcceptSignatureHashRejectsParametersReadFromTheIdentifier(
+    property_accessor: PropertyAccessorRef,
+) {
+    let user = test_signature_user(&format!("john{SQUASHED_PARAMETERS}"), "my-password");
+    let hasher = hasher(property_accessor, &["password"]);
+
+    let expires = time() + 3600;
+    let hash = hasher.compute_signature_hash(&user, expires).unwrap();
+
+    assert_is_a(
+        hasher.accept_signature_hash_with("john", expires, &hash, &php_array!["foo" => "bar"]),
+        INVALID_SIGNATURE,
+    );
+}
+
 #[rstest]
 fn testAcceptSignatureHashExpired(property_accessor: PropertyAccessorRef) {
     let hasher = hasher(property_accessor, &[]);
@@ -926,7 +967,7 @@ fn testHashOfTheSamePurposeIsAccepted(property_accessor: PropertyAccessorRef) {
     hasher.verify_signature_hash(&user, expires, &hash).unwrap();
 
     assert_eq!(
-        "VTxLpaP87TUYBIFhHifz-Y9viM74_GsSQH7usCoIZyM~xbiaaOpcbrBNtkIUdNatFyjN9ekXmPc7T9YZRXv4zfc~",
+        "86PX4xITHXrqadvz-E3AabtDc6C68gT-QMMxmhErUMk~OljKnVY-TYJeE-8y-kJ2VUHo-eHDA9brYu3wLykUrsc~",
         hasher.compute_signature_hash(&user, 2_000_000_000).unwrap()
     );
 }
@@ -949,4 +990,58 @@ fn testIncrementUsagesAlwaysSetsAnExpiry() {
     let saved = saved.lock().unwrap();
     assert_eq!(1, saved.len());
     assert!(Arc::ptr_eq(&item.expires_after, &saved[0].expires_after));
+}
+
+#[rstest]
+fn testHashLongerThanTwoHalvesIsRejected(property_accessor: PropertyAccessorRef) {
+    let expires = time() + 500;
+    let hasher = hasher_with(&property_accessor, &["s3cret"]);
+    let hash = hasher
+        .compute_signature_hash(&user("2147483647:john", Some("pa$$word"), &[]), expires)
+        .unwrap();
+
+    assert_is_a(
+        hasher.accept_signature_hash("john", 2_147_483_647, &format!("{hash}:{expires}")),
+        INVALID_SIGNATURE,
+    );
+}
+
+/// `strtr(base64_encode(hash('sha256', ':'.base64_encode('pa$$word'),
+/// true)), '+/=', '-_~')`, which PHP 8.4.27 gives.
+const UNKEYED_FIELDS_HASH: &str = "xbiaaOpcbrBNtkIUdNatFyjN9ekXmPc7T9YZRXv4zfc~";
+
+#[rstest]
+fn testSecondHalfOfTheHashDependsOnTheSecret(property_accessor: PropertyAccessorRef) {
+    let user = user("john", Some("pa$$word"), &[]);
+    let expires = time() + 500;
+    let hash = hasher_with(&property_accessor, &["s3cret"])
+        .compute_signature_hash(&user, expires)
+        .unwrap();
+    let other_hash = hasher_with(&property_accessor, &["other"])
+        .compute_signature_hash(&user, expires)
+        .unwrap();
+
+    assert_ne!(hash[44..], other_hash[44..]);
+    assert_ne!(UNKEYED_FIELDS_HASH, &hash[44..]);
+}
+
+/// The hash is the one of PHP 8.4.27 for `$expires = 2000000000`, with the
+/// unkeyed second half of older versions.
+#[rstest]
+fn testHashWithAnUnkeyedSecondHalfIsAccepted(property_accessor: PropertyAccessorRef) {
+    let expires = 2_000_000_000;
+    let hash = format!("cfl5AZ1B32Qd-KuU_ftk1fVBXFV5bD8mDK2574VDcqM~{UNKEYED_FIELDS_HASH}");
+    let hasher = hasher_with(&property_accessor, &["s3cret"]);
+
+    hasher
+        .accept_signature_hash("john", expires, &hash)
+        .unwrap();
+    hasher
+        .verify_signature_hash(&user("john", Some("pa$$word"), &[]), expires, &hash)
+        .unwrap();
+
+    assert_is_a(
+        hasher.verify_signature_hash(&user("john", Some("other"), &[]), expires, &hash),
+        INVALID_SIGNATURE,
+    );
 }

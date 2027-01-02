@@ -301,7 +301,14 @@ impl LockAttributeListener {
 
         if let AttributeKernelEvent::Response(event) = event {
             let response = event.get_response();
-            let callback = response.with(|r| r.stream().and_then(Stream::get_callback));
+            // the callback never runs for HEAD requests and empty responses
+            let is_head = request
+                .with_mut(|r| r.is_method("HEAD"))
+                .map_err(|e| Arc::new(e) as Throwable)?;
+            let callback = response.with(|r| {
+                let stream = r.stream().filter(|_| !is_head && !r.is_empty());
+                stream.and_then(Stream::get_callback)
+            });
             if let Some(callback) = callback {
                 self.state.streamed_requests.set(&request, ());
                 let state = Arc::clone(&self.state);

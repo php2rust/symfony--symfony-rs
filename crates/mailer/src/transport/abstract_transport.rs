@@ -25,6 +25,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use psr_log::{LoggerInterface, NullLogger};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
+use symfony_mime::header::Headers;
 use symfony_mime::{Address, AnyMessage};
 #[cfg(feature = "rate-limiter")]
 use symfony_rate_limiter::RateLimiterFactoryInterface;
@@ -32,6 +33,7 @@ use symfony_rate_limiter::RateLimiterFactoryInterface;
 use crate::envelope::Envelope;
 use crate::event::{FailedMessageEvent, MessageEvent, SentMessageEvent};
 use crate::exception::{Error, Result};
+use crate::header::TrackingHeader;
 use crate::remote_template_email::RemoteTemplateEmailExt;
 use crate::sent_message::SentMessage;
 use crate::shared::{EnvelopeRef, SharedMessage};
@@ -101,6 +103,10 @@ struct Throttle {
     last_sent: f64,
 }
 
+/// A transport's `addTrackingHeaders($headers)`: replaces the `X-Track`
+/// header with the headers of the provider.
+pub type TrackingHeaders = fn(&mut Headers) -> symfony_mime::Result<()>;
+
 /// `abstract class AbstractTransport`: its state.
 pub struct AbstractTransport {
     dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
@@ -108,6 +114,7 @@ pub struct AbstractTransport {
     throttle: Mutex<Throttle>,
     class: &'static str,
     remote_templates: bool,
+    tracking_headers: Option<TrackingHeaders>,
     #[cfg(feature = "rate-limiter")]
     rate_limiter_factory: Mutex<Option<Arc<dyn RateLimiterFactoryInterface>>>,
 }
@@ -146,6 +153,7 @@ impl AbstractTransport {
             throttle: Mutex::new(Throttle::default()),
             class: CLASS,
             remote_templates: false,
+            tracking_headers: None,
             #[cfg(feature = "rate-limiter")]
             rate_limiter_factory: Mutex::new(None),
         }
@@ -170,6 +178,18 @@ impl AbstractTransport {
     pub const fn with_remote_templates(mut self) -> Self {
         self.remote_templates = true;
         self
+    }
+
+    /// The state of a class that overrides `addTrackingHeaders()`, for a
+    /// transport that sends the tracking flags as headers of the provider.
+    #[must_use]
+    pub const fn with_tracking_headers(mut self, tracking_headers: TrackingHeaders) -> Self {
+        self.set_tracking_headers(tracking_headers);
+        self
+    }
+
+    pub(crate) const fn set_tracking_headers(&mut self, tracking_headers: TrackingHeaders) {
+        self.tracking_headers = Some(tracking_headers);
     }
 
     /// `$this instanceof RemoteTemplateTransportInterface`.
@@ -319,6 +339,19 @@ impl AbstractTransport {
         Ok(())
     }
 
+    /// `mapTracking($message)`: a copy whose `X-Track` header is replaced,
+    /// so that the caller's message keeps it.
+    fn map_tracking(&self, message: SharedMessage) -> Result<SharedMessage> {
+        if message.with_headers(|headers| headers.has(TrackingHeader::NAME)) != Some(true) {
+            return Ok(message);
+        }
+        let message = message.clone_message();
+        if let Some(tracking_headers) = self.tracking_headers {
+            message.with_headers_mut(tracking_headers).transpose()?;
+        }
+        Ok(message)
+    }
+
     /// The `try` part of `send()`.
     fn send_unthrottled(
         &self,
@@ -330,6 +363,7 @@ impl AbstractTransport {
     ) -> Result<Option<SentMessage>> {
         let Some(dispatcher) = &self.dispatcher else {
             self.ensure_remote_template_support(class, &message)?;
+            let message = self.map_tracking(message)?;
             let mut sent_message = SentMessage::new(&message, envelope)?;
             do_send(&mut sent_message)?;
             return Ok(Some(sent_message));
@@ -351,6 +385,8 @@ impl AbstractTransport {
 
         self.ensure_remote_template_support(class, &message)?;
 
+        // after the listeners, as they can add the default tracking flags
+        let message = self.map_tracking(message)?;
         let mut sent_message = SentMessage::new(&message, envelope)?;
         if let Err(error) = do_send(&mut sent_message) {
             let mut failed = FailedMessageEvent::new(message, error.clone());

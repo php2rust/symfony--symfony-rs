@@ -158,9 +158,10 @@ fn key(s: &str, ci: bool) -> String {
 /// collation-based search finds them (recorded in tests/data/
 /// builtins.json): from the boundary `k` to a later boundary, the
 /// haystack is canonically equivalent to the needle, ignorable code points
-/// skipped, case folded with `ci`; a match neither starts nor ends with an
-/// ignorable code point. A needle of ignorable code points only matches at
-/// every grapheme.
+/// skipped, case folded with `ci`; a match neither starts nor ends with a
+/// grapheme that an ignorable code point starts (an ignorable one that
+/// extends the last grapheme, like U+FE0F after an emoji, is part of the
+/// match). A needle of ignorable code points only matches at every grapheme.
 fn matches(haystack: &str, needle: &str, ci: bool) -> Vec<usize> {
     let bounds = boundaries(haystack);
     let needle = key(needle, ci);
@@ -172,13 +173,18 @@ fn matches(haystack: &str, needle: &str, ci: bool) -> Vec<usize> {
         if haystack[from..].chars().next().is_none_or(ignorable) {
             continue;
         }
-        for &to in &bounds[k + 1..] {
+        for (last, &to) in bounds[k..].iter().zip(&bounds[k + 1..]) {
             let piece = &haystack[from..to];
             let piece_key = key(piece, ci);
             if piece_key.len() > needle.len() {
                 break;
             }
-            if piece_key == needle && piece.chars().next_back().is_some_and(|c| !ignorable(c)) {
+            if piece_key == needle
+                && haystack[*last..]
+                    .chars()
+                    .next()
+                    .is_some_and(|c| !ignorable(c))
+            {
                 found.push(k);
                 break;
             }
@@ -223,6 +229,21 @@ pub fn strrpos(h: &str, n: &str, offset: i64, ci: bool) -> Option<usize> {
             .rev()
             .find(|&k| k as i64 + needle_len <= len + offset + needle_len)
     }
+}
+
+/// `grapheme_extract($s, $size, GRAPHEME_EXTR_MAXCHARS)`: the whole
+/// graphemes from the start that fit in `size` code points.
+pub fn extract_maxchars(s: &str, size: usize) -> &str {
+    let mut end = 0;
+    let mut chars = 0;
+    for (at, g) in s.grapheme_indices(true) {
+        chars += g.chars().count();
+        if chars > size {
+            break;
+        }
+        end = at + g.len();
+    }
+    &s[..end]
 }
 
 /// `grapheme_extract($s, $size, GRAPHEME_EXTR_MAXBYTES, $start)`: the

@@ -1,4 +1,4 @@
-# symfony/esendex-notifier at 038582badc37dc841f5e1e56876dd50e9f43ec3c: upstream test	method	status	rust test
+# symfony/esendex-notifier at ccc83259d55d7914498b1c866c23a37fa381e11c: upstream test	method	status	rust test
 Tests/EsendexOptionsTest.php	EsendexOptionsTest::testEsendexOptions	ported	crates/esendex-notifier/tests/esendex_options_test.rs::testEsendexOptions
 Tests/EsendexTransportFactoryTest.php	EsendexTransportFactoryTest::testCreate	ported	crates/esendex-notifier/tests/esendex_transport_factory_test.rs::testCreate
 Tests/EsendexTransportFactoryTest.php	EsendexTransportFactoryTest::testIncompleteDsnException	ported	crates/esendex-notifier/tests/esendex_transport_factory_test.rs::testIncompleteDsnException

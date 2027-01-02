@@ -161,7 +161,7 @@ pub trait KeepaliveReceiverInterface: ReceiverInterface {
 }
 
 /// `SingleMessageReceiver`: gives one envelope once, and passes
-/// `ack()` and `reject()` to the receiver it decorates.
+/// `ack()`, `reject()` and `keepalive()` to the receiver it decorates.
 pub struct SingleMessageReceiver {
     receiver: Receiver,
     envelope: Envelope,
@@ -198,5 +198,17 @@ impl ReceiverInterface for SingleMessageReceiver {
 
     fn reject(&self, envelope: &Envelope) -> Result<()> {
         self.receiver.reject(envelope)
+    }
+
+    fn as_keepalive_receiver(&self) -> Option<&dyn KeepaliveReceiverInterface> {
+        Some(self)
+    }
+}
+
+impl KeepaliveReceiverInterface for SingleMessageReceiver {
+    fn keepalive(&self, envelope: &Envelope, seconds: Option<i64>) -> Result<()> {
+        self.receiver
+            .as_keepalive_receiver()
+            .map_or(Ok(()), |receiver| receiver.keepalive(envelope, seconds))
     }
 }

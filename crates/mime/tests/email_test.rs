@@ -1,4 +1,4 @@
-//! EmailTest.php at symfony/mime v8.2.2. `assertSame()` of addresses and
+//! EmailTest.php at symfony/mime v8.2.3. `assertSame()` of addresses and
 //! parts compares values. The serialization tests use
 //! `php2rs_rustfony_mime::serialization`; the testSymfony... tests need
 //! symfony/serializer and are in the serializer crate
@@ -23,7 +23,7 @@ use php2rs_rustfony_mime::test::constraint::{Constraint, EmailHeaderSame, Error}
 use php2rs_rustfony_mime::{Address, AddressListEntry, AnyMessage, Class, Email, Group};
 use rstest::rstest;
 
-use crate::common::{assert_matches_format, fixture, fixtures, gadget, std_class};
+use crate::common::{assert_matches_format, fixture, fixtures, gadget, pipe, std_class};
 
 fn path(name: &str) -> String {
     String::from_utf8(fixture(name)).unwrap()
@@ -1141,4 +1141,50 @@ fn testGenerateBodyWithHtmlNotReferencingAnEmbeddedImage(#[case] html: &str) {
     let related = parts(&body);
     assert_eq!(2, related.len());
     assert_eq!(html.as_bytes(), text_body(&related[0]));
+}
+
+#[test]
+fn testInlinedImageWithMixedCaseCidSchemes() {
+    let mut e = email();
+    e.html(
+        s("<img src=\"CID:logo\"><div background=Cid:logo></div>"),
+        "utf-8",
+    )
+    .unwrap();
+    e.embed("image", Some(b"logo"), Some("image/png")).unwrap();
+
+    let parts = parts(&e.get_body().unwrap());
+    let cid = format!("cid:{}", data_part(&parts[1]).get_content_id().unwrap());
+
+    let Part::Text(html) = &parts[0] else {
+        panic!("a text part");
+    };
+    assert_eq!(
+        format!("<img src=\"{cid}\"><div background={cid}></div>").into_bytes(),
+        html.get_body().unwrap()
+    );
+}
+
+#[test]
+fn testSerializationPreservesRenderedBodiesFromPipes() {
+    let mut e = Email::default();
+    e.from(["sender@example.org"])
+        .unwrap()
+        .to(["receiver@example.org"])
+        .unwrap()
+        .text(Some(pipe("plain\n").into()), "utf-8")
+        .unwrap()
+        .html(Some(pipe("html\n").into()), "utf-8")
+        .unwrap();
+
+    e.to_string().unwrap();
+    let queued = unserialize_message(&serialize_message(&mut AnyMessage::from(e)).unwrap())
+        .unwrap()
+        .unwrap();
+
+    let AnyMessage::Email(queued) = queued else {
+        panic!("an email");
+    };
+    assert_eq!(Some(&Body::from("plain\n")), queued.get_text_body());
+    assert_eq!(Some(&Body::from("html\n")), queued.get_html_body());
 }

@@ -4,7 +4,7 @@
 
 #![allow(clippy::unwrap_used, reason = "a panic is a test failure")]
 
-use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_console::command::command::Command;
 use php2rs_rustfony_console::descriptor::descriptor::{
     Describable, DescribeOptions, DescriptorInterface,
@@ -16,9 +16,10 @@ use php2rs_rustfony_console::helper::helper::Helper;
 use php2rs_rustfony_console::input::SuggestedValues;
 use php2rs_rustfony_console::input::input_argument::{self, InputArgument};
 use php2rs_rustfony_console::input::input_option::{
-    InputOption, Shortcut, VALUE_NONE, VALUE_REQUIRED,
+    InputOption, Shortcut, VALUE_IS_ARRAY, VALUE_NONE, VALUE_REQUIRED,
 };
 use php2rs_rustfony_console::output::output::{BufferedOutput, VERBOSITY_NORMAL};
+use rstest::rstest;
 
 use super::{
     Object, application_objects, assert_application_descriptions, assert_descriptions,
@@ -327,4 +328,48 @@ fn testUnboundedOutputWhenNotATty() {
     let result = described_option(&option, None);
 
     assert_eq!(1, result.trim_end().lines().count(), "{result}");
+}
+
+#[rstest]
+#[case::trailing_backslash("App\\Entity\\".into(), r#""App\Entity\""#)]
+#[case::several_trailing_backslashes("\\\\".into(), r#""\\""#)]
+#[case::trailing_backslashes_in_an_array(
+    Value::Array(PhpArray::list(["App\\Entity\\", "C:\\"].map(Value::from))),
+    r#"["App\Entity\","C:\"]"#
+)]
+#[case::style_tag_and_trailing_backslash("<info>\\".into(), r#""<info>\""#)]
+#[case::backslash_before_a_style_tag("foo\\<info>".into(), r#""foo\<info>""#)]
+fn testDescribeDefaultValueWithSpecialCharacters(
+    #[case] default: Value,
+    #[case] expected_default: &str,
+) {
+    let mode = match &default {
+        Value::Array(_) => VALUE_IS_ARRAY | VALUE_REQUIRED,
+        _ => VALUE_REQUIRED,
+    };
+    let option = InputOption::new(
+        "option_name",
+        Shortcut::None,
+        Some(mode),
+        "",
+        default,
+        SuggestedValues::None,
+    )
+    .unwrap();
+
+    let mut output = BufferedOutput::new(None, false, None);
+    TextDescriptor
+        .describe(
+            &mut output,
+            Describable::InputOption(&option),
+            &DescribeOptions::default(),
+            &mut None,
+        )
+        .unwrap();
+
+    let description = output.fetch();
+    assert!(
+        description.contains(&format!("[default: {expected_default}]")),
+        "{description}"
+    );
 }

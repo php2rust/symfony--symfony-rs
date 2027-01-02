@@ -1,6 +1,6 @@
 //! Port of Symfony\Component\DependencyInjection\Tests\ServicesResetterTest
 //! from Tests/ServicesResetterTest.php at symfony/dependency-injection
-//! v8.2.2. Names and assertions are PHPUnit's.
+//! v8.2.3. Names and assertions are PHPUnit's.
 //!
 //! The fixtures (`ResettableService`, `ClearableService`,
 //! `MultiResettableService`, `LazyResettableService`) are
@@ -24,6 +24,7 @@ use php2rs_rustfony_dependency_injection::{
     Error, ErrorKind, ResetMap, ResetMethod, ServiceObject, ServicesResetter,
     ServicesResetterInterface,
 };
+use rstest::rstest;
 
 const FIXTURES: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Fixtures\\";
 
@@ -526,4 +527,42 @@ fn testFirstThrowableIsRethrownAfterAllMethodsRun() {
     assert!(thrown.instance_of("RuntimeException"));
     assert_eq!("first", thrown.message());
     assert_eq!(1, count(&second_counter));
+}
+
+#[rstest]
+#[case::method_of_the_service("reset", 1)]
+#[case::missing_method_ignored("?missing", 0)]
+fn testResetServicesProxiedByInterfaceWithoutResetMethod(
+    #[case] reset_method: &str,
+    #[case] expected_counter: i64,
+) {
+    let lazy_counter = counter();
+    let lazy_service = {
+        let lazy_counter = lazy_counter.clone();
+        Arc::new(ServiceObject::lazy_proxy(
+            format!("LazyResettableServiceInterfaceProxy{expected_counter}"),
+            &[&format!("{FIXTURES}LazyResettableServiceInterface")],
+            &["foo"],
+            move || Ok(lazy_resettable_service(&lazy_counter)),
+        ))
+    };
+
+    let resetter = ServicesResetter::new(
+        services(vec![("lazy", Value::Object(lazy_service.clone()))]),
+        methods(&[("lazy", &[reset_method])]),
+        None,
+    );
+
+    resetter.reset().unwrap();
+    assert_eq!(0, count(&lazy_counter));
+
+    assert!(
+        lazy_service
+            .call("foo", &[])
+            .unwrap()
+            .identical(&Value::Bool(true))
+    );
+
+    resetter.reset().unwrap();
+    assert_eq!(expected_counter, count(&lazy_counter));
 }

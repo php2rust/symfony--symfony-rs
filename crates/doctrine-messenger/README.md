@@ -7,7 +7,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 # symfony-doctrine-messenger
 
 Port of [symfony/doctrine-messenger](https://github.com/symfony/doctrine-messenger)
-v8.2.2 (`c4079178`): the Doctrine DBAL transport of symfony/messenger, on
+v8.2.3 (`c0a0d5a3`): the Doctrine DBAL transport of symfony/messenger, on
 the doctrine/dbal port (`php2rust-doctrine-dbal`).
 
 | PHP | Rust |

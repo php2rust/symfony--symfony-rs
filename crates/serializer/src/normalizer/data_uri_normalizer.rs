@@ -192,6 +192,28 @@ fn call(object: &Value, method: &str, arguments: &[Value]) -> std::result::Resul
     })
 }
 
+/// Writes the literal plus signs of a `data:` URI without Base64 as `%2B`.
+fn escape_plus_signs(uri: Vec<u8>) -> Vec<u8> {
+    let Some(comma) = uri.iter().position(|byte| *byte == b',') else {
+        return uri;
+    };
+    let (head, payload) = uri.split_at(comma);
+    let is_base64 = head
+        .last_chunk::<7>()
+        .is_some_and(|end| end.eq_ignore_ascii_case(b";base64"));
+    if is_base64 {
+        return uri;
+    }
+    let mut escaped = head.to_vec();
+    for byte in payload {
+        match byte {
+            b'+' => escaped.extend_from_slice(b"%2B"),
+            other => escaped.push(*other),
+        }
+    }
+    escaped
+}
+
 /// A string value's text.
 fn text(value: &Value) -> Option<String> {
     value
@@ -224,11 +246,20 @@ impl NormalizerInterface for DataUriNormalizer {
         };
 
         let mut file_data = Vec::new();
-        call(&file, "rewind", &[]).map_err(Error::php)?;
-        while !call(&file, "eof", &[]).map_err(Error::php)?.is_truthy() {
-            let line = call(&file, "fgets", &[]).map_err(Error::php)?;
-            if let Some(line) = line.to_php_string() {
-                file_data.extend_from_slice(line.as_bytes());
+        let at_end =
+            || -> Result<bool> { Ok(call(&file, "eof", &[]).map_err(Error::php)?.is_truthy()) };
+        if call(&file, "fseek", &[Value::Int(0)]).map_err(Error::php)? != Value::Int(0) {
+            return Err(Error::not_normalizable("Unable to rewind the file."));
+        }
+        while !at_end()? {
+            let chunk = call(&file, "fread", &[Value::Int(16372)]).map_err(Error::php)?;
+            match &chunk {
+                Value::String(chunk) if !chunk.as_bytes().is_empty() || at_end()? => {
+                    file_data.extend_from_slice(chunk.as_bytes());
+                }
+                _ => {
+                    return Err(Error::not_normalizable("Unable to read the file."));
+                }
             }
         }
 
@@ -288,6 +319,17 @@ impl DenormalizerInterface for DataUriNormalizer {
             ));
         }
 
+        let mut data = data;
+        if let Value::String(text) = &data
+            && let Some((start, rest)) = text.as_bytes().split_at_checked(14)
+            && start.eq_ignore_ascii_case(b"data:;charset=")
+        {
+            let parameter = start.get(5..).unwrap_or_default();
+            data = Value::String(PhpString::from(
+                [b"data:text/plain", parameter, rest].concat(),
+            ));
+        }
+
         let valid = match (&data, &*DATA_URI) {
             (Value::String(s), Ok(pcre)) => pcre.is_match(s.as_bytes()).unwrap_or(false),
             _ => false,
@@ -306,6 +348,8 @@ impl DenormalizerInterface for DataUriNormalizer {
         let bytes = data.to_php_string().unwrap_or_default();
         let mut uri = b"data:".to_vec();
         uri.extend_from_slice(bytes.as_bytes().get(5..).unwrap_or_default());
+        // PHP's data stream wrapper decodes literal plus signs as spaces outside Base64.
+        uri = escape_plus_signs(uri);
         let uri = PhpString::from(uri);
 
         let created = match ty {

@@ -1,7 +1,7 @@
 [package]
 name = "php2rs-rustfony-type-info"
 # This crate's own version, then the version of symfony/type-info it ports.
-version = "0.1.0+8.2.1"
+version = "0.1.0+8.2.3"
 edition = "2024"
 license = "MIT"
 # Not published before the owner's decision.
@@ -32,7 +32,7 @@ symfony-config = { package = "php2rs-rustfony-config", version = "0.1.0", path =
 symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
 # Values for accepts() and fromValue(), and the class model
 # (php_value::reflection) the class table keeps.
-php2rs-compatibility-tools = { workspace = true, features = ["value"] }
+php2rs-compatibility-tools = { workspace = true, features = ["regex", "value"] }
 # The type and PHPDoc parsers of StringTypeResolver,
 # PhpDocAwareReflectionTypeResolver and TypeContextFactory.
 phpdoc-parser = { workspace = true }

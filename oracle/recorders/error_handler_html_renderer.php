@@ -196,6 +196,16 @@ $cases = [
         ], ['Two', 'Three', 'Four', 'Five']),
         'renderer' => ['project_dir' => '/app', 'nonces' => ['both', null]],
     ],
+    'trace with more than 1000 frames' => [
+        'class' => 'Error',
+        'message' => 'Maximum call stack',
+        'code' => 0,
+        'status_code' => 500,
+        'file' => '/app/src/Loop.php',
+        'line' => 3,
+        'trace' => array_map(fn ($i) => ['file' => 0 === $i % 50 ? '/app/vendor/lib/v.php' : '/app/src/Loop.php', 'line' => 1 + $i, 'function' => 'loop', 'class' => 'App\Loop', 'type' => '->'], range(0, 1004)),
+        'renderer' => ['project_dir' => '/app'],
+    ],
     'unknown status code' => [
         'class' => 'Exception',
         'message' => 'Odd',

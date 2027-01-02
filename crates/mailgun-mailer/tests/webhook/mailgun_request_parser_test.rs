@@ -190,3 +190,15 @@ fn testTheTimestampIsCheckedAgainstTheGivenClock() {
             .is_some()
     );
 }
+
+#[test]
+fn testSuccessfulResponseIsA200() {
+    assert_eq!(
+        200,
+        MailgunRequestParserTest
+            .create_request_parser()
+            .create_successful_response(None)
+            .expect("a response")
+            .get_status_code()
+    );
+}

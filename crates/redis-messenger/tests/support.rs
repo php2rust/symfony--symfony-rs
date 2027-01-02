@@ -547,6 +547,17 @@ impl RedisClient for MockRedis {
         self.call("rawCommand", &all)
     }
 
+    fn eval(&self, script: &str, args: &[Value], num_keys: usize) -> RedisResult<Value> {
+        self.call(
+            "eval",
+            &[
+                Value::from(script),
+                Value::Array(PhpArray::list(args.iter().cloned())),
+                Value::Int(i64::try_from(num_keys).unwrap()),
+            ],
+        )
+    }
+
     fn unlink(&self, keys: &[&str]) -> RedisResult<Value> {
         self.call(
             "unlink",
