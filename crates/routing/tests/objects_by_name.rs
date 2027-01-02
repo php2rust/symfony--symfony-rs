@@ -189,9 +189,9 @@ fn match_request(method: &str) -> Case {
     )
 }
 
-fn allowed_methods() -> Case {
+fn allowed_methods() -> Value {
     let thrown = match_request("GET").unwrap_err();
-    Ok(thrown.property("allowedMethods").cloned().unwrap())
+    thrown.property("allowedMethods").cloned().unwrap()
 }
 
 fn supports() -> Case {
@@ -259,7 +259,7 @@ pub(crate) fn actual(case: Case) -> Outcome {
 #[case::match_a_request("match_a_request", match_request("POST"))]
 #[case::match_a_request_with_another_method(
     "match_a_request_with_another_method",
-    allowed_methods()
+    Ok(allowed_methods())
 )]
 #[case::supports("supports", supports())]
 #[case::the_same_object("the_same_object", the_same_object())]

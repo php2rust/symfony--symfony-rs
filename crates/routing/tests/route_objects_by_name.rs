@@ -47,7 +47,7 @@ impl PhpObject for ShopRoutes {
     }
 }
 
-fn run(object: &Value, method: &str, arguments: PhpArray) -> Case {
+fn run(object: &Value, method: &str, arguments: &PhpArray) -> Case {
     let arguments: Vec<_> = arguments.values().cloned().collect();
     call(object, method, &arguments)
 }
@@ -74,7 +74,7 @@ fn route(path: &str) -> Value {
 fn collection(routes: &[(&str, &str)]) -> Value {
     let collection = construct(ROUTE_COLLECTION_CLASS, &PhpArray::new()).unwrap();
     for (name, path) in routes {
-        run(&collection, "add", php_array![*name, route(path)]).unwrap();
+        run(&collection, "add", &php_array![*name, route(path)]).unwrap();
     }
     collection
 }
@@ -125,10 +125,10 @@ fn all_values(routes: &Value) -> PhpArray {
 pub(crate) fn own_routes() -> Value {
     let routes = collection(&[("first", "/first")]);
     let own = construct(ROUTE, &php_array!["/own", php_array!["x" => 1]]).unwrap();
-    run(&routes, "add", php_array!["own", own, 3]).unwrap();
-    let alias = run(&routes, "addAlias", php_array!["other", "own"]).unwrap();
+    run(&routes, "add", &php_array!["own", own, 3]).unwrap();
+    let alias = run(&routes, "addAlias", &php_array!["other", "own"]).unwrap();
     let message = php_array!["shop", "1.0", "Not %alias_id%."];
-    run(&alias, "setDeprecated", message).unwrap();
+    run(&alias, "setDeprecated", &message).unwrap();
     Value::new_object(ShopRoutes(RouteCollectionObject::of(&routes).unwrap()))
 }
 
@@ -171,20 +171,20 @@ fn a_route() -> Case {
     ];
     let mut same = route.clone();
     for (method, arguments) in calls {
-        same = run(&same, method, arguments)?;
+        same = run(&same, method, &arguments)?;
     }
     push(
         &mut seen,
         Value::from(php_array![same.identical(&route), route_values(&route)]),
     );
-    run(&route, "setOptions", php_array![php_array!["only" => 1]])?;
-    run(&route, "setDefaults", php_array![php_array!["one" => 1]])?;
+    run(&route, "setOptions", &php_array![php_array!["only" => 1]])?;
+    run(&route, "setDefaults", &php_array![php_array!["one" => 1]])?;
     run(
         &route,
         "setRequirements",
-        php_array![php_array!["r" => "s"]],
+        &php_array![php_array!["r" => "s"]],
     )?;
-    run(&route, "setCondition", php_array![""])?;
+    run(&route, "setCondition", &php_array![""])?;
     push(&mut seen, route_values(&route));
     Ok(seen.into())
 }
@@ -220,8 +220,8 @@ fn a_compiled_route() -> Case {
 fn a_collection() -> Case {
     let routes = collection(&[("first", "/first")]);
     let second = route("/second");
-    run(&routes, "add", php_array!["second", second.clone(), 5])?;
-    run(&routes, "add", php_array!["third", route("/third")])?;
+    run(&routes, "add", &php_array!["second", second.clone(), 5])?;
+    run(&routes, "add", &php_array!["third", route("/third")])?;
     let object = routes.as_object().unwrap();
     let first = get_of(&routes, "get", "first");
     let mut seen = php_array![
@@ -242,8 +242,8 @@ fn a_collection() -> Case {
             );
         }
     }
-    run(&routes, "remove", php_array![php_array!["first", "none"]])?;
-    run(&routes, "remove", php_array!["third"])?;
+    run(&routes, "remove", &php_array![php_array!["first", "none"]])?;
+    run(&routes, "remove", &php_array!["third"])?;
     push(&mut seen, keys(&routes, "all"));
     Ok(seen.into())
 }
@@ -251,24 +251,24 @@ fn a_collection() -> Case {
 fn a_shared_route() -> Case {
     let routes = collection(&[]);
     let a = route("/a");
-    run(&routes, "add", php_array!["a", a.clone()])?;
-    run(&a, "setPath", php_array!["/changed"])?;
+    run(&routes, "add", &php_array!["a", a.clone()])?;
+    run(&a, "setPath", &php_array!["/changed"])?;
     let of = |routes: &Value, name: &str| get_of(routes, "get", name);
     let mut seen = php_array![get(&of(&routes, "a"), "getPath")];
-    run(&of(&routes, "a"), "setHost", php_array!["example.org"])?;
+    run(&of(&routes, "a"), "setHost", &php_array!["example.org"])?;
     push(&mut seen, get(&a, "getHost"));
     let prefix = php_array!["/below", php_array!["d" => 1], php_array!["r" => "x"]];
-    run(&routes, "addPrefix", prefix)?;
+    run(&routes, "addPrefix", &prefix)?;
     push(&mut seen, route_values(&a));
     let others = collection(&[]);
     call(&others, "addCollection", slice::from_ref(&routes))?;
-    run(&a, "setMethods", php_array!["GET"])?;
+    run(&a, "setMethods", &php_array!["GET"])?;
     let other = of(&others, "a");
     push(
         &mut seen,
         Value::from(php_array![get(&other, "getMethods"), other.identical(&a)]),
     );
-    run(&others, "addNamePrefix", php_array!["p_"])?;
+    run(&others, "addNamePrefix", &php_array!["p_"])?;
     push(
         &mut seen,
         Value::from(php_array![
@@ -278,7 +278,7 @@ fn a_shared_route() -> Case {
         ]),
     );
     let copy = RouteCollectionObject::of(&routes).unwrap().cloned();
-    run(&of(&copy, "a"), "setPath", php_array!["/copy"])?;
+    run(&of(&copy, "a"), "setPath", &php_array!["/copy"])?;
     push(
         &mut seen,
         Value::from(php_array![
@@ -286,8 +286,8 @@ fn a_shared_route() -> Case {
             get(&of(&copy, "a"), "getPath")
         ]),
     );
-    run(&routes, "add", php_array!["a", route("/other")])?;
-    run(&a, "setPath", php_array!["/gone"])?;
+    run(&routes, "add", &php_array!["a", route("/other")])?;
+    run(&a, "setPath", &php_array!["/gone"])?;
     push(&mut seen, get(&of(&routes, "a"), "getPath"));
     Ok(seen.into())
 }
@@ -297,7 +297,7 @@ fn changes_of_all_routes() -> Case {
     run(
         &get_of(&routes, "get", "b"),
         "setCondition",
-        php_array!["x"],
+        &php_array!["x"],
     )?;
     let calls = [
         (
@@ -316,17 +316,17 @@ fn changes_of_all_routes() -> Case {
         ("addCondition", php_array!["y"]),
     ];
     for (method, arguments) in calls {
-        run(&routes, method, arguments)?;
+        run(&routes, method, &arguments)?;
     }
     let mut seen = all_values(&routes);
-    run(&routes, "setCondition", php_array![Value::Null])?;
+    run(&routes, "setCondition", &php_array![Value::Null])?;
     push(&mut seen, get(&get_of(&routes, "get", "b"), "getCondition"));
     Ok(seen.into())
 }
 
 fn an_alias() -> Case {
     let routes = collection(&[("a", "/a")]);
-    let alias = run(&routes, "addAlias", php_array!["b", "a"])?;
+    let alias = run(&routes, "addAlias", &php_array!["b", "a"])?;
     let mut seen = php_array![
         get(&alias, "getId"),
         get(&alias, "isDeprecated"),
@@ -334,7 +334,7 @@ fn an_alias() -> Case {
         get_of(&routes, "getAlias", "none")
     ];
     let message = php_array!["shop", "1.0", "Not %alias_id%."];
-    run(&alias, "setDeprecated", message)?;
+    run(&alias, "setDeprecated", &message)?;
     let aliases = get(&routes, "getAliases");
     let found = aliases.as_array().unwrap().values().next().unwrap().clone();
     push(
@@ -350,14 +350,14 @@ fn an_alias() -> Case {
 
 fn a_circular_alias() -> Case {
     let routes = collection(&[]);
-    run(&routes, "addAlias", php_array!["a", "b"])?;
-    run(&routes, "addAlias", php_array!["b", "a"])?;
-    run(&routes, "get", php_array!["a"])
+    run(&routes, "addAlias", &php_array!["a", "b"])?;
+    run(&routes, "addAlias", &php_array!["b", "a"])?;
+    run(&routes, "get", &php_array!["a"])
 }
 
 fn no_route() -> Case {
     let object = Value::new_object(StdClass::default());
-    run(&collection(&[]), "add", php_array!["a", object])
+    run(&collection(&[]), "add", &php_array!["a", object])
 }
 
 fn the_request_of_a_context() -> Case {
@@ -369,7 +369,7 @@ fn the_request_of_a_context() -> Case {
         .map_err(|error| Thrown::new("Error", error.to_string(), 0))?;
     let request = RequestObject::value(RequestHandle::new(request));
     let context = RequestContextObject::value(RequestContext::default());
-    let same = run(&context, "fromRequest", php_array![request])?;
+    let same = run(&context, "fromRequest", &php_array![request])?;
     let mut seen = php_array![same.identical(&context)];
     for getter in [
         "getScheme",
@@ -388,7 +388,7 @@ fn the_request_of_a_context() -> Case {
 
 fn own_collection_of_a_loader() -> Case {
     let loader = make(ROUTING, [php_array!["a" => 1], PhpArray::new()]);
-    let routes = run(&loader, "load", php_array!["own.shop"])?;
+    let routes = run(&loader, "load", &php_array!["own.shop"])?;
     let alias = get_of(&routes, "getAlias", "other");
     Ok(php_array![
         all_values(&routes),
@@ -404,7 +404,7 @@ fn own_collection_of_a_loader() -> Case {
 #[case::a_compiled_route("a_compiled_route", a_compiled_route())]
 #[case::an_empty_requirement(
     "an_empty_requirement",
-    run(&route("/"), "setRequirement", php_array!["a", "^$"])
+    run(&route("/"), "setRequirement", &php_array!["a", "^$"])
 )]
 #[case::a_route_without_an_array(
     "a_route_without_an_array",
@@ -416,7 +416,7 @@ fn own_collection_of_a_loader() -> Case {
 #[case::an_alias("an_alias", an_alias())]
 #[case::an_alias_of_itself(
     "an_alias_of_itself",
-    run(&collection(&[]), "addAlias", php_array!["a", "a"])
+    run(&collection(&[]), "addAlias", &php_array!["a", "a"])
 )]
 #[case::a_circular_alias("a_circular_alias", a_circular_alias())]
 #[case::no_route("no_route", no_route())]
