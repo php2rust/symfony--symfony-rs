@@ -11,6 +11,9 @@
 //!
 //! Upstream: symfony/web-link Link.php
 
+use std::any::Any;
+use std::sync::Arc;
+
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 
 /// `Symfony\Component\WebLink\Link`.
@@ -263,6 +266,29 @@ impl Link {
     }
 }
 
+/// The text of the argument at `index`, `None` for `null`.
+fn text(arguments: &[Value], index: usize) -> Option<String> {
+    let given = arguments.get(index).filter(|given| !given.is_null())?;
+    let text = given.to_php_string_or_stringable()?;
+    Some(text.to_string_lossy().into_owned())
+}
+
+impl Link {
+    /// `new Link(...$arguments)`.
+    #[must_use]
+    pub fn construct(arguments: &[Value]) -> Value {
+        let href = text(arguments, 1).unwrap_or_default();
+        Value::new_object(Self::new(text(arguments, 0).as_deref(), &href))
+    }
+
+    /// The link that `value` is, the same object.
+    #[must_use]
+    pub fn of(value: &Value) -> Option<Arc<Self>> {
+        let object: Arc<dyn Any + Send + Sync> = value.as_object()?.clone();
+        object.downcast().ok()
+    }
+}
+
 impl PhpObject for Link {
     fn class(&self) -> &str {
         CLASS
@@ -280,14 +306,39 @@ impl PhpObject for Link {
     }
 
     fn methods(&self) -> Vec<String> {
-        ["getHref", "isTemplated", "getRels", "getAttributes"]
-            .map(str::to_owned)
-            .to_vec()
+        [
+            "getHref",
+            "isTemplated",
+            "getRels",
+            "getAttributes",
+            "withHref",
+            "withRel",
+            "withoutRel",
+            "withAttribute",
+            "withoutAttribute",
+        ]
+        .map(str::to_owned)
+        .to_vec()
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        let _ = arguments;
-        Some(Ok(match name.to_ascii_lowercase().as_str() {
+        let first = || text(arguments, 0).unwrap_or_default();
+        let name = name.to_ascii_lowercase();
+        let changed = match name.as_str() {
+            "withhref" => Some(self.with_href(&first())),
+            "withrel" => Some(self.with_rel(&first())),
+            "withoutrel" => Some(self.without_rel(&first())),
+            "withattribute" => {
+                let value = arguments.get(1).cloned().unwrap_or(Value::Null);
+                Some(self.with_attribute(&first(), value))
+            }
+            "withoutattribute" => Some(self.without_attribute(&first())),
+            _ => None,
+        };
+        if let Some(link) = changed {
+            return Some(Ok(Value::new_object(link)));
+        }
+        Some(Ok(match name.as_str() {
             "gethref" => Value::String(PhpString::from(self.get_href())),
             "istemplated" => Value::Bool(self.is_templated()),
             "getrels" => Value::Array(PhpArray::list(

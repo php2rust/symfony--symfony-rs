@@ -1,0 +1,4075 @@
+{
+    "classes": [
+        "Type",
+        "Type\\ArrayShapeType",
+        "Type\\BackedEnumType",
+        "Type\\BuiltinType",
+        "Type\\CollectionType",
+        "Type\\CompositeTypeInterface",
+        "Type\\EnumType",
+        "Type\\GenericType",
+        "Type\\IntersectionType",
+        "Type\\NullableType",
+        "Type\\ObjectShapeType",
+        "Type\\ObjectType",
+        "Type\\TemplateType",
+        "Type\\UnionType",
+        "Type\\WrappingTypeInterface"
+    ],
+    "values": [
+        null,
+        true,
+        1,
+        1.5,
+        "a",
+        {
+            "array": [
+                [
+                    0,
+                    1
+                ],
+                [
+                    1,
+                    2
+                ]
+            ]
+        },
+        {
+            "array": [
+                [
+                    "a",
+                    1
+                ]
+            ]
+        }
+    ],
+    "types": [
+        {
+            "name": "int",
+            "type": {
+                "call": [
+                    "int"
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "int"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\BuiltinType"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "int"
+                        ]
+                    ]
+                },
+                "getTypeIdentifier": {
+                    "gives": "INT"
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "int"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "int"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                true,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": true,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "float"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "float",
+            "type": {
+                "call": [
+                    "float"
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "float"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\BuiltinType"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "float"
+                        ]
+                    ]
+                },
+                "getTypeIdentifier": {
+                    "gives": "FLOAT"
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "float"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "float"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "float"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                true,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "string",
+            "type": {
+                "call": [
+                    "string"
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "string"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\BuiltinType"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "string"
+                        ]
+                    ]
+                },
+                "getTypeIdentifier": {
+                    "gives": "STRING"
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "string"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "string"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                true,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "string"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "bool",
+            "type": {
+                "call": [
+                    "bool"
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "bool"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\BuiltinType"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "bool"
+                        ]
+                    ]
+                },
+                "getTypeIdentifier": {
+                    "gives": "BOOL"
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "bool"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "bool"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "bool"
+                ]
+            },
+            "accepts": [
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "true",
+            "type": {
+                "call": [
+                    "true"
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "true"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\BuiltinType"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "true"
+                        ]
+                    ]
+                },
+                "getTypeIdentifier": {
+                    "gives": "TRUE"
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "true"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "true"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "true"
+                ]
+            },
+            "accepts": [
+                false,
+                true,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "false",
+            "type": {
+                "call": [
+                    "false"
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "false"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\BuiltinType"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "false"
+                        ]
+                    ]
+                },
+                "getTypeIdentifier": {
+                    "gives": "FALSE"
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "false"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "false"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "false"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "null",
+            "type": {
+                "call": [
+                    "null"
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "null"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\BuiltinType"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": true
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "null"
+                        ]
+                    ]
+                },
+                "getTypeIdentifier": {
+                    "gives": "NULL"
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "null"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "null"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                true,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "null"
+                ]
+            },
+            "accepts": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "mixed",
+            "type": {
+                "call": [
+                    "mixed"
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "mixed"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\BuiltinType"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": true
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "mixed"
+                        ]
+                    ]
+                },
+                "getTypeIdentifier": {
+                    "gives": "MIXED"
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "mixed"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "mixed"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "mixed"
+                ]
+            },
+            "accepts": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true
+            ]
+        },
+        {
+            "name": "void",
+            "type": {
+                "call": [
+                    "void"
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "void"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\BuiltinType"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "void"
+                        ]
+                    ]
+                },
+                "getTypeIdentifier": {
+                    "gives": "VOID"
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "void"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "void"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "void"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "never",
+            "type": {
+                "call": [
+                    "never"
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "never"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\BuiltinType"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "never"
+                        ]
+                    ]
+                },
+                "getTypeIdentifier": {
+                    "gives": "NEVER"
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "never"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "never"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "never"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "callable",
+            "type": {
+                "call": [
+                    "callable"
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "callable"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\BuiltinType"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "callable"
+                        ]
+                    ]
+                },
+                "getTypeIdentifier": {
+                    "gives": "CALLABLE"
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "callable"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "callable"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "callable"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "resource",
+            "type": {
+                "call": [
+                    "resource"
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "resource"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\BuiltinType"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "resource"
+                        ]
+                    ]
+                },
+                "getTypeIdentifier": {
+                    "gives": "RESOURCE"
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "resource"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "resource"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "resource"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "builtin_case",
+            "type": {
+                "call": [
+                    "builtin",
+                    {
+                        "case": "ARRAY"
+                    }
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "array"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\BuiltinType"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "array"
+                        ]
+                    ]
+                },
+                "getTypeIdentifier": {
+                    "gives": "ARRAY"
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "array"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "array"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "array"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                true,
+                true
+            ]
+        },
+        {
+            "name": "builtin_text",
+            "type": {
+                "call": [
+                    "builtin",
+                    "int"
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "int"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\BuiltinType"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "int"
+                        ]
+                    ]
+                },
+                "getTypeIdentifier": {
+                    "gives": "INT"
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "int"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "int"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                true,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": true,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "float"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "builtin_wrong",
+            "type": {
+                "call": [
+                    "builtin",
+                    "integer"
+                ]
+            },
+            "made": {
+                "throws": "ValueError",
+                "message": "\"integer\" is not a valid backing value for enum Symfony\\Component\\TypeInfo\\TypeIdentifier"
+            }
+        },
+        {
+            "name": "object",
+            "type": {
+                "call": [
+                    "object"
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "object"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\BuiltinType"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "object"
+                        ]
+                    ]
+                },
+                "getTypeIdentifier": {
+                    "gives": "OBJECT"
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "object"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "object"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                true,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "object"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "object_of",
+            "type": {
+                "call": [
+                    "object",
+                    "DateTimeImmutable"
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                    "DateTimeImmutable"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\ObjectType"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                            "DateTimeImmutable"
+                        ]
+                    ]
+                },
+                "getTypeIdentifier": {
+                    "gives": "OBJECT"
+                },
+                "getClassName": {
+                    "gives": "DateTimeImmutable"
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                            "DateTimeImmutable"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                            "DateTimeImmutable"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                true,
+                false,
+                false,
+                true
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                    "DateTimeImmutable"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "collection",
+            "type": {
+                "call": [
+                    "collection",
+                    {
+                        "call": [
+                            "object",
+                            "ArrayObject"
+                        ]
+                    },
+                    {
+                        "call": [
+                            "int"
+                        ]
+                    }
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                    "ArrayObject<int|string, int>"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\CollectionType",
+                "Type\\WrappingTypeInterface"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "ArrayObject<int|string, int>"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                            "ArrayObject<int|string, int>"
+                        ]
+                    ]
+                },
+                "getWrappedType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                        "ArrayObject<int|string, int>"
+                    ]
+                },
+                "isList": {
+                    "gives": false
+                },
+                "getCollectionKeyType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\UnionType",
+                        "int|string"
+                    ]
+                },
+                "getCollectionValueType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                        "int"
+                    ]
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "ArrayObject<int|string, int>"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                            "ArrayObject<int|string, int>"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "ArrayObject<int|string, int>"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                true,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                    "ArrayObject<float|string, float>"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "array",
+            "type": {
+                "call": [
+                    "array"
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                    "array"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\CollectionType",
+                "Type\\WrappingTypeInterface"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "array"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "array"
+                        ]
+                    ]
+                },
+                "getWrappedType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                        "array"
+                    ]
+                },
+                "isList": {
+                    "gives": false
+                },
+                "getCollectionKeyType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\UnionType",
+                        "int|string"
+                    ]
+                },
+                "getCollectionValueType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                        "mixed"
+                    ]
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "array"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "array"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "array"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                    "array"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                true,
+                true
+            ]
+        },
+        {
+            "name": "array_of",
+            "type": {
+                "call": [
+                    "array",
+                    {
+                        "call": [
+                            "int"
+                        ]
+                    },
+                    {
+                        "call": [
+                            "string"
+                        ]
+                    }
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                    "array<string, int>"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\CollectionType",
+                "Type\\WrappingTypeInterface"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "array<string, int>"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                            "array<string, int>"
+                        ]
+                    ]
+                },
+                "getWrappedType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                        "array<string, int>"
+                    ]
+                },
+                "isList": {
+                    "gives": false
+                },
+                "getCollectionKeyType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                        "string"
+                    ]
+                },
+                "getCollectionValueType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                        "int"
+                    ]
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "array<string, int>"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                            "array<string, int>"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "array<string, int>"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                    "array<string, float>"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+            ]
+        },
+        {
+            "name": "array_list",
+            "type": {
+                "call": [
+                    "array",
+                    {
+                        "call": [
+                            "int"
+                        ]
+                    },
+                    {
+                        "call": [
+                            "int"
+                        ]
+                    },
+                    true
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                    "list<int>"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\CollectionType",
+                "Type\\WrappingTypeInterface"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "list<int>"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                            "array<int, int>"
+                        ]
+                    ]
+                },
+                "getWrappedType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                        "array<int, int>"
+                    ]
+                },
+                "isList": {
+                    "gives": true
+                },
+                "getCollectionKeyType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                        "int"
+                    ]
+                },
+                "getCollectionValueType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                        "int"
+                    ]
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "list<int>"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                            "array<int, int>"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "list<int>"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "throws": "Symfony\\Component\\TypeInfo\\Exception\\InvalidArgumentException",
+                "message": "\"float\" is not a valid list key type."
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "name": "array_wrong_key",
+            "type": {
+                "call": [
+                    "array",
+                    {
+                        "call": [
+                            "int"
+                        ]
+                    },
+                    {
+                        "call": [
+                            "float"
+                        ]
+                    }
+                ]
+            },
+            "made": {
+                "throws": "Symfony\\Component\\TypeInfo\\Exception\\InvalidArgumentException",
+                "message": "\"float\" is not a valid array key type."
+            }
+        },
+        {
+            "name": "iterable",
+            "type": {
+                "call": [
+                    "iterable",
+                    {
+                        "call": [
+                            "object",
+                            "DateTimeImmutable"
+                        ]
+                    }
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                    "iterable<int|string, DateTimeImmutable>"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\CollectionType",
+                "Type\\WrappingTypeInterface"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "iterable<int|string, DateTimeImmutable>"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                            "iterable<int|string, DateTimeImmutable>"
+                        ]
+                    ]
+                },
+                "getWrappedType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                        "iterable<int|string, DateTimeImmutable>"
+                    ]
+                },
+                "isList": {
+                    "gives": false
+                },
+                "getCollectionKeyType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\UnionType",
+                        "int|string"
+                    ]
+                },
+                "getCollectionValueType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                        "DateTimeImmutable"
+                    ]
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "iterable<int|string, DateTimeImmutable>"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                            "iterable<int|string, DateTimeImmutable>"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "iterable<int|string, DateTimeImmutable>"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                    "iterable<float|string, DateTimeImmutable>"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "list",
+            "type": {
+                "call": [
+                    "list",
+                    {
+                        "call": [
+                            "object",
+                            "DateTimeImmutable"
+                        ]
+                    }
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                    "list<DateTimeImmutable>"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\CollectionType",
+                "Type\\WrappingTypeInterface"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "list<DateTimeImmutable>"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                            "array<int, DateTimeImmutable>"
+                        ]
+                    ]
+                },
+                "getWrappedType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                        "array<int, DateTimeImmutable>"
+                    ]
+                },
+                "isList": {
+                    "gives": true
+                },
+                "getCollectionKeyType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                        "int"
+                    ]
+                },
+                "getCollectionValueType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                        "DateTimeImmutable"
+                    ]
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "list<DateTimeImmutable>"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                            "array<int, DateTimeImmutable>"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "list<DateTimeImmutable>"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "throws": "Symfony\\Component\\TypeInfo\\Exception\\InvalidArgumentException",
+                "message": "\"float\" is not a valid list key type."
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "dict",
+            "type": {
+                "call": [
+                    "dict",
+                    {
+                        "call": [
+                            "string"
+                        ]
+                    }
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                    "array<string, string>"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\CollectionType",
+                "Type\\WrappingTypeInterface"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "array<string, string>"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                            "array<string, string>"
+                        ]
+                    ]
+                },
+                "getWrappedType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                        "array<string, string>"
+                    ]
+                },
+                "isList": {
+                    "gives": false
+                },
+                "getCollectionKeyType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                        "string"
+                    ]
+                },
+                "getCollectionValueType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                        "string"
+                    ]
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "array<string, string>"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                            "array<string, string>"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "array<string, string>"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                    "array<string, string>"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "array_shape",
+            "type": {
+                "call": [
+                    "arrayShape",
+                    {
+                        "array": [
+                            [
+                                "a",
+                                {
+                                    "call": [
+                                        "int"
+                                    ]
+                                }
+                            ],
+                            [
+                                "b",
+                                {
+                                    "array": [
+                                        [
+                                            "type",
+                                            {
+                                                "call": [
+                                                    "string"
+                                                ]
+                                            }
+                                        ],
+                                        [
+                                            "optional",
+                                            true
+                                        ]
+                                    ]
+                                }
+                            ]
+                        ]
+                    }
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\ArrayShapeType",
+                    "array{'a': int, 'b'?: string}"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\ArrayShapeType",
+                "Type\\CollectionType",
+                "Type\\WrappingTypeInterface"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ArrayShapeType",
+                            "array{'a': int, 'b'?: string}"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                            "array<string, int|string>"
+                        ]
+                    ]
+                },
+                "getWrappedType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                        "array<string, int|string>"
+                    ]
+                },
+                "isList": {
+                    "gives": false
+                },
+                "getCollectionKeyType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                        "string"
+                    ]
+                },
+                "getCollectionValueType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\UnionType",
+                        "int|string"
+                    ]
+                },
+                "getShape": {
+                    "gives": {
+                        "a": {
+                            "type": [
+                                "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                                "int"
+                            ],
+                            "optional": false
+                        },
+                        "b": {
+                            "type": [
+                                "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                                "string"
+                            ],
+                            "optional": true
+                        }
+                    }
+                },
+                "isSealed": {
+                    "gives": true
+                },
+                "getExtraKeyType": {
+                    "gives": null
+                },
+                "getExtraValueType": {
+                    "gives": null
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ArrayShapeType",
+                            "array{'a': int, 'b'?: string}"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                            "array<string, int|string>"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ArrayShapeType",
+                            "array{'a': int, 'b'?: string}"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\ArrayShapeType",
+                    "array{'a': float, 'b'?: string}"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+            ]
+        },
+        {
+            "name": "open_shape",
+            "type": {
+                "call": [
+                    "arrayShape",
+                    {
+                        "array": [
+                            [
+                                "a",
+                                {
+                                    "call": [
+                                        "int"
+                                    ]
+                                }
+                            ]
+                        ]
+                    },
+                    false
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\ArrayShapeType",
+                    "array{'a': int, ...}"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\ArrayShapeType",
+                "Type\\CollectionType",
+                "Type\\WrappingTypeInterface"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ArrayShapeType",
+                            "array{'a': int, ...}"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                            "array<string, int>"
+                        ]
+                    ]
+                },
+                "getWrappedType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                        "array<string, int>"
+                    ]
+                },
+                "isList": {
+                    "gives": false
+                },
+                "getCollectionKeyType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                        "string"
+                    ]
+                },
+                "getCollectionValueType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                        "int"
+                    ]
+                },
+                "getShape": {
+                    "gives": {
+                        "a": {
+                            "type": [
+                                "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                                "int"
+                            ],
+                            "optional": false
+                        }
+                    }
+                },
+                "isSealed": {
+                    "gives": false
+                },
+                "getExtraKeyType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\UnionType",
+                        "int|string"
+                    ]
+                },
+                "getExtraValueType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                        "mixed"
+                    ]
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ArrayShapeType",
+                            "array{'a': int, ...}"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                            "array<string, int>"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ArrayShapeType",
+                            "array{'a': int, ...}"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\ArrayShapeType",
+                    "array{'a': float, ...<float|string, mixed>}"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                true
+            ]
+        },
+        {
+            "name": "extra_shape",
+            "type": {
+                "call": [
+                    "arrayShape",
+                    {
+                        "array": [
+                            [
+                                0,
+                                {
+                                    "call": [
+                                        "int"
+                                    ]
+                                }
+                            ]
+                        ]
+                    },
+                    true,
+                    {
+                        "call": [
+                            "int"
+                        ]
+                    },
+                    {
+                        "call": [
+                            "string"
+                        ]
+                    }
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\ArrayShapeType",
+                    "array{0: int, ...<int, string>}"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\ArrayShapeType",
+                "Type\\CollectionType",
+                "Type\\WrappingTypeInterface"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ArrayShapeType",
+                            "array{0: int, ...<int, string>}"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                            "array<int, int>"
+                        ]
+                    ]
+                },
+                "getWrappedType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                        "array<int, int>"
+                    ]
+                },
+                "isList": {
+                    "gives": false
+                },
+                "getCollectionKeyType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                        "int"
+                    ]
+                },
+                "getCollectionValueType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                        "int"
+                    ]
+                },
+                "getShape": {
+                    "gives": [
+                        {
+                            "type": [
+                                "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                                "int"
+                            ],
+                            "optional": false
+                        }
+                    ]
+                },
+                "isSealed": {
+                    "gives": false
+                },
+                "getExtraKeyType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                        "int"
+                    ]
+                },
+                "getExtraValueType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                        "string"
+                    ]
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ArrayShapeType",
+                            "array{0: int, ...<int, string>}"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                            "array<int, int>"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ArrayShapeType",
+                            "array{0: int, ...<int, string>}"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "throws": "Symfony\\Component\\TypeInfo\\Exception\\InvalidArgumentException",
+                "message": "\"float\" is not a valid array key type."
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "array_key",
+            "type": {
+                "call": [
+                    "arrayKey"
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\UnionType",
+                    "int|string"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\CompositeTypeInterface",
+                "Type\\UnionType"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\UnionType",
+                            "int|string"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "int"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "string"
+                        ]
+                    ]
+                },
+                "getTypes": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "int"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "string"
+                        ]
+                    ]
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\UnionType",
+                            "int|string"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\UnionType",
+                            "int|string"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "int"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "string"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                true,
+                false,
+                false,
+                true,
+                false
+            ],
+            "satisfied": true,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\UnionType",
+                    "float|string"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                true,
+                false,
+                true,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "object_shape",
+            "type": {
+                "call": [
+                    "objectShape",
+                    {
+                        "array": [
+                            [
+                                "a",
+                                {
+                                    "call": [
+                                        "int"
+                                    ]
+                                }
+                            ]
+                        ]
+                    }
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\ObjectShapeType",
+                    "object{'a': int}"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\ObjectShapeType"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectShapeType",
+                            "object{'a': int}"
+                        ]
+                    ]
+                },
+                "getTypeIdentifier": {
+                    "gives": "OBJECT"
+                },
+                "getShape": {
+                    "gives": {
+                        "a": {
+                            "type": [
+                                "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                                "int"
+                            ],
+                            "optional": false
+                        }
+                    }
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectShapeType",
+                            "object{'a': int}"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectShapeType",
+                            "object{'a': int}"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                true,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\ObjectShapeType",
+                    "object{'a': float}"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "generic",
+            "type": {
+                "call": [
+                    "generic",
+                    {
+                        "call": [
+                            "object",
+                            "ArrayObject"
+                        ]
+                    },
+                    {
+                        "call": [
+                            "string"
+                        ]
+                    },
+                    {
+                        "call": [
+                            "object",
+                            "DateTimeImmutable"
+                        ]
+                    }
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                    "ArrayObject<string, DateTimeImmutable>"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\GenericType",
+                "Type\\WrappingTypeInterface"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                            "ArrayObject<string, DateTimeImmutable>"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                            "ArrayObject"
+                        ]
+                    ]
+                },
+                "getWrappedType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                        "ArrayObject"
+                    ]
+                },
+                "getVariableTypes": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "string"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                            "DateTimeImmutable"
+                        ]
+                    ]
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                            "ArrayObject<string, DateTimeImmutable>"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                            "ArrayObject"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                            "ArrayObject<string, DateTimeImmutable>"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                true,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                    "ArrayObject<string, DateTimeImmutable>"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "template",
+            "type": {
+                "call": [
+                    "template",
+                    "T"
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\TemplateType",
+                    "T"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\TemplateType",
+                "Type\\WrappingTypeInterface"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\TemplateType",
+                            "T"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "mixed"
+                        ]
+                    ]
+                },
+                "getWrappedType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                        "mixed"
+                    ]
+                },
+                "getName": {
+                    "gives": "T"
+                },
+                "getBound": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                        "mixed"
+                    ]
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\TemplateType",
+                            "T"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "mixed"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\TemplateType",
+                            "T"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\TemplateType",
+                    "T"
+                ]
+            },
+            "accepts": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true
+            ]
+        },
+        {
+            "name": "bound_template",
+            "type": {
+                "call": [
+                    "template",
+                    "T",
+                    {
+                        "call": [
+                            "object",
+                            "DateTimeImmutable"
+                        ]
+                    }
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\TemplateType",
+                    "T"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\TemplateType",
+                "Type\\WrappingTypeInterface"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\TemplateType",
+                            "T"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                            "DateTimeImmutable"
+                        ]
+                    ]
+                },
+                "getWrappedType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                        "DateTimeImmutable"
+                    ]
+                },
+                "getName": {
+                    "gives": "T"
+                },
+                "getBound": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                        "DateTimeImmutable"
+                    ]
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\TemplateType",
+                            "T"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                            "DateTimeImmutable"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\TemplateType",
+                            "T"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                true,
+                false,
+                false,
+                true
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\TemplateType",
+                    "T"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "union",
+            "type": {
+                "call": [
+                    "union",
+                    {
+                        "call": [
+                            "int"
+                        ]
+                    },
+                    {
+                        "call": [
+                            "object",
+                            "DateTimeImmutable"
+                        ]
+                    }
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\UnionType",
+                    "DateTimeImmutable|int"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\CompositeTypeInterface",
+                "Type\\UnionType"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\UnionType",
+                            "DateTimeImmutable|int"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                            "DateTimeImmutable"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "int"
+                        ]
+                    ]
+                },
+                "getTypes": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                            "DateTimeImmutable"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "int"
+                        ]
+                    ]
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\UnionType",
+                            "DateTimeImmutable|int"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\UnionType",
+                            "DateTimeImmutable|int"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                            "DateTimeImmutable"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "int"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                true,
+                true,
+                false,
+                false,
+                true
+            ],
+            "satisfied": true,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\UnionType",
+                    "DateTimeImmutable|float"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "nullable_union",
+            "type": {
+                "call": [
+                    "union",
+                    {
+                        "call": [
+                            "int"
+                        ]
+                    },
+                    {
+                        "call": [
+                            "string"
+                        ]
+                    },
+                    {
+                        "call": [
+                            "null"
+                        ]
+                    }
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\NullableType",
+                    "int|null|string"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\CompositeTypeInterface",
+                "Type\\NullableType",
+                "Type\\UnionType",
+                "Type\\WrappingTypeInterface"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": true
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\NullableType",
+                            "int|null|string"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "int"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "null"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "string"
+                        ]
+                    ]
+                },
+                "getTypes": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "int"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "null"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "string"
+                        ]
+                    ]
+                },
+                "getWrappedType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\UnionType",
+                        "int|string"
+                    ]
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\NullableType",
+                            "int|null|string"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\UnionType",
+                            "int|string"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\NullableType",
+                            "int|null|string"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "int"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "null"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "string"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                true,
+                false,
+                true,
+                true,
+                false
+            ],
+            "satisfied": true,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\NullableType",
+                    "float|null|string"
+                ]
+            },
+            "accepts": [
+                true,
+                false,
+                true,
+                false,
+                true,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "union_of_one",
+            "type": {
+                "call": [
+                    "union",
+                    {
+                        "call": [
+                            "int"
+                        ]
+                    },
+                    {
+                        "call": [
+                            "null"
+                        ]
+                    }
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\NullableType",
+                    "int|null"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\CompositeTypeInterface",
+                "Type\\NullableType",
+                "Type\\UnionType",
+                "Type\\WrappingTypeInterface"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": true
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\NullableType",
+                            "int|null"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "int"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "null"
+                        ]
+                    ]
+                },
+                "getTypes": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "int"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "null"
+                        ]
+                    ]
+                },
+                "getWrappedType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                        "int"
+                    ]
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\NullableType",
+                            "int|null"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "int"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\NullableType",
+                            "int|null"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "int"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "null"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                true,
+                false,
+                true,
+                false,
+                false
+            ],
+            "satisfied": true,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\NullableType",
+                    "float|null"
+                ]
+            },
+            "accepts": [
+                true,
+                false,
+                true,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "wrong_union",
+            "type": {
+                "call": [
+                    "union",
+                    {
+                        "call": [
+                            "int"
+                        ]
+                    },
+                    {
+                        "call": [
+                            "mixed"
+                        ]
+                    }
+                ]
+            },
+            "made": {
+                "throws": "Symfony\\Component\\TypeInfo\\Exception\\InvalidArgumentException",
+                "message": "Cannot create union with \"mixed\" standalone type."
+            }
+        },
+        {
+            "name": "nullable",
+            "type": {
+                "call": [
+                    "nullable",
+                    {
+                        "call": [
+                            "object",
+                            "DateTimeImmutable"
+                        ]
+                    }
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\NullableType",
+                    "DateTimeImmutable|null"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\CompositeTypeInterface",
+                "Type\\NullableType",
+                "Type\\UnionType",
+                "Type\\WrappingTypeInterface"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": true
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\NullableType",
+                            "DateTimeImmutable|null"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                            "DateTimeImmutable"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "null"
+                        ]
+                    ]
+                },
+                "getTypes": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                            "DateTimeImmutable"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "null"
+                        ]
+                    ]
+                },
+                "getWrappedType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                        "DateTimeImmutable"
+                    ]
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\NullableType",
+                            "DateTimeImmutable|null"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                            "DateTimeImmutable"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\NullableType",
+                            "DateTimeImmutable|null"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                            "DateTimeImmutable"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "null"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                true,
+                true,
+                false,
+                true
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\NullableType",
+                    "DateTimeImmutable|null"
+                ]
+            },
+            "accepts": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "nullable_mixed",
+            "type": {
+                "call": [
+                    "nullable",
+                    {
+                        "call": [
+                            "mixed"
+                        ]
+                    }
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "mixed"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\BuiltinType"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": true
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "mixed"
+                        ]
+                    ]
+                },
+                "getTypeIdentifier": {
+                    "gives": "MIXED"
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "mixed"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "mixed"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "mixed"
+                ]
+            },
+            "accepts": [
+                true,
+                true,
+                true,
+                true,
+                true,
+                true,
+                true
+            ]
+        },
+        {
+            "name": "intersection",
+            "type": {
+                "call": [
+                    "intersection",
+                    {
+                        "call": [
+                            "object",
+                            "DateTimeImmutable"
+                        ]
+                    },
+                    {
+                        "call": [
+                            "object",
+                            "Countable"
+                        ]
+                    }
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\IntersectionType",
+                    "Countable&DateTimeImmutable"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\CompositeTypeInterface",
+                "Type\\IntersectionType"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\IntersectionType",
+                            "Countable&DateTimeImmutable"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                            "Countable"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                            "DateTimeImmutable"
+                        ]
+                    ]
+                },
+                "getTypes": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                            "Countable"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                            "DateTimeImmutable"
+                        ]
+                    ]
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\IntersectionType",
+                            "Countable&DateTimeImmutable"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\IntersectionType",
+                            "Countable&DateTimeImmutable"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                            "Countable"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\ObjectType",
+                            "DateTimeImmutable"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                true,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\IntersectionType",
+                    "Countable&DateTimeImmutable"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "from_text",
+            "type": {
+                "call": [
+                    "fromValue",
+                    "a"
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "string"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\BuiltinType"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "string"
+                        ]
+                    ]
+                },
+                "getTypeIdentifier": {
+                    "gives": "STRING"
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "string"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "string"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                true,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                    "string"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                true,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "from_list",
+            "type": {
+                "call": [
+                    "fromValue",
+                    {
+                        "array": [
+                            [
+                                0,
+                                1
+                            ],
+                            [
+                                1,
+                                "a"
+                            ]
+                        ]
+                    }
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                    "list<int|string>"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\CollectionType",
+                "Type\\WrappingTypeInterface"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "list<int|string>"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                            "array<int, int|string>"
+                        ]
+                    ]
+                },
+                "getWrappedType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                        "array<int, int|string>"
+                    ]
+                },
+                "isList": {
+                    "gives": true
+                },
+                "getCollectionKeyType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                        "int"
+                    ]
+                },
+                "getCollectionValueType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\UnionType",
+                        "int|string"
+                    ]
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "list<int|string>"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\GenericType",
+                            "array<int, int|string>"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "list<int|string>"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "throws": "Symfony\\Component\\TypeInfo\\Exception\\InvalidArgumentException",
+                "message": "\"float\" is not a valid list key type."
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                true,
+                false
+            ]
+        },
+        {
+            "name": "backed_enum",
+            "type": {
+                "call": [
+                    "enum",
+                    "Symfony\\Component\\TypeInfo\\TypeIdentifier"
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BackedEnumType",
+                    "Symfony\\Component\\TypeInfo\\TypeIdentifier"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\BackedEnumType",
+                "Type\\EnumType",
+                "Type\\ObjectType"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": false
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BackedEnumType",
+                            "Symfony\\Component\\TypeInfo\\TypeIdentifier"
+                        ]
+                    ]
+                },
+                "getTypeIdentifier": {
+                    "gives": "OBJECT"
+                },
+                "getClassName": {
+                    "gives": "Symfony\\Component\\TypeInfo\\TypeIdentifier"
+                },
+                "getBackingType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                        "string"
+                    ]
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BackedEnumType",
+                            "Symfony\\Component\\TypeInfo\\TypeIdentifier"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BackedEnumType",
+                            "Symfony\\Component\\TypeInfo\\TypeIdentifier"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                true,
+                false,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\BackedEnumType",
+                    "Symfony\\Component\\TypeInfo\\TypeIdentifier"
+                ]
+            },
+            "accepts": [
+                false,
+                false,
+                false,
+                false,
+                false,
+                false,
+                false
+            ]
+        },
+        {
+            "name": "nullable_list",
+            "type": {
+                "call": [
+                    "nullable",
+                    {
+                        "call": [
+                            "list",
+                            {
+                                "call": [
+                                    "int"
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "made": {
+                "gives": [
+                    "Symfony\\Component\\TypeInfo\\Type\\NullableType",
+                    "list<int>|null"
+                ]
+            },
+            "instance_of": [
+                "Type",
+                "Type\\CompositeTypeInterface",
+                "Type\\NullableType",
+                "Type\\UnionType",
+                "Type\\WrappingTypeInterface"
+            ],
+            "methods": {
+                "isNullable": {
+                    "gives": true
+                },
+                "traverse": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\NullableType",
+                            "list<int>|null"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "list<int>"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "null"
+                        ]
+                    ]
+                },
+                "getTypes": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "list<int>"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "null"
+                        ]
+                    ]
+                },
+                "getWrappedType": {
+                    "gives": [
+                        "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                        "list<int>"
+                    ]
+                },
+                "traverse_wrapped": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\NullableType",
+                            "list<int>|null"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "list<int>"
+                        ]
+                    ]
+                },
+                "traverse_composite": {
+                    "gives": [
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\NullableType",
+                            "list<int>|null"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\CollectionType",
+                            "list<int>"
+                        ],
+                        [
+                            "Symfony\\Component\\TypeInfo\\Type\\BuiltinType",
+                            "null"
+                        ]
+                    ]
+                }
+            },
+            "identified": [
+                false,
+                false,
+                true,
+                false,
+                false
+            ],
+            "satisfied": false,
+            "mapped": {
+                "throws": "Symfony\\Component\\TypeInfo\\Exception\\InvalidArgumentException",
+                "message": "\"float\" is not a valid list key type."
+            },
+            "accepts": [
+                true,
+                false,
+                false,
+                false,
+                false,
+                true,
+                false
+            ]
+        }
+    ],
+    "identifiers": [
+        "array",
+        "bool",
+        "callable",
+        "false",
+        "float",
+        "int",
+        "iterable",
+        "mixed",
+        "null",
+        "object",
+        "resource",
+        "string",
+        "true",
+        "never",
+        "void"
+    ],
+    "cases": [
+        "ARRAY",
+        "BOOL",
+        "CALLABLE",
+        "FALSE",
+        "FLOAT",
+        "INT",
+        "ITERABLE",
+        "MIXED",
+        "NULL",
+        "OBJECT",
+        "RESOURCE",
+        "STRING",
+        "TRUE",
+        "NEVER",
+        "VOID"
+    ]
+}

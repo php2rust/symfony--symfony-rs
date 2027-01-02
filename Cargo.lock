@@ -8358,6 +8358,7 @@ dependencies = [
  "php2rs-rustfony-http-kernel",
  "php2rs-rustfony-web-link",
  "rstest",
+ "serde_json",
 ]
 
 [[package]]

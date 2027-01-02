@@ -17,6 +17,7 @@
 mod array_shape_type;
 mod backed_enum_type;
 mod builtin_type;
+pub(crate) mod by_name;
 mod collection_type;
 mod enum_type;
 mod generic_type;

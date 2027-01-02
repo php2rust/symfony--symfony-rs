@@ -37,6 +37,7 @@ assert!(ty.is_identified_by(&[TypeIdentifier::Array.into()]));
 | The reflection resolvers: reflection types, property, parameter and return types (PHP's tentative return types too), `self`, `static` and `parent` through the context, and `TypeResolver` that picks a resolver per subject | `TypeResolver/Reflection*.php`, `TypeResolver/TypeResolver*.php` | ReflectionTypeResolverTest (5), ReflectionPropertyTypeResolverTest (6), ReflectionParameterTypeResolverTest (8), ReflectionReturnTypeResolverTest (8), TypeResolverTest (2) |
 | The exceptions: `InvalidArgumentException`, `LogicException`, `RuntimeException`, `UnsupportedException` (subject and previous exception) | `Exception/*.php` | the tests above check classes and messages |
 | `TypeInfoBundle` and its `Resources/config/type_info.php` (feature `dependency-injection`), with the container constructors of the resolvers | `TypeInfoBundle.php` | TypeInfoBundleTest, TypeInfoBundleExtensionTest; the tests boot a kernel (`php2rs-rustfony-bundle-test`) |
+| The factory methods of `Type`, the methods of each type class and the cases of `TypeIdentifier`, called by name (`TypeValue`) | `Type.php`, `TypeFactoryTrait.php`, `Type/*.php`, `TypeIdentifier.php` | recorded calls (`scripts/record.sh type-info-by-name`) |
 
 How the Rust form differs from PHP's:
 

@@ -9,7 +9,7 @@
 //!
 //! Upstream: symfony/validator ConstraintViolationList.php ConstraintViolationListInterface.php
 
-use std::sync::Arc;
+use std::sync::{Arc, PoisonError, RwLock};
 
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value, ops};
 
@@ -186,38 +186,109 @@ impl<'a> IntoIterator for &'a ConstraintViolationList {
 /// `ConstraintViolationList::class`.
 pub const CLASS: &str = "Symfony\\Component\\Validator\\ConstraintViolationList";
 
-/// The methods of a [`ListObject`] that only read the list.
-const LIST_METHODS: [&str; 6] = [
+/// The methods of a [`ListObject`].
+const LIST_METHODS: [&str; 13] = [
+    "add",
+    "addAll",
     "count",
-    "has",
     "get",
+    "has",
+    "set",
+    "remove",
     "offsetExists",
     "offsetGet",
+    "offsetSet",
+    "offsetUnset",
+    "findByCodes",
     "__toString",
 ];
 
 /// A list as a PHP object (what a normalizer receives): `foreach` gives
 /// the violations as [`ViolationObject`]s by offset, `count()` their
-/// number, and `(string)` its `__toString()`. [`ListObject::of`] gives
-/// the list back.
+/// number, and `(string)` its `__toString()`. PHP code can change the list
+/// (`add()`, `$list[] = $violation`). [`ListObject::of`] gives the list
+/// back.
 ///
 /// [`ViolationObject`]: crate::constraint_violation::ViolationObject
-#[derive(Debug, Clone)]
-pub struct ListObject(pub ConstraintViolationList);
+#[derive(Debug)]
+pub struct ListObject(RwLock<ConstraintViolationList>);
 
 impl ListObject {
     /// The list as a PHP value.
     pub fn value(list: ConstraintViolationList) -> Value {
-        Value::new_object(Self(list))
+        Value::new_object(Self(RwLock::new(list)))
     }
 
-    /// The list a PHP value holds ([`ListObject::value`]).
-    pub fn of(value: &Value) -> Option<&ConstraintViolationList> {
-        value
-            .as_object()?
-            .downcast_ref::<Self>()
-            .map(|object| &object.0)
+    /// `new ConstraintViolationList($violations)`. An entry that is no
+    /// [`ViolationObject`] is left out.
+    #[must_use]
+    pub fn construct(arguments: &[Value]) -> Value {
+        let violations = arguments.first().and_then(Value::as_array);
+        let violations = violations.into_iter().flat_map(PhpArray::values);
+        let violations = violations.filter_map(ViolationObject::of);
+        Self::value(ConstraintViolationList::from_violations(violations))
     }
+
+    /// The list a PHP value holds ([`ListObject::value`]), as it is now.
+    pub fn of(value: &Value) -> Option<ConstraintViolationList> {
+        value.as_object()?.downcast_ref().map(Self::list)
+    }
+
+    fn list(&self) -> ConstraintViolationList {
+        self.0
+            .read()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    fn change(&self, change: impl FnOnce(&mut ConstraintViolationList)) -> Value {
+        change(&mut self.0.write().unwrap_or_else(PoisonError::into_inner));
+        Value::Null
+    }
+
+    /// The methods that change the list; `None` for another method.
+    fn write(&self, method: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let first = arguments.first().unwrap_or(&Value::Null);
+        let offset = || ops::to_int(first);
+        let violation = |index: usize, method: &str| {
+            let given = arguments.get(index).unwrap_or(&Value::Null);
+            ViolationObject::of(given).ok_or_else(|| wrong_argument(method, index, given))
+        };
+        Some(match method {
+            "add" => violation(0, "add").map(|added| self.change(|list| list.add(added))),
+            "addall" => {
+                let Some(other) = Self::of(first) else {
+                    return Some(Err(wrong_argument("addAll", 0, first)));
+                };
+                Ok(self.change(|list| list.add_all(&other)))
+            }
+            "set" => violation(1, "set").map(|set| self.change(|list| list.set(offset(), set))),
+            "offsetset" if first.is_null() => {
+                violation(1, "add").map(|added| self.change(|list| list.add(added)))
+            }
+            "offsetset" => {
+                violation(1, "set").map(|set| self.change(|list| list.set(offset(), set)))
+            }
+            "remove" | "offsetunset" => Ok(self.change(|list| list.remove(offset()))),
+            _ => return None,
+        })
+    }
+}
+
+/// The `TypeError` for the argument at `index` of `$method`.
+fn wrong_argument(method: &str, index: usize, given: &Value) -> Thrown {
+    let (name, interface) = match method {
+        "addAll" => ("otherList", "ConstraintViolationListInterface"),
+        _ => ("violation", "ConstraintViolationInterface"),
+    };
+    let given = given
+        .as_object()
+        .map_or_else(|| given.debug_type(), |object| object.class().to_owned());
+    let message = format!(
+        "{CLASS}::{method}(): Argument #{} (${name}) must be of type Symfony\\Component\\Validator\\{interface}, {given} given",
+        index + 1
+    );
+    Thrown::new("TypeError", message, 0)
 }
 
 impl php2rs_compatibility_tools::value::PhpObject for ListObject {
@@ -245,7 +316,7 @@ impl php2rs_compatibility_tools::value::PhpObject for ListObject {
     }
 
     fn to_php_string(&self) -> Option<PhpString> {
-        Some(self.0.to_php_string())
+        Some(self.list().to_php_string())
     }
 
     fn is_stringable(&self) -> bool {
@@ -259,14 +330,30 @@ impl php2rs_compatibility_tools::value::PhpObject for ListObject {
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
         let offset = arguments.first().map_or(0, ops::to_int);
         let name = name.to_ascii_lowercase();
+        if let Some(written) = self.write(&name, arguments) {
+            return Some(written);
+        }
+        let list = self.list();
         Some(match name.as_str() {
             "count" => self.php_count()?.map(Value::Int),
-            "has" | "offsetexists" => Ok(self.0.has(offset).into()),
-            "get" | "offsetget" => match self.0.get(offset) {
+            "has" | "offsetexists" => Ok(list.has(offset).into()),
+            "get" | "offsetget" => match list.get(offset) {
                 Ok(violation) => Ok(ViolationObject::value(Arc::clone(violation))),
                 Err(error) => Err(error.to_thrown()),
             },
-            "__tostring" => Ok(self.0.to_php_string().into()),
+            "__tostring" => Ok(list.to_php_string().into()),
+            "findbycodes" => {
+                let codes = match arguments.first() {
+                    Some(Value::Array(codes)) => codes.values().cloned().collect(),
+                    given => given.cloned().into_iter().collect::<Vec<_>>(),
+                };
+                let codes = codes.iter().filter_map(Value::to_php_string);
+                let codes: Vec<String> = codes
+                    .map(|code| code.to_string_lossy().into_owned())
+                    .collect();
+                let codes: Vec<&str> = codes.iter().map(String::as_str).collect();
+                Ok(Self::value(list.find_by_codes(&codes)))
+            }
             _ => return None,
         })
     }
@@ -276,18 +363,28 @@ impl php2rs_compatibility_tools::value::PhpObject for ListObject {
     }
 
     fn offset_exists(&self, offset: &Value) -> Option<Result<bool, Thrown>> {
-        Some(Ok(self.0.has(ops::to_int(offset))))
+        Some(Ok(self.list().has(ops::to_int(offset))))
+    }
+
+    fn offset_set(&self, offset: Option<&Value>, value: Value) -> Option<Result<(), Thrown>> {
+        let arguments = [offset.cloned().unwrap_or(Value::Null), value];
+        Some(self.write("offsetset", &arguments)?.map(|_| ()))
+    }
+
+    fn offset_unset(&self, offset: &Value) -> Option<Result<(), Thrown>> {
+        let removed = self.write("offsetunset", std::slice::from_ref(offset))?;
+        Some(removed.map(|_| ()))
     }
 
     fn php_count(&self) -> Option<Result<i64, php2rs_compatibility_tools::value::Thrown>> {
-        Some(Ok(i64::try_from(self.0.count()).unwrap_or(i64::MAX)))
+        Some(Ok(i64::try_from(self.list().count()).unwrap_or(i64::MAX)))
     }
 
     fn traverse(
         &self,
     ) -> Option<Result<Vec<(Value, Value)>, php2rs_compatibility_tools::value::Thrown>> {
         Some(Ok(self
-            .0
+            .list()
             .entries()
             .map(|(offset, violation)| {
                 (

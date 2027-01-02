@@ -30,6 +30,7 @@ assert_eq!(Some("</style.css>; rel=\"preload\"; as=\"style\"".into()), header);
 |---|---|---|
 | `Link`: target, relations (kept as array keys: a relation added again keeps its place), attributes (any PHP value `withAttribute()` takes), `isTemplated()`, the `REL_*` and `AS_*` constants; a PHP object (`Psr\Link\EvolvableLinkInterface`) | `Link.php` | LinkTest |
 | `GenericLinkProvider`: links by object identity (`spl_object_id()` = `Arc::ptr_eq`), `getLinksByRel()`; a PHP value for the `_links` request attribute | `GenericLinkProvider.php` | GenericLinkProviderTest |
+| `Link` and `GenericLinkProvider` made and called by name from PHP-style code | `Link.php`, `GenericLinkProvider.php` | 44 recorded calls (`scripts/record.sh web-link-objects`) |
 | `HttpHeaderSerializer`: `Link` header values, templated links left out, `"` and `\` escaped, `true` attributes as bare names, array attributes repeated | `HttpHeaderSerializer.php` | HttpHeaderSerializerTest |
 | `HttpHeaderParser`: the first `rel` only, the quoted pairs of quoted values unescaped, valueless parameters as `true`, repeated parameters as lists | `HttpHeaderParser.php` | HttpHeaderParserTest (6 of 7) |
 | `JsonLinksetSerializer`, `JsonLinksetParser`: links as an `application/linkset+json` document (RFC 9264) and back, by context (`anchor`) and relation type | `JsonLinkset*.php` | JsonLinksetSerializerTest, JsonLinksetParserTest |

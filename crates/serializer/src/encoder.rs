@@ -498,6 +498,34 @@ impl Default for JsonEncoder {
     }
 }
 
+impl SerializerComponent for JsonEncode {
+    fn default_context(&self) -> Option<PhpArray> {
+        Some(self.default_context.clone())
+    }
+
+    fn debug_type(&self) -> String {
+        "Symfony\\Component\\Serializer\\Encoder\\JsonEncode".to_owned()
+    }
+
+    fn as_encoder(&self) -> Option<&dyn EncoderInterface> {
+        Some(self)
+    }
+}
+
+impl SerializerComponent for JsonDecode {
+    fn default_context(&self) -> Option<PhpArray> {
+        Some(self.default_context.clone())
+    }
+
+    fn debug_type(&self) -> String {
+        "Symfony\\Component\\Serializer\\Encoder\\JsonDecode".to_owned()
+    }
+
+    fn as_decoder(&self) -> Option<&dyn DecoderInterface> {
+        Some(self)
+    }
+}
+
 impl EncoderInterface for JsonEncoder {
     fn encode(&self, data: &Value, _format: &str, context: &Context) -> Result<PhpString> {
         let context = array_merge_context(&self.default_context, context);
