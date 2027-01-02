@@ -576,3 +576,37 @@ fn a_wrong_argument_of_the_builder_throws_as_in_php(
         recorded("errors", name)
     );
 }
+
+/// The classes and interfaces that the recorder asks a form for.
+const CLASSES: [&str; 10] = [
+    "ArrayAccess",
+    "Countable",
+    "IteratorAggregate",
+    "Symfony\\Component\\Form\\Button",
+    "Symfony\\Component\\Form\\ClearableErrorsInterface",
+    "Symfony\\Component\\Form\\ClickableInterface",
+    "Symfony\\Component\\Form\\Form",
+    "Symfony\\Component\\Form\\FormInterface",
+    "Symfony\\Component\\Form\\SubmitButton",
+    "Traversable",
+];
+
+#[rstest]
+#[case::form("form", "FormType")]
+#[case::button("button", "ButtonType")]
+#[case::submit("submit", "SubmitType")]
+fn a_form_is_an_instance_of_what_it_is_in_php(
+    factory: Value,
+    #[case] name: &str,
+    #[case] r#type: &str,
+) {
+    let r#type = format!("Symfony\\Component\\Form\\Extension\\Core\\Type\\{type}");
+    let form = call(&factory, "createNamed", &["root".into()]).unwrap();
+    call(&form, "add", &["child".into(), r#type.as_str().into()]).unwrap();
+    let child = call(&form, "get", &["child".into()]).unwrap();
+    let child = child.as_object().unwrap();
+
+    let classes = CLASSES.into_iter().filter(|class| child.instance_of(class));
+
+    assert_eq!(recorded("classes", name), classes.collect::<Json>());
+}

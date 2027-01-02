@@ -48,6 +48,7 @@ use php2rs_rustfony_dependency_injection::loader::{
     PhpFile, PhpFileLoader, Returned, SharedContainer,
 };
 use php2rs_rustfony_dependency_injection::{InvalidBehavior, Reference, ServiceObject};
+use rstest::rstest;
 use symfony_config::Error as ConfigError;
 use symfony_config::definition::{ConfigurableInterface, DefinitionConfigurator};
 use symfony_dotenv::Globals;
@@ -299,6 +300,8 @@ enum Variant {
     ConfigureContainer,
     /// `ContainerReferencingKernel`: `ContainerReferencingService::$destructed`.
     ContainerReferencing(Arc<AtomicBool>),
+    /// Counts the calls of `build()`.
+    Counting(Arc<AtomicUsize>),
     /// `BundleTestKernel`: its bundles, set by `initializeBundles()`.
     BundleTest(Vec<Arc<dyn BundleInterface>>),
     /// `RequiredBundleKernel`: its bundles definition.
@@ -321,7 +324,9 @@ fn classes() -> &'static BundleClasses {
 impl KernelSubclass for TestKernel {
     fn class(&self) -> &str {
         match self.variant {
-            Variant::Test => "Symfony\\Component\\DependencyInjection\\Tests\\TestKernel",
+            Variant::Test | Variant::Counting(_) => {
+                "Symfony\\Component\\DependencyInjection\\Tests\\TestKernel"
+            }
             Variant::BuildHook => "Symfony\\Component\\DependencyInjection\\Tests\\BuildHookKernel",
             Variant::PercentProjectDir => {
                 "Symfony\\Component\\DependencyInjection\\Tests\\PercentProjectDirKernel"
@@ -384,6 +389,10 @@ impl KernelSubclass for TestKernel {
         match &self.variant {
             Variant::ContainerReferencing(destructed) => {
                 container_referencing_service(container, destructed)
+            }
+            Variant::Counting(builds) => {
+                builds.fetch_add(1, Ordering::SeqCst);
+                Ok(())
             }
             Variant::BuildHook => container.set_parameter("build_hook_called", true),
             Variant::PercentProjectDir => {
@@ -627,6 +636,79 @@ fn boot_container_referencing(var_dir: &VarDir) -> (Kernel, Arc<AtomicBool>) {
         .unwrap();
     assert!(!destructed.load(Ordering::SeqCst));
     (kernel, destructed)
+}
+
+/// The container of `kernel` and its service, after `boot()`.
+fn booted(kernel: &Kernel) -> (Arc<dyn ContainerInterface>, Value) {
+    kernel.parent_boot().unwrap();
+    let container = kernel.container().unwrap();
+    let service = container
+        .get("container_referencing", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    (container, service)
+}
+
+/// Not upstream's: PHP makes the services of each request in a new
+/// process, or after `shutdown()` and `boot()`.
+#[rstest]
+#[case::with_debug(true)]
+#[case::without_debug(false)]
+fn a_boot_after_shutdown_makes_the_services_again(#[case] debug: bool) {
+    let var_dir = VarDir::new(&format!("boots_again_{debug}"));
+    let variant = Variant::ContainerReferencing(Arc::new(AtomicBool::new(false)));
+    let kernel = kernel_of(variant, "test", debug, &var_dir.path()).unwrap();
+    let (_, first) = booted(&kernel);
+    kernel.parent_shutdown().unwrap();
+
+    let (_, second) = booted(&kernel);
+
+    assert!(!Arc::ptr_eq(
+        first.as_object().unwrap(),
+        second.as_object().unwrap()
+    ));
+}
+
+/// Not upstream's: without debug PHP takes the dumped container again.
+#[rstest]
+#[case::with_debug(true, 2)]
+#[case::without_debug(false, 1)]
+fn a_boot_after_shutdown_compiles_the_container_only_with_debug(
+    #[case] debug: bool,
+    #[case] expected: usize,
+) {
+    let var_dir = VarDir::new(&format!("compiles_again_{debug}"));
+    let builds = Arc::new(AtomicUsize::new(0));
+    let variant = Variant::Counting(Arc::clone(&builds));
+    let kernel = kernel_of(variant, "test", debug, &var_dir.path()).unwrap();
+    kernel.parent_boot().unwrap();
+    kernel.parent_shutdown().unwrap();
+
+    kernel.parent_boot().unwrap();
+
+    assert_eq!(expected, builds.load(Ordering::SeqCst));
+}
+
+/// Not upstream's: a service that an application sets is in the container
+/// of that boot only.
+#[rstest]
+#[case::with_debug(true)]
+#[case::without_debug(false)]
+fn a_boot_after_shutdown_forgets_the_services_that_were_set(#[case] debug: bool) {
+    let var_dir = VarDir::new(&format!("forgets_{debug}"));
+    let variant = Variant::ContainerReferencing(Arc::new(AtomicBool::new(false)));
+    let kernel = kernel_of(variant, "test", debug, &var_dir.path()).unwrap();
+    kernel.parent_boot().unwrap();
+    let container = kernel.container().unwrap();
+    container
+        .set("container_referencing", Some(Value::from("set")))
+        .unwrap();
+    drop(container);
+    kernel.parent_shutdown().unwrap();
+
+    let (_, service) = booted(&kernel);
+
+    assert!(service.as_object().is_some());
 }
 
 #[test]

@@ -4,7 +4,7 @@
 // (crates/form/tests/data/objects.json). "forms": for each case, what the
 // order form gives after its data and the submitted data. "helpers": the
 // transformers that an application makes with new. "errors": wrong
-// arguments of the builder.
+// arguments of the builder. "classes": the classes and interfaces of a form.
 // Output: crates/form/tests/data/objects.json
 // (scripts/record.sh form-objects).
 
@@ -20,7 +20,9 @@ use Symfony\Component\Form\Exception\TransformationFailedException;
 use Symfony\Component\Form\Extension\Core\DataMapper\DataMapper;
 use Symfony\Component\Form\Extension\Core\DataTransformer\MoneyToLocalizedStringTransformer;
 use Symfony\Component\Form\Extension\Core\DataTransformer\PercentToLocalizedStringTransformer;
+use Symfony\Component\Form\Extension\Core\Type\ButtonType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
+use Symfony\Component\Form\Extension\Core\Type\SubmitType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormError;
@@ -229,7 +231,7 @@ $cases = [
     'wrong_option' => [[], ['currency' => 7], null],
     'unknown_option' => [[], ['color' => 7], null],
 ];
-$results = ['forms' => [], 'helpers' => [], 'errors' => []];
+$results = ['forms' => [], 'helpers' => [], 'errors' => [], 'classes' => []];
 foreach ($cases as $name => [$data, $options, $submitted]) {
     $results['forms'][$name] = attempt(static function () use ($factory, $data, $options, $submitted) {
         $form = $factory->createNamed('order', OrderType::class, $data, $options);
@@ -266,5 +268,13 @@ $errors = [
 ];
 foreach ($errors as $name => $call) {
     $results['errors'][$name] = attempt($call);
+}
+
+// The classes and interfaces that code asks a form for with instanceof.
+$classes = ['ArrayAccess', 'Countable', 'IteratorAggregate', 'Symfony\\Component\\Form\\Button', 'Symfony\\Component\\Form\\ClearableErrorsInterface', 'Symfony\\Component\\Form\\ClickableInterface', 'Symfony\\Component\\Form\\Form', 'Symfony\\Component\\Form\\FormInterface', 'Symfony\\Component\\Form\\SubmitButton', 'Traversable'];
+$types = ['form' => FormType::class, 'button' => ButtonType::class, 'submit' => SubmitType::class];
+foreach ($types as $name => $type) {
+    $form = $factory->createNamed('root')->add('child', $type)->get('child');
+    $results['classes'][$name] = array_values(array_filter($classes, static fn ($class) => $form instanceof $class));
 }
 echo json_encode($results, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR), "\n";

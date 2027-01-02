@@ -354,10 +354,12 @@ impl PhpObject for FormObject {
             &[
                 "Symfony\\Component\\Form\\Form",
                 crate::flow::form_flow::INTERFACE,
-                "Symfony\\Component\\Form\\ClearableErrorsInterface",
+                CLEARABLE_ERRORS_INTERFACE,
             ]
-        } else {
+        } else if own == crate::button::CLASS {
             &[]
+        } else {
+            &[CLEARABLE_ERRORS_INTERFACE]
         };
         class.eq_ignore_ascii_case(own)
             || INTERFACES
@@ -439,9 +441,13 @@ impl PhpObject for FormObject {
     }
 }
 
+/// What a form is an instance of, and a button is not.
+const CLEARABLE_ERRORS_INTERFACE: &str = "Symfony\\Component\\Form\\ClearableErrorsInterface";
+
 /// What every form is an instance of.
-const INTERFACES: [&str; 4] = [
+const INTERFACES: [&str; 5] = [
     "Symfony\\Component\\Form\\FormInterface",
+    "IteratorAggregate",
     "ArrayAccess",
     "Traversable",
     "Countable",

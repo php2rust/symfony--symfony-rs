@@ -516,6 +516,37 @@ impl ContainerBuilder {
         builder
     }
 
+    /// `require $cachePath`: a new container with what this compiled one
+    /// was compiled to, and without its services.
+    pub(crate) fn instantiate(&self) -> Self {
+        let mut container = Self::with_parameter_bag(self.parameter_bag.clone());
+        container.definitions = self.definitions.clone();
+        container.alias_definitions = self.alias_definitions.clone();
+        container.extensions = self.extensions.clone();
+        container.compiled = self.compiled;
+        container.compiler = self.compiler.clone();
+        container.env_placeholders = self.env_placeholders.clone();
+        container.run_time_envs = self.run_time_envs;
+        container.dumped = self.dumped;
+        container.env_counters = self.env_counters.clone();
+        container
+            .inlined_env_vars
+            .clone_from(&self.inlined_env_vars);
+        container.removed_ids = self.removed_ids.clone();
+        container.classes = Arc::clone(&self.classes);
+        container.bundle_classes = self.bundle_classes.clone();
+        container
+            .env_var_resolver
+            .clone_from(&self.env_var_resolver);
+        container
+            .proxy_instantiator
+            .clone_from(&self.proxy_instantiator);
+        container
+            .expression_language_providers
+            .clone_from(&self.expression_language_providers);
+        container
+    }
+
     /// `new MergeExtensionConfigurationContainerBuilder($extension,
     /// $parameterBag)`: the container an extension loads into, which
     /// refuses the methods that would have no effect from an extension
