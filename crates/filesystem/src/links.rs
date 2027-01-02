@@ -22,6 +22,7 @@ use std::collections::HashSet;
 use symfony_finder::fs;
 
 use crate::filesystem::{Filesystem, PHP_MAXPATHLEN};
+use crate::path::Path;
 use crate::php::{self, Boxed};
 use crate::{Class, Error};
 
@@ -76,6 +77,8 @@ pub struct RecursiveDirectoryIterator {
     /// The last path given: its entries come next if it has children.
     last: Option<Vec<u8>>,
     follow_symlinks: bool,
+    /// The real path that is left out, with what is in it.
+    excluded: Option<Vec<u8>>,
 }
 
 impl RecursiveDirectoryIterator {
@@ -91,7 +94,15 @@ impl RecursiveDirectoryIterator {
             stack: vec![entries.into_iter()],
             last: None,
             follow_symlinks,
+            excluded: None,
         })
+    }
+
+    /// Leaves out the entry whose real path is `real_path`, with what is
+    /// in it (PHP's `RecursiveCallbackFilterIterator` in `mirror()`).
+    fn excluding(mut self, real_path: Option<Vec<u8>>) -> Self {
+        self.excluded = real_path;
+        self
     }
 
     fn entries(dir: &[u8]) -> Result<Vec<Vec<u8>>, Error> {
@@ -129,6 +140,9 @@ impl Iterator for RecursiveDirectoryIterator {
         loop {
             let entries = self.stack.last_mut()?;
             if let Some(path) = entries.next() {
+                if self.excluded.is_some() && fs::realpath(&path) == self.excluded {
+                    continue;
+                }
                 self.last = Some(path.clone());
                 return Some(Ok(path));
             }
@@ -366,7 +380,7 @@ impl Filesystem {
         let origin_dir = rtrim_separators(origin_dir);
         let origin_dir_len = origin_dir.len();
 
-        if !self.exists(&[origin_dir])? {
+        if !fs::is_dir(origin_dir) {
             return Err(Error::io(
                 quoted(
                     "The origin directory specified \"",
@@ -379,6 +393,21 @@ impl Filesystem {
 
         // Iterate in destination folder to remove obsolete entries
         if options.delete && self.exists(&[target_dir])? {
+            let real_path =
+                |dir: &[u8]| fs::realpath(dir).map_or_else(|| Path::canonicalize(dir), Ok);
+            let origin_path = real_path(origin_dir)?;
+            let target_path = real_path(target_dir)?;
+            if origin_path != target_path && Path::is_base_path(&target_path, &origin_path)? {
+                let mut message = quoted(
+                    "Cannot delete obsolete files in \"",
+                    target_dir,
+                    "\" because it contains the source directory \"",
+                );
+                message.extend_from_slice(origin_dir);
+                message.extend_from_slice(b"\".");
+                return Err(Error::io(message, Some(target_dir)));
+            }
+
             let mut obsolete = Vec::new();
             child_first(target_dir, &mut obsolete)?;
             let target_dir_len = target_dir.len();
@@ -396,16 +425,22 @@ impl Filesystem {
             .or(options.copy_on_windows)
             .unwrap_or(false);
 
+        self.mkdir(target_dir, 0o777)?;
         let mut walk;
         let iterator: &mut dyn Iterator<Item = Result<Vec<u8>, Error>> =
             if let Some(iterator) = iterator {
                 iterator
             } else {
-                walk = RecursiveDirectoryIterator::new(origin_dir, follow_symlinks)?;
+                let target_path = fs::realpath(target_dir);
+                let target_inside_origin = match (&target_path, fs::realpath(origin_dir)) {
+                    (Some(target), Some(origin)) => Path::is_base_path(&origin, target)?,
+                    _ => false,
+                };
+                walk = RecursiveDirectoryIterator::new(origin_dir, follow_symlinks)?
+                    .excluding(target_path.filter(|_| target_inside_origin));
                 &mut walk
             };
 
-        self.mkdir(target_dir, 0o777)?;
         let mut files_created_while_mirroring: HashSet<Vec<u8>> = HashSet::new();
 
         for file in iterator {

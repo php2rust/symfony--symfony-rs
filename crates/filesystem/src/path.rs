@@ -65,13 +65,13 @@ impl Path {
         if path.is_empty() {
             return Ok(Vec::new());
         }
-        let mut path = path.to_vec();
-        if path[0] == b'~' {
+        let mut path = Self::normalize(path);
+        // not in names that only start with "~", like "~$report.docx"
+        if path == b"~" || path.starts_with(b"~/") {
             let mut home = Self::get_home_directory_in(env)?;
             home.extend_from_slice(&path[1..]);
             path = home;
         }
-        let path = Self::normalize(&path);
         let (root, rest) = split(&path);
         let parts = find_canonical_parts(&root, &rest);
         let mut out = root;
@@ -348,12 +348,7 @@ impl Path {
         if let Some(extension) = extension {
             // an extension without its dot follows a dot
             let name = match name.strip_suffix(extension) {
-                Some(stem)
-                    if !stem.is_empty()
-                        && (extension.starts_with(b".") || stem.ends_with(b".")) =>
-                {
-                    stem
-                }
+                Some(stem) if extension.starts_with(b".") || stem.ends_with(b".") => stem,
                 _ => name,
             };
             let end = name.iter().rposition(|&c| c != b'.').map_or(0, |i| i + 1);

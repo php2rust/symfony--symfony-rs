@@ -2008,6 +2008,7 @@ crates/filesystem/src/exception.rs	symfony/filesystem	Exception/RuntimeException
 crates/filesystem/src/exception.rs	symfony/filesystem	Exception/ExceptionInterface.php	e07f57c3bb3ac9251ac60ac18fbb6bc92c139411
 crates/filesystem/src/exception.rs	symfony/filesystem	Exception/IOExceptionInterface.php	e07f57c3bb3ac9251ac60ac18fbb6bc92c139411
 crates/filesystem/src/filesystem.rs	symfony/filesystem	Filesystem.php	e07f57c3bb3ac9251ac60ac18fbb6bc92c139411
+crates/filesystem/src/filesystem/tests.rs	symfony/filesystem	Tests/FilesystemTest.php	e07f57c3bb3ac9251ac60ac18fbb6bc92c139411
 crates/filesystem/src/links.rs	symfony/filesystem	Filesystem.php	e07f57c3bb3ac9251ac60ac18fbb6bc92c139411
 crates/filesystem/src/path.rs	symfony/filesystem	Path.php	e07f57c3bb3ac9251ac60ac18fbb6bc92c139411
 crates/filesystem/src/remove.rs	symfony/filesystem	Filesystem.php	e07f57c3bb3ac9251ac60ac18fbb6bc92c139411

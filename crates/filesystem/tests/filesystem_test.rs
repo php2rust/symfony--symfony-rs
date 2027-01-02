@@ -366,6 +366,113 @@ fn testCopyCreatesNewFile() -> TestResult {
 }
 
 #[test]
+fn testCopyOntoItselfKeepsTheContent() -> TestResult {
+    let ws = Workspace::new();
+    let file_path = ws.join("/copy_same_file");
+    std::fs::write(os(&file_path), "SOURCE FILE")?;
+
+    Filesystem::new().copy(&file_path, &file_path, true)?;
+
+    assert_eq!(contents(&file_path), b"SOURCE FILE");
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn testCopyOntoItselfThroughASymlinkKeepsTheContent() -> TestResult {
+    let ws = Workspace::new();
+    let file_path = ws.join("/copy_same_file");
+    let symlink_path = ws.join("/copy_same_file_symlink");
+    std::fs::write(os(&file_path), "SOURCE FILE")?;
+    Filesystem::new().symlink(&file_path, &symlink_path)?;
+
+    Filesystem::new().copy(&file_path, &symlink_path, true)?;
+    Filesystem::new().copy(&symlink_path, &file_path, true)?;
+
+    assert_eq!(contents(&file_path), b"SOURCE FILE");
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn testCopyOntoItselfThroughAHardlinkKeepsTheContent() -> TestResult {
+    let ws = Workspace::new();
+    let file_path = ws.join("/copy_same_file");
+    let hardlink_path = ws.join("/copy_same_file_hardlink");
+    std::fs::write(os(&file_path), "SOURCE FILE")?;
+    Filesystem::new().hardlink(&file_path, &[&hardlink_path])?;
+
+    Filesystem::new().copy(&file_path, &hardlink_path, true)?;
+
+    assert_eq!(contents(&file_path), b"SOURCE FILE");
+    Ok(())
+}
+
+#[test]
+fn testMirrorOntoItselfKeepsTheContent() -> TestResult {
+    let ws = Workspace::new();
+    let directory = ws.join("/mirror_same_directory");
+    std::fs::create_dir(os(&directory))?;
+    let file = ws.join("/mirror_same_directory/file.txt");
+    std::fs::write(os(&file), "SOURCE FILE")?;
+
+    mirror(
+        &directory,
+        &directory,
+        MirrorOptions {
+            r#override: true,
+            ..MirrorOptions::default()
+        },
+    )?;
+
+    assert_eq!(contents(&file), b"SOURCE FILE");
+    Ok(())
+}
+
+/// Upstream limits the size of files with `posix_setrlimit()`; here a
+/// shell does it for a second run of this test program, which makes the
+/// incomplete copy. The text of the error is PHP 8.4's, recorded on a full
+/// file system.
+#[cfg(unix)]
+#[test]
+fn testCopyRetriesAfterAPartialWrite() -> TestResult {
+    const WORKSPACE: &str = "SYMFONY_FILESYSTEM_PARTIAL_WRITE";
+    if let Ok(workspace) = std::env::var(WORKSPACE) {
+        let [source, target] = ["source", "target"].map(|name| format!("{workspace}/{name}"));
+        let e = Filesystem::new()
+            .copy(source.as_bytes(), target.as_bytes(), false)
+            .expect_err("The incomplete copy should have failed.");
+        let message = String::from_utf8_lossy(e.message()).into_owned();
+        let text = "(0 of 131072 bytes copied): stream_copy_to_stream(): Write of ";
+        assert!(message.contains(text), "{message}");
+        return Ok(());
+    }
+
+    let ws = Workspace::new();
+    let source = ws.join("/source");
+    let target = ws.join("/target");
+    std::fs::write(os(&source), "a".repeat(131_072))?;
+    let time = php::filemtime(&source).expect("filemtime") - 100;
+    php::touch(&source, time);
+
+    let status = std::process::Command::new("sh")
+        .args(["-c", "trap '' XFSZ; ulimit -f 64; exec \"$0\" \"$@\""])
+        .arg(std::env::current_exe()?)
+        .arg("testCopyRetriesAfterAPartialWrite")
+        .env(WORKSPACE, os(&ws.real))
+        .stdout(std::process::Stdio::null())
+        .status()?;
+    assert!(status.success());
+    assert!(php::filesize(&target) < php::filesize(&source));
+
+    Filesystem::new().copy(&source, &target, false)?;
+
+    assert_eq!(contents(&source), contents(&target));
+    assert_eq!(php::filemtime(&source), php::filemtime(&target));
+    Ok(())
+}
+
+#[test]
 fn testCopyFails() {
     let ws = Workspace::new();
     let source = ws.join("/copy_source_file");
@@ -1404,6 +1511,71 @@ fn testMirrorFromSubdirectoryInToParentDirectory() -> TestResult {
     Ok(())
 }
 
+#[cfg(unix)]
+#[test]
+fn testMirrorRefusesToDeleteTheSourceThroughALinkToItsParent() -> TestResult {
+    let ws = Workspace::new();
+    let source = ws.join("/parent/source");
+    Filesystem::new().mkdir(&source, 0o777)?;
+    put(&ws.join("/parent/source/file"), "content");
+    let link = ws.join("/link");
+    Filesystem::new().symlink(&ws.join("/parent"), &link)?;
+
+    let result = mirror(
+        &source,
+        &link,
+        MirrorOptions {
+            delete: true,
+            ..MirrorOptions::default()
+        },
+    );
+
+    expect_io(
+        result,
+        "Cannot delete obsolete files in \".+\" because it contains the source directory \".+\".",
+    );
+    assert_eq!(contents(&ws.join("/parent/source/file")), b"content");
+    Ok(())
+}
+
+#[test]
+fn testMirrorRejectsAFileBeforeCleaningTheDestination() -> TestResult {
+    let ws = Workspace::new();
+    put(&ws.join("/source"), "invalid");
+    std::fs::create_dir(os(&ws.join("/target")))?;
+    put(&ws.join("/target/backup"), "data");
+
+    let result = mirror(
+        &ws.join("/source"),
+        &ws.join("/target"),
+        MirrorOptions {
+            delete: true,
+            ..MirrorOptions::default()
+        },
+    );
+
+    expect_io(
+        result,
+        "The origin directory specified \".+\" was not found.",
+    );
+    assert_eq!(contents(&ws.join("/target/backup")), b"data");
+    Ok(())
+}
+
+#[test]
+fn testMirrorDoesNotCopyPreviousBackupsIntoThemselves() -> TestResult {
+    let ws = Workspace::new();
+    std::fs::create_dir(os(&ws.join("/backup")))?;
+    put(&ws.join("/backup/previous"), "previous");
+    put(&ws.join("/current"), "current");
+
+    mirror(&ws.real, &ws.join("/backup"), MirrorOptions::default())?;
+
+    assert_eq!(contents(&ws.join("/backup/current")), b"current");
+    assert!(!exists(&ws.join("/backup/backup/previous")));
+    Ok(())
+}
+
 // The rest of FilesystemTest: mkdir(), touch(), exists(), chmod()
 // recursively, chown(), chgrp(), rename(), readlink(), tempnam() with a
 // suffix or another wrapper, appendToFile() and stream content. An
@@ -1508,6 +1680,20 @@ fn testRemoveCleansInvalidLinks(ws: Workspace) -> TestResult {
 
     Filesystem::new().remove(&[&base_path])?;
     assert!(!os(&base_path).exists());
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testRemoveSymlinkWithTrailingSlashPreservesTarget(ws: Workspace) -> TestResult {
+    std::fs::create_dir(os(&ws.join("/data")))?;
+    std::fs::write(os(&ws.join("/data/file")), "keep")?;
+    std::os::unix::fs::symlink(os(&ws.join("/data")), os(&ws.join("/link")))?;
+
+    Filesystem::new().remove(&[&ws.join("/link/")])?;
+
+    assert_eq!(contents(&ws.join("/data/file")), b"keep");
+    assert!(!os(&ws.join("/link")).is_symlink());
     Ok(())
 }
 
@@ -1884,6 +2070,100 @@ fn testRenameThrowsExceptionIfTargetAlreadyExists(ws: Workspace) -> TestResult {
     Ok(())
 }
 
+#[cfg(unix)]
+#[rstest]
+fn testRenameDoesNotMirrorThroughATargetSymlink(ws: Workspace) -> TestResult {
+    std::fs::create_dir(os(&ws.join("/source")))?;
+    std::fs::create_dir(os(&ws.join("/other")))?;
+    std::fs::write(os(&ws.join("/other/data")), "keep")?;
+    std::os::unix::fs::symlink(os(&ws.join("/other")), os(&ws.join("/target")))?;
+
+    let result = Filesystem::new().rename(&ws.join("/source"), &ws.join("/target"), true);
+
+    expect_io(result, "Cannot rename \".+\" to \".+\": .+");
+    assert_eq!(contents(&ws.join("/other/data")), b"keep");
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testRenameMovesALinkToADirectoryIntoAMissingDirectory(ws: Workspace) -> TestResult {
+    std::fs::create_dir(os(&ws.join("/data")))?;
+    std::fs::write(os(&ws.join("/data/file")), "keep")?;
+    std::os::unix::fs::symlink(os(&ws.join("/data")), os(&ws.join("/link")))?;
+
+    Filesystem::new().rename(&ws.join("/link"), &ws.join("/missing/target"), false)?;
+
+    assert!(!os(&ws.join("/link")).is_symlink());
+    assert_eq!(contents(&ws.join("/missing/target/file")), b"keep");
+    assert_eq!(contents(&ws.join("/data/file")), b"keep");
+    Ok(())
+}
+
+#[rstest]
+fn testRenameRefusesToMoveADirectoryIntoItself(ws: Workspace) -> TestResult {
+    let source = ws.join("/source");
+    std::fs::create_dir(os(&source))?;
+    std::fs::write(os(&ws.join("/source/file")), "content")?;
+
+    let result = Filesystem::new().rename(&source, &ws.join("/source/missing/target"), false);
+
+    expect_io(result, "Cannot move \".+\" into itself at \".+\".");
+    assert_eq!(contents(&ws.join("/source/file")), b"content");
+    assert!(!os(&ws.join("/source/missing")).exists());
+    Ok(())
+}
+
+#[rstest]
+fn testRenameRefusesToOverwriteAParentDirectory(ws: Workspace) -> TestResult {
+    let parent = ws.join("/parent");
+    Filesystem::new().mkdir(&ws.join("/parent/source"), 0o777)?;
+    std::fs::write(os(&ws.join("/parent/source/file")), "content")?;
+    std::fs::write(os(&ws.join("/parent/other")), "other")?;
+
+    let result = Filesystem::new().rename(&ws.join("/parent/source"), &parent, true);
+
+    expect_io(
+        result,
+        "Cannot delete obsolete files in \".+\" because it contains the source directory \".+\".",
+    );
+    assert_eq!(contents(&ws.join("/parent/source/file")), b"content");
+    assert_eq!(contents(&ws.join("/parent/other")), b"other");
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testRenameRefusesUnreadableTarget(ws: Workspace) -> TestResult {
+    let file = ws.join("/file");
+    let target = ws.join("/target");
+    std::fs::write(os(&file), "")?;
+    std::fs::write(os(&target), "")?;
+    php::chmod(&target, 0o222);
+
+    // root can read the target: the result is the same
+    expect_io(
+        Filesystem::new().rename(&file, &target, false),
+        "Cannot rename because the target \".+\" already exists.",
+    );
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testRenameRefusesBrokenSymlink(ws: Workspace) -> TestResult {
+    let file = ws.join("/file");
+    let target = ws.join("/target");
+    std::fs::write(os(&file), "")?;
+    Filesystem::new().symlink(&ws.join("/missing"), &target)?;
+
+    expect_io(
+        Filesystem::new().rename(&file, &target, false),
+        "Cannot rename because the target \".+\" already exists.",
+    );
+    Ok(())
+}
+
 #[rstest]
 fn testRenameOverwritesTheTargetIfItAlreadyExists(ws: Workspace) -> TestResult {
     let file = ws.join("/file");
@@ -2071,6 +2351,79 @@ fn testDumpFileWithResource(ws: Workspace) -> TestResult {
     Filesystem::new().dump_file_from(&filename, &mut resource)?;
     assert!(os(&filename).is_file());
     assert_eq!(contents(&filename), b"bar");
+    Ok(())
+}
+
+/// The reading end of a socket pair that has given all it has for now.
+#[cfg(unix)]
+fn stalled() -> std::io::Result<[std::os::unix::net::UnixStream; 2]> {
+    use std::io::Write;
+
+    let (reader, mut writer) = std::os::unix::net::UnixStream::pair()?;
+    reader.set_nonblocking(true)?;
+    writer.write_all(b"partial")?;
+    Ok([reader, writer])
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testDumpFilePreservesOriginalWhenInputStalls(ws: Workspace) -> TestResult {
+    let [mut reader, _writer] = stalled()?;
+    let file = ws.join("/report.csv");
+    std::fs::write(os(&file), "original")?;
+
+    expect_io(
+        Filesystem::new().dump_file_from(&file, &mut reader),
+        "Failed to write file \".+\": The end of the input stream was not reached.",
+    );
+    assert_eq!(contents(&file), b"original");
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testAppendReportsIncompleteInput(ws: Workspace) -> TestResult {
+    let [mut reader, _writer] = stalled()?;
+    let file = ws.join("/report.csv");
+
+    expect_io(
+        Filesystem::new().append_to_file_from(&file, &mut reader, false),
+        "Failed to write file \".+\": The end of the input stream was not reached.",
+    );
+    assert_eq!(contents(&file), b"partial");
+    Ok(())
+}
+
+#[rstest]
+fn testWritingTheWholeStreamOfAFile(ws: Workspace) -> TestResult {
+    let this = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/filesystem_test.rs");
+    let [dump, append] = [ws.join("/dump.txt"), ws.join("/append.txt")];
+    Filesystem::new().dump_file_from(&dump, &mut std::fs::File::open(&this)?)?;
+    Filesystem::new().append_to_file_from(&append, &mut std::fs::File::open(&this)?, false)?;
+
+    let expected = std::fs::read(&this)?;
+    assert_eq!(contents(&dump), expected);
+    assert_eq!(contents(&append), expected);
+    Ok(())
+}
+
+#[cfg(unix)]
+#[rstest]
+fn testDumpFileFollowsRelativeSymlinkWithRelativePath(ws: Workspace) -> TestResult {
+    let fs = Filesystem::new();
+    let foo = ws.join("/foo.txt");
+    std::fs::write(os(&foo), "FOO BAR")?;
+    std::fs::create_dir(os(&ws.join("/sub")))?;
+    fs.symlink(b"foo.txt", &ws.join("/bar.txt"))?;
+    fs.symlink(b"../foo.txt", &ws.join("/sub/baz.txt"))?;
+
+    in_dir(&ws.real, || fs.dump_file(b"bar.txt", b"bar"))?;
+    assert_eq!(contents(&foo), b"bar");
+    in_dir(&ws.real, || fs.dump_file(b"sub/baz.txt", b"baz"))?;
+    assert_eq!(contents(&foo), b"baz");
+
+    assert!(os(&ws.join("/bar.txt")).is_symlink());
+    assert!(os(&ws.join("/sub/baz.txt")).is_symlink());
     Ok(())
 }
 

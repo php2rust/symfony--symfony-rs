@@ -19,6 +19,9 @@
 //!
 //! Upstream: symfony/filesystem Filesystem.php
 
+use std::collections::HashSet;
+
+use php2rs_compatibility_tools::value::numeric;
 use symfony_finder::fs;
 
 use crate::path::Path;
@@ -50,6 +53,186 @@ fn scheme_and_hierarchy(filename: &[u8]) -> (Option<&[u8]>, &[u8]) {
         Some(at) => (Some(&filename[..at]), &filename[at + 3..]),
         None => (None, filename),
     }
+}
+
+/// The methods that upstream's tests override in a subclass, and the
+/// `usleep()` that they replace (`Tests/Fixtures/usleep.php`).
+trait Native {
+    /// `readlink($path)`.
+    fn readlink(&self, path: &[u8]) -> Option<Vec<u8>> {
+        Filesystem.readlink(path)
+    }
+
+    /// `rename($origin, $target, true)`.
+    fn rename(&self, origin: &[u8], target: &[u8]) -> Result<(), Error> {
+        rename(self, origin, target, true)
+    }
+
+    fn usleep(&self, microseconds: u64) {
+        std::thread::sleep(std::time::Duration::from_micros(microseconds));
+    }
+}
+
+struct Php;
+
+impl Native for Php {}
+
+/// `rename($origin, $target, $overwrite)`.
+fn rename(
+    native: &(impl Native + ?Sized),
+    origin: &[u8],
+    target: &[u8],
+    overwrite: bool,
+) -> Result<(), Error> {
+    local_only(origin)?;
+    local_only(target)?;
+    if !overwrite && (Filesystem.exists(&[target])? || fs::is_link(target)) {
+        return Err(Error::io(
+            quoted(
+                "Cannot rename because the target \"",
+                target,
+                "\" already exists.",
+            ),
+            Some(target),
+        ));
+    }
+
+    let mut renamed = php::rename(origin, target);
+    if !renamed.value
+        && cfg!(windows)
+        && fs::is_file(origin)
+        && fs::is_file(target)
+        && php::is_writable(target)
+    {
+        // Windows refuses to replace a file while another process has it open: retry for at least 1s
+        for _ in 0..100 {
+            native.usleep(10_000);
+            renamed = php::rename(origin, target);
+            if renamed.value {
+                break;
+            }
+        }
+    }
+    if renamed.value {
+        return Ok(());
+    }
+
+    if fs::is_dir(origin) && !fs::is_link(target) {
+        if is_inside(origin, target)? {
+            let mut message = quoted("Cannot move \"", origin, "\" into itself at \"");
+            message.extend_from_slice(target);
+            message.extend_from_slice(b"\".");
+            return Err(Error::io(message, Some(target)));
+        }
+
+        // https://bugs.php.net/54097, https://php.net/rename#113943
+        Filesystem.mirror(
+            origin,
+            target,
+            None,
+            crate::MirrorOptions {
+                r#override: overwrite,
+                delete: overwrite,
+                ..crate::MirrorOptions::default()
+            },
+        )?;
+        return Filesystem.remove(&[origin]);
+    }
+    let mut message = quoted("Cannot rename \"", origin, "\" to \"");
+    message.extend_from_slice(target);
+    message.extend_from_slice(b"\": ");
+    Err(Error::io(
+        with_warning(message, renamed.warning),
+        Some(target),
+    ))
+}
+
+/// Whether `target`, or its nearest parent that exists, is in `origin`:
+/// to remove `origin` after a copy would remove the copy too.
+fn is_inside(origin: &[u8], target: &[u8]) -> Result<bool, Error> {
+    if Path::is_base_path(origin, target)? {
+        return Ok(true);
+    }
+    let mut parent = target.to_vec();
+    let target_path = loop {
+        if let Some(path) = fs::realpath(&parent) {
+            break path;
+        }
+        let next = fs::dirname(&parent);
+        if next == parent {
+            return Ok(false);
+        }
+        parent = next;
+    };
+    match fs::realpath(origin) {
+        Some(origin) => Path::is_base_path(&origin, &target_path),
+        None => Ok(false),
+    }
+}
+
+/// `dumpFile($filename, $content)`.
+fn dump_file(native: &impl Native, filename: &[u8], content: &[u8]) -> Result<(), Error> {
+    local_only(filename)?;
+    let mut filename = filename.to_vec();
+    let mut dir = fs::dirname(&filename);
+    let mut links = HashSet::new();
+    while fs::is_link(&filename)
+        && let Some(link) = native.readlink(&filename).filter(|t| !t.is_empty())
+    {
+        if links.contains(&filename) {
+            return Err(Error::io(
+                quoted("Circular symbolic link detected at \"", &filename, "\"."),
+                Some(&filename),
+            ));
+        }
+        let cwd = std::env::current_dir().unwrap_or_default();
+        let base = Path::make_absolute(&dir, cwd.to_string_lossy().as_bytes())?;
+        let target = Path::make_absolute(&link, &base)?;
+        links.insert(std::mem::replace(&mut filename, target));
+        dir = fs::dirname(&filename);
+    }
+
+    if !fs::is_dir(&dir) {
+        Filesystem.mkdir(&dir, 0o777)?;
+    }
+    let tmp = Filesystem.tempnam(&dir, &basename(&filename))?;
+    let result = (|| {
+        let Boxed { value, warning } = php::file_put_contents(&tmp, content);
+        if value.is_none() {
+            return Err(Error::io(
+                with_warning(
+                    quoted("Failed to write file \"", &filename, "\": "),
+                    warning,
+                ),
+                Some(&filename),
+            ));
+        }
+        let mode = php::fileperms(&filename)
+            .filter(|&m| m != 0)
+            .unwrap_or_else(|| 0o666 & !php::umask());
+        php::chmod(&tmp, mode);
+        native.rename(&tmp, &filename)
+    })();
+    // after the rename, another process can have a file with this name
+    if result.is_err() && fs::file_exists(&tmp) {
+        if cfg!(windows) && !php::is_writable(&tmp) {
+            php::chmod(&tmp, php::fileperms(&tmp).unwrap_or(0) | 0o200);
+        }
+        php::unlink(&tmp);
+    }
+    result
+}
+
+/// `isSameFile($file1, $file2)`.
+fn is_same_file(file1: &[u8], file2: &[u8]) -> bool {
+    let (Some(stat1), Some(stat2)) = (fs::stat(file1), fs::stat(file2)) else {
+        return false;
+    };
+    if stat1.ino != 0 && stat2.ino != 0 {
+        return stat1.ino == stat2.ino && stat1.dev == stat2.dev;
+    }
+    let real_path = fs::realpath(file1);
+    real_path.is_some() && real_path == fs::realpath(file2)
 }
 
 /// Refuses a path on a stream wrapper this port has no counterpart for.
@@ -117,57 +300,11 @@ impl Filesystem {
     /// be renamed (another device) is mirrored, then removed.
     #[expect(
         clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
         reason = "mirrors the upstream PHP instance method"
     )]
     pub fn rename(&self, origin: &[u8], target: &[u8], overwrite: bool) -> Result<(), Error> {
-        local_only(origin)?;
-        local_only(target)?;
-        if !overwrite && Self::is_readable(target)? {
-            return Err(Error::io(
-                quoted(
-                    "Cannot rename because the target \"",
-                    target,
-                    "\" already exists.",
-                ),
-                Some(target),
-            ));
-        }
-        let Boxed { value, warning } = php::rename(origin, target);
-        if !value {
-            if fs::is_dir(origin) {
-                // https://bugs.php.net/54097, https://php.net/rename#113943
-                self.mirror(
-                    origin,
-                    target,
-                    None,
-                    crate::MirrorOptions {
-                        r#override: overwrite,
-                        delete: overwrite,
-                        ..crate::MirrorOptions::default()
-                    },
-                )?;
-                return self.remove(&[origin]);
-            }
-            let mut message = quoted("Cannot rename \"", origin, "\" to \"");
-            message.extend_from_slice(target);
-            message.extend_from_slice(b"\": ");
-            return Err(Error::io(with_warning(message, warning), Some(target)));
-        }
-        Ok(())
-    }
-
-    /// `isReadable($filename)`.
-    fn is_readable(filename: &[u8]) -> Result<bool, Error> {
-        let max = PHP_MAXPATHLEN - 2;
-        if filename.len() > max {
-            return Err(Error::io(
-                format!(
-                    "Could not check if file is readable because path length exceeds {max} characters."
-                ),
-                Some(filename),
-            ));
-        }
-        Ok(fs::is_readable(filename))
+        rename(&Php, origin, target, overwrite)
     }
 
     /// `readlink($path, false)`: the target as stored, or `None` when
@@ -277,45 +414,11 @@ impl Filesystem {
     /// `dumpFile($filename, $content)`: writes atomically.
     #[expect(
         clippy::trivially_copy_pass_by_ref,
+        clippy::unused_self,
         reason = "mirrors the upstream PHP instance method"
     )]
     pub fn dump_file(&self, filename: &[u8], content: &[u8]) -> Result<(), Error> {
-        local_only(filename)?;
-        let dir = fs::dirname(filename);
-        if fs::is_link(filename)
-            && let Some(link) = self
-                .readlink(filename)
-                .filter(|t| !t.is_empty() && t != b"0")
-        {
-            let target = Path::make_absolute(&link, &dir)?;
-            return self.dump_file(&target, content);
-        }
-        if !fs::is_dir(&dir) {
-            self.mkdir(&dir, 0o777)?;
-        }
-        let base = basename(filename);
-        let tmp = self.tempnam(&dir, &base)?;
-        let result = (|| {
-            let Boxed { value, warning } = php::file_put_contents(&tmp, content);
-            if value.is_none() {
-                return Err(Error::io(
-                    with_warning(quoted("Failed to write file \"", filename, "\": "), warning),
-                    Some(filename),
-                ));
-            }
-            let mode = php::fileperms(filename)
-                .filter(|&m| m != 0)
-                .unwrap_or_else(|| 0o666 & !php::umask());
-            php::chmod(&tmp, mode);
-            self.rename(&tmp, filename, true)
-        })();
-        if fs::file_exists(&tmp) {
-            if cfg!(windows) && !php::is_writable(&tmp) {
-                php::chmod(&tmp, php::fileperms(&tmp).unwrap_or(0) | 0o200);
-            }
-            php::unlink(&tmp);
-        }
-        result
+        dump_file(&Php, filename, content)
     }
 
     /// `readFile($filename)`.
@@ -392,7 +495,8 @@ impl Filesystem {
         } else {
             true
         };
-        if !do_copy {
+        // opening the target for writing would truncate the origin if both are the same file
+        if !do_copy || is_same_file(origin_file, target_file) {
             return Ok(());
         }
 
@@ -420,32 +524,38 @@ impl Filesystem {
                 Some(origin_file),
             )
         })?;
-        // stream_copy_to_stream(): what was read and written before a
-        // failure
-        let bytes_copied = std::io::copy(&mut source, &mut target).unwrap_or(0);
+        let Boxed { value, warning } = php::stream_copy_to_stream(&mut source, &mut target);
+        let error = warning.map_or_else(|| ".".to_string(), |warning| format!(": {warning}"));
         drop((source, target));
 
         if !fs::is_file(target_file) {
-            return Err(Error::io(failed_to_copy("\"."), Some(origin_file)));
+            return Err(Error::io(
+                failed_to_copy(&format!("\"{error}")),
+                Some(origin_file),
+            ));
         }
         let mode = php::fileperms(origin_file).unwrap_or(0) & 0o777 & !php::umask();
         php::chmod(target_file, mode);
-        if let Some(mtime) = php::filemtime(origin_file) {
-            php::touch(target_file, mtime);
-        }
+        let mtime = php::filemtime(origin_file).unwrap_or(0);
         let bytes_origin = php::filesize(origin_file).unwrap_or(0);
-        if bytes_copied != bytes_origin {
+        if value != Some(bytes_origin) {
+            // Keep the incomplete copy older than its source so the next copy retries it.
+            php::touch(target_file, mtime - 1);
+
             let mut message = quoted(
                 "Failed to copy the whole content of \"",
                 origin_file,
                 "\" to \"",
             );
             message.extend_from_slice(target_file);
+            let bytes_copied = format_bytes(value.unwrap_or(0));
+            let bytes_origin = format_bytes(bytes_origin);
             message.extend_from_slice(
-                format!("\" ({bytes_copied} of {bytes_origin} bytes copied).").as_bytes(),
+                format!("\" ({bytes_copied} of {bytes_origin} bytes copied){error}").as_bytes(),
             );
             return Err(Error::io(message, Some(origin_file)));
         }
+        php::touch(target_file, mtime);
         Ok(())
     }
 
@@ -617,7 +727,8 @@ impl Filesystem {
         filename: &[u8],
         content: &mut dyn std::io::Read,
     ) -> Result<(), Error> {
-        let content = read_stream(filename, content)?;
+        let (content, read) = read_stream(filename, content);
+        read?;
         self.dump_file(filename, &content)
     }
 
@@ -666,8 +777,10 @@ impl Filesystem {
         content: &mut dyn std::io::Read,
         lock: bool,
     ) -> Result<(), Error> {
-        let content = read_stream(filename, content)?;
-        self.append_to_file(filename, &content, lock)
+        // what was read before a failure is appended
+        let (content, read) = read_stream(filename, content);
+        self.append_to_file(filename, &content, lock)?;
+        read
     }
 }
 
@@ -717,19 +830,34 @@ where
     Ok(())
 }
 
-/// What is left in a stream, as `file_put_contents()` copies a resource.
-fn read_stream(filename: &[u8], content: &mut dyn std::io::Read) -> Result<Vec<u8>, Error> {
+/// What is left in a stream, as `file_put_contents()` copies a resource,
+/// and whether its end was reached (`isFullyRead($content)`).
+fn read_stream(filename: &[u8], content: &mut dyn std::io::Read) -> (Vec<u8>, Result<(), Error>) {
     let mut bytes = Vec::new();
-    content.read_to_end(&mut bytes).map_err(|e| {
+    let read = content.read_to_end(&mut bytes).map_err(|e| {
+        let reason = if e.kind() == std::io::ErrorKind::WouldBlock {
+            "The end of the input stream was not reached.".to_string()
+        } else {
+            php::reason(&e)
+        };
         Error::io(
             with_warning(
                 quoted("Failed to write file \"", filename, "\": "),
-                Some(php::reason(&e)),
+                Some(reason),
             ),
             Some(filename),
         )
-    })?;
-    Ok(bytes)
+    });
+    (bytes, read.map(drop))
+}
+
+/// `sprintf('%g', $bytes)`.
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "PHP converts the number of bytes to a float"
+)]
+fn format_bytes(bytes: u64) -> String {
+    numeric::format_g(bytes as f64, None, false)
 }
 
 /// `new \FilesystemIterator($dir)`: the entries' path names.
@@ -768,3 +896,6 @@ fn random_hex() -> Vec<u8> {
 pub fn basename(path: &[u8]) -> Vec<u8> {
     php2rs_compatibility_tools::value::path::basename(path).to_vec()
 }
+
+#[cfg(test)]
+mod tests;
