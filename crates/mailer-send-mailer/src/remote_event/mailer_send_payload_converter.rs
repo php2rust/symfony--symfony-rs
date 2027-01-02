@@ -52,6 +52,7 @@ fn get_reason(payload: &PhpArray) -> String {
         get(get(data, "morph"), "readable_reason"),
         get(get(data, "morph"), "reason"),
         get(get(data, "meta"), "bounce_reason"),
+        get(get(data, "meta"), "suppression_reason"),
     ])
     .map_or_else(String::new, text)
 }
@@ -104,10 +105,14 @@ impl PayloadConverterInterface for MailerSendPayloadConverter {
             "activity.sent"
             | "activity.delivered"
             | "activity.soft_bounced"
-            | "activity.hard_bounced" => {
+            | "activity.hard_bounced"
+            | "activity.deferred"
+            | "activity.suppressed" => {
                 let name = match event_type.as_str() {
                     "activity.sent" => MailerDeliveryEvent::RECEIVED,
                     "activity.delivered" => MailerDeliveryEvent::DELIVERED,
+                    "activity.deferred" => MailerDeliveryEvent::DEFERRED,
+                    "activity.suppressed" => MailerDeliveryEvent::DROPPED,
                     _ => MailerDeliveryEvent::BOUNCE,
                 };
                 let mut event =

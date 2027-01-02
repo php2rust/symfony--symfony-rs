@@ -17,8 +17,8 @@ use symfony_mailer::transport::abstract_http_transport::{AbstractHttpTransport, 
 use symfony_mailer::transport::api_support::{ResponseError, get, status_and_array, string, text};
 use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
 
-use super::add_mandrill_headers;
 use super::mandrill_api_transport::{endpoint, error_response};
+use super::{add_mandrill_headers, add_tracking_headers};
 
 /// `MandrillHttpTransport::class`.
 const CLASS: &str =
@@ -52,7 +52,9 @@ impl MandrillHttpTransport {
         logger: Option<Arc<dyn LoggerInterface>>,
     ) -> Result<Self> {
         Ok(Self {
-            http: AbstractHttpTransport::new(client, dispatcher, logger)?.with_class(CLASS),
+            http: AbstractHttpTransport::new(client, dispatcher, logger)?
+                .with_class(CLASS)
+                .with_tracking_headers(add_tracking_headers),
             key: key.into(),
         })
     }
@@ -120,7 +122,7 @@ impl MandrillHttpTransport {
         };
 
         if 200 != status_code {
-            return Err(error_response(&result, response));
+            return Err(error_response(&result, status_code, response));
         }
 
         // $result[0]['_id']

@@ -51,6 +51,15 @@ fn seven_digit_microseconds(date: &str) -> Option<DateTimeImmutable> {
 impl PayloadConverterInterface for PostmarkPayloadConverter {
     fn convert(&self, payload: &PhpArray) -> Result<Event> {
         let record_type = text(at(payload, "RecordType"));
+        if record_type == "SubscriptionChange"
+            && matches!(at(payload, "SuppressSending"), Value::Bool(false))
+        {
+            return Err(Exception::new(
+                ExceptionClass::Parse,
+                "Unsupported subscription reactivation.",
+            ));
+        }
+
         let message_id = text(at(payload, "MessageID"));
         let mut event: Event = match record_type.as_str() {
             "Delivery" | "Bounce" => {

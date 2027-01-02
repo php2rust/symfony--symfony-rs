@@ -16,7 +16,7 @@ use symfony_mailer::header::{MetadataHeader, TagHeader, TrackingHeader};
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::transport::api_support::{
     ResponseError, at, attachment_body, attachment_content_type, attachment_filename, get,
-    html_body, status_and_array, string, text, text_body, truthy,
+    html_body, raw_content, status_and_array, string, text, text_body,
 };
 use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
 use symfony_mailer::{EnvelopeRef, RemoteTemplateEmailExt as _, SentMessage, SharedMessage};
@@ -139,7 +139,7 @@ impl SendgridApiTransport {
                             .map(text)
                             .collect::<Vec<_>>()
                             .join("; "),
-                        _ => String::new(),
+                        _ => raw_content(&response)?,
                     };
                     Err(Error::http_transport(
                         format!("Unable to send an email: {messages} (code {status_code})."),
@@ -166,7 +166,7 @@ impl SendgridApiTransport {
     fn stringify(address: &Address) -> Value {
         let mut stringified = PhpArray::new();
         stringified.insert("email", string(address.get_address()));
-        if truthy(address.get_name()) {
+        if !address.get_name().is_empty() {
             stringified.insert("name", string(address.get_name()));
         }
         Value::Array(stringified)

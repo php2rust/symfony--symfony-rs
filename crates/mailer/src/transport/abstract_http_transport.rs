@@ -18,7 +18,7 @@ use symfony_http_client::{HttpClient, HttpClientInterface, Response};
 use crate::exception::{Class, Error, Result};
 use crate::sent_message::SentMessage;
 use crate::shared::{EnvelopeRef, SharedMessage};
-use crate::transport::AbstractTransport;
+use crate::transport::abstract_transport::{AbstractTransport, TrackingHeaders};
 
 /// The `TransportExceptionInterface` of the HTTP client contracts.
 const HTTP_CLIENT_TRANSPORT_EXCEPTION: &str =
@@ -70,6 +70,13 @@ impl AbstractHttpTransport {
     #[must_use]
     pub fn with_class(mut self, class: &'static str) -> Self {
         self.base = self.base.with_class(class);
+        self
+    }
+
+    /// The transport of a class that overrides `addTrackingHeaders()`.
+    #[must_use]
+    pub fn with_tracking_headers(mut self, tracking_headers: TrackingHeaders) -> Self {
+        self.base = self.base.with_tracking_headers(tracking_headers);
         self
     }
 

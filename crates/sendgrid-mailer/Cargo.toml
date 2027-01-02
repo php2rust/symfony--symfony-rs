@@ -53,6 +53,7 @@ dependency-injection = [
 
 [dev-dependencies]
 rstest = "0.26.1"
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", path = "../event-dispatcher" }
 symfony-webhook = { package = "php2rs-rustfony-webhook", path = "../webhook", features = ["fixtures"] }
 
 [lints]

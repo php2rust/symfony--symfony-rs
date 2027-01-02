@@ -16,6 +16,43 @@ enum Change {
     Metadata(String, String, Vec<u8>),
 }
 
+/// `addTrackingHeaders($headers)` of the trait (protected; public here for
+/// upstream's `ReflectionMethod` tests): the tracking header becomes an
+/// `X-MC-Track` header.
+///
+/// # Errors
+///
+/// When a header cannot be added.
+pub fn add_tracking_headers(headers: &mut Headers) -> Result<()> {
+    if let Some(tracking) = TrackingHeader::from_headers(headers) {
+        // an explicit X-MC-Track header wins over the generic one, and a header with
+        // both flags null asks for the account defaults, which need no header at all
+        let aspects = [
+            ("opens", tracking.get_opens()),
+            ("clicks", tracking.get_clicks()),
+        ];
+        if aspects.iter().any(|(_, flag)| flag.is_some()) && !headers.has("X-MC-Track") {
+            let enabled_aspects: Vec<&str> = aspects
+                .iter()
+                .filter(|(_, flag)| *flag == Some(true))
+                .map(|(aspect, _)| *aspect)
+                .collect();
+
+            // X-MC-Track only lists the aspects to enable; Mandrill disables tracking for any
+            // other value, so "none" is used deliberately when no aspect is explicitly enabled.
+            let value = if enabled_aspects.is_empty() {
+                "none".to_owned()
+            } else {
+                enabled_aspects.join(",")
+            };
+            headers.add_text_header("X-MC-Track", value)?;
+        }
+        headers.remove(TrackingHeader::NAME);
+    }
+
+    Ok(())
+}
+
 /// `addMandrillHeaders($message)` of `trait MandrillHeadersTrait`
 /// (private; public here for upstream's `ReflectionMethod` tests): the
 /// tags become one `X-MC-Tags` header and the metadata one
@@ -56,32 +93,6 @@ pub fn add_mandrill_headers(headers: &mut Headers) -> Result<()> {
                 headers.remove(&name);
             }
         }
-    }
-
-    if let Some(tracking) = TrackingHeader::from_headers(headers) {
-        // an explicit X-MC-Track header wins over the generic one, and a header with
-        // both flags null asks for the account defaults, which need no header at all
-        let aspects = [
-            ("opens", tracking.get_opens()),
-            ("clicks", tracking.get_clicks()),
-        ];
-        if aspects.iter().any(|(_, flag)| flag.is_some()) && !headers.has("X-MC-Track") {
-            let enabled_aspects: Vec<&str> = aspects
-                .iter()
-                .filter(|(_, flag)| *flag == Some(true))
-                .map(|(aspect, _)| *aspect)
-                .collect();
-
-            // X-MC-Track only lists the aspects to enable; Mandrill disables tracking for any
-            // other value, so "none" is used deliberately when no aspect is explicitly enabled.
-            let value = if enabled_aspects.is_empty() {
-                "none".to_owned()
-            } else {
-                enabled_aspects.join(",")
-            };
-            headers.add_text_header("X-MC-Track", value)?;
-        }
-        headers.remove(TrackingHeader::NAME);
     }
 
     if !tags.is_empty() {

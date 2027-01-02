@@ -410,16 +410,18 @@ impl AhaSendApiTransport {
             let headers = attachment.get_prepared_headers()?;
 
             let content_type = attachment_content_type(&attachment);
-            let base64 = "text/plain" != content_type;
+            let body = attachment.get_body()?;
+            // Without base64, AhaSend reads the data as UTF-8 text
+            let base64 = "text/plain" != content_type || std::str::from_utf8(&body).is_err();
             let disposition = match headers.get_header_body("Content-Disposition") {
                 Some(HeaderBody::Text(disposition)) => Some(disposition),
                 _ => None,
             };
 
             let body = if base64 {
-                base64::encode(&attachment.get_body()?).into_bytes()
+                base64::encode(&body).into_bytes()
             } else {
-                attachment.get_body()?
+                body
             };
 
             let filename = attachment.get_filename().map(<[u8]>::to_vec);
@@ -446,7 +448,7 @@ impl AhaSendApiTransport {
         let mut formatted_address = PhpArray::new();
         formatted_address.insert("email", string(address.get_encoded_address()?));
 
-        if truthy(address.get_name()) {
+        if !address.get_name().is_empty() {
             formatted_address.insert("name", string(address.get_name()));
         }
 

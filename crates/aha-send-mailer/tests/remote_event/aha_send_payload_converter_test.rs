@@ -98,3 +98,29 @@ fn testConvertThrowsOnMalformedPayload(#[case] data: &str) {
     assert_eq!(ExceptionClass::Parse, error.class());
     assert_eq!("The payload is malformed.", error.message());
 }
+
+/// `provideTimestamps()`.
+#[rstest]
+#[case::nine_digits("2024-10-27T19:37:30.928534039Z", "2024-10-27T19:37:30.928534+00:00")]
+#[case::seven_digits("2024-10-28T18:30:01.7994491Z", "2024-10-28T18:30:01.799449+00:00")]
+#[case::six_digits("2024-10-27T19:37:30.928534Z", "2024-10-27T19:37:30.928534+00:00")]
+#[case::five_digits("2024-10-27T19:37:30.92853Z", "2024-10-27T19:37:30.928530+00:00")]
+#[case::one_digit("2024-10-27T19:37:30.9Z", "2024-10-27T19:37:30.900000+00:00")]
+#[case::no_fraction("2024-10-27T19:37:30Z", "2024-10-27T19:37:30.000000+00:00")]
+fn testTimestampFractionDigits(#[case] timestamp: &str, #[case] expected_date: &str) {
+    let mut payload = payload(array(
+        r#"{"message_id_header": "message-id-header", "recipient": "someone@example.com"}"#,
+    ));
+    payload.insert("timestamp", Value::from(timestamp));
+
+    let event = convert(&payload);
+
+    assert_eq!(
+        expected_date,
+        event
+            .mailer()
+            .get_date()
+            .expect("a date")
+            .format("Y-m-d\\TH:i:s.uP")
+    );
+}

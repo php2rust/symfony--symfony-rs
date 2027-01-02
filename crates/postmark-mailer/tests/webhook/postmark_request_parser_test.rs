@@ -4,13 +4,16 @@
 
 use std::path::Path;
 
-use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, base64};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, base64, json};
 use php2rs_rustfony_postmark_mailer::remote_event::PostmarkPayloadConverter;
 use php2rs_rustfony_postmark_mailer::webhook::PostmarkRequestParser;
 use rstest::rstest;
 use symfony_http_foundation::request::{Create, Request};
+use symfony_mailer::test::api::array;
 use symfony_webhook::client::RequestParserInterface;
-use symfony_webhook::test::{AbstractRequestParserTestCase, equals_recorded, recorded_fixture};
+use symfony_webhook::test::{
+    AbstractRequestParserTestCase, assert_rejected, equals_recorded, recorded_fixture,
+};
 use symfony_webhook::{Error, ExceptionClass, Result};
 
 /// The recorded `getPayloads()` (scripts/record.sh webhook-fixtures).
@@ -87,6 +90,7 @@ impl AbstractRequestParserTestCase for PostmarkRequestParserTest {
 #[case::open("open.json")]
 #[case::spam_complaint("spam_complaint.json")]
 #[case::subscription_change("subscription_change.json")]
+#[case::subscription_change_manual_suppression("subscription_change_manual_suppression.json")]
 fn testParse(#[case] name: &str) {
     let fixture = recorded_fixture(fixtures(), name);
 
@@ -176,5 +180,35 @@ fn testRejectWrongSecret() {
             "Invalid credentials.".to_owned()
         ),
         rejected_credentials(Some("symfony:wrong-secret"))
+    );
+}
+
+#[test]
+fn testRejectsReactivation() {
+    let payload = recorded_fixture(fixtures(), "subscription_change_manual_suppression.json")
+        .payload
+        .replace("\"SuppressSending\": true", "\"SuppressSending\": false")
+        .replace("\"ManualSuppression\"", "null");
+
+    assert_rejected(
+        PostmarkRequestParserTest.parse(&payload),
+        "Unsupported subscription reactivation.",
+    );
+}
+
+#[test]
+fn testRejectsDeliveryWithoutMessageId() {
+    let Value::Array(mut payload) = array(&delivery()) else {
+        panic!("a JSON object");
+    };
+    payload.insert("MessageID", Value::Null);
+    let payload = json::encode(&Value::Array(payload), 0, 512)
+        .expect("encoded")
+        .json
+        .expect("JSON");
+
+    assert_rejected(
+        PostmarkRequestParserTest.parse(&payload),
+        "Payload is malformed.",
     );
 }

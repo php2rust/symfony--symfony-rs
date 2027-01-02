@@ -31,10 +31,10 @@ impl AbstractTransportFactoryTestCase for MailjetTransportFactoryTest {
     }
 }
 
-/// The transports `createProvider()` expects: the API transport's host, or
+/// The transports `createProvider()` expects: the API transport's host and port, or
 /// the SMTP transport.
 enum Expected {
-    Api(Option<&'static str>),
+    Api(Option<&'static str>, Option<i64>),
     Smtp,
 }
 
@@ -49,10 +49,14 @@ fn testSupports(#[case] dsn: Dsn, #[case] supports: bool) {
 }
 
 #[rstest]
-#[case::api(dsn("mailjet+api", "default", Some(USER), Some(PASSWORD), None, &[]), Expected::Api(None))]
+#[case::api(dsn("mailjet+api", "default", Some(USER), Some(PASSWORD), None, &[]), Expected::Api(None, None))]
 #[case::api_host(
     dsn("mailjet+api", "example.com", Some(USER), Some(PASSWORD), None, &[]),
-    Expected::Api(Some("example.com"))
+    Expected::Api(Some("example.com"), None)
+)]
+#[case::api_host_port(
+    dsn("mailjet+api", "example.com", Some(USER), Some(PASSWORD), Some(8080), &[]),
+    Expected::Api(Some("example.com"), Some(8080))
 )]
 #[case::mailjet(dsn("mailjet", "default", Some(USER), Some(PASSWORD), None, &[]), Expected::Smtp)]
 #[case::smtp(dsn("mailjet+smtp", "default", Some(USER), Some(PASSWORD), None, &[]), Expected::Smtp)]
@@ -60,7 +64,7 @@ fn testSupports(#[case] dsn: Dsn, #[case] supports: bool) {
 fn testCreate(#[case] dsn: Dsn, #[case] expected: Expected) {
     let test = MailjetTransportFactoryTest;
     match expected {
-        Expected::Api(host) => {
+        Expected::Api(host, port) => {
             let transport = test
                 .create::<MailjetApiTransport>(&dsn)
                 .expect("a transport")
@@ -74,7 +78,8 @@ fn testCreate(#[case] dsn: Dsn, #[case] expected: Expected) {
                 false,
             )
             .expect("transport")
-            .set_host(host);
+            .set_host(host)
+            .set_port(port);
             assert_eq!(expected, *transport);
         }
         Expected::Smtp => {

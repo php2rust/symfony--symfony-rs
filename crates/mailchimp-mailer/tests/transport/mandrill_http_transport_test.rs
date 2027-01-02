@@ -5,7 +5,9 @@
 use php2rs_compatibility_tools::value::Value;
 use php2rs_rustfony_mailchimp_mailer::transport::{MandrillHttpTransport, add_mandrill_headers};
 use rstest::rstest;
-use symfony_mailer::test::api::{at, callback_client, get, json_body, string_of};
+use symfony_mailer::test::api::{
+    assert_error_without_message, at, callback_client, get, json_body, string_of,
+};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 
@@ -85,4 +87,12 @@ fn testTagAndMetadataHeaders() {
     add_mandrill_headers(email.get_headers_mut()).expect("headers");
 
     assert_mandrill_headers(&email);
+}
+
+#[test]
+fn testSendThrowsForErrorResponseWithoutMessage() {
+    assert_error_without_message(
+        |client| transport(Some(client)),
+        r#"Unable to send an email: {"error":"Internal Server Error"} (code 500)."#,
+    );
 }

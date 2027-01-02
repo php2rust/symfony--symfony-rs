@@ -1,4 +1,4 @@
-# symfony/mail-pace-mailer at 79f5ecf28b2a8977122b9a4824a16600a83d32f3: upstream test	method	status	rust test
+# symfony/mail-pace-mailer at f00ce39d2b75df6e973c9e4746d43c450cda91c2: upstream test	method	status	rust test
 Tests/Transport/MailPaceApiTransportTest.php	MailPaceApiTransportTest::testCustomHeader	ported	crates/mail-pace-mailer/tests/transport/mail_pace_api_transport_test.rs::testCustomHeader
 Tests/Transport/MailPaceApiTransportTest.php	MailPaceApiTransportTest::testSend	ported	crates/mail-pace-mailer/tests/transport/mail_pace_api_transport_test.rs::testSend
 Tests/Transport/MailPaceApiTransportTest.php	MailPaceApiTransportTest::testSendThrowsForErrorResponse	ported	crates/mail-pace-mailer/tests/transport/mail_pace_api_transport_test.rs::testSendThrowsForErrorResponse

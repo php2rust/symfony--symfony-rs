@@ -50,7 +50,8 @@ impl TransportFactoryInterface for InfobipTransportFactory {
                     self.base.dispatcher.clone(),
                     self.base.logger.clone(),
                 )?
-                .set_host(Some(host)),
+                .set_host(Some(host))
+                .set_port(dsn.get_port(None)),
             ));
         }
 

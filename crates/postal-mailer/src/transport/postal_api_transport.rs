@@ -14,8 +14,8 @@ use symfony_http_client::Response;
 use symfony_mailer::exception::{Error, Result};
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::transport::api_support::{
-    ResponseError, address_string, address_strings, at, get, html_body, status_and_array, string,
-    text, text_body,
+    ResponseError, address_string, address_strings, at, get, html_body, message_or_content,
+    status_and_array, string, text, text_body,
 };
 use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
 use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
@@ -116,15 +116,23 @@ impl PostalApiTransport {
             }
         };
 
-        if 200 != status_code {
-            let message = text(at(&result, "message"));
+        let data = at(&result, "data");
+        if 200 != status_code
+            || matches!(at(&result, "status"), Value::String(status) if status.as_bytes() == b"error")
+            || get(data, "message_id").is_null()
+        {
+            let message = match at(&result, "message") {
+                Value::Null => get(data, "message"),
+                message => message,
+            };
+            let message = message_or_content(message, &response)?;
             return Err(Error::http_transport(
                 format!("Unable to send an email: {message} (code {status_code})."),
                 response,
             ));
         }
 
-        let message_id = text(get(at(&result, "data"), "message_id"));
+        let message_id = text(get(data, "message_id"));
         sent_message.set_message_id(message_id);
 
         Ok(response)

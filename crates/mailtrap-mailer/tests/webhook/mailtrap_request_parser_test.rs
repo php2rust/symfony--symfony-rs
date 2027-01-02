@@ -4,14 +4,17 @@
 
 use std::path::Path;
 
-use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, json};
 use php2rs_rustfony_mailtrap_mailer::remote_event::MailtrapPayloadConverter;
 use php2rs_rustfony_mailtrap_mailer::webhook::MailtrapRequestParser;
 use rstest::rstest;
 use symfony_http_foundation::request::{Create, Request};
+use symfony_mailer::test::api::{array, path};
 use symfony_webhook::client::RequestParserInterface;
 use symfony_webhook::hash::hash_hmac;
-use symfony_webhook::test::{AbstractRequestParserTestCase, equals_recorded, recorded_fixture};
+use symfony_webhook::test::{
+    AbstractRequestParserTestCase, assert_rejected, equals_recorded, event_names, recorded_fixture,
+};
 use symfony_webhook::{Error, ExceptionClass, Result};
 
 /// The recorded `getPayloads()` (scripts/record.sh webhook-fixtures).
@@ -154,4 +157,68 @@ fn testRequestSignedWithAnEmptySecretIsRejected() {
         class
     );
     assert_eq!("A non-empty secret is required.", error.message());
+}
+
+/// `json_decode(file_get_contents($fixture), true)['events'][$index]`.
+fn fixture_event(name: &str, index: i64) -> Value {
+    let payload = array(&recorded_fixture(fixtures(), name).payload);
+    path(&payload, &format!("events.{index}")).clone()
+}
+
+/// `['event' => $name] + $event`.
+fn renamed(event: &Value, name: &str) -> Value {
+    let Value::Array(event) = event else {
+        panic!("an event, got {event:?}");
+    };
+    let mut renamed = event.clone();
+    renamed.insert("event", Value::from(name));
+    Value::Array(renamed)
+}
+
+/// `json_encode(['events' => $events])`.
+fn batch(events: impl IntoIterator<Item = Value>) -> String {
+    let mut payload = PhpArray::new();
+    payload.insert("events", Value::Array(PhpArray::list(events)));
+    json::encode(&Value::Array(payload), 0, 512)
+        .expect("encoded")
+        .json
+        .expect("JSON")
+}
+
+#[test]
+fn testUnsupportedEventDoesNotDiscardTheOtherEventsOfTheBatch() {
+    let bounce = fixture_event("batch.json", 0);
+    let click = fixture_event("batch.json", 1);
+    let unsupported = renamed(&click, "subscription preferences update");
+
+    let events = MailtrapRequestParserTest
+        .parse(&batch([unsupported.clone(), bounce, unsupported, click]))
+        .expect("parsed");
+
+    assert_eq!(vec!["bounce", "click"], event_names(events.as_ref()));
+}
+
+#[test]
+fn testBatchWithUnsupportedEventsOnlyIsRejected() {
+    let click = fixture_event("click.json", 0);
+
+    assert_rejected(
+        MailtrapRequestParserTest.parse(&batch([
+            renamed(&click, "first"),
+            renamed(&click, "second"),
+        ])),
+        "Unsupported event \"first\".",
+    );
+}
+
+#[test]
+fn testSuccessfulResponseIsA200() {
+    assert_eq!(
+        200,
+        MailtrapRequestParserTest
+            .create_request_parser()
+            .create_successful_response(None)
+            .expect("a response")
+            .get_status_code()
+    );
 }

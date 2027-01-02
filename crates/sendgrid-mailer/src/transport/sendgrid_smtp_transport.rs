@@ -7,7 +7,8 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::json::JSON_UNESCAPED_SLASHES;
-use php2rs_compatibility_tools::value::{PhpArray, Value, json};
+use php2rs_compatibility_tools::value::object::{StdClass, to_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, json};
 use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_mailer::exception::Result;
@@ -15,7 +16,7 @@ use symfony_mailer::header::TrackingHeader;
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::smtp::esmtp_transport::EsmtpTransport;
 use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
-use symfony_mime::header::Headers;
+use symfony_mime::header::{Header, Headers};
 
 use crate::header::SuppressionGroupHeader;
 
@@ -34,6 +35,27 @@ fn filter(settings: PhpArray) -> Value {
     Value::Array(filter)
 }
 
+/// `json_encode($payload, \JSON_UNESCAPED_SLASHES)`: integers, flags and
+/// decoded JSON always encode.
+fn encode(payload: &Value) -> String {
+    json::encode(payload, JSON_UNESCAPED_SLASHES, 512)
+        .ok()
+        .and_then(|encoded| encoded.json)
+        .unwrap_or_default()
+}
+
+/// The properties of `json_decode($header->getBody())` when it is a
+/// `\stdClass`.
+fn header_payload(header: &Header) -> Option<PhpArray> {
+    let Header::Unstructured(header) = header else {
+        return None;
+    };
+    match json::decode_object(header.get_value(), 512, false) {
+        Ok(payload @ Value::Object(_)) => Some(to_array(&payload)),
+        _ => None,
+    }
+}
+
 impl SendgridSmtpTransport {
     /// `new SendgridSmtpTransport($key, $dispatcher, $logger, $region)`.
     #[must_use]
@@ -48,10 +70,59 @@ impl SendgridSmtpTransport {
             _ => "smtp.sendgrid.net".to_owned(),
         };
         let esmtp = EsmtpTransport::new(&host, 465, Some(true), dispatcher, logger, None, None)
-            .with_class(CLASS);
+            .with_class(CLASS)
+            .with_tracking_headers(Self::add_tracking_headers);
         esmtp.set_username("apikey");
         esmtp.set_password(key);
         Self { esmtp }
+    }
+
+    /// `addTrackingHeaders($headers)` (protected; public here for upstream's
+    /// `ReflectionMethod` tests): the flags become `filters` of the
+    /// `X-SMTPAPI` JSON header. The filters of an explicit header win.
+    ///
+    /// # Errors
+    ///
+    /// When a header cannot be added.
+    pub fn add_tracking_headers(headers: &mut Headers) -> symfony_mime::Result<()> {
+        let Some(tracking) = TrackingHeader::from_headers(headers) else {
+            return Ok(());
+        };
+
+        let mut filters = PhpArray::new();
+        if let Some(opens) = tracking.get_opens() {
+            let mut settings = PhpArray::new();
+            settings.insert("enable", Value::Int(i64::from(opens)));
+            filters.insert("opentrack", filter(settings));
+        }
+        if let Some(clicks) = tracking.get_clicks() {
+            let mut settings = PhpArray::new();
+            settings.insert("enable", Value::Int(i64::from(clicks)));
+            settings.insert("enable_text", Value::Bool(clicks));
+            filters.insert("clicktrack", filter(settings));
+        }
+
+        let payload = match headers.get("X-SMTPAPI") {
+            Some(header) => header_payload(header),
+            None => Some(PhpArray::new()),
+        };
+        if !filters.is_empty()
+            && let Some(mut payload) = payload
+        {
+            // the filters of an explicit X-SMTPAPI header win over the generated ones
+            let mut merged = payload.get(&Key::from("filters")).map_or_default(to_array);
+            for (key, filter) in filters.iter() {
+                if merged.get(key).is_none() {
+                    merged.insert(key.clone(), filter.clone());
+                }
+            }
+            payload.insert("filters", StdClass::object(merged));
+            headers.remove("X-SMTPAPI");
+            headers.add_text_header("X-SMTPAPI", encode(&StdClass::object(payload)))?;
+        }
+
+        headers.remove(TrackingHeader::NAME);
+        Ok(())
     }
 
     /// `addSendgridHeaders($message)` (private; public here for upstream's
@@ -83,36 +154,12 @@ impl SendgridSmtpTransport {
             }
         }
 
-        if let Some(tracking) = TrackingHeader::from_headers(headers) {
-            let mut filters = PhpArray::new();
-            if let Some(opens) = tracking.get_opens() {
-                let mut settings = PhpArray::new();
-                settings.insert("enable", Value::Int(i64::from(opens)));
-                filters.insert("opentrack", filter(settings));
-            }
-            if let Some(clicks) = tracking.get_clicks() {
-                let mut settings = PhpArray::new();
-                settings.insert("enable", Value::Int(i64::from(clicks)));
-                settings.insert("enable_text", Value::Bool(clicks));
-                filters.insert("clicktrack", filter(settings));
-            }
-            if !filters.is_empty() {
-                payload.insert("filters", Value::Array(filters));
-            }
-        }
-
         if payload.is_empty() {
             return Ok(());
         }
 
-        // json_encode($payload, \JSON_UNESCAPED_SLASHES): integers and flags always encode
-        let encoded = json::encode(&Value::Array(payload), JSON_UNESCAPED_SLASHES, 512)
-            .ok()
-            .and_then(|encoded| encoded.json)
-            .unwrap_or_default();
-        headers.add_text_header("X-SMTPAPI", encoded)?;
+        headers.add_text_header("X-SMTPAPI", encode(&Value::Array(payload)))?;
         headers.remove("X-Sendgrid-SuppressionGroup");
-        headers.remove("X-Track");
 
         Ok(())
     }

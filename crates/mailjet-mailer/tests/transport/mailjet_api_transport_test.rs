@@ -10,7 +10,8 @@ use symfony_http_client::response::MockResponse;
 use symfony_mailer::exception::Class;
 use symfony_mailer::header::TrackingHeader;
 use symfony_mailer::test::api::{
-    at, callback_client, get, has_key, json_response, path, template_email, tracked_email,
+    at, callback_client, exchange, get, has_key, json_response, mail, path, string_of,
+    template_email, tracked_email, zero_bodies,
 };
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
@@ -490,4 +491,41 @@ fn testExplicitMailjetTrackingHeadersOverrideTrackingHeaderRegardlessOfOrder() {
         );
         assert_eq!(&Value::from("disabled"), get(&message, "TrackOpens"));
     }
+}
+
+#[test]
+fn testSendThrowsWhenMailjetRejectsTheMessage() {
+    let mut email = mail("foo@example.com", &["bar@example.com"]);
+    email
+        .text(Some(Body::from("Hello")), "utf-8")
+        .expect("text");
+
+    let error = exchange(
+        |client| transport(Some(client), false),
+        email,
+        None,
+        (
+            r#"{"Messages":[{"Status":"error","Errors":[{"ErrorMessage":"Invalid sender"}]}]}"#,
+            200,
+        ),
+    )
+    .sent
+    .expect_err("an HttpTransportException");
+
+    assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\HttpTransportException"));
+    assert!(error.message().contains("Invalid sender"));
+}
+
+#[test]
+fn testBodiesEqualToZero() {
+    let body = exchange(
+        |client| transport(Some(client), false),
+        zero_bodies(),
+        None,
+        ("{}", 200),
+    )
+    .body;
+
+    assert_eq!("0", string_of(path(&body, "Messages.0.TextPart")));
+    assert_eq!("0", string_of(path(&body, "Messages.0.HTMLPart")));
 }

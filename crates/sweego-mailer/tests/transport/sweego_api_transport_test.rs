@@ -7,7 +7,10 @@ use php2rs_rustfony_sweego_mailer::transport::SweegoApiTransport;
 use rstest::rstest;
 use symfony_http_client::mock_http_client::Returned;
 use symfony_mailer::header::MetadataHeader;
-use symfony_mailer::test::api::{at, callback_client, get, header_line, json_body, json_response};
+use symfony_mailer::test::api::{
+    assert_json, at, callback_client, exchange, get, header_line, json_body, json_response, mail,
+    path, string_of, zero_bodies, zero_names,
+};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
@@ -287,4 +290,66 @@ fn testSendWithCcAndBcc() {
     mail.add_bcc(["nick.fury@marvel.com"]).expect("bcc");
 
     assert_eq!("foobar", send(&transport, mail));
+}
+
+#[test]
+fn testSendWithCopyRecipients() {
+    let mut email = mail("foo@example.com", &["bar@example.com"]);
+    email
+        .cc(["copy@example.com"])
+        .expect("cc")
+        .bcc(["blind@example.com"])
+        .expect("bcc")
+        .text(Some(Body::from("content")), "utf-8")
+        .expect("text");
+
+    let body = exchange(
+        |client| transport(Some(client)),
+        email,
+        None,
+        (r#"{"transaction_id":"123"}"#, 200),
+    )
+    .body;
+
+    assert_json(
+        r#"[{"email":"bar@example.com"}]"#,
+        path(&body, "recipients"),
+    );
+    assert_json(r#"[{"email":"copy@example.com"}]"#, path(&body, "cc"));
+    assert_json(r#"[{"email":"blind@example.com"}]"#, path(&body, "bcc"));
+    assert_json("[]", path(&body, "headers"));
+}
+
+#[test]
+fn testBodiesEqualToZero() {
+    let body = exchange(
+        |client| transport(Some(client)),
+        zero_bodies(),
+        None,
+        ("{}", 200),
+    )
+    .body;
+
+    assert_eq!("0", string_of(path(&body, "message-txt")));
+    assert_eq!("0", string_of(path(&body, "message-html")));
+}
+
+#[test]
+fn testNamesEqualToZero() {
+    let body = exchange(
+        |client| transport(Some(client)),
+        zero_names(),
+        None,
+        ("{}", 200),
+    )
+    .body;
+
+    assert_json(
+        r#"{"email":"foo@example.com","name":"0"}"#,
+        path(&body, "from"),
+    );
+    assert_json(
+        r#"[{"email":"bar@example.com","name":"0"}]"#,
+        path(&body, "recipients"),
+    );
 }

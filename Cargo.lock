@@ -7643,6 +7643,7 @@ dependencies = [
  "php2rs-php-fig-log",
  "php2rs-rustfony-clock",
  "php2rs-rustfony-dependency-injection",
+ "php2rs-rustfony-event-dispatcher",
  "php2rs-rustfony-event-dispatcher-contracts",
  "php2rs-rustfony-http-client",
  "php2rs-rustfony-http-foundation",

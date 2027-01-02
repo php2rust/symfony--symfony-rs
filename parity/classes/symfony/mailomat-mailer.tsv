@@ -1,6 +1,6 @@
-# symfony/mailomat-mailer at 1128579243ffd34b7740d4a7c9961e7c97aa5cdc: upstream file	classes	code lines	status	rust files
+# symfony/mailomat-mailer at 50586058719a86f7fc7b29a4a93450eb27882319: upstream file	classes	code lines	status	rust files
 RemoteEvent/MailomatPayloadConverter.php	MailomatPayloadConverter	38	ported	crates/mailomat-mailer/src/remote_event/mailomat_payload_converter.rs
-Transport/MailomatApiTransport.php	MailomatApiTransport	109	ported	crates/mailomat-mailer/src/transport/mailomat_api_transport.rs
+Transport/MailomatApiTransport.php	MailomatApiTransport	112	ported	crates/mailomat-mailer/src/transport/mailomat_api_transport.rs
 Transport/MailomatSmtpTransport.php	MailomatSmtpTransport	14	ported	crates/mailomat-mailer/src/transport/mailomat_smtp_transport.rs
 Transport/MailomatTransportFactory.php	MailomatTransportFactory	28	ported	crates/mailomat-mailer/src/transport/mailomat_transport_factory.rs
 Webhook/MailomatRequestParser.php	MailomatRequestParser	83	ported	crates/mailomat-mailer/src/webhook/mailomat_request_parser.rs

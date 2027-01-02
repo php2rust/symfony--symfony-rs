@@ -29,7 +29,7 @@ use super::stream::{ProcessStream, SocketStream, Stream};
 use crate::exception::{Class, Error, Result};
 use crate::sent_message::SentMessage;
 use crate::shared::{EnvelopeRef, SharedMessage};
-use crate::transport::abstract_transport::{AbstractTransport, microtime};
+use crate::transport::abstract_transport::{AbstractTransport, TrackingHeaders, microtime};
 use crate::transport::transport_interface::TransportInterface;
 
 /// `__CLASS__` in the log messages.
@@ -518,6 +518,10 @@ impl SmtpTransport {
     /// The class that extends this one.
     pub(crate) const fn set_class(&mut self, class: &'static str) {
         self.base.set_class(class);
+    }
+
+    pub(crate) const fn set_tracking_headers(&mut self, tracking_headers: TrackingHeaders) {
+        self.base.set_tracking_headers(tracking_headers);
     }
 
     pub(crate) fn state(&self) -> MutexGuard<'_, SmtpState> {

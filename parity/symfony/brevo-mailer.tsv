@@ -1,6 +1,8 @@
-# symfony/brevo-mailer at dd905794ed640cef724c0220e3fd35ee9bfea063: upstream test	method	status	rust test
+# symfony/brevo-mailer at fb258893f0e565014af2d074b1995974c50adac3: upstream test	method	status	rust test
+Tests/Transport/BrevoApiTransportTest.php	BrevoApiTransportTest::testBodiesEqualToZero	ported	crates/brevo-mailer/tests/transport/brevo_api_transport_test.rs::testBodiesEqualToZero
 Tests/Transport/BrevoApiTransportTest.php	BrevoApiTransportTest::testCustomHeader	ported	crates/brevo-mailer/tests/transport/brevo_api_transport_test.rs::testCustomHeader
 Tests/Transport/BrevoApiTransportTest.php	BrevoApiTransportTest::testDeprecatedTemplateHeaders	ported	crates/brevo-mailer/tests/transport/brevo_api_transport_test.rs::testDeprecatedTemplateHeaders
+Tests/Transport/BrevoApiTransportTest.php	BrevoApiTransportTest::testNamesEqualToZero	ported	crates/brevo-mailer/tests/transport/brevo_api_transport_test.rs::testNamesEqualToZero
 Tests/Transport/BrevoApiTransportTest.php	BrevoApiTransportTest::testPlainTextTrackingHeaderIsResolved	ported	crates/brevo-mailer/tests/transport/brevo_api_transport_test.rs::testPlainTextTrackingHeaderIsResolved
 Tests/Transport/BrevoApiTransportTest.php	BrevoApiTransportTest::testRemoteTemplate	ported	crates/brevo-mailer/tests/transport/brevo_api_transport_test.rs::testRemoteTemplate
 Tests/Transport/BrevoApiTransportTest.php	BrevoApiTransportTest::testRemoteTemplateWithNonNumericReference	ported	crates/brevo-mailer/tests/transport/brevo_api_transport_test.rs::testRemoteTemplateWithNonNumericReference

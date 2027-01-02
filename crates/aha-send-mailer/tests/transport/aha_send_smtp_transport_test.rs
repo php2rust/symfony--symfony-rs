@@ -141,7 +141,7 @@ fn testMultipleTags() {
 }
 
 /// The headers with `new TrackingHeader($opens, $clicks)` after
-/// `addAhaSendHeaders()`, one line each.
+/// `addTrackingHeaders()`, one line each.
 fn tracked(explicit: Option<&str>, opens: Option<bool>, clicks: Option<bool>) -> Vec<String> {
     let mut email = Email::new(None, None);
     let headers = email.get_headers_mut();
@@ -154,7 +154,7 @@ fn tracked(explicit: Option<&str>, opens: Option<bool>, clicks: Option<bool>) ->
         .add(TrackingHeader::create(opens, clicks).expect("tracking"))
         .expect("add");
 
-    AhaSendSmtpTransport::add_aha_send_headers(headers).expect("headers");
+    AhaSendSmtpTransport::add_tracking_headers(headers).expect("headers");
 
     email
         .get_headers()

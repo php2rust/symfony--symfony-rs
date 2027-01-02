@@ -1,10 +1,13 @@
-# symfony/sweego-mailer at 73f0c31843ef132b82fbf1bf2e08deae8ec30456: upstream test	method	status	rust test
+# symfony/sweego-mailer at 803030476d32a877035dfdea71a740415e690f81: upstream test	method	status	rust test
 Tests/Transport/SweegoApiTransportTest.php	SweegoApiTransportTest::testBccHeaderIsNotSentWhateverTheCaseOfItsName	ported	crates/sweego-mailer/tests/transport/sweego_api_transport_test.rs::testBccHeaderIsNotSentWhateverTheCaseOfItsName
+Tests/Transport/SweegoApiTransportTest.php	SweegoApiTransportTest::testBodiesEqualToZero	ported	crates/sweego-mailer/tests/transport/sweego_api_transport_test.rs::testBodiesEqualToZero
 Tests/Transport/SweegoApiTransportTest.php	SweegoApiTransportTest::testCustomHeader	ported	crates/sweego-mailer/tests/transport/sweego_api_transport_test.rs::testCustomHeader
+Tests/Transport/SweegoApiTransportTest.php	SweegoApiTransportTest::testNamesEqualToZero	ported	crates/sweego-mailer/tests/transport/sweego_api_transport_test.rs::testNamesEqualToZero
 Tests/Transport/SweegoApiTransportTest.php	SweegoApiTransportTest::testSend	ported	crates/sweego-mailer/tests/transport/sweego_api_transport_test.rs::testSend
 Tests/Transport/SweegoApiTransportTest.php	SweegoApiTransportTest::testSendForIdnDomains	ported	crates/sweego-mailer/tests/transport/sweego_api_transport_test.rs::testSendForIdnDomains
 Tests/Transport/SweegoApiTransportTest.php	SweegoApiTransportTest::testSendThrowsForErrorResponse	ported	crates/sweego-mailer/tests/transport/sweego_api_transport_test.rs::testSendThrowsForErrorResponse
 Tests/Transport/SweegoApiTransportTest.php	SweegoApiTransportTest::testSendWithCcAndBcc	ported	crates/sweego-mailer/tests/transport/sweego_api_transport_test.rs::testSendWithCcAndBcc
+Tests/Transport/SweegoApiTransportTest.php	SweegoApiTransportTest::testSendWithCopyRecipients	ported	crates/sweego-mailer/tests/transport/sweego_api_transport_test.rs::testSendWithCopyRecipients
 Tests/Transport/SweegoApiTransportTest.php	SweegoApiTransportTest::testSendWithReplyTo	ported	crates/sweego-mailer/tests/transport/sweego_api_transport_test.rs::testSendWithReplyTo
 Tests/Transport/SweegoApiTransportTest.php	SweegoApiTransportTest::testToString	ported	crates/sweego-mailer/tests/transport/sweego_api_transport_test.rs::testToString
 Tests/Transport/SweegoTransportFactoryTest.php	SweegoTransportFactoryTest::testCreate	ported	crates/sweego-mailer/tests/transport/sweego_transport_factory_test.rs::testCreate

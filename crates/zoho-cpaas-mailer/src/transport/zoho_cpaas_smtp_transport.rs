@@ -8,11 +8,8 @@ use std::sync::Arc;
 
 use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
-use symfony_mailer::exception::Result;
 use symfony_mailer::header::TrackingHeader;
-use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::smtp::esmtp_transport::EsmtpTransport;
-use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
 use symfony_mime::header::Headers;
 
 const CLASS: &str =
@@ -20,8 +17,7 @@ const CLASS: &str =
 
 symfony_mailer::esmtp_subclass! {
     /// `final class ZohoCpaasSmtpTransport extends EsmtpTransport`.
-    ZohoCpaasSmtpTransport,
-    own_send
+    ZohoCpaasSmtpTransport
 }
 
 /// `$host`, `$port` and `$tls` of [`ZohoCpaasSmtpTransport::new`].
@@ -58,14 +54,15 @@ impl ZohoCpaasSmtpTransport {
             None,
             None,
         )
-        .with_class(CLASS);
+        .with_class(CLASS)
+        .with_tracking_headers(Self::add_tracking_headers);
         esmtp.set_require_tls(true);
         esmtp.set_username(username);
         esmtp.set_password(password);
         Self { esmtp }
     }
 
-    /// `addTrackingHeaders($headers)` (private; public here for upstream's
+    /// `addTrackingHeaders($headers)` (protected; public here for upstream's
     /// `ReflectionMethod` tests): an explicit `X-TM-*-TRACK` header wins over
     /// the generic one.
     ///
@@ -74,34 +71,11 @@ impl ZohoCpaasSmtpTransport {
     /// # Errors
     ///
     /// When a header cannot be added.
-    pub fn add_tracking_headers(headers: &mut Headers) -> Result<()> {
+    pub fn add_tracking_headers(headers: &mut Headers) -> symfony_mime::Result<()> {
         TrackingHeader::replace_with_native(
             headers,
             ("X-TM-OPEN-TRACK", ["true", "false"]),
             ("X-TM-CLICK-TRACK", ["true", "false"]),
-        )?;
-        Ok(())
+        )
     }
-}
-
-impl TransportInterface for ZohoCpaasSmtpTransport {
-    /// `send($message, $envelope)`: a `Message` is cloned and gets the
-    /// tracking headers first.
-    fn send(
-        &self,
-        message: &SharedMessage,
-        envelope: Option<&EnvelopeRef>,
-    ) -> Result<Option<SentMessage>> {
-        if message.is_message() {
-            let message = message.clone_message();
-            message
-                .with_headers_mut(Self::add_tracking_headers)
-                .transpose()?;
-            return self.esmtp.send(&message, envelope);
-        }
-
-        self.esmtp.send(message, envelope)
-    }
-
-    symfony_mailer::esmtp_subclass!(@inherited);
 }

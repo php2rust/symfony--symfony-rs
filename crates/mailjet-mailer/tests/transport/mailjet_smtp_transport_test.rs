@@ -13,22 +13,22 @@ const TRACKING: NativeTracking = NativeTracking {
     clicks_texts: ["1", "0"],
 };
 
-/// `addMailjetHeaders()`, through `ReflectionMethod`.
-fn add_mailjet_headers(email: &mut Email) {
-    MailjetSmtpTransport::add_mailjet_headers(email.get_headers_mut()).expect("headers");
+/// `addTrackingHeaders()`, through `ReflectionMethod`.
+fn add_tracking_headers(email: &mut Email) {
+    MailjetSmtpTransport::add_tracking_headers(email.get_headers_mut()).expect("headers");
 }
 
 #[test]
 fn testTrackingHeader() {
-    TRACKING.assert_both(add_mailjet_headers);
+    TRACKING.assert_both(add_tracking_headers);
 }
 
 #[test]
 fn testTrackingHeaderControlsOpensAndClicksIndependently() {
-    TRACKING.assert_one_off(true, add_mailjet_headers);
+    TRACKING.assert_one_off(true, add_tracking_headers);
 }
 
 #[test]
 fn testExplicitMailjetTrackingHeaderWinsOverTrackingHeader() {
-    TRACKING.assert_native_wins(false, add_mailjet_headers);
+    TRACKING.assert_native_wins(false, add_tracking_headers);
 }

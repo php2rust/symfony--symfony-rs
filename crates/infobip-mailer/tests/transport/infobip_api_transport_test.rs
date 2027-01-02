@@ -715,3 +715,47 @@ fn testExplicitInfobipTrackingHeadersOverrideGenericTrackingHeaderRegardlessOfOr
     setup.send(native_header_first).expect("sent");
     assert_tracking(&setup.body(), "true", "false");
 }
+
+#[test]
+fn testRejectedEmailIsNotReportedAsSent() {
+    let setup = setup();
+    setup.set_response(MockResponse::new(
+        r#"{"messages":[{"messageId":"123","status":{"groupName":"REJECTED","name":"REJECTED_SENDER"}}]}"#,
+        PhpArray::new(),
+    ));
+
+    let error = setup
+        .send(basic_valid_email())
+        .expect_err("an HttpTransportException");
+
+    assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\HttpTransportException"));
+    assert!(error.message().contains("REJECTED_SENDER"));
+}
+
+#[test]
+fn testPartialRejectionDoesNotTriggerFailover() {
+    let setup = setup();
+    setup.set_response(MockResponse::new(
+        r#"{"messages":[{"messageId":"123","status":{"groupName":"REJECTED"}},{"messageId":"456","status":{"groupName":"PENDING"}}]}"#,
+        PhpArray::new(),
+    ));
+
+    assert!(setup.send(basic_valid_email()).is_ok());
+}
+
+#[test]
+fn testBodiesEqualToZero() {
+    let setup = setup();
+    let mut email = basic_valid_email();
+    email
+        .text(Some(Body::from("0")), "utf-8")
+        .expect("text")
+        .html(Some(Body::from("0")), "utf-8")
+        .expect("html");
+
+    setup.send(email).expect("sent");
+
+    let body = setup.body();
+    assert!(body.contains("name=\"text\"\r\n\r\n0\r\n"));
+    assert!(body.contains("name=\"HTML\"\r\n\r\n0\r\n"));
+}

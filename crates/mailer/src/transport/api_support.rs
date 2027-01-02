@@ -40,6 +40,24 @@ pub fn text(value: &Value) -> String {
         .map_or_default(|s| s.to_string_lossy().into_owned())
 }
 
+/// `preg_replace('/(\.\d{6})\d+/', '$1', $timestamp)`: a provider can send
+/// more than the 6 fraction digits that PHP parses.
+#[must_use]
+pub fn truncate_fraction(timestamp: &str) -> String {
+    let mut digits = None;
+    timestamp
+        .chars()
+        .filter(|c| {
+            digits = match (c, digits) {
+                ('.', _) => Some(0),
+                (c, Some(digits)) if c.is_ascii_digit() => Some(digits + 1),
+                _ => None,
+            };
+            digits.is_none_or(|digits| digits <= 6)
+        })
+        .collect()
+}
+
 /// `$array[$key]`, `null` when it is not set.
 #[must_use]
 pub fn at<'a>(array: &'a PhpArray, key: &str) -> &'a Value {
@@ -101,22 +119,22 @@ pub fn json_or_throw(array: &PhpArray) -> Result<String> {
     }
 }
 
-/// `$email->getTextBody()` when it is a truthy string.
+/// `$email->getTextBody()` when it is not empty.
 #[must_use]
 pub fn text_body(email: &Email) -> Option<Vec<u8>> {
     email
         .get_text_body()
         .and_then(super::AbstractApiTransport::body_string)
-        .filter(|body| truthy(body))
+        .filter(|body| !body.is_empty())
 }
 
-/// `$email->getHtmlBody()` when it is a truthy string.
+/// `$email->getHtmlBody()` when it is not empty.
 #[must_use]
 pub fn html_body(email: &Email) -> Option<Vec<u8>> {
     email
         .get_html_body()
         .and_then(super::AbstractApiTransport::body_string)
-        .filter(|body| truthy(body))
+        .filter(|body| !body.is_empty())
 }
 
 /// `$attachment->getPreparedHeaders()->getHeaderParameter(
@@ -183,6 +201,35 @@ pub fn is_inline(attachment: &DataPart) -> Result<bool> {
             .get_header_body("Content-Disposition"),
         Some(HeaderBody::Text(disposition)) if disposition == b"inline"
     ))
+}
+
+/// The `contentId` of an inline attachment: the file name when the
+/// attachment has no content id and the name has the form of one
+/// (`/^[\w-]+([.@][\w-]+)*$/D`), else `$attachment->getContentId()`.
+///
+/// # Errors
+///
+/// When the headers cannot be prepared or no content id can be made.
+pub fn inline_content_id(attachment: &DataPart) -> Result<Vec<u8>> {
+    if !attachment.has_content_id()
+        && let Some(filename) = attachment_filename(attachment)?
+        && is_content_id(&filename)
+    {
+        return Ok(filename);
+    }
+    Ok(attachment.get_content_id()?.into_bytes())
+}
+
+/// `preg_match('/^[\w-]+([.@][\w-]+)*$/D', $filename)`.
+fn is_content_id(filename: &[u8]) -> bool {
+    filename
+        .split(|byte| matches!(byte, b'.' | b'@'))
+        .all(|word| {
+            !word.is_empty()
+                && word
+                    .iter()
+                    .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-'))
+        })
 }
 
 /// A body as `getTextBody()` and `getHtmlBody()` give it to a payload: a
@@ -265,6 +312,19 @@ pub fn raw_content(response: &Response) -> Result<String> {
         .get_content(false)
         .map(|content| content.to_string_lossy().into_owned())
         .map_err(|e| Error::from_throwable(Box::new(e)))
+}
+
+/// `$message ?? $response->getContent(false)`, as text.
+///
+/// # Errors
+///
+/// When the body cannot be read.
+pub fn message_or_content(message: &Value, response: &Response) -> Result<String> {
+    if message.is_null() {
+        raw_content(response)
+    } else {
+        Ok(text(message))
+    }
 }
 
 /// Why a response gave no status code and JSON body.

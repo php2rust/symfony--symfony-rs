@@ -28,7 +28,7 @@ use super::stream::{SocketStream, Stream};
 use crate::exception::{Error, Result};
 use crate::sent_message::SentMessage;
 use crate::shared::{EnvelopeRef, SharedMessage};
-use crate::transport::abstract_transport::AbstractTransport;
+use crate::transport::abstract_transport::{AbstractTransport, TrackingHeaders};
 use crate::transport::transport_interface::TransportInterface;
 
 /// A shared authenticator.
@@ -403,6 +403,13 @@ impl EsmtpTransport {
     #[must_use]
     pub fn with_command_hook(self, hook: CommandHook) -> Self {
         self.smtp.set_hook(hook);
+        self
+    }
+
+    /// A subclass of `EsmtpTransport` that overrides `addTrackingHeaders()`.
+    #[must_use]
+    pub const fn with_tracking_headers(mut self, tracking_headers: TrackingHeaders) -> Self {
+        self.smtp.set_tracking_headers(tracking_headers);
         self
     }
 

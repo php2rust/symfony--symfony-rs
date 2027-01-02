@@ -7,7 +7,10 @@ use php2rs_rustfony_mailtrap_mailer::transport::MailtrapApiTransport;
 use rstest::rstest;
 use symfony_mailer::exception::Class;
 use symfony_mailer::header::{MetadataHeader, TagHeader};
-use symfony_mailer::test::api::{at, callback_client, json_body, json_response, template_email};
+use symfony_mailer::test::api::{
+    assert_error_without_message, assert_json, at, callback_client, envelope as api_envelope,
+    exchange, json_body, json_response, mail, path, template_email, zero_names,
+};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
@@ -255,5 +258,62 @@ fn testRemoteTemplateRejectsCategory() {
     assert_eq!(
         "Mailtrap does not allow a category when using a template; define the category in the template itself.",
         payload_error(&email)
+    );
+}
+
+#[test]
+fn testSendToTheRecipientsOfTheEnvelope() {
+    let mut email = mail("from@example.com", &["to@example.com"]);
+    email
+        .subject("Hello!")
+        .expect("subject")
+        .cc(["cc@example.com"])
+        .expect("cc")
+        .bcc(["bcc@example.com"])
+        .expect("bcc")
+        .text(Some(Body::from("Hello There!")), "utf-8")
+        .expect("text");
+
+    let body = exchange(
+        |client| transport("KEY", Some(client), None),
+        email,
+        Some(&api_envelope(
+            "from@example.com",
+            &["redirect@example.com", "cc@example.com", "bcc@example.com"],
+        )),
+        ("{}", 200),
+    )
+    .body;
+
+    assert_json(r#"[{"email":"redirect@example.com"}]"#, path(&body, "to"));
+    assert_json(r#"[{"email":"cc@example.com"}]"#, path(&body, "cc"));
+    assert_json(r#"[{"email":"bcc@example.com"}]"#, path(&body, "bcc"));
+}
+
+#[test]
+fn testNameEqualToZero() {
+    let body = exchange(
+        |client| transport("KEY", Some(client), None),
+        zero_names(),
+        None,
+        ("{}", 200),
+    )
+    .body;
+
+    assert_json(
+        r#"{"email":"foo@example.com","name":"0"}"#,
+        path(&body, "from"),
+    );
+    assert_json(
+        r#"[{"email":"bar@example.com","name":"0"}]"#,
+        path(&body, "to"),
+    );
+}
+
+#[test]
+fn testSendThrowsForErrorResponseWithoutErrors() {
+    assert_error_without_message(
+        |client| transport("KEY", Some(client), None),
+        r#"Unable to send email: "{"error":"Internal Server Error"}" (status code 500)."#,
     );
 }

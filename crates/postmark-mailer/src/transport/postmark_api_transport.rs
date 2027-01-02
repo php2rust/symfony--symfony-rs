@@ -17,8 +17,8 @@ use symfony_mailer::header::{MetadataHeader, TagHeader, TrackingHeader};
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::transport::abstract_transport::stringify_addresses;
 use symfony_mailer::transport::api_support::{
-    ResponseError, address_string, at, attachment_content_type, attachment_filename, html_body,
-    status_and_array, string, text, text_body,
+    ResponseError, address_string, at, attachment_content_type, attachment_filename, body_value,
+    status_and_array, string, text,
 };
 use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
 use symfony_mailer::{EnvelopeRef, RemoteTemplateEmailExt as _, SentMessage, SharedMessage};
@@ -289,8 +289,14 @@ impl PostmarkApiTransport {
     fn add_content(payload: &mut PhpArray, email: &Email) -> Result<()> {
         let Some(template) = email.get_remote_template() else {
             payload.insert("Subject", email.get_subject().map_or(Value::Null, string));
-            payload.insert("TextBody", text_body(email).map_or(Value::Null, string));
-            payload.insert("HtmlBody", html_body(email).map_or(Value::Null, string));
+            payload.insert(
+                "TextBody",
+                email.get_text_body().map_or(Value::Null, body_value),
+            );
+            payload.insert(
+                "HtmlBody",
+                email.get_html_body().map_or(Value::Null, body_value),
+            );
 
             return Ok(());
         };

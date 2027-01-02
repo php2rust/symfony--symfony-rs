@@ -20,10 +20,11 @@ use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_mailer::exception::{Class, Error, Result};
 use symfony_mailer::header::MetadataHeader;
 use symfony_mailer::transport::TransportInterface;
-use symfony_mailer::transport::api_support::{html_body, json_or_throw, text_body};
+use symfony_mailer::transport::api_support::json_or_throw;
 use symfony_mailer::{EnvelopeRef, RemoteTemplateEmailExt as _, SentMessage, SharedMessage};
 use symfony_mime::header::{Header, HeaderBody, Headers};
 use symfony_mime::message_converter::MessageConverter;
+use symfony_mime::part::{Body as MimeBody, TextPart};
 use symfony_mime::{Address, Email};
 
 use super::ses_http_async_aws_transport::{
@@ -136,11 +137,22 @@ impl SesApiAsyncAwsTransport {
             ..SendEmailRequest::default()
         };
 
-        let cc = email.get_cc();
+        let envelope_recipients = envelope.lock().get_recipients();
+        let in_envelope = |addresses: Vec<Address>| -> Vec<Address> {
+            addresses
+                .into_iter()
+                .filter(|address| {
+                    envelope_recipients
+                        .iter()
+                        .any(|recipient| recipient.get_address() == address.get_address())
+                })
+                .collect()
+        };
+        let cc = in_envelope(email.get_cc());
         if !cc.is_empty() {
             destination.cc_addresses = Some(stringify_addresses(&cc)?);
         }
-        let bcc = email.get_bcc();
+        let bcc = in_envelope(email.get_bcc());
         if !bcc.is_empty() {
             destination.bcc_addresses = Some(stringify_addresses(&bcc)?);
         }
@@ -199,8 +211,10 @@ impl SesApiAsyncAwsTransport {
                 charset: Some("utf-8".to_owned()),
             },
             body: Body {
-                text: text_body(email).map(|text| content(text, email.get_text_charset())),
-                html: html_body(email).map(|html| content(html, email.get_html_charset())),
+                text: read_body(email.get_text_body())?
+                    .map(|text| content(text, email.get_text_charset())),
+                html: read_body(email.get_html_body())?
+                    .map(|html| content(html, email.get_html_charset())),
             },
             headers,
             ..SesMessage::default()
@@ -290,6 +304,18 @@ impl SesApiAsyncAwsTransport {
             "Unable to determine the sender of the message.",
         ))
     }
+}
+
+/// `readBody($body)`: a body that is not empty. Upstream throws for a
+/// resource that cannot be read again; a stream of this port keeps its
+/// bytes, so it gives them again.
+fn read_body(body: Option<&MimeBody>) -> Result<Option<Vec<u8>>> {
+    let body = match body {
+        Some(MimeBody::String(body)) => body.clone(),
+        Some(body) => TextPart::new(body.clone(), None, "plain", None)?.get_body()?,
+        None => return Ok(None),
+    };
+    Ok(Some(body).filter(|body| !body.is_empty()))
 }
 
 /// `json_encode($template->getVariables() ?: new \stdClass(),

@@ -205,6 +205,7 @@ impl AbstractRequestParser for SendgridRequestParser {
             return Err(Exception::reject(406, "Payload is malformed.").into());
         }
 
+        let mut exception = None;
         let mut events = Vec::with_capacity(content.len());
         for (_, payload) in content.iter() {
             // array_map() of convert(array $payload): a TypeError otherwise
@@ -213,12 +214,15 @@ impl AbstractRequestParser for SendgridRequestParser {
             };
             match self.converter.convert(payload) {
                 Ok(event) => events.push(event),
-                Err(e) => {
-                    return Err(Exception::reject(406, e.message())
-                        .with_previous(Arc::new(e))
-                        .into());
-                }
+                Err(e) => exception = exception.or(Some(e)),
             }
+        }
+        if events.is_empty()
+            && let Some(e) = exception
+        {
+            return Err(Exception::reject(406, e.message())
+                .with_previous(Arc::new(e))
+                .into());
         }
 
         Ok(Some(Parsed::List(events)))

@@ -1,4 +1,4 @@
-# symfony/postmark-mailer at a39d815f48e87ee122e27ad5dc8a28b82f3eeaf7: upstream test	method	status	rust test
+# symfony/postmark-mailer at 584f5080dd654c4cf138da0fc7e9c80df1a65028: upstream test	method	status	rust test
 Tests/Transport/PostmarkApiTransportTest.php	PostmarkApiTransportTest::testBypassHeaders	ported	crates/postmark-mailer/tests/transport/postmark_api_transport_test.rs::testBypassHeaders
 Tests/Transport/PostmarkApiTransportTest.php	PostmarkApiTransportTest::testCustomHeader	ported	crates/postmark-mailer/tests/transport/postmark_api_transport_test.rs::testCustomHeader
 Tests/Transport/PostmarkApiTransportTest.php	PostmarkApiTransportTest::testMultipleTagsAreNotAllowed	ported	crates/postmark-mailer/tests/transport/postmark_api_transport_test.rs::testMultipleTagsAreNotAllowed
@@ -32,3 +32,5 @@ Tests/Webhook/PostmarkRequestParserTest.php	PostmarkRequestParserTest::testParse
 Tests/Webhook/PostmarkRequestParserTest.php	PostmarkRequestParserTest::testProviderIpsExcludesLocalhost	ported	crates/postmark-mailer/tests/webhook/postmark_request_parser_test.rs::testProviderIpsExcludesLocalhost
 Tests/Webhook/PostmarkRequestParserTest.php	PostmarkRequestParserTest::testRejectMissingCredentials	ported	crates/postmark-mailer/tests/webhook/postmark_request_parser_test.rs::testRejectMissingCredentials
 Tests/Webhook/PostmarkRequestParserTest.php	PostmarkRequestParserTest::testRejectWrongSecret	ported	crates/postmark-mailer/tests/webhook/postmark_request_parser_test.rs::testRejectWrongSecret
+Tests/Webhook/PostmarkRequestParserTest.php	PostmarkRequestParserTest::testRejectsDeliveryWithoutMessageId	ported	crates/postmark-mailer/tests/webhook/postmark_request_parser_test.rs::testRejectsDeliveryWithoutMessageId
+Tests/Webhook/PostmarkRequestParserTest.php	PostmarkRequestParserTest::testRejectsReactivation	ported	crates/postmark-mailer/tests/webhook/postmark_request_parser_test.rs::testRejectsReactivation

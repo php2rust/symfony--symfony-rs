@@ -15,7 +15,8 @@ use symfony_mailer::exception::{Error, Result};
 use symfony_mailer::header::{MetadataHeader, TagHeader, TrackingHeader};
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::transport::api_support::{
-    ResponseError, at, attachment_content_type, get, status_and_array, string, text,
+    ResponseError, at, attachment_content_type, get, message_or_content, status_and_array, string,
+    text,
 };
 use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
 use symfony_mailer::{EnvelopeRef, RemoteTemplateEmailExt as _, SentMessage, SharedMessage};
@@ -53,26 +54,45 @@ pub(super) fn endpoint(host: Option<String>, port: Option<i64>) -> String {
 }
 
 /// The `HttpTransportException` of a response that is not a `200`.
-pub(super) fn error_response(result: &PhpArray, response: Response) -> Error {
-    // 'error' === ($result['status'] ?? false)
-    if matches!(at(result, "status"), Value::String(status) if status.as_bytes() == b"error") {
-        return Error::http_transport(
-            format!(
-                "Unable to send an email: {} (code {}).",
-                text(at(result, "message")),
-                ops::to_int(at(result, "code"))
-            ),
-            response,
-        );
-    }
-
+pub(super) fn error_response(result: &PhpArray, status_code: i64, response: Response) -> Error {
+    let message = match message_or_content(at(result, "message"), &response) {
+        Ok(message) => message,
+        Err(e) => return e,
+    };
+    let code = match at(result, "code") {
+        Value::Null => status_code,
+        code => ops::to_int(code),
+    };
     Error::http_transport(
-        format!(
-            "Unable to send an email (code {}).",
-            ops::to_int(at(result, "code"))
-        ),
+        format!("Unable to send an email: {message} (code {code})."),
         response,
     )
+}
+
+/// The reasons when Mandrill sends the email to no recipient, and another
+/// provider can try it.
+fn rejection_reasons(result: &PhpArray) -> Vec<String> {
+    let mut failures = Vec::new();
+    for recipient in result.values() {
+        let status = text(get(recipient, "status"));
+        let reason = match get(recipient, "reject_reason") {
+            _ if status == "invalid" => status.clone(),
+            Value::Null => "rejected".to_owned(),
+            reason => text(reason),
+        };
+
+        // Recipients who bounced, complained or unsubscribed must not get the email from another provider
+        if !["rejected", "invalid"].contains(&status.as_str())
+            || ["hard-bounce", "soft-bounce", "spam", "unsub", "custom"].contains(&reason.as_str())
+        {
+            return Vec::new();
+        }
+
+        if !failures.contains(&reason) {
+            failures.push(reason);
+        }
+    }
+    failures
 }
 
 /// `class MandrillApiTransport extends AbstractApiTransport`.
@@ -186,7 +206,18 @@ impl MandrillApiTransport {
         };
 
         if 200 != status_code {
-            return Err(error_response(&result, response));
+            return Err(error_response(&result, status_code, response));
+        }
+
+        let failures = rejection_reasons(&result);
+        if !failures.is_empty() {
+            return Err(Error::http_transport(
+                format!(
+                    "Unable to send an email: Mandrill rejected all recipients ({}).",
+                    failures.join(", ")
+                ),
+                response,
+            ));
         }
 
         // reset($result)
