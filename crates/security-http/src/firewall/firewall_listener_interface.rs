@@ -19,7 +19,7 @@ use crate::attribute::FirewallListenerOrder;
 /// `AbstractListener`'s `0`.
 pub trait FirewallListenerInterface: Any + Send + Sync {
     /// The listener's class, as `$listener::class` gives it.
-    fn class(&self) -> &'static str;
+    fn class(&self) -> &str;
 
     /// `supports($request)`: whether the listener applies to the request;
     /// `None` when it can only tell lazily (it then runs).

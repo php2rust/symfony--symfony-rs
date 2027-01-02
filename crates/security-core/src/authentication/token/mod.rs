@@ -5,6 +5,7 @@
 pub mod abstract_token;
 pub(crate) mod macros;
 pub mod null_token;
+pub mod object_token;
 pub mod pre_authenticated_token;
 pub mod remember_me_token;
 pub mod storage;
@@ -14,6 +15,7 @@ pub mod username_password_token;
 
 pub use abstract_token::{AbstractToken, AbstractTokenSubclass};
 pub use null_token::NullToken;
+pub use object_token::ObjectToken;
 pub use pre_authenticated_token::PreAuthenticatedToken;
 pub use remember_me_token::RememberMeToken;
 pub use switch_user_token::SwitchUserToken;

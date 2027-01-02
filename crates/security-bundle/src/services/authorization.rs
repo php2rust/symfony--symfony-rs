@@ -192,10 +192,11 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
         ))
     });
     add(registry, OIDC_USER_PROVIDER, |_| {
-        Ok(ServiceObject::value(
+        Ok(ServiceObject::with_methods(
             OIDC_USER_PROVIDER,
             USER_PROVIDER_INTERFACES,
             Arc::new(OidcUserProvider) as Arc<dyn UserProviderInterface>,
+            super::by_name::USER_PROVIDER_METHODS,
         ))
     });
     // `new RedirectAuthenticationEntryPoint($httpUtils, $path)`.

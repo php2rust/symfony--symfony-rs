@@ -16,6 +16,7 @@ use php2rs_compatibility_tools::value::iteration::{PairsIterator, PhpIterator};
 use php2rs_compatibility_tools::value::object::ArrayIterator;
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value, datetime};
+use symfony_deprecation_contracts::trigger_deprecation;
 
 use crate::exception::Result;
 use crate::header_bag::{HeaderBag, HeaderValues, Values};
@@ -23,7 +24,8 @@ use crate::input_bag::InputBag;
 use crate::parameter_bag::{ParameterBag, key_string};
 use crate::request::Request;
 use crate::request_object::{
-    HEADER_BAG_CLASS, INPUT_BAG_CLASS, PARAMETER_BAG_CLASS, SERVER_BAG_CLASS, thrown,
+    CLASS as REQUEST_CLASS, HEADER_BAG_CLASS, INPUT_BAG_CLASS, PARAMETER_BAG_CLASS,
+    SERVER_BAG_CLASS, thrown,
 };
 use crate::request_stack::RequestHandle;
 use crate::response::date_argument;
@@ -76,6 +78,128 @@ pub(crate) enum Bag {
     Server,
     Files,
     Headers,
+}
+
+impl Bag {
+    /// Each bag, with the name of its property.
+    pub(crate) const ALL: [(&str, Self); 7] = [
+        ("attributes", Self::Attributes),
+        ("request", Self::Request),
+        ("query", Self::Query),
+        ("server", Self::Server),
+        ("files", Self::Files),
+        ("cookies", Self::Cookies),
+        ("headers", Self::Headers),
+    ];
+
+    /// The class of the property.
+    fn class(self) -> &'static str {
+        match self {
+            Self::Attributes => PARAMETER_BAG_CLASS,
+            Self::Request | Self::Query | Self::Cookies => INPUT_BAG_CLASS,
+            Self::Server => SERVER_BAG_CLASS,
+            Self::Files => FILE_BAG_CLASS,
+            Self::Headers => HEADER_BAG_CLASS,
+        }
+    }
+
+    /// Puts the content of the bag `value` in the place of this one.
+    ///
+    /// The request keeps a copy: a later change of `value` does not change
+    /// the request.
+    ///
+    /// # Errors
+    ///
+    /// A `TypeError` when `value` is not a bag of the class.
+    pub(crate) fn assign(
+        self,
+        request: &RequestHandle,
+        name: &str,
+        value: &Value,
+    ) -> std::result::Result<(), Thrown> {
+        let object = value.as_object();
+        let given = object.filter(|object| object.instance_of(self.class()));
+        let Some(given) = given.and_then(|object| object.downcast_ref::<BagObject>()) else {
+            let message = format!(
+                "{REQUEST_CLASS}::${name}::set(): Argument #1 ($value) must be of type {}, {} given",
+                self.class(),
+                value.debug_type()
+            );
+            return Err(Thrown::new("TypeError", message, 0));
+        };
+        trigger_deprecation(
+            b"symfony/http-foundation",
+            b"8.1",
+            format!(
+                "Directly setting property \"{name}\" of \"{REQUEST_CLASS}\" is deprecated; pass {} as a constructor argument or call \"initialize()\" instead.",
+                self.content()
+            )
+            .as_bytes(),
+        );
+        // The two requests can be the same, so the bag is read first.
+        let content = given.request.with(Clone::clone);
+        request.with_mut(|request| match self {
+            Self::Attributes => match given.parameters() {
+                Parameters::Plain(bag) => *request.attributes_mut() = bag,
+                Parameters::Input(bag) => request.attributes_mut().replace(bag.all().clone()),
+            },
+            Self::Request => *request.request_mut() = given.input(&content),
+            Self::Query => *request.query_mut() = given.input(&content),
+            Self::Cookies => *request.cookies_mut() = given.input(&content),
+            Self::Server => request.server_mut().clone_from(content.server()),
+            Self::Files => request.files_mut().clone_from(content.files()),
+            Self::Headers => request.headers_mut().clone_from(content.headers()),
+        });
+        Ok(())
+    }
+
+    /// What the deprecation says to pass to the constructor.
+    fn content(self) -> &'static str {
+        match self {
+            Self::Attributes => "attributes",
+            Self::Request => "the POST data",
+            Self::Query => "query parameters",
+            Self::Server => "server parameters",
+            Self::Files => "files",
+            Self::Cookies => "cookies",
+            Self::Headers => "header parameters",
+        }
+    }
+}
+
+/// `new $class(...$arguments)` of a bag that belongs to no request; `None`
+/// for a class that is not one of the bags.
+///
+/// # Errors
+///
+/// What the constructor throws.
+pub fn construct(class: &str, arguments: &[Value]) -> Option<std::result::Result<Value, Thrown>> {
+    let arguments = Arguments(arguments);
+    let (_, bag) = Bag::ALL
+        .into_iter()
+        .find(|(_, bag)| bag.class().eq_ignore_ascii_case(class))?;
+    let mut request = Request::default();
+    let filled = match bag {
+        Bag::Attributes => {
+            request.attributes_mut().replace(arguments.array(0));
+            Ok(())
+        }
+        Bag::Server => {
+            request.server_mut().replace(arguments.array(0));
+            Ok(())
+        }
+        Bag::Files => request.files_mut().replace(arguments.array(0)),
+        Bag::Headers => request.headers_mut().replace(arguments.headers(0)),
+        // The three input bags are of one class: the first one of them.
+        Bag::Request | Bag::Query | Bag::Cookies => {
+            request.request_mut().replace(arguments.array(0))
+        }
+    };
+    Some(
+        filled
+            .map(|()| BagObject::value(RequestHandle::new(request), bag))
+            .map_err(|error| thrown(&error)),
+    )
 }
 
 /// One bag of a request.
@@ -155,6 +279,16 @@ impl BagObject {
         let mut request = Request::default();
         *request.request_mut() = bag;
         Self::value(RequestHandle::new(request), Bag::Request)
+    }
+
+    /// The input bag that this object is in `request`.
+    fn input(&self, request: &Request) -> InputBag {
+        match self.bag {
+            Bag::Query => request.query(),
+            Bag::Cookies => request.cookies(),
+            _ => request.request(),
+        }
+        .clone()
     }
 
     fn parameters(&self) -> Parameters {
@@ -384,13 +518,7 @@ pub(crate) fn to_header(value: &Value) -> HeaderValues {
 
 impl PhpObject for BagObject {
     fn class(&self) -> &str {
-        match self.bag {
-            Bag::Attributes => PARAMETER_BAG_CLASS,
-            Bag::Request | Bag::Query | Bag::Cookies => INPUT_BAG_CLASS,
-            Bag::Server => SERVER_BAG_CLASS,
-            Bag::Files => FILE_BAG_CLASS,
-            Bag::Headers => HEADER_BAG_CLASS,
-        }
+        self.bag.class()
     }
 
     fn properties(&self) -> PhpArray {

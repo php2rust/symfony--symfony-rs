@@ -308,3 +308,19 @@ fn unserialize_knows_the_entity() {
         .unwrap();
     assert_eq!(note.as_object().unwrap().class(), NOTE);
 }
+
+/// `class_exists()` and `new ReflectionClass()` find the collections of an
+/// entity.
+#[test]
+fn the_collections_are_classes() {
+    note();
+    entity_classes::declare(NOTE);
+    let entry = class_table::get("Doctrine\\ORM\\PersistentCollection").unwrap();
+    assert_eq!(
+        entry.info.parents,
+        ["Doctrine\\Common\\Collections\\AbstractLazyCollection"]
+    );
+    assert!(class_table::exists(
+        "Doctrine\\Common\\Collections\\ArrayCollection"
+    ));
+}

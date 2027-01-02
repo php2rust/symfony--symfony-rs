@@ -49,7 +49,7 @@ const PASSWORD_HASHER_FACTORY_INTERFACE: &str =
     "Symfony\\Component\\PasswordHasher\\Hasher\\PasswordHasherFactoryInterface";
 
 /// `UserCheckerInterface::class`.
-const USER_CHECKER_INTERFACE: &str =
+pub(super) const USER_CHECKER_INTERFACE: &str =
     "Symfony\\Component\\Security\\Core\\User\\UserCheckerInterface";
 
 /// The interfaces of a user checker service.
@@ -95,7 +95,12 @@ pub fn user_checker_of(value: &Value) -> Option<Arc<dyn UserCheckerInterface>> {
 
 /// A user checker service.
 fn user_checker_value(class: &str, checker: Arc<dyn UserCheckerInterface>) -> Value {
-    ServiceObject::value(class, USER_CHECKER_INTERFACES, checker)
+    ServiceObject::with_methods(
+        class,
+        USER_CHECKER_INTERFACES,
+        checker,
+        super::by_name::USER_CHECKER_METHODS,
+    )
 }
 
 /// The password hasher factory argument.

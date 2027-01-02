@@ -1,6 +1,7 @@
 //! A passport and its badges as PHP values, for a listener that is a PHP
 //! object: `$event->getPassport()->getBadge(UserBadge::class)`. An
-//! application's own badge is a PHP object with `isResolved()`.
+//! application's own badge is a PHP object with `isResolved()`. An
+//! authenticator of an application makes them with [`construct`].
 //!
 //! Not there: `setUserLoader()` and `getUserLoader()` of the user badge, and
 //! `getPasswordUpgrader()` of the password upgrade badge.
@@ -11,14 +12,20 @@ use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
-use symfony_security_core::user::user_interface::user_value;
+use symfony_security_core::exception::{Class, Error};
+use symfony_security_core::user::UserRef;
+use symfony_security_core::user::user_interface::{user_of, user_value};
 
 use super::Passport;
+use super::badge::user_badge::{IdentifierNormalizer, UserLoader};
 use super::badge::{
-    BadgeInterface, BadgeRef, CsrfTokenBadge, PasswordUpgradeBadge, RememberMeBadge, UserBadge,
-    downcast,
+    AuthenticationMethodBadge, BadgeInterface, BadgeRef, CsrfTokenBadge, PasswordUpgradeBadge,
+    RememberMeBadge, UserBadge, authentication_method_badge, csrf_token_badge, downcast,
+    remember_me_badge, user_badge,
 };
-use super::credentials::{PasswordCredentials, custom_credentials, password_credentials};
+use super::credentials::{
+    CustomCredentials, PasswordCredentials, custom_credentials, password_credentials,
+};
 
 /// `Passport::class`.
 pub const PASSPORT: &str = "Symfony\\Component\\Security\\Http\\Authenticator\\Passport\\Passport";
@@ -170,6 +177,126 @@ impl PhpObject for PassportObject {
         let class = class.trim_start_matches('\\');
         class.eq_ignore_ascii_case(PASSPORT) || class.eq_ignore_ascii_case(self.class())
     }
+}
+
+/// `new $class(...$arguments)` of a passport, a badge or credentials;
+/// `None` for another class.
+///
+/// # Errors
+///
+/// What the constructor throws.
+pub fn construct(class: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+    let given = |position: usize| arguments.get(position).filter(|given| !given.is_null());
+    let string = |position: usize| text(arguments, position).unwrap_or_default();
+    let array = |position: usize| given(position).and_then(Value::as_array).cloned();
+    let badge: BadgeRef = match class {
+        PASSPORT | SELF_VALIDATING_PASSPORT => return Some(new_passport(class, arguments)),
+        user_badge::CLASS => {
+            let loader = given(1).cloned().map(user_loader);
+            let normalizer = given(3).cloned().map(identifier_normalizer);
+            match UserBadge::new(&string(0), loader, array(2), normalizer) {
+                Ok(badge) => Arc::new(badge),
+                Err(error) => return Some(Err(error.to_thrown())),
+            }
+        }
+        csrf_token_badge::CLASS => Arc::new(CsrfTokenBadge::new(string(0), text(arguments, 1))),
+        authentication_method_badge::CLASS => {
+            let methods = (0..arguments.len()).filter_map(|position| text(arguments, position));
+            match AuthenticationMethodBadge::new(methods) {
+                Ok(badge) => Arc::new(badge),
+                Err(error) => return Some(Err(error.to_thrown())),
+            }
+        }
+        remember_me_badge::CLASS => Arc::new(RememberMeBadge::new(array(0).unwrap_or_default())),
+        password_credentials::CLASS => Arc::new(PasswordCredentials::new(string(0))),
+        custom_credentials::CLASS => {
+            let checker = given(0).cloned().unwrap_or_default();
+            let check = move |credentials: &Value, user: &UserRef| {
+                Ok(call(&checker, &[credentials.clone(), user_value(user)])?)
+            };
+            let credentials = given(1).cloned().unwrap_or_default();
+            Arc::new(CustomCredentials::new(check, credentials))
+        }
+        _ => return None,
+    };
+    Some(Ok(BadgeObject::value(&badge)))
+}
+
+/// `new Passport($userBadge, $credentials, $badges)` and
+/// `new SelfValidatingPassport($userBadge, $badges)`.
+fn new_passport(class: &str, arguments: &[Value]) -> Result<Value, Thrown> {
+    let method = format!("{class}::__construct");
+    let badge = |position: usize, parameter: &str, expected: &str| {
+        BadgeObject::badge(arguments.get(position))
+            .filter(|_| {
+                let object = arguments[position].as_object();
+                object.is_some_and(|object| object.instance_of(expected))
+            })
+            .ok_or_else(|| wrong_type(&method, (position, parameter, expected), arguments))
+    };
+    let user_badge = badge(0, "userBadge", user_badge::CLASS)?;
+    let mut passport = Passport::empty(class == SELF_VALIDATING_PASSPORT);
+    passport.add_badge(user_badge, None);
+    if class == PASSPORT {
+        passport.add_badge(badge(1, "credentials", CREDENTIALS_INTERFACE)?, None);
+    }
+    let badges = arguments.get(if class == PASSPORT { 2 } else { 1 });
+    let badges = badges.and_then(Value::as_array);
+    for given in badges.into_iter().flat_map(PhpArray::values) {
+        let badge = BadgeObject::badge(Some(given)).ok_or_else(|| {
+            let given = std::slice::from_ref(given);
+            wrong_type(
+                &format!("{PASSPORT}::addBadge"),
+                (0, "badge", BADGE_INTERFACE),
+                given,
+            )
+        })?;
+        passport.add_badge(badge, None);
+    }
+    Ok(Value::new_object(PassportObject::new(passport)))
+}
+
+/// `$callable(...$arguments)` of a closure, an object with `__invoke()` or
+/// `[$object, 'method']`.
+fn call(callable: &Value, arguments: &[Value]) -> Result<Value, Thrown> {
+    let method = callable.as_array().and_then(|pair| {
+        let method = pair.get(&1.into())?.to_php_string()?;
+        let object = pair.get(&0.into())?.as_object()?;
+        Some((object, method.to_string_lossy().into_owned()))
+    });
+    let called = match (method, callable.as_object()) {
+        (Some((object, method)), _) => object.call_method(&method, arguments),
+        (None, Some(object)) => object.call_method("__invoke", arguments),
+        (None, None) => None,
+    };
+    called.unwrap_or_else(|| Err(Thrown::new("Error", "Value not callable", 0)))
+}
+
+/// `$userLoader` of a user badge.
+fn user_loader(loader: Value) -> UserLoader {
+    Arc::new(move |identifier, attributes| {
+        let arguments: Vec<Value> = std::iter::once(identifier.into())
+            .chain(attributes.cloned().map(Value::from))
+            .collect();
+        let user = call(&loader, &arguments)?;
+        if user.is_null() {
+            return Ok(None);
+        }
+        user_of(&user).map(Some).ok_or_else(|| {
+            let given = user.debug_type();
+            let message =
+                format!("The user provider must return a UserInterface object, \"{given}\" given.");
+            Error::new(Class::AuthenticationService, message)
+        })
+    })
+}
+
+/// `$identifierNormalizer` of a user badge.
+fn identifier_normalizer(normalizer: Value) -> IdentifierNormalizer {
+    Arc::new(move |identifier| {
+        let normalized = call(&normalizer, &[identifier.into()]);
+        text(&[normalized.unwrap_or_default()], 0).unwrap_or_default()
+    })
 }
 
 /// A badge of the port as a PHP value.

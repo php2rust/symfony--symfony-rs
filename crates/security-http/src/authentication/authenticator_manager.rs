@@ -27,11 +27,13 @@ use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::authentication::token::storage::TokenStorageInterface;
+use symfony_security_core::authentication::token::token_interface::token_value;
 use symfony_security_core::authentication_events::AUTHENTICATION_SUCCESS;
 use symfony_security_core::event::AuthenticationSuccessEvent;
 use symfony_security_core::exception::Class;
 use symfony_security_core::user::UserRef;
 
+use crate::application_objects::ApplicationObject;
 use crate::authentication::expose_security_level::ExposeSecurityLevel;
 use crate::authenticator::passport::Passport;
 use crate::authenticator::passport::badge::{BadgeRef, UserBadge};
@@ -124,6 +126,12 @@ pub trait AuthenticatorInterface: Send + Sync {
     /// $authenticator->isInteractive()`.
     fn is_interactive(&self) -> bool {
         false
+    }
+
+    /// The PHP object that this authenticator stands for, when it is an
+    /// application's ([`ApplicationObject`]).
+    fn object(&self) -> Option<Object> {
+        None
     }
 
     /// The authenticator a decorator (`TraceableAuthenticator`) wraps.
@@ -222,7 +230,11 @@ impl PhpObject for AuthenticatorObject {
 impl AuthenticatorObject {
     /// The authenticator as a PHP value.
     pub fn value(authenticator: &Arc<dyn AuthenticatorInterface>) -> Value {
-        Value::Object(Arc::new(Self(Arc::clone(authenticator), None)))
+        Value::Object(
+            authenticator
+                .object()
+                .unwrap_or_else(|| Arc::new(Self(Arc::clone(authenticator), None))),
+        )
     }
 
     /// The authenticator as a PHP value whose methods `methods` runs.
@@ -233,16 +245,20 @@ impl AuthenticatorObject {
         Value::Object(Arc::new(Self(Arc::clone(authenticator), Some(methods))))
     }
 
-    /// The authenticator a PHP value holds, when it is one.
+    /// The authenticator a PHP value holds, when it is one: an
+    /// authenticator of this crate, or an object of an application's class
+    /// that implements `AuthenticatorInterface`.
     pub fn of(value: &Value) -> Option<Arc<dyn AuthenticatorInterface>> {
         let Value::Object(object) = value else {
             return None;
         };
         let object: Object = Arc::clone(object);
         let any: Arc<dyn Any + Send + Sync> = object;
-        any.downcast::<Self>()
-            .ok()
-            .map(|object| Arc::clone(&object.0))
+        match any.downcast::<Self>() {
+            Ok(object) => Some(Arc::clone(&object.0)),
+            Err(_) => ApplicationObject::of(value, AUTHENTICATOR_INTERFACE)
+                .map(|object| object as Arc<dyn AuthenticatorInterface>),
+        }
     }
 }
 
@@ -489,11 +505,13 @@ impl AuthenticatorManager {
                 .map_err(Arc::from)?;
 
             if let Some(logger) = &self.logger {
-                let token: Object = authenticated_token.clone();
                 logger.info(
                     "Authenticator successful!",
                     vec![
-                        ("token".to_owned(), ContextValue::from(Value::Object(token))),
+                        (
+                            "token".to_owned(),
+                            ContextValue::from(token_value(&authenticated_token)),
+                        ),
                         (
                             "authenticator".to_owned(),
                             ContextValue::from(undecorated(authenticator).class()),
@@ -694,12 +712,17 @@ fn authentication_exception(e: &Throwable) -> Option<Error> {
 }
 
 /// The `AuthenticationException` an error is, or holds as a shared
-/// throwable (a listener's `Box` of an `Arc`).
+/// throwable (a listener's `Box` of an `Arc`), or that PHP-style code
+/// threw.
 fn authentication_exception_in(
     e: &(dyn std::error::Error + Send + Sync + 'static),
 ) -> Option<Error> {
     if let Some(error) = e.downcast_ref::<Error>() {
         return error.is_authentication_exception().then(|| error.clone());
+    }
+    if let Some(thrown) = e.downcast_ref::<Thrown>() {
+        let error = Error::from(thrown.clone());
+        return error.is_authentication_exception().then_some(error);
     }
     e.downcast_ref::<Throwable>()
         .and_then(|inner| authentication_exception_in(&**inner))

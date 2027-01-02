@@ -170,11 +170,12 @@ pub(super) fn register_classes(registry: &mut ClassRegistry) {
             password_attribute: string(arguments, 7, "passwordAttribute"),
             extra_fields: strings(&argument(arguments, 8, "extraFields")),
         };
-        Ok(ServiceObject::value(
+        Ok(ServiceObject::with_methods(
             class,
             USER_PROVIDER_INTERFACES,
             Arc::new(LdapUserProvider::new(ldap, base_dn, options))
                 as Arc<dyn UserProviderInterface>,
+            super::by_name::USER_PROVIDER_METHODS,
         ))
     });
     // `new LdapAuthenticator($authenticator, $ldapServiceId, $dnString,

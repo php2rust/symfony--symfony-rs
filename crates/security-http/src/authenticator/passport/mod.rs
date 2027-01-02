@@ -49,15 +49,20 @@ impl Passport {
 
     /// `new SelfValidatingPassport($userBadge, $badges)`.
     pub fn self_validating(user_badge: UserBadge, badges: Vec<BadgeRef>) -> Self {
-        let mut passport = Self {
-            self_validating: true,
-            ..Self::default()
-        };
+        let mut passport = Self::empty(true);
         passport.add_badge(Arc::new(user_badge), None);
         for badge in badges {
             passport.add_badge(badge, None);
         }
         passport
+    }
+
+    /// A passport without badges, to which its constructor adds them.
+    fn empty(self_validating: bool) -> Self {
+        Self {
+            self_validating,
+            ..Self::default()
+        }
     }
 
     /// `$passport instanceof SelfValidatingPassport`.

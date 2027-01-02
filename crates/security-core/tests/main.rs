@@ -27,6 +27,7 @@ mod mermaid_dumper_test;
 mod mocks;
 mod oauth2_user_test;
 #[cfg(feature = "string")]
+mod object_token_test;
 mod oidc_user_provider_test;
 mod oidc_user_test;
 #[cfg(feature = "cache")]

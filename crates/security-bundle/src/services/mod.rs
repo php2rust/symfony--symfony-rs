@@ -97,6 +97,7 @@ use symfony_security_core::user::missing_user_provider::{
 use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 use symfony_security_core::user::{ObjectUser, UserProviderObject};
 use symfony_security_http::access_map::AccessMapInterface;
+use symfony_security_http::application_objects::ApplicationObject;
 use symfony_security_http::attribute::IsGrantedContext;
 use symfony_security_http::authentication::ExposeSecurityLevel;
 use symfony_security_http::authentication::authenticator_manager::{
@@ -378,7 +379,8 @@ pub fn authorization_checker_of(value: &Value) -> Option<Arc<dyn AuthorizationCh
 }
 
 /// The firewall listener a value holds: a listener service, a context
-/// listener (an event listener too) or a lazy firewall context.
+/// listener (an event listener too), a lazy firewall context or an object
+/// of the application's.
 pub fn listener_of(value: &Value) -> Option<Arc<dyn FirewallListenerInterface>> {
     if let Some(listener) = ServiceObject::<dyn FirewallListenerInterface>::of(value) {
         return Some(listener);
@@ -389,7 +391,10 @@ pub fn listener_of(value: &Value) -> Option<Arc<dyn FirewallListenerInterface>> 
             return Some(listener);
         }
     }
-    None
+    FIREWALL_LISTENER_INTERFACES
+        .iter()
+        .find_map(|class| ApplicationObject::of(value, class))
+        .map(|listener| listener as Arc<_>)
 }
 
 /// The firewall context a value holds.
@@ -605,10 +610,15 @@ const LOGOUT_URL_GENERATOR_METHODS: &[object::Method<LogoutUrlGenerator>] = &[
 
 const TRACEABLE_ACCESS_DECISION_MANAGER_METHODS: &[object::Method<
     TraceableAccessDecisionManager,
->] = &[("reset", |manager, _| {
-    manager.reset();
-    Ok(Value::Null)
-})];
+>] = &[
+    ("decide", |manager, arguments| {
+        by_name::decide(manager, arguments)
+    }),
+    ("reset", |manager, _| {
+        manager.reset();
+        Ok(Value::Null)
+    }),
+];
 
 const TRACEABLE_AUTHENTICATOR_MANAGER_LISTENER_METHODS: &[object::Method<
     dyn FirewallListenerInterface,
@@ -730,29 +740,32 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         let users = users.as_array().cloned().unwrap_or_default();
         let provider = InMemoryUserProvider::new(&users)
             .map_err(|e| Error::new(ErrorKind::Other(e.class.name()), e.message))?;
-        Ok(ServiceObject::value(
+        Ok(ServiceObject::with_methods(
             IN_MEMORY_USER_PROVIDER,
             USER_PROVIDER_INTERFACES,
             Arc::new(provider) as Arc<dyn UserProviderInterface>,
+            by_name::USER_PROVIDER_METHODS,
         ))
     });
     add(registry, CHAIN_USER_PROVIDER, |arguments| {
         let providers = iterable(arguments, CHAIN_USER_PROVIDER, 0, "providers")?;
         let provider = LazyChainUserProvider::new(providers);
-        Ok(ServiceObject::value(
+        Ok(ServiceObject::with_methods(
             CHAIN_USER_PROVIDER,
             USER_PROVIDER_INTERFACES,
             Arc::new(provider) as Arc<dyn UserProviderInterface>,
+            by_name::USER_PROVIDER_METHODS,
         ))
     });
     add(registry, MISSING_USER_PROVIDER, |arguments| {
         let firewall = string(arguments, 0, "firewall").unwrap_or_default();
         let provider = MissingUserProvider::new(&firewall)
             .map_err(|e| Error::new(ErrorKind::Other(e.class.name()), e.message))?;
-        Ok(ServiceObject::value(
+        Ok(ServiceObject::with_methods(
             MISSING_USER_PROVIDER,
             USER_PROVIDER_INTERFACES,
             Arc::new(provider) as Arc<dyn UserProviderInterface>,
+            by_name::USER_PROVIDER_METHODS,
         ))
     });
     add(registry, AUTHENTICATED_VOTER, |arguments| {
@@ -861,7 +874,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         )?;
         let strategy: Option<Box<dyn AccessDecisionStrategyInterface>> =
             strategy.map(|strategy| Box::new(SharedStrategy(strategy)) as _);
-        Ok(ServiceObject::value(
+        Ok(ServiceObject::with_methods(
             ACCESS_DECISION_MANAGER,
             ACCESS_DECISION_MANAGER_INTERFACES,
             Arc::new(AccessDecisionManager::with_voters(
@@ -873,6 +886,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
                 })),
                 strategy,
             )) as Arc<dyn AccessDecisionManagerInterface>,
+            by_name::ACCESS_DECISION_MANAGER_METHODS,
         ))
     });
     add(registry, TRACEABLE_ACCESS_DECISION_MANAGER, |arguments| {

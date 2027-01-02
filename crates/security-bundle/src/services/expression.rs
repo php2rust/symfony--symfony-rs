@@ -259,10 +259,11 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         if value.as_array().is_none() {
             return Err(type_error(ROLE_HIERARCHY, 0, "hierarchy", "array", &value));
         }
-        Ok(ServiceObject::value(
+        Ok(ServiceObject::with_methods(
             ROLE_HIERARCHY,
             &[ROLE_HIERARCHY_INTERFACE],
             Arc::new(RoleHierarchy::new(hierarchy(&value))) as Arc<dyn RoleHierarchyInterface>,
+            super::by_name::ROLE_HIERARCHY_METHODS,
         ))
     });
     // `new DebugRoleHierarchy($hierarchy)`.
