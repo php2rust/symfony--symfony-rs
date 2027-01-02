@@ -1,5 +1,5 @@
 //! Tests/Compiler/RegisterCallableServicesPassTest.php at
-//! symfony/dependency-injection v8.2.2. Names and assertions are
+//! symfony/dependency-injection v8.2.3. Names and assertions are
 //! PHPUnit's; the data providers' rows run in a loop. The fixture
 //! classes are class metadata with their `#[AsCallable]` attributes;
 //! `Rules::$instantiations` is a counter of the test.

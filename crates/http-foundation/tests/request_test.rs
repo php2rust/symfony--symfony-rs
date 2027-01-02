@@ -1,4 +1,4 @@
-//! RequestTest.php at symfony/http-foundation v8.2.2. Names and
+//! RequestTest.php at symfony/http-foundation v8.2.3. Names and
 //! assertions are PHPUnit's; a data provider's rows run in its test, with
 //! the row in the failure message. `tearDown()` and the tests' reflection
 //! resets are `Request::reset_statics()`, which a guard runs as the test

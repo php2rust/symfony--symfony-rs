@@ -1,5 +1,5 @@
 //! Tests/Loader/PhpFileLoaderTest.php at symfony/dependency-injection
-//! v8.2.2. Names and assertions are PHPUnit's; a data provider's rows
+//! v8.2.3. Names and assertions are PHPUnit's; a data provider's rows
 //! run in a loop. Each PHP file of `Fixtures/config` the tests load is
 //! ported below as a Rust function ([`fixture_files`]), registered on
 //! the loader under the file's path; the fixture classes are class

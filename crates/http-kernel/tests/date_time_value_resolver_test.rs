@@ -1,4 +1,4 @@
-//! DateTimeValueResolverTest.php at symfony/http-kernel v8.2.2, with
+//! DateTimeValueResolverTest.php at symfony/http-kernel v8.2.3, with
 //! the `FooDateTime` fixture class declared to the resolver.
 //!
 //! The default timezone is per thread in this port, so a test sets it

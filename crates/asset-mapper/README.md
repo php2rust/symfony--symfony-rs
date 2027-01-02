@@ -7,7 +7,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 # Symfony AssetMapper
 
 Private workspace crate: a port of the core of `symfony/asset-mapper`
-v8.2.1 (`8ecfe7cc`), as installed by symfony/demo: the repository of
+v8.2.3 (`089e1e7e`), as installed by symfony/demo: the repository of
 mapped directories, the asset factory with digests, the CSS, JavaScript
 and source-map compilers, the compiled-config reader and the
 `importmap.php` reader and writer. MIT; Symfony source and tests

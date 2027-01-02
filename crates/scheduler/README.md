@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Scheduler
 
-Private workspace crate: a port of `symfony/scheduler` v8.2.2
-(`fff61ab0`). MIT; Symfony source and tests copyright Fabien Potencier.
+Private workspace crate: a port of `symfony/scheduler` v8.2.3
+(`384fb7e0`). MIT; Symfony source and tests copyright Fabien Potencier.
 No PHP source code is used. Unofficial, not affiliated with or endorsed
 by Symfony or PHP.
 

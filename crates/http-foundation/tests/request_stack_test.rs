@@ -1,4 +1,4 @@
-//! RequestStackTest.php at symfony/http-foundation v8.2.2. Names and
+//! RequestStackTest.php at symfony/http-foundation v8.2.3. Names and
 //! assertions are PHPUnit's; `assertSame()` on requests is handle
 //! identity.
 //!

@@ -1,4 +1,4 @@
-//! LoggingTranslatorTest.php at symfony/translation v8.2.2. Names and
+//! LoggingTranslatorTest.php at symfony/translation v8.2.3. Names and
 //! assertions are PHPUnit's; the logger mock records its calls.
 //!
 //! Upstream: symfony/translation Tests/LoggingTranslatorTest.php

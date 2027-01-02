@@ -1,4 +1,4 @@
-//! ResourceCheckerConfigCacheTest.php at symfony/config v8.2.2. Names
+//! ResourceCheckerConfigCacheTest.php at symfony/config v8.2.3. Names
 //! and assertions are PHPUnit's; `createMock()` / `createStub()` of
 //! `ResourceCheckerInterface` are `MockChecker`s that count their calls, and
 //! an `\ArrayIterator` of checkers is any Rust iterator.

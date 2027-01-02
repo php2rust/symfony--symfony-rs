@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # symfony-json-path
 
-Port of [symfony/json-path](https://github.com/symfony/json-path) v8.2.2
-(`d75bd12f`): crawl a JSON document with an RFC 9535 JSONPath query.
+Port of [symfony/json-path](https://github.com/symfony/json-path) v8.2.3
+(`fa98b40b`): crawl a JSON document with an RFC 9535 JSONPath query.
 
 | PHP | Rust |
 | --- | --- |

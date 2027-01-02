@@ -1,5 +1,5 @@
 //! IpUtilsTest.php at symfony/http-foundation
-//! 30fa3efe6e736b0d06f5331cc6abe813582c0a26 (v8.2.2). Names and
+//! 30fa3efe6e736b0d06f5331cc6abe813582c0a26 (v8.2.3). Names and
 //! assertions are PHPUnit's; a provider's cases run in a loop.
 //! `testAnIpv6WithOptionDisabledIpv6` is `n/a`: IPv6 support is always
 //! present here, and PHP skips it too unless built with `disable-ipv6`.

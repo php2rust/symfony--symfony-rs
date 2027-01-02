@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Messenger
 
-Private workspace crate: a port of `symfony/messenger` v8.2.2
-(`992005f5`), in progress. MIT; Symfony source and tests copyright Fabien
+Private workspace crate: a port of `symfony/messenger` v8.2.3
+(`e3dd5428`), in progress. MIT; Symfony source and tests copyright Fabien
 Potencier. No PHP source code is used. Unofficial, not affiliated with or
 endorsed by Symfony or PHP.
 

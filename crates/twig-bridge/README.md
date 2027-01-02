@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony TwigBridge
 
-Private workspace crate: a port of `symfony/twig-bridge` v8.2.1
-(`c466b3e1`), grown one part at a time. MIT; Symfony source and tests
+Private workspace crate: a port of `symfony/twig-bridge` v8.2.3
+(`08dcc551`), grown one part at a time. MIT; Symfony source and tests
 copyright Fabien Potencier. Unofficial, not affiliated with or endorsed by
 Symfony.
 

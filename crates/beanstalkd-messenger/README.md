@@ -7,7 +7,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 # symfony-beanstalkd-messenger
 
 Port of [symfony/beanstalkd-messenger](https://github.com/symfony/beanstalkd-messenger)
-v8.2.0 (`757a5bdd`): the Beanstalkd transport of symfony/messenger. The
+v8.2.3 (`634fe80b`): the Beanstalkd transport of symfony/messenger. The
 split repository has no v8.1.13 to v8.1.15 tags: its v8.1.12 tree is the
 same as `src/Symfony/Component/Messenger/Bridge/Beanstalkd` of the
 monorepo at v8.1.15.

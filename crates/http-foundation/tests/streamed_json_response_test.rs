@@ -1,4 +1,4 @@
-//! StreamedJsonResponseTest.php at symfony/http-foundation v8.2.2. Names
+//! StreamedJsonResponseTest.php at symfony/http-foundation v8.2.3. Names
 //! and assertions are PHPUnit's.
 //!
 //! PHP arrays are php-value arrays; a generator is a [`Generator`], the

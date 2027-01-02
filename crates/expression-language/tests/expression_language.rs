@@ -1,4 +1,4 @@
-//! ExpressionLanguageTest.php at symfony/expression-language v8.2.2.
+//! ExpressionLanguageTest.php at symfony/expression-language v8.2.3.
 //!
 //! The tests that `eval()` a compiled expression compare the compiled
 //! source with the source PHP 8.4.27 ran, and PHP's result with upstream's

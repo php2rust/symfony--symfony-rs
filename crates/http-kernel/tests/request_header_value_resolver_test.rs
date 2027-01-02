@@ -1,4 +1,4 @@
-//! RequestHeaderValueResolverTest.php at symfony/http-kernel v8.2.2, on
+//! RequestHeaderValueResolverTest.php at symfony/http-kernel v8.2.3, on
 //! `RequestHeaderValueResolver`. Names and assertions are PHPUnit's; an
 //! `AcceptHeader` argument is an `AcceptHeaderObject`, compared by its
 //! header (`assertEquals()` compares the objects' properties).

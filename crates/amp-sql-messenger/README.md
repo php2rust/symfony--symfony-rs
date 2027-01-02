@@ -7,7 +7,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 # symfony-amp-sql-messenger
 
 Port of [symfony/amp-sql-messenger](https://github.com/symfony/amp-sql-messenger)
-v8.2.2: a transport of symfony/messenger that keeps its queue in a table of
+v8.2.3: a transport of symfony/messenger that keeps its queue in a table of
 an SQLite, MySQL, MariaDB or PostgreSQL database.
 
 | PHP | Rust |

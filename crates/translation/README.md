@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Translation
 
-Private workspace crate: a port of part of `symfony/translation` v8.2.2
-(`54f18547`), as installed by symfony/demo. MIT; Symfony source and tests
+Private workspace crate: a port of part of `symfony/translation` v8.2.3
+(`4d9794b7`), as installed by symfony/demo. MIT; Symfony source and tests
 copyright Fabien Potencier. Unofficial, not affiliated with or endorsed by
 Symfony. The XLIFF schemas in `resources/schemas/` are the files
 symfony/translation ships (OASIS XLIFF 1.2 transitional, 2.0 and 2.2;

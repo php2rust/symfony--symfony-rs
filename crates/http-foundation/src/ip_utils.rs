@@ -1,4 +1,4 @@
-//! Port of Symfony\Component\HttpFoundation\IpUtils.php (v8.2.2):
+//! Port of Symfony\Component\HttpFoundation\IpUtils.php (v8.2.3):
 //! `checkIp()`, `checkIp4()`, `checkIp6()`, `anonymize()`,
 //! `isPrivateIp()`, `PRIVATE_SUBNETS` and `PRIVATE_RANGES`.
 //!

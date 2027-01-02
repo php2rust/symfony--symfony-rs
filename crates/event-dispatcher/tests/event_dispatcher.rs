@@ -1,6 +1,6 @@
 //! EventDispatcherTest.php, ChildEventDispatcherTest.php and
 //! ScopedEventDispatcherTest.php at
-//! symfony/event-dispatcher v8.2.2.
+//! symfony/event-dispatcher v8.2.1.
 //! Names and assertions are PHPUnit's. `ChildEventDispatcherTest` runs the
 //! same tests on a subclass, here `EventDispatcher::with_call_listeners`.
 //!

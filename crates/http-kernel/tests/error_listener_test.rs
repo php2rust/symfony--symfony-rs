@@ -1,4 +1,4 @@
-//! ErrorListenerTest.php at symfony/http-kernel v8.2.2. Names and
+//! ErrorListenerTest.php at symfony/http-kernel v8.2.3. Names and
 //! assertions are PHPUnit's. The test's exception classes are
 //! [`ExceptionClass`] declarations with their attributes; a PHP
 //! exception's file and line are given with `with_location()` (a Rust

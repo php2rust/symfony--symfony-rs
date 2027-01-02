@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony ObjectMapper
 
-Private workspace crate: a port of `symfony/object-mapper` v8.2.2
-(`6c6a49c3`). MIT; Symfony source and tests copyright Fabien Potencier.
+Private workspace crate: a port of `symfony/object-mapper` v8.2.3
+(`54d31cf5`). MIT; Symfony source and tests copyright Fabien Potencier.
 No PHP source code is used. Unofficial, not affiliated with or endorsed
 by Symfony or PHP.
 

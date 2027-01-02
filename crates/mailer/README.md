@@ -6,7 +6,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Mailer
 
-Private workspace crate: a port of `symfony/mailer` v8.2.2 (`68bb6caa`).
+Private workspace crate: a port of `symfony/mailer` v8.2.3 (`491edfc5`).
 MIT; Symfony source and tests copyright Fabien Potencier. No PHP source
 code is used. Unofficial, not affiliated with or endorsed by Symfony or
 PHP.

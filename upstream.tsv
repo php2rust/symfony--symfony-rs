@@ -43,7 +43,7 @@ symfony/polyfill-mbstring	https://github.com/symfony/polyfill-mbstring.git	v1.44
 twig/twig	https://github.com/twigphp/Twig.git	v3.30.0
 phpstan/phpdoc-parser	https://github.com/phpstan/phpdoc-parser.git	2.6.1
 phpdocumentor/reflection-common	https://github.com/phpDocumentor/ReflectionCommon.git	2.2.1
-phpdocumentor/type-resolver	https://github.com/phpDocumentor/TypeResolver.git	2.1.0
+phpdocumentor/type-resolver	https://github.com/phpDocumentor/TypeResolver.git	2.1.1
 phpdocumentor/reflection-docblock	https://github.com/phpDocumentor/ReflectionDocBlock.git	6.0.3
 webmozart/assert	https://github.com/webmozarts/assert.git	1.12.1
 symfony/polyfill-uuid	https://github.com/symfony/polyfill-uuid.git	v1.43.0

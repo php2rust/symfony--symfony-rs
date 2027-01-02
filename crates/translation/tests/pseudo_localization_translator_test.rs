@@ -1,4 +1,4 @@
-//! PseudoLocalizationTranslatorTest.php at symfony/translation v8.2.2.
+//! PseudoLocalizationTranslatorTest.php at symfony/translation v8.2.3.
 //! Names and assertions are PHPUnit's; `mt_srand(987)` is php2rust-value's.
 //!
 //! Upstream: symfony/translation Tests/PseudoLocalizationTranslatorTest.php

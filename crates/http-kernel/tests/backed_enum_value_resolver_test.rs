@@ -1,4 +1,4 @@
-//! BackedEnumValueResolverTest.php at symfony/http-kernel v8.2.2, with
+//! BackedEnumValueResolverTest.php at symfony/http-kernel v8.2.3, with
 //! the `Suit` and `IntEnum` fixtures declared in an enum registry.
 //!
 //! Upstream: symfony/http-kernel Tests/Controller/ArgumentResolver/BackedEnumValueResolverTest.php Tests/Fixtures/Suit.php Tests/Fixtures/IntEnum.php

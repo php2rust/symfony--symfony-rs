@@ -14,7 +14,7 @@
         },
         "symfony/console": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "psr/log-implementation": {
             "dev_requirement": false,
@@ -34,7 +34,7 @@
         },
         "symfony/form": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/framework-bundle": {
             "dev_requirement": true,
@@ -42,7 +42,7 @@
         },
         "symfony/http-client": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "php-http/async-client-implementation": {
             "dev_requirement": true,
@@ -106,7 +106,7 @@
         },
         "symfony/validator": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/yaml": {
             "dev_requirement": true,
@@ -17147,18 +17147,6 @@
                     "attributes": [],
                     "default": [
                         "null"
-                    ]
-                },
-                {
-                    "name": "synopsis",
-                    "visibility": "private",
-                    "static": false,
-                    "readonly": false,
-                    "type": "array",
-                    "attributes": [],
-                    "default": [
-                        "array",
-                        []
                     ]
                 },
                 {
@@ -38740,6 +38728,17 @@
                 },
                 {
                     "name": "viewData",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "mixed",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "guessedNormData",
                     "visibility": "private",
                     "static": false,
                     "readonly": false,

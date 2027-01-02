@@ -1,4 +1,4 @@
-//! Tests/Kernel/KernelTest.php at symfony/dependency-injection v8.2.2.
+//! Tests/Kernel/KernelTest.php at symfony/dependency-injection v8.2.3.
 //! Names and assertions are PHPUnit's; each test has its own project
 //! directory.
 //!

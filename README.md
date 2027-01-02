@@ -429,226 +429,227 @@ Every package with a class manifest here is now a Symfony package: the
 Doctrine, Twig, PSR, MonologBundle and Symfony UX packages are tracked in
 their own repositories.
 
-Manifest snapshot, December 18, 2026 (test methods, not a compatibility
+Manifest snapshot, January 2, 2027 (test methods, not a compatibility
 percentage; later changes are authoritative in `parity/`):
 
 | Package | Upstream tests | Ported | N/A | Pending |
 |---|---:|---:|---:|---:|
-| symfony/aha-send-mailer | 48 | 48 | 0 | 0 |
-| symfony/all-my-sms-notifier | 13 | 13 | 0 | 0 |
-| symfony/amazon-dynamo-db-lock | 30 | 29 | 1 | 0 |
-| symfony/amazon-mailer | 32 | 32 | 0 | 0 |
+| symfony/aha-send-mailer | 52 | 52 | 0 | 0 |
+| symfony/all-my-sms-notifier | 14 | 14 | 0 | 0 |
+| symfony/amazon-dynamo-db-lock | 33 | 32 | 1 | 0 |
+| symfony/amazon-mailer | 36 | 35 | 1 | 0 |
 | symfony/amazon-sns-notifier | 16 | 16 | 0 | 0 |
-| symfony/amazon-sqs-messenger | 120 | 116 | 4 | 0 |
-| symfony/amqp-messenger | 181 | 179 | 2 | 0 |
-| symfony/asset-mapper | 259 | 256 | 2 | 1 |
-| symfony/asset | 42 | 42 | 0 | 0 |
+| symfony/amazon-sqs-messenger | 132 | 128 | 4 | 0 |
+| symfony/amqp-messenger | 184 | 182 | 2 | 0 |
+| symfony/asset-mapper | 270 | 268 | 2 | 0 |
+| symfony/asset | 52 | 52 | 0 | 0 |
 | symfony/aws-key-management | 42 | 42 | 0 | 0 |
 | symfony/azure-keyvault-key-management | 94 | 94 | 0 | 0 |
-| symfony/azure-mailer | 19 | 19 | 0 | 0 |
-| symfony/bandwidth-notifier | 17 | 17 | 0 | 0 |
+| symfony/azure-mailer | 22 | 22 | 0 | 0 |
+| symfony/bandwidth-notifier | 18 | 18 | 0 | 0 |
 | symfony/beanstalkd-messenger | 68 | 65 | 3 | 0 |
-| symfony/bluesky-notifier | 36 | 36 | 0 | 0 |
-| symfony/brevo-mailer | 24 | 24 | 0 | 0 |
-| symfony/brevo-notifier | 14 | 14 | 0 | 0 |
-| symfony/browser-kit | 242 | 240 | 2 | 0 |
+| symfony/bluesky-notifier | 41 | 41 | 0 | 0 |
+| symfony/brevo-mailer | 26 | 26 | 0 | 0 |
+| symfony/brevo-notifier | 15 | 15 | 0 | 0 |
+| symfony/browser-kit | 268 | 266 | 2 | 0 |
 | symfony/cache-contracts | 0 | 0 | 0 | 0 |
-| symfony/cache | 1,507 | 1,153 | 354 | 0 |
+| symfony/cache | 1,651 | 1,288 | 363 | 0 |
 | symfony/chatwork-notifier | 19 | 19 | 0 | 0 |
-| symfony/click-send-notifier | 15 | 15 | 0 | 0 |
-| symfony/clickatell-notifier | 13 | 13 | 0 | 0 |
-| symfony/clock | 41 | 40 | 1 | 0 |
+| symfony/click-send-notifier | 18 | 18 | 0 | 0 |
+| symfony/clickatell-notifier | 14 | 14 | 0 | 0 |
+| symfony/clock | 44 | 43 | 1 | 0 |
 | symfony/cloudflare-mailer | 16 | 16 | 0 | 0 |
-| symfony/config | 459 | 449 | 10 | 0 |
-| symfony/console | 1,583 | 1,544 | 35 | 4 |
-| symfony/contact-everyone-notifier | 15 | 15 | 0 | 0 |
-| symfony/crowdin-translation-provider | 36 | 36 | 0 | 0 |
-| symfony/css-selector | 94 | 87 | 7 | 0 |
+| symfony/config | 469 | 459 | 10 | 0 |
+| symfony/console | 1,628 | 1,587 | 37 | 4 |
+| symfony/contact-everyone-notifier | 16 | 16 | 0 | 0 |
+| symfony/crowdin-translation-provider | 39 | 39 | 0 | 0 |
+| symfony/css-selector | 98 | 88 | 10 | 0 |
 | symfony/debug-bundle | 13 | 13 | 0 | 0 |
-| symfony/dependency-injection | 1,800 | 1,720 | 80 | 0 |
+| symfony/dependency-injection | 1,823 | 1,741 | 82 | 0 |
 | symfony/deprecation-contracts | 0 | 0 | 0 | 0 |
-| symfony/discord-notifier | 36 | 36 | 0 | 0 |
-| symfony/doctrine-bridge | 528 | 520 | 0 | 8 |
+| symfony/discord-notifier | 40 | 40 | 0 | 0 |
+| symfony/doctrine-bridge | 537 | 529 | 0 | 8 |
 | symfony/doctrine-dbal-key-management | 97 | 96 | 1 | 0 |
-| symfony/doctrine-messenger | 177 | 172 | 5 | 0 |
+| symfony/doctrine-messenger | 187 | 182 | 5 | 0 |
 | symfony/doctrine-orm-key-management | 77 | 76 | 0 | 1 |
-| symfony/dom-crawler | 295 | 291 | 4 | 0 |
-| symfony/dotenv | 64 | 62 | 2 | 0 |
-| symfony/emoji | 14 | 13 | 1 | 0 |
-| symfony/engagespot-notifier | 11 | 11 | 0 | 0 |
-| symfony/error-handler | 140 | 127 | 13 | 0 |
+| symfony/dom-crawler | 318 | 314 | 4 | 0 |
+| symfony/dotenv | 71 | 69 | 2 | 0 |
+| symfony/emoji | 17 | 15 | 2 | 0 |
+| symfony/engagespot-notifier | 13 | 13 | 0 | 0 |
+| symfony/error-handler | 143 | 130 | 13 | 0 |
 | symfony/esendex-notifier | 17 | 17 | 0 | 0 |
 | symfony/event-dispatcher-contracts | 0 | 0 | 0 | 0 |
 | symfony/event-dispatcher | 273 | 273 | 0 | 0 |
-| symfony/expo-notifier | 10 | 10 | 0 | 0 |
-| symfony/expression-language | 152 | 133 | 5 | 14 |
+| symfony/expo-notifier | 13 | 13 | 0 | 0 |
+| symfony/expression-language | 157 | 136 | 5 | 16 |
 | symfony/facebook-page-notifier | 20 | 20 | 0 | 0 |
 | symfony/fake-chat-notifier | 29 | 29 | 0 | 0 |
 | symfony/fake-sms-notifier | 27 | 27 | 0 | 0 |
-| symfony/filesystem | 174 | 168 | 6 | 0 |
-| symfony/finder | 160 | 154 | 6 | 0 |
+| symfony/filesystem | 199 | 192 | 7 | 0 |
+| symfony/finder | 161 | 155 | 6 | 0 |
 | symfony/firebase-notifier | 29 | 29 | 0 | 0 |
 | symfony/flysystem-key-management | 29 | 29 | 0 | 0 |
-| symfony/form | 3,240 | 3,222 | 18 | 0 |
-| symfony/forty-six-elks-notifier | 13 | 13 | 0 | 0 |
-| symfony/framework-bundle | 1,091 | 1,076 | 14 | 1 |
+| symfony/form | 3,271 | 3,253 | 18 | 0 |
+| symfony/forty-six-elks-notifier | 14 | 14 | 0 | 0 |
+| symfony/framework-bundle | 1,108 | 1,091 | 16 | 1 |
 | symfony/free-mobile-notifier | 14 | 14 | 0 | 0 |
-| symfony/gateway-api-notifier | 14 | 14 | 0 | 0 |
+| symfony/gateway-api-notifier | 15 | 15 | 0 | 0 |
 | symfony/go-ip-notifier | 16 | 16 | 0 | 0 |
-| symfony/google-chat-notifier | 20 | 20 | 0 | 0 |
-| symfony/google-cloud-key-management | 80 | 80 | 0 | 0 |
+| symfony/google-chat-notifier | 21 | 21 | 0 | 0 |
+| symfony/google-cloud-key-management | 81 | 81 | 0 | 0 |
 | symfony/google-mailer | 22 | 22 | 0 | 0 |
-| symfony/hashicorp-vault-key-management | 80 | 80 | 0 | 0 |
-| symfony/html-sanitizer | 131 | 131 | 0 | 0 |
+| symfony/hashicorp-vault-key-management | 81 | 81 | 0 | 0 |
+| symfony/html-sanitizer | 133 | 133 | 0 | 0 |
 | symfony/http-client-contracts | 0 | 0 | 0 | 0 |
-| symfony/http-client | 1,482 | 1,245 | 237 | 0 |
-| symfony/http-foundation | 1,146 | 1,110 | 36 | 0 |
-| symfony/http-kernel | 1,531 | 1,490 | 41 | 0 |
-| symfony/infobip-mailer | 27 | 27 | 0 | 0 |
-| symfony/infobip-notifier | 12 | 12 | 0 | 0 |
+| symfony/http-client | 1,632 | 1,361 | 271 | 0 |
+| symfony/http-foundation | 1,186 | 1,142 | 44 | 0 |
+| symfony/http-kernel | 1,562 | 1,519 | 43 | 0 |
+| symfony/infobip-mailer | 30 | 30 | 0 | 0 |
+| symfony/infobip-notifier | 13 | 13 | 0 | 0 |
 | symfony/instagram-notifier | 28 | 28 | 0 | 0 |
-| symfony/intl | 228 | 194 | 34 | 0 |
-| symfony/iqsms-notifier | 12 | 12 | 0 | 0 |
+| symfony/intl | 232 | 197 | 35 | 0 |
+| symfony/iqsms-notifier | 14 | 14 | 0 | 0 |
 | symfony/isendpro-notifier | 14 | 14 | 0 | 0 |
-| symfony/json-path | 264 | 261 | 3 | 0 |
+| symfony/json-path | 267 | 264 | 3 | 0 |
 | symfony/json-schema | 225 | 223 | 2 | 0 |
-| symfony/json-streamer | 331 | 326 | 5 | 0 |
+| symfony/json-streamer | 336 | 331 | 5 | 0 |
 | symfony/kaz-info-teh-notifier | 15 | 15 | 0 | 0 |
 | symfony/key-management | 561 | 552 | 8 | 1 |
 | symfony/kmip-key-management | 155 | 151 | 4 | 0 |
-| symfony/ldap | 82 | 82 | 0 | 0 |
+| symfony/ldap | 85 | 84 | 1 | 0 |
 | symfony/light-sms-notifier | 13 | 13 | 0 | 0 |
 | symfony/line-bot-notifier | 20 | 20 | 0 | 0 |
-| symfony/line-notify-notifier | 13 | 13 | 0 | 0 |
+| symfony/line-notify-notifier | 14 | 14 | 0 | 0 |
 | symfony/linked-in-notifier | 23 | 23 | 0 | 0 |
-| symfony/lock | 518 | 462 | 56 | 0 |
+| symfony/lock | 603 | 540 | 63 | 0 |
 | symfony/loco-translation-provider | 65 | 65 | 0 | 0 |
-| symfony/lokalise-translation-provider | 26 | 26 | 0 | 0 |
+| symfony/lokalise-translation-provider | 30 | 30 | 0 | 0 |
 | symfony/lox24-notifier | 58 | 58 | 0 | 0 |
 | symfony/mail-kite-mailer | 15 | 15 | 0 | 0 |
 | symfony/mail-pace-mailer | 15 | 15 | 0 | 0 |
-| symfony/mailchimp-mailer | 41 | 41 | 0 | 0 |
-| symfony/mailer-send-mailer | 35 | 35 | 0 | 0 |
-| symfony/mailer | 258 | 257 | 1 | 0 |
-| symfony/mailgun-mailer | 40 | 40 | 0 | 0 |
-| symfony/mailjet-mailer | 31 | 31 | 0 | 0 |
+| symfony/mailchimp-mailer | 49 | 49 | 0 | 0 |
+| symfony/mailer-send-mailer | 41 | 41 | 0 | 0 |
+| symfony/mailer | 296 | 291 | 5 | 0 |
+| symfony/mailgun-mailer | 44 | 44 | 0 | 0 |
+| symfony/mailjet-mailer | 39 | 39 | 0 | 0 |
 | symfony/mailjet-notifier | 11 | 11 | 0 | 0 |
-| symfony/mailomat-mailer | 17 | 17 | 0 | 0 |
-| symfony/mailtrap-mailer | 22 | 22 | 0 | 0 |
-| symfony/mastodon-notifier | 14 | 14 | 0 | 0 |
-| symfony/matrix-notifier | 16 | 16 | 0 | 0 |
-| symfony/mattermost-notifier | 12 | 12 | 0 | 0 |
-| symfony/message-bird-notifier | 13 | 13 | 0 | 0 |
-| symfony/message-media-notifier | 13 | 13 | 0 | 0 |
-| symfony/messenger | 1,580 | 1,507 | 73 | 0 |
-| symfony/microsoft-graph-mailer | 22 | 22 | 0 | 0 |
-| symfony/microsoft-teams-notifier | 110 | 110 | 0 | 0 |
-| symfony/mime | 508 | 491 | 17 | 0 |
-| symfony/mobyt-notifier | 16 | 16 | 0 | 0 |
-| symfony/monolog-bridge | 85 | 85 | 0 | 0 |
-| symfony/notifier | 103 | 102 | 1 | 0 |
-| symfony/novu-notifier | 15 | 15 | 0 | 0 |
+| symfony/mailomat-mailer | 20 | 20 | 0 | 0 |
+| symfony/mailtrap-mailer | 28 | 28 | 0 | 0 |
+| symfony/mastodon-notifier | 20 | 20 | 0 | 0 |
+| symfony/matrix-notifier | 22 | 22 | 0 | 0 |
+| symfony/mattermost-notifier | 13 | 13 | 0 | 0 |
+| symfony/message-bird-notifier | 17 | 17 | 0 | 0 |
+| symfony/message-media-notifier | 14 | 14 | 0 | 0 |
+| symfony/messenger | 1,609 | 1,532 | 77 | 0 |
+| symfony/microsoft-graph-mailer | 26 | 26 | 0 | 0 |
+| symfony/microsoft-teams-notifier | 112 | 112 | 0 | 0 |
+| symfony/mime | 548 | 528 | 20 | 0 |
+| symfony/mobyt-notifier | 17 | 17 | 0 | 0 |
+| symfony/monolog-bridge | 88 | 86 | 2 | 0 |
+| symfony/notifier | 117 | 115 | 2 | 0 |
+| symfony/novu-notifier | 17 | 17 | 0 | 0 |
 | symfony/ntfy-notifier | 17 | 17 | 0 | 0 |
-| symfony/object-mapper | 321 | 321 | 0 | 0 |
+| symfony/object-mapper | 343 | 343 | 0 | 0 |
 | symfony/octopush-notifier | 14 | 14 | 0 | 0 |
 | symfony/one-signal-notifier | 17 | 17 | 0 | 0 |
 | symfony/options-resolver | 236 | 235 | 1 | 0 |
 | symfony/orange-sms-notifier | 12 | 12 | 0 | 0 |
 | symfony/ovh-cloud-notifier | 15 | 15 | 0 | 0 |
-| symfony/pager-duty-notifier | 17 | 16 | 1 | 0 |
+| symfony/pager-duty-notifier | 18 | 17 | 1 | 0 |
 | symfony/password-hasher | 91 | 91 | 0 | 0 |
-| symfony/phrase-translation-provider | 31 | 31 | 0 | 0 |
-| symfony/plivo-notifier | 15 | 15 | 0 | 0 |
+| symfony/phrase-translation-provider | 32 | 32 | 0 | 0 |
+| symfony/plivo-notifier | 16 | 16 | 0 | 0 |
 | symfony/po-editor-translation-provider | 20 | 20 | 0 | 0 |
-| symfony/postal-mailer | 7 | 7 | 0 | 0 |
-| symfony/postmark-mailer | 33 | 33 | 0 | 0 |
+| symfony/postal-mailer | 10 | 10 | 0 | 0 |
+| symfony/postmark-mailer | 35 | 35 | 0 | 0 |
 | symfony/prelude-notifier | 14 | 14 | 0 | 0 |
-| symfony/primotexto-notifier | 5 | 5 | 0 | 0 |
-| symfony/process | 188 | 174 | 14 | 0 |
-| symfony/property-access | 290 | 280 | 10 | 0 |
-| symfony/property-info | 220 | 218 | 2 | 0 |
-| symfony/psr-http-message-bridge | 38 | 37 | 1 | 0 |
+| symfony/primotexto-notifier | 13 | 13 | 0 | 0 |
+| symfony/process | 207 | 191 | 16 | 0 |
+| symfony/property-access | 300 | 290 | 10 | 0 |
+| symfony/property-info | 224 | 221 | 3 | 0 |
+| symfony/psr-http-message-bridge | 41 | 40 | 1 | 0 |
 | symfony/puffer-post-mailer | 25 | 25 | 0 | 0 |
-| symfony/pushover-notifier | 12 | 12 | 0 | 0 |
-| symfony/pushy-notifier | 20 | 19 | 1 | 0 |
-| symfony/rate-limiter | 179 | 179 | 0 | 0 |
-| symfony/redis-messenger | 202 | 169 | 33 | 0 |
-| symfony/redlink-notifier | 12 | 12 | 0 | 0 |
-| symfony/remote-event | 3 | 3 | 0 | 0 |
-| symfony/resend-mailer | 25 | 25 | 0 | 0 |
-| symfony/ring-central-notifier | 15 | 15 | 0 | 0 |
-| symfony/rocket-chat-notifier | 18 | 18 | 0 | 0 |
-| symfony/routing | 1,145 | 1,141 | 4 | 0 |
+| symfony/pushover-notifier | 15 | 15 | 0 | 0 |
+| symfony/pushy-notifier | 22 | 21 | 1 | 0 |
+| symfony/rate-limiter | 186 | 186 | 0 | 0 |
+| symfony/redis-messenger | 221 | 185 | 36 | 0 |
+| symfony/redlink-notifier | 14 | 14 | 0 | 0 |
+| symfony/remote-event | 5 | 3 | 2 | 0 |
+| symfony/resend-mailer | 32 | 32 | 0 | 0 |
+| symfony/ring-central-notifier | 16 | 16 | 0 | 0 |
+| symfony/rocket-chat-notifier | 20 | 20 | 0 | 0 |
+| symfony/routing | 1,163 | 1,159 | 4 | 0 |
 | symfony/runtime | 32 | 29 | 3 | 0 |
 | symfony/scaleway-key-management | 42 | 42 | 0 | 0 |
-| symfony/scaleway-mailer | 26 | 26 | 0 | 0 |
-| symfony/scheduler | 206 | 206 | 0 | 0 |
-| symfony/security-bundle | 780 | 780 | 0 | 0 |
-| symfony/security-core | 264 | 261 | 1 | 2 |
+| symfony/scaleway-mailer | 29 | 29 | 0 | 0 |
+| symfony/scheduler | 220 | 220 | 0 | 0 |
+| symfony/security-bundle | 784 | 784 | 0 | 0 |
+| symfony/security-core | 271 | 268 | 1 | 2 |
 | symfony/security-csrf | 111 | 111 | 0 | 0 |
-| symfony/security-http | 1,292 | 1,287 | 5 | 0 |
-| symfony/semaphore | 142 | 119 | 23 | 0 |
+| symfony/security-http | 1,343 | 1,323 | 20 | 0 |
+| symfony/semaphore | 159 | 131 | 28 | 0 |
 | symfony/sendberry-notifier | 12 | 12 | 0 | 0 |
-| symfony/sendgrid-mailer | 42 | 42 | 0 | 0 |
-| symfony/serializer | 1,419 | 1,408 | 11 | 0 |
+| symfony/sendgrid-mailer | 48 | 48 | 0 | 0 |
+| symfony/serializer | 1,480 | 1,467 | 13 | 0 |
 | symfony/service-contracts | 0 | 0 | 0 | 0 |
 | symfony/sevenio-notifier | 15 | 15 | 0 | 0 |
-| symfony/simple-textin-notifier | 13 | 13 | 0 | 0 |
+| symfony/simple-textin-notifier | 14 | 14 | 0 | 0 |
 | symfony/sinch-notifier | 12 | 12 | 0 | 0 |
 | symfony/sipgate-notifier | 13 | 13 | 0 | 0 |
-| symfony/slack-notifier | 45 | 45 | 0 | 0 |
+| symfony/slack-notifier | 50 | 50 | 0 | 0 |
 | symfony/sms-biuras-notifier | 14 | 14 | 0 | 0 |
-| symfony/sms-factor-notifier | 11 | 11 | 0 | 0 |
+| symfony/sms-factor-notifier | 15 | 15 | 0 | 0 |
 | symfony/sms-proxima-notifier | 8 | 8 | 0 | 0 |
 | symfony/sms-sluzba-notifier | 12 | 12 | 0 | 0 |
 | symfony/smsapi-notifier | 13 | 13 | 0 | 0 |
-| symfony/smsbox-notifier | 39 | 39 | 0 | 0 |
+| symfony/smsbox-notifier | 48 | 48 | 0 | 0 |
 | symfony/smsc-notifier | 11 | 11 | 0 | 0 |
 | symfony/smsense-notifier | 14 | 14 | 0 | 0 |
 | symfony/smsmode-notifier | 16 | 16 | 0 | 0 |
 | symfony/spot-hit-notifier | 13 | 13 | 0 | 0 |
 | symfony/stopwatch | 37 | 37 | 0 | 0 |
-| symfony/string | 303 | 302 | 1 | 0 |
-| symfony/sweego-mailer | 20 | 20 | 0 | 0 |
-| symfony/sweego-notifier | 24 | 24 | 0 | 0 |
-| symfony/telegram-notifier | 44 | 44 | 0 | 0 |
-| symfony/telnyx-notifier | 12 | 12 | 0 | 0 |
-| symfony/termii-notifier | 15 | 15 | 0 | 0 |
+| symfony/string | 319 | 315 | 4 | 0 |
+| symfony/sweego-mailer | 23 | 23 | 0 | 0 |
+| symfony/sweego-notifier | 25 | 25 | 0 | 0 |
+| symfony/telegram-notifier | 50 | 50 | 0 | 0 |
+| symfony/telnyx-notifier | 13 | 13 | 0 | 0 |
+| symfony/termii-notifier | 16 | 16 | 0 | 0 |
 | symfony/threads-notifier | 24 | 24 | 0 | 0 |
 | symfony/translation-contracts | 0 | 0 | 0 | 0 |
-| symfony/translation | 501 | 497 | 4 | 0 |
+| symfony/translation | 527 | 522 | 5 | 0 |
 | symfony/turbo-sms-notifier | 19 | 19 | 0 | 0 |
-| symfony/twig-bridge | 2,216 | 2,201 | 15 | 0 |
+| symfony/twig-bridge | 2,295 | 2,280 | 15 | 0 |
 | symfony/turbo-smtp-mailer | 21 | 21 | 0 | 0 |
-| symfony/twig-bundle | 79 | 76 | 3 | 0 |
+| symfony/twig-bundle | 81 | 78 | 3 | 0 |
 | symfony/twilio-notifier | 22 | 22 | 0 | 0 |
 | symfony/twitter-notifier | 14 | 14 | 0 | 0 |
-| symfony/type-info | 225 | 222 | 3 | 0 |
-| symfony/uid | 176 | 174 | 2 | 0 |
+| symfony/type-info | 227 | 224 | 3 | 0 |
+| symfony/uid | 179 | 176 | 3 | 0 |
 | symfony/unifonic-notifier | 14 | 14 | 0 | 0 |
-| symfony/validator | 1,678 | 1,643 | 35 | 0 |
-| symfony/var-dumper | 256 | 196 | 60 | 0 |
+| symfony/validator | 1,696 | 1,661 | 35 | 0 |
+| symfony/var-dumper | 263 | 200 | 63 | 0 |
 | symfony/var-exporter | 119 | 69 | 50 | 0 |
-| symfony/vonage-notifier | 20 | 20 | 0 | 0 |
-| symfony/web-link | 93 | 92 | 1 | 0 |
-| symfony/web-profiler-bundle | 123 | 121 | 2 | 0 |
+| symfony/vonage-notifier | 22 | 22 | 0 | 0 |
+| symfony/web-link | 94 | 93 | 1 | 0 |
+| symfony/web-profiler-bundle | 133 | 131 | 2 | 0 |
 | symfony/webhook | 80 | 80 | 0 | 0 |
 | symfony/whats-app-notifier | 25 | 25 | 0 | 0 |
-| symfony/workflow | 255 | 255 | 0 | 0 |
-| symfony/yaml | 500 | 499 | 1 | 0 |
-| symfony/yunpian-notifier | 12 | 12 | 0 | 0 |
+| symfony/workflow | 260 | 260 | 0 | 0 |
+| symfony/yaml | 524 | 523 | 1 | 0 |
+| symfony/yunpian-notifier | 15 | 15 | 0 | 0 |
 | symfony/zendesk-notifier | 11 | 11 | 0 | 0 |
 | symfony/zoho-cpaas-mailer | 29 | 29 | 0 | 0 |
 | symfony/zulip-notifier | 18 | 18 | 0 | 0 |
-| **Total** | **38,688** | **37,275** | **1,381** | **32** |
+| **Total** | **40,208** | **38,668** | **1,507** | **33** |
 
 The packages that moved to their own php2rust repositories, and the
 dependencies ported in their own php2rust repositories, keep their test
 manifests there. Some of those dependency ports (Guzzle, guzzlehttp/psr7,
-Predis, DoctrineBundle, Foundry, league/commonmark, phpdoc-parser) port only
+DoctrineBundle, Foundry, phpdoc-parser) port only
 the parts that the Symfony ports call, so their other tests stay pending.
 Snapshot of those manifests on each repository's default branch, December
-18, 2026 (each repository's `parity/` is authoritative; async-aws--aws-rs
+18, 2026, with predis, commonmark, html-to-markdown, email-validator and
+type-resolver of January 2, 2027 (each repository's `parity/` is authoritative; async-aws--aws-rs
 has no manifest on its default branch yet):
 
 | Repository | Package | Upstream tests | Ported | N/A | Pending |
@@ -663,12 +664,12 @@ has no manifest on its default branch yet):
 | [doctrine--lexer-rs](https://github.com/php2rust/doctrine--lexer-rs) | doctrine/lexer | 19 | 19 | 0 | 0 |
 | [doctrine--orm-rs](https://github.com/php2rust/doctrine--orm-rs) | doctrine/orm | 3,208 | 3,148 | 60 | 0 |
 | [doctrine--persistence-rs](https://github.com/php2rust/doctrine--persistence-rs) | doctrine/persistence | 139 | 139 | 0 | 0 |
-| [egulias--email-validator-rs](https://github.com/php2rust/egulias--email-validator-rs) | egulias/email-validator | 58 | 53 | 5 | 0 |
+| [egulias--email-validator-rs](https://github.com/php2rust/egulias--email-validator-rs) | egulias/email-validator | 59 | 54 | 5 | 0 |
 | [guzzle--guzzle-rs](https://github.com/php2rust/guzzle--guzzle-rs) | guzzlehttp/guzzle | 2,017 | 19 | 0 | 1,998 |
 | [guzzle--promises-rs](https://github.com/php2rust/guzzle--promises-rs) | guzzlehttp/promises | 228 | 225 | 3 | 0 |
 | [guzzle--psr7-rs](https://github.com/php2rust/guzzle--psr7-rs) | guzzlehttp/psr7 | 973 | 313 | 21 | 639 |
 | [league--commonmark-rs](https://github.com/php2rust/league--commonmark-rs) | dflydev/dot-access-data | 18 | 18 | 0 | 0 |
-| [league--commonmark-rs](https://github.com/php2rust/league--commonmark-rs) | league/commonmark | 611 | 428 | 0 | 183 |
+| [league--commonmark-rs](https://github.com/php2rust/league--commonmark-rs) | league/commonmark | 806 | 800 | 6 | 0 |
 | [league--commonmark-rs](https://github.com/php2rust/league--commonmark-rs) | league/config | 13 | 13 | 0 | 0 |
 | [lorenzo--pinky-rs](https://github.com/php2rust/lorenzo--pinky-rs) | lorenzo/pinky | 38 | 38 | 0 | 0 |
 | [nyholm--psr7-rs](https://github.com/php2rust/nyholm--psr7-rs) | nyholm/psr7 | 157 | 146 | 7 | 4 |
@@ -687,9 +688,9 @@ has no manifest on its default branch yet):
 | [php-http--promise-rs](https://github.com/php2rust/php-http--promise-rs) | php-http/promise | 16 | 16 | 0 | 0 |
 | [phpdocumentor--reflection-docblock-rs](https://github.com/php2rust/phpdocumentor--reflection-docblock-rs) | phpdocumentor/reflection-common | 3 | 3 | 0 | 0 |
 | [phpdocumentor--reflection-docblock-rs](https://github.com/php2rust/phpdocumentor--reflection-docblock-rs) | phpdocumentor/reflection-docblock | 315 | 306 | 9 | 0 |
-| [phpdocumentor--reflection-docblock-rs](https://github.com/php2rust/phpdocumentor--reflection-docblock-rs) | phpdocumentor/type-resolver | 205 | 202 | 3 | 0 |
+| [phpdocumentor--reflection-docblock-rs](https://github.com/php2rust/phpdocumentor--reflection-docblock-rs) | phpdocumentor/type-resolver | 206 | 203 | 3 | 0 |
 | [phpstan--phpdoc-parser-rs](https://github.com/php2rust/phpstan--phpdoc-parser-rs) | phpstan/phpdoc-parser | 60 | 27 | 2 | 31 |
-| [predis--predis-rs](https://github.com/php2rust/predis--predis-rs) | predis/predis | 3,520 | 125 | 4 | 3,391 |
+| [predis--predis-rs](https://github.com/php2rust/predis--predis-rs) | predis/predis | 5,467 | 5,374 | 93 | 0 |
 | [seld--jsonlint-rs](https://github.com/php2rust/seld--jsonlint-rs) | seld/jsonlint | 34 | 32 | 2 | 0 |
 | [Seldaek--monolog-rs](https://github.com/php2rust/Seldaek--monolog-rs) | graylog2/gelf-php | 89 | 82 | 0 | 7 |
 | [Seldaek--monolog-rs](https://github.com/php2rust/Seldaek--monolog-rs) | monolog/monolog | 627 | 596 | 31 | 0 |
@@ -727,7 +728,7 @@ has no manifest on its default branch yet):
 | [symfonycasts--tailwind-bundle-rs](https://github.com/php2rust/symfonycasts--tailwind-bundle-rs) | symfonycasts/tailwind-bundle | 12 | 9 | 0 | 3 |
 | [tales-from-a-dev--tailwind-merge-php-rs](https://github.com/php2rust/tales-from-a-dev--tailwind-merge-php-rs) | tales-from-a-dev/tailwind-merge-php | 118 | 117 | 1 | 0 |
 | [tales-from-a-dev--twig-tailwind-extra-rs](https://github.com/php2rust/tales-from-a-dev--twig-tailwind-extra-rs) | tales-from-a-dev/twig-tailwind-extra | 15 | 14 | 1 | 0 |
-| [thephpleague--html-to-markdown-rs](https://github.com/php2rust/thephpleague--html-to-markdown-rs) | league/html-to-markdown | 43 | 35 | 8 | 0 |
+| [thephpleague--html-to-markdown-rs](https://github.com/php2rust/thephpleague--html-to-markdown-rs) | league/html-to-markdown | 301 | 286 | 15 | 0 |
 | [tijsverkoyen--CssToInlineStyles-rs](https://github.com/php2rust/tijsverkoyen--CssToInlineStyles-rs) | tijsverkoyen/css-to-inline-styles | 46 | 46 | 0 | 0 |
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/cache-extra | 7 | 6 | 1 | 0 |
 | [twigphp--Twig-rs](https://github.com/php2rust/twigphp--Twig-rs) | twig/cssinliner-extra | 5 | 4 | 1 | 0 |

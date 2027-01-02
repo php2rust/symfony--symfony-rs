@@ -6,7 +6,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # symfony-google-cloud-key-management
 
-Port of `symfony/google-cloud-key-management` v8.2.0 (`190dbfa4`): the client of
+Port of `symfony/google-cloud-key-management` v8.2.3 (`22b978b5`): the client of
 Google Cloud KMS.
 
 MIT; Symfony source and tests copyright Fabien Potencier. No PHP source

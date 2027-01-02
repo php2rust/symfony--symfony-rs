@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Serializer
 
-Private workspace crate: a port of `symfony/serializer` v8.2.2
-(`286dc817`). MIT; Symfony source and tests copyright Fabien Potencier.
+Private workspace crate: a port of `symfony/serializer` v8.2.3
+(`5e0d623d`). MIT; Symfony source and tests copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony or PHP.
 
 This first part holds what the Symfony UX live components use: the

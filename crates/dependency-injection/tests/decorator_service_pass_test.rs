@@ -1,5 +1,5 @@
 //! Tests/Compiler/DecoratorServicePassTest.php at
-//! symfony/dependency-injection v8.2.2. Names and assertions are
+//! symfony/dependency-injection v8.2.3. Names and assertions are
 //! PHPUnit's; a data provider's cases run in one test, in order.
 //! `assertEquals()` on an alias compares its id, on arrays it is PHP's
 //! `==` (`loose_equals`).

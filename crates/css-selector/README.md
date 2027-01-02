@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony CssSelector
 
-Private workspace crate: a port of `symfony/css-selector` v8.2.1
-(`8eac8b05`), as installed by symfony/demo. MIT; Symfony source and tests
+Private workspace crate: a port of `symfony/css-selector` v8.2.3
+(`1e9328be`), as installed by symfony/demo. MIT; Symfony source and tests
 copyright Fabien Potencier; the component is itself a port of Python's
 cssselect (copyright Ian Bicking). No PHP source code is used. Unofficial,
 not affiliated with or endorsed by Symfony or PHP.

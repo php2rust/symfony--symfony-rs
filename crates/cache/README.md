@@ -7,7 +7,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 # Symfony Cache
 
 Private workspace crate: a port of the in-memory part of `symfony/cache`
-v8.2.2 (`b3c06474`), and of its `PhpArrayAdapter`. MIT; Symfony source copyright Fabien Potencier.
+v8.2.3 (`f86aad5c`), and of its `PhpArrayAdapter`. MIT; Symfony source copyright Fabien Potencier.
 Unofficial, not affiliated with or endorsed by Symfony.
 
 | Contract | Source | Evidence |

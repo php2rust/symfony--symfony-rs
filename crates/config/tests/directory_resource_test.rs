@@ -1,4 +1,4 @@
-//! DirectoryResourceTest.php at symfony/config v8.2.2. Names and
+//! DirectoryResourceTest.php at symfony/config v8.2.3. Names and
 //! assertions are PHPUnit's. `sys_get_temp_dir()` is a private temporary
 //! directory; `usleep(1500000)` is a sleep of 1.5 s.
 //!

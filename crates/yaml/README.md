@@ -6,7 +6,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Yaml
 
-Private workspace crate: a port of `symfony/yaml` v8.2.2 (`0125834b`), as
+Private workspace crate: a port of `symfony/yaml` v8.2.3 (`3ea6ccdf`), as
 installed by symfony/demo. MIT; Symfony source and tests copyright Fabien
 Potencier. Unofficial, not affiliated with or endorsed by Symfony.
 Values are `php-value` values (PLAN.md decision 3).

@@ -6,7 +6,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Semaphore
 
-Private workspace crate: a port of `symfony/semaphore` v8.2.2 (`bb182dc9`).
+Private workspace crate: a port of `symfony/semaphore` v8.2.3 (`21782ff7`).
 MIT; Symfony source and tests copyright Fabien Potencier. No PHP source
 code is used. Unofficial, not affiliated with or endorsed by Symfony or
 PHP.

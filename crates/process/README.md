@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Process
 
-A port of `symfony/process` v8.2.2
-(`c21d3df8`). MIT; Symfony source and tests copyright Fabien Potencier.
+A port of `symfony/process` v8.2.3
+(`3c4db0b3`). MIT; Symfony source and tests copyright Fabien Potencier.
 No PHP source code is used. Unofficial, not affiliated with or endorsed
 by Symfony or PHP.
 

@@ -1,4 +1,4 @@
-//! HttpCacheTest.php at symfony/http-kernel v8.2.2, with its
+//! HttpCacheTest.php at symfony/http-kernel v8.2.3, with its
 //! `HttpCacheTestCase`, `TestHttpKernel` and `TestMultipleHttpKernel`. Names and
 //! assertions are PHPUnit's.
 //!

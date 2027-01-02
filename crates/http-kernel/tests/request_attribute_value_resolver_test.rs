@@ -1,4 +1,4 @@
-//! RequestAttributeValueResolverTest.php at symfony/http-kernel v8.2.2.
+//! RequestAttributeValueResolverTest.php at symfony/http-kernel v8.2.3.
 //! Names and assertions are PHPUnit's; a data provider's sets run in one
 //! test.
 //!

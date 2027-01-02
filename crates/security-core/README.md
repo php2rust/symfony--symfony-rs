@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Security Core
 
-Private workspace crate: a port of `symfony/security-core` v8.2.2
-(`f2000fe2`). MIT; Symfony source and tests copyright Fabien
+Private workspace crate: a port of `symfony/security-core` v8.2.3
+(`38c10748`). MIT; Symfony source and tests copyright Fabien
 Potencier. No PHP source code is used. Unofficial, not affiliated with or
 endorsed by Symfony or PHP.
 

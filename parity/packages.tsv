@@ -1,6 +1,6 @@
 # Upstream packages, as installed by symfony/demo f42980c (composer.lock),
 # except the rows moved past that lock (PLAN.md decision 16, November 22):
-# moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/http-client-contracts symfony/service-contracts symfony/translation-contracts (v3.8.1)
+# moved: symfony/cache-contracts symfony/deprecation-contracts symfony/event-dispatcher-contracts symfony/http-client-contracts symfony/service-contracts symfony/translation-contracts (v3.8.1)
 # moved: symfony/debug-bundle symfony/options-resolver symfony/password-hasher symfony/security-csrf symfony/stopwatch (v8.2.0)
 # moved: symfony/event-dispatcher symfony/runtime (v8.2.1)
 # moved: symfony/var-exporter (v8.2.2)
@@ -41,7 +41,7 @@ symfony/crowdin-translation-provider	v8.2.3	651f748fa52c34dd94aec6135b8d5b0de2ea
 symfony/css-selector	v8.2.3	1e9328bee5948ed2b04ceda6cc405b11a575c8ba	https://github.com/symfony/css-selector.git
 symfony/debug-bundle	v8.2.0	87a86ad560d11c6489923e772bd3ee69a5a56291	https://github.com/symfony/debug-bundle.git
 symfony/dependency-injection	v8.2.3	3b74c07998e5c299b4eede0d03915e95804242b6	https://github.com/symfony/dependency-injection.git
-symfony/deprecation-contracts	v3.7.1	f3202fa1b5097b0af062dc978b32ecf63404e31d	https://github.com/symfony/deprecation-contracts.git
+symfony/deprecation-contracts	v3.8.1	feb1edf4e546af3b85c5caebe8359a20db230ca3	https://github.com/symfony/deprecation-contracts.git
 symfony/discord-notifier	v8.2.3	bd9086912da6328b50fdf1a3c58c57c672a544ef	https://github.com/symfony/discord-notifier.git
 symfony/doctrine-bridge	v8.2.3	c9376775283fb88253470f406a669db6f4ff217e	https://github.com/symfony/doctrine-bridge.git
 symfony/doctrine-dbal-key-management	v8.2.1	ee9140bcd48b1a32c7c34e349fd62d022da7600e	https://github.com/symfony/doctrine-dbal-key-management.git

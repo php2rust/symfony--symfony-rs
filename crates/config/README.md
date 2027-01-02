@@ -6,7 +6,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Config
 
-Private workspace crate: a port of `symfony/config` v8.2.2 (`cb973a5d`). MIT; Symfony source and tests copyright Fabien
+Private workspace crate: a port of `symfony/config` v8.2.3 (`94a8cf1d`). MIT; Symfony source and tests copyright Fabien
 Potencier. Unofficial, not affiliated with or endorsed by Symfony.
 
 | Contract | Source | Evidence |

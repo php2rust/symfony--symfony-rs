@@ -6,7 +6,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Lock
 
-Private workspace crate: a port of `symfony/lock` v8.2.1 (`1304282f`).
+Private workspace crate: a port of `symfony/lock` v8.2.3 (`b467b2cd`).
 MIT; Symfony source and tests copyright Fabien Potencier. No PHP source
 code is used. Unofficial, not affiliated with or endorsed by Symfony or
 PHP.

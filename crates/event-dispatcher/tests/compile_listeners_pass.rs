@@ -1,4 +1,4 @@
-//! CompileListenersPassTest.php at symfony/event-dispatcher v8.2.2. Names
+//! CompileListenersPassTest.php at symfony/event-dispatcher v8.2.1. Names
 //! and assertions are PHPUnit's.
 //!
 //! Upstream: symfony/event-dispatcher Tests/DependencyInjection/CompileListenersPassTest.php

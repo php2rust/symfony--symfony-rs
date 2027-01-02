@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony ErrorHandler
 
-Private workspace crate: a port of `symfony/error-handler` v8.2.2
-(`dd65a936`). MIT; Symfony source, tests and assets (CSS, JavaScript,
+Private workspace crate: a port of `symfony/error-handler` v8.2.3
+(`4e5cfd4c`). MIT; Symfony source, tests and assets (CSS, JavaScript,
 SVG icons in `resources/`) copyright Fabien Potencier. No PHP source code
 is used. Unofficial, not affiliated with or endorsed by Symfony or PHP.
 

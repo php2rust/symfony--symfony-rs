@@ -1,5 +1,5 @@
 //! Session/Storage/Handler/StrictSessionHandlerTest.php at
-//! symfony/http-foundation v8.2.2. Names and assertions are PHPUnit's;
+//! symfony/http-foundation v8.2.3. Names and assertions are PHPUnit's;
 //! `expects($this->once())->with(...)` is an assertion on the mock's call
 //! log ([`session_handlers::MockHandler`]).
 //!

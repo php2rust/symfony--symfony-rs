@@ -1,5 +1,5 @@
 //! Tests/Argument/LazyProxyArgumentTest.php at symfony/dependency-injection
-//! v8.2.2. Names and assertions are PHPUnit's; the `TestWith` rows run in a
+//! v8.2.3. Names and assertions are PHPUnit's; the `TestWith` rows run in a
 //! loop.
 //!
 //! Upstream: symfony/dependency-injection Tests/Argument/LazyProxyArgumentTest.php

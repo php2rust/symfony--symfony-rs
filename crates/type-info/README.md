@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony TypeInfo
 
-Private workspace crate: a port of `symfony/type-info` v8.2.1
-(`4fa28572`), as installed by symfony/demo. MIT; Symfony source and tests
+Private workspace crate: a port of `symfony/type-info` v8.2.3
+(`3452f44f`), as installed by symfony/demo. MIT; Symfony source and tests
 copyright Fabien Potencier. Unofficial, not affiliated with or endorsed by
 Symfony or PHP.
 

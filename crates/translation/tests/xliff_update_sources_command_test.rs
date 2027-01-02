@@ -1,4 +1,4 @@
-//! XliffUpdateSourcesCommandTest.php at symfony/translation v8.2.2. Names
+//! XliffUpdateSourcesCommandTest.php at symfony/translation v8.2.3. Names
 //! and assertions are PHPUnit's; each test has its own directory, and the
 //! output is as wide as upstream sets it with `COLUMNS`.
 //!

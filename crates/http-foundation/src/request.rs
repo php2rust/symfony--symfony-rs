@@ -1,4 +1,4 @@
-//! Port of Symfony\Component\HttpFoundation\Request.php (v8.2.2).
+//! Port of Symfony\Component\HttpFoundation\Request.php (v8.2.3).
 //!
 //! What PHP keeps in static properties (trusted proxies and hosts, the
 //! formats, the method override settings, the factory) is kept per thread

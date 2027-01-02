@@ -7,7 +7,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 # Symfony Security HTTP
 
 Private workspace crate: a port of parts of `symfony/security-http`
-v8.2.2 (`4978fc0c`). MIT;
+v8.2.3 (`0dfb8074`). MIT;
 Symfony source and tests copyright Fabien Potencier. No PHP source code is
 used. Unofficial, not affiliated with or endorsed by Symfony or PHP.
 

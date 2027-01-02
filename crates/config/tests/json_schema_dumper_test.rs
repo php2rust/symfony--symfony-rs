@@ -1,4 +1,4 @@
-//! JsonSchemaDumperTest.php at symfony/config v8.2.2. Names and
+//! JsonSchemaDumperTest.php at symfony/config v8.2.3. Names and
 //! assertions are PHPUnit's. The nodes of the data providers are built
 //! here; the schemas the providers expect are upstream's own arrays, in
 //! `data/json_schema_dumper.json` with the names of their data sets.

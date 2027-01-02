@@ -170,7 +170,7 @@ fn load(debug: bool, configs: &[Value]) -> Result<ContainerBuilder, (String, Str
     // The tree's docUrl() asks Composer for the bundle's version.
     symfony_config::composer::set_installed_versions([(
         "symfony/framework-bundle",
-        Some("8.2.2.0"),
+        Some("8.2.3.0"),
     )]);
     let Value::Array(mut parameters) = relocate(&decode(&DATA["parameters"]).expect("parameters"))
     else {

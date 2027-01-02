@@ -1,5 +1,5 @@
 //! Tests/Compiler/AutowirePassTest.php at symfony/dependency-injection
-//! v8.2.2. Names and assertions are PHPUnit's; a data provider's cases
+//! v8.2.3. Names and assertions are PHPUnit's; a data provider's cases
 //! run in one test, in order. `assertEquals()` is PHP's `==`
 //! (`loose_equals`); `assertEquals($class, $reference)` compares the
 //! reference's id. The fixture classes of `autowiring_classes.php` (and

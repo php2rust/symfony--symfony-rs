@@ -37314,6 +37314,15 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "member",
+                            "type": "Symfony\\Component\\Console\\Attribute\\Reflection\\ReflectionMember",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "DateTimeInterface",
@@ -39409,18 +39418,6 @@
                     "attributes": [],
                     "default": [
                         "null"
-                    ]
-                },
-                {
-                    "name": "synopsis",
-                    "visibility": "private",
-                    "static": false,
-                    "readonly": false,
-                    "type": "array",
-                    "attributes": [],
-                    "default": [
-                        "array",
-                        []
                     ]
                 },
                 {

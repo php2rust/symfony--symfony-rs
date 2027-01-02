@@ -1,5 +1,5 @@
 //! Replays `tests/data/table_vectors.json`: 1,500 generated tables rendered
-//! by PHP 8.4.27 with symfony/console v8.2.2
+//! by PHP 8.4.27 with symfony/console v8.2.3
 //! (`oracle/recorders/console_table.php`, `scripts/record.sh console`).
 //!
 //! Upstream: none

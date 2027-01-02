@@ -2483,6 +2483,31 @@ for the 8.1 service definitions of the messenger, login throttling and
 remember-me signature services is gone. Not possible at run time:
 `security:oidc:generate-token` has no container constructor yet.
 
+January 2, 2027: all Symfony packages are at 8.2.3, except the packages that
+have no 8.2.3 tag. The new versions of the other packages are predis 3.9.0,
+commonmark 2.13.3, html-to-markdown 5.4.0, email-validator 4.0.7 and
+type-resolver 2.1.1. `parity/changelog-8.2.tsv` names the tests of each
+change. What the ports do in a different way, because of Rust:
+
+- RemoteEvent: the events have no class description for the
+  `ObjectNormalizer`, thus also no `DiscriminatorMap`.
+- PropertyAccess: a property with hooks is never used by reference, because
+  the class description cannot name a `&get` hook.
+- HttpKernel: a lazy controller of a `ControllerEvent` has no generated class.
+- HttpFoundation: request bodies and temporary files are streams in memory,
+  and no subclass replaces `fread()` or `fseek()`.
+- Mime: a stream that cannot seek keeps its bytes after the first read. Thus
+  the `LogicException` of Mailer and Amazon SES for a resource that cannot be
+  read again never occurs.
+- Kernel: there is no parent kernel class between `Kernel` and
+  `MicroKernelTrait`.
+- AMP SQL transport: the keepalive does not use an event loop.
+- HttpClient: the checksum of the last gzip member is not checked.
+- Validator: `WordCount` finds words with its own rules in place of ICU's
+  break iterator. There is no `mb_internal_encoding()`.
+- DoctrineBridge: the tests of the schema listeners stay pending. They need
+  `GenerateSchemaEventArgs::getOperation()` of a later ORM release.
+
 ### Console extraction (November 27)
 
 Use `php2rust-symfony-console` from `php2rust/symfony-console-rs` for the

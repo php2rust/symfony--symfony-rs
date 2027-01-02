@@ -1,5 +1,5 @@
 //! Tests/Dumper/PhpDumperTest.php at symfony/dependency-injection
-//! v8.2.2: the tests of what a dumped container does. Names and
+//! v8.2.3: the tests of what a dumped container does. Names and
 //! assertions are PHPUnit's.
 //!
 //! The owner's decision (December 16): the Rust emitter

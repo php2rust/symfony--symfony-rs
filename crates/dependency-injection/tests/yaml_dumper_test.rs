@@ -1,5 +1,5 @@
 //! Tests/Dumper/YamlDumperTest.php at symfony/dependency-injection
-//! v8.2.2. The fixture containers are built in Rust
+//! v8.2.3. The fixture containers are built in Rust
 //! (support/containers.rs). Where upstream compares with a fixture file
 //! (`assertStringEqualsFile`) or parses both sides
 //! (`assertEqualYamlStructure`), the dump is compared byte for byte with

@@ -1,5 +1,5 @@
 //! Tests/Dumper/XmlDumperTest.php at symfony/dependency-injection
-//! v8.2.2. The fixture containers are built in Rust
+//! v8.2.3. The fixture containers are built in Rust
 //! (support/containers.rs). Where upstream compares XML documents
 //! (`assertXmlStringEqualsXmlFile`) or a fixture file, the dump is
 //! compared byte for byte with what PHP's XmlDumper writes for the same

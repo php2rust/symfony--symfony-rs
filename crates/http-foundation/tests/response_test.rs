@@ -1,5 +1,5 @@
 //! ResponseTest.php and its base ResponseTestCase.php at
-//! symfony/http-foundation v8.2.2. Names and assertions are PHPUnit's.
+//! symfony/http-foundation v8.2.3. Names and assertions are PHPUnit's.
 //! The class is `time-sensitive`: each test runs on a mocked clock.
 //!
 //! PHP objects are handles; a Rust value is owned. Where a test keeps a

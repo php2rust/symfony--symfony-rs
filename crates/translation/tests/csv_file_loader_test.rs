@@ -1,4 +1,4 @@
-//! CsvFileLoaderTest.php at symfony/translation v8.2.2. Names and
+//! CsvFileLoaderTest.php at symfony/translation v8.2.3. Names and
 //! assertions are PHPUnit's; the fixtures are upstream's, copied to
 //! tests/fixtures.
 //!

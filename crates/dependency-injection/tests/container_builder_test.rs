@@ -1,5 +1,5 @@
 //! Tests/ContainerBuilderTest.php at symfony/dependency-injection
-//! v8.2.2. Names and assertions are PHPUnit's. Fixture classes are
+//! v8.2.3. Names and assertions are PHPUnit's. Fixture classes are
 //! class metadata; `ProjectExtension` is a Rust extension; stubbed passes
 //! do nothing. `$_ENV`/`$_SERVER` are a map read by `EnvFixture`, which
 //! stands for `EnvVarProcessor`'s plain-name lookup (`$_ENV`, then

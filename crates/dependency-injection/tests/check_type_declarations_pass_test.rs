@@ -1,5 +1,5 @@
 //! Tests/Compiler/CheckTypeDeclarationsPassTest.php at
-//! symfony/dependency-injection v8.2.2. Names and assertions are
+//! symfony/dependency-injection v8.2.3. Names and assertions are
 //! PHPUnit's. The fixture classes of `Tests/Fixtures/CheckTypeDeclarationsPass/`,
 //! those the test file declares and the internal classes they name
 //! (`stdClass`, `Closure`, `Stringable`, `DateTimeImmutable`, `WeakMap`,

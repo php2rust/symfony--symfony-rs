@@ -1,4 +1,4 @@
-//! Tests/EnvVarProcessorTest.php at symfony/dependency-injection v8.2.2.
+//! Tests/EnvVarProcessorTest.php at symfony/dependency-injection v8.2.3.
 //! Names and assertions are PHPUnit's; a data provider's rows run in a
 //! loop. `Container` and a compiled `ContainerBuilder` are a small test
 //! container (`Container.php` is ported elsewhere): its parameters are

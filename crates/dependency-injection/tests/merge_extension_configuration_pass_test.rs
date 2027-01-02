@@ -1,5 +1,5 @@
 //! Tests/Compiler/MergeExtensionConfigurationPassTest.php at
-//! symfony/dependency-injection v8.2.2. Names and assertions are
+//! symfony/dependency-injection v8.2.3. Names and assertions are
 //! PHPUnit's. The fixture extensions are Rust extensions
 //! ([`TestExtension`]) standing for `Extension` subclasses: their
 //! `processConfiguration()` runs symfony-config's `Processor` and keeps

@@ -1,4 +1,4 @@
-//! ServiceValueResolverTest.php at symfony/http-kernel v8.2.2.
+//! ServiceValueResolverTest.php at symfony/http-kernel v8.2.3.
 //! `DummyService` is a generic object of that class.
 //!
 //! Upstream: symfony/http-kernel Tests/Controller/ArgumentResolver/ServiceValueResolverTest.php

@@ -1,4 +1,4 @@
-//! NodeBuilderTest.php at symfony/config v8.2.2. Names and assertions
+//! NodeBuilderTest.php at symfony/config v8.2.3. Names and assertions
 //! are PHPUnit's. The test's `SomeNodeDefinition extends
 //! VariableNodeDefinition {}` is a [`NodeClass::Subclass`].
 //!

@@ -36474,18 +36474,6 @@
                     ]
                 },
                 {
-                    "name": "synopsis",
-                    "visibility": "private",
-                    "static": false,
-                    "readonly": false,
-                    "type": "array",
-                    "attributes": [],
-                    "default": [
-                        "array",
-                        []
-                    ]
-                },
-                {
                     "name": "usages",
                     "visibility": "private",
                     "static": false,

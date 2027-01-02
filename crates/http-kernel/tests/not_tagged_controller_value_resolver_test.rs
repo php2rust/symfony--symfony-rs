@@ -1,5 +1,5 @@
 //! NotTaggedControllerValueResolverTest.php at symfony/http-kernel
-//! v8.2.2, on `NotTaggedControllerValueResolver`. Names and assertions
+//! v8.2.3, on `NotTaggedControllerValueResolver`. Names and assertions
 //! are PHPUnit's.
 //!
 //! Upstream: symfony/http-kernel Tests/Controller/ArgumentResolver/NotTaggedControllerValueResolverTest.php

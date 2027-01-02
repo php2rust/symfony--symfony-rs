@@ -6,7 +6,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Console (subset)
 
-A port of parts of `symfony/console` v8.2.2 (`a4d1531d`): first the parts
+A port of parts of `symfony/console` v8.2.3 (`e118ac57`): first the parts
 that the symfony-rs Yaml and Dotenv commands use, then what the Doctrine ORM
 console commands need. MIT; Symfony source and tests copyright Fabien
 Potencier. Unofficial, not affiliated with or endorsed by Symfony. "PLAN.md" and milestone names (M1-B, M7) below

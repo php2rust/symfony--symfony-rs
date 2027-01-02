@@ -1,4 +1,4 @@
-//! QueryParameterValueResolverTest.php at symfony/http-kernel v8.2.2, on
+//! QueryParameterValueResolverTest.php at symfony/http-kernel v8.2.3, on
 //! `QueryParameterValueResolver`, with the `Suit` and `IntEnum` fixtures declared in an
 //! enum registry. Names, cases and assertions are PHPUnit's.
 //!

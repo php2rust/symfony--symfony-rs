@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony ExpressionLanguage
 
-Private workspace crate: a port of `symfony/expression-language` v8.2.2
-(`0c8950e4`), as installed by symfony/demo. MIT; Symfony source and tests
+Private workspace crate: a port of `symfony/expression-language` v8.2.3
+(`284396b6`), as installed by symfony/demo. MIT; Symfony source and tests
 copyright Fabien Potencier. No PHP source code is used: the PHP operators
 and built-ins in `src/php.rs` are written from PHP's documented and
 recorded behaviour, on `php-value` and `php-pcre`. Unofficial, not

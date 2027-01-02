@@ -1,4 +1,4 @@
-//! Tests/Kernel/KernelTest.php at symfony/dependency-injection v8.2.2:
+//! Tests/Kernel/KernelTest.php at symfony/dependency-injection v8.2.3:
 //! the test of the event dispatcher in a kernel. The other tests are in
 //! symfony/dependency-injection.
 //!

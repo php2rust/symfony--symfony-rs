@@ -1,4 +1,4 @@
-//! StaticMessageTest.php at symfony/translation v8.2.2. Names and
+//! StaticMessageTest.php at symfony/translation v8.2.3. Names and
 //! assertions are PHPUnit's.
 //!
 //! Upstream: symfony/translation Tests/StaticMessageTest.php

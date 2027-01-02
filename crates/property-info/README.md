@@ -6,18 +6,17 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony PropertyInfo (partial)
 
-Private workspace crate: a partial port of `symfony/property-info` v8.2.2
-(`6d9c3430`), as installed by symfony/demo. MIT; Symfony source and tests
+Private workspace crate: a partial port of `symfony/property-info` v8.2.3
+(`f804e540`), as installed by symfony/demo. MIT; Symfony source and tests
 copyright Fabien Potencier. Unofficial, not affiliated with or endorsed by
 Symfony.
 
 This crate holds the extractor interfaces, `ReflectionExtractor`,
 `PropertyInfoExtractor`, its PSR-6 cache, `ConstructorExtractor`,
 `PhpStanExtractor`, `PhpDocExtractor` with `PhpDocTypeHelper`, and the
-DependencyInjection passes (feature `dependency-injection`). Of the 220
-upstream tests, 202 are ported; 16 wait for `PropertyInfoBundle` and
-`PropertyInfoCacheWarmer`, and upstream skips the other 2 with a
-symfony/type-info before 8.2. `SerializerExtractor` is in symfony-serializer
+DependencyInjection passes (feature `dependency-injection`). Of the 224
+upstream tests, 221 are ported. Upstream skips 2 with a symfony/type-info
+before 8.2, and 1 is about a cache that the Rust extractor does not have. `SerializerExtractor` is in symfony-serializer
 (`symfony_serializer::property_info`), which depends on this crate.
 
 | Contract | Source | Evidence |
