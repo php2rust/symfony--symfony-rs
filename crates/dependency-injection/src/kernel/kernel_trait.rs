@@ -205,6 +205,20 @@ impl<K: KernelSubclass> AbstractKernel<K> {
         Ok(())
     }
 
+    /// Whether the next `initializeContainer()` takes the container that
+    /// this kernel built before: `filemtime($cachePath) === $oldMtime`.
+    ///
+    /// # Errors
+    ///
+    /// What the subclass throws for the class or the build directory.
+    pub fn has_built_container(&self) -> Result<bool> {
+        let class = self.get_container_class()?;
+        let dir = self.get_effective_build_dir()?;
+        let state = self.state();
+        let built = state.built.as_ref();
+        Ok(built.is_some_and(|built| built.class == class && built.dir == dir))
+    }
+
     /// A new container of the class `class` that this kernel built in `dir`.
     fn built_container(&self, class: &str, dir: &str) -> Option<SharedContainer> {
         let container = self

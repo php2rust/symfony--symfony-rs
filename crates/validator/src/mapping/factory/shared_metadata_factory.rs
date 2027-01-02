@@ -9,7 +9,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
-use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::{Value, request_objects};
 
 use crate::exception::Error;
 use crate::mapping::MetadataRef;
@@ -63,7 +63,7 @@ impl MetadataFactoryInterface for SharedMetadataFactory {
             return Ok(metadata);
         }
         // Loading a class loads its parents: the lock is not held meanwhile
-        let metadata = self.decorated.get_metadata_for(value)?;
+        let metadata = request_objects::permanent(|| self.decorated.get_metadata_for(value))?;
         Ok(LOADED
             .lock()
             .unwrap_or_else(PoisonError::into_inner)

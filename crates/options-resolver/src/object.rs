@@ -11,7 +11,9 @@ use std::sync::{Arc, Weak};
 
 use php2rs_compatibility_tools::value::object::Closure;
 use php2rs_compatibility_tools::value::reflection::Type;
-use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{
+    Key, PhpArray, PhpObject, PhpString, Thrown, Value, request_objects,
+};
 
 use crate::exception::Error;
 use crate::options_resolver::{
@@ -73,10 +75,16 @@ const CONFIGURES: [(&str, &str); 8] = [
 /// The resolver as a value: `new OptionsResolver()` when `resolver` is a
 /// new one.
 pub fn resolver_value(resolver: &OptionsResolver) -> Value {
-    Value::Object(Arc::new_cyclic(|this| ResolverObject {
+    let object = Arc::new_cyclic(|this| ResolverObject {
         resolver: resolver.handle(),
         this: Weak::clone(this),
-    }))
+    });
+    // A closure among the options often holds `$options`.
+    request_objects::add(|| {
+        let object: Weak<dyn PhpObject> = object.this.clone();
+        object
+    });
+    Value::Object(object)
 }
 
 /// The resolver of a value that [`resolver_value`] made.
@@ -406,6 +414,10 @@ impl ResolverObject {
 impl PhpObject for ResolverObject {
     fn class(&self) -> &str {
         OptionsResolver::CLASS
+    }
+
+    fn release(&self) -> Vec<Value> {
+        vec![Value::Array(self.resolver.take_resolved())]
     }
 
     fn properties(&self) -> PhpArray {

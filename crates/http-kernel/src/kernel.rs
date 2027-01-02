@@ -11,9 +11,9 @@
 //! beyond `AbstractKernel`'s are [`KernelMethods`]'.
 //!
 //! Like `KernelTrait` here, the container is built and compiled in
-//! memory on each boot of a kernel without one; nothing is dumped, so
-//! there is no cached container whose freshness would skip the warmers,
-//! and no preload file to append to. A service the kernel calls as an
+//! memory on the first boot of a kernel, and on each one with debug;
+//! nothing is dumped, so there is no preload file to append to. The
+//! warmers run when the kernel builds its container. A service the kernel calls as an
 //! HTTP kernel (`http_kernel`, `http_cache`) is an [`HttpKernelObject`];
 //! `services_resetter` and `cache_warmer` are called through their PHP
 //! methods.
@@ -1099,10 +1099,11 @@ impl<K: KernelSubclass> KernelMethods for AppKernel<K> {
                 .ok()
         };
         let old_mtime = mtime();
+        let is_built = self.has_built_container()?;
 
         self.do_initialize_container()?;
 
-        if old_mtime.is_some() && mtime() == old_mtime {
+        if is_built || (old_mtime.is_some() && mtime() == old_mtime) {
             return Ok(());
         }
 

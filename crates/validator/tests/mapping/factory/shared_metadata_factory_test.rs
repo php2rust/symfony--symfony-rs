@@ -3,10 +3,10 @@
 //!
 //! Upstream: symfony/validator Tests/Mapping/Factory/SharedMetadataFactoryTest.php
 
-use std::sync::Arc;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::{Arc, Weak};
 
-use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value, request_objects};
 use php2rs_rustfony_validator::Error;
 use php2rs_rustfony_validator::mapping::MetadataRef;
 use php2rs_rustfony_validator::mapping::class_metadata::{ClassMetadata, SharedClassMetadata};
@@ -124,4 +124,55 @@ fn testHasMetadataForIsDelegated() {
     assert!(factory().has_metadata_for(&class));
     assert!(factory().has_metadata_for(&class));
     assert_eq!(decorated.has_calls.load(Ordering::SeqCst), 2);
+}
+
+/// An object, such as a constraint, that knows whether it was emptied.
+#[derive(Debug, Default)]
+struct Constraint(AtomicBool);
+
+impl PhpObject for Constraint {
+    fn class(&self) -> &'static str {
+        "App\\Constraint"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn release(&self) -> Vec<Value> {
+        self.0.store(true, Ordering::SeqCst);
+        Vec::new()
+    }
+}
+
+/// Makes a constraint with the metadata, as the loaders do.
+struct Loading(Arc<Constraint>);
+
+impl MetadataFactoryInterface for Loading {
+    fn get_metadata_for(&self, _: &Value) -> Result<MetadataRef, Error> {
+        request_objects::add(|| {
+            let constraint: Weak<dyn PhpObject> = Arc::downgrade(&self.0) as _;
+            constraint
+        });
+        Ok(SharedClassMetadata::new(ClassMetadata::new(&class_name())))
+    }
+
+    fn has_metadata_for(&self, _: &Value) -> bool {
+        true
+    }
+}
+
+/// The next request uses the same metadata, so its constraints stay.
+#[test]
+fn the_constraints_stay_when_the_request_ends() -> TestResult {
+    let constraint = Arc::new(Constraint::default());
+    request_objects::start();
+    let factory = SharedMetadataFactory::new(
+        Arc::new(Loading(Arc::clone(&constraint))),
+        "the_constraints_stay_when_the_request_ends",
+    );
+    factory.get_metadata_for(&Value::from(class_name()))?;
+    request_objects::free();
+    assert!(!constraint.0.load(Ordering::SeqCst));
+    Ok(())
 }
