@@ -33,6 +33,7 @@ pub mod file_existence_resource;
 pub mod file_resource;
 pub mod glob_resource;
 pub mod reflection_class_resource;
+pub mod resource_object;
 pub mod self_checking_resource_checker;
 pub mod skipping_resource_checker;
 
@@ -43,6 +44,7 @@ pub use file_existence_resource::FileExistenceResource;
 pub use file_resource::FileResource;
 pub use glob_resource::GlobResource;
 pub use reflection_class_resource::{ReflectedClass, ReflectionClassResource};
+pub use resource_object::ResourceObject;
 pub use self_checking_resource_checker::SelfCheckingResourceChecker;
 pub use skipping_resource_checker::SkippingResourceChecker;
 
@@ -68,6 +70,10 @@ pub trait ResourceInterface: Send + Sync + fmt::Debug {
         None
     }
 }
+
+/// The class name of [`SelfCheckingResourceInterface`].
+pub const SELF_CHECKING_RESOURCE_INTERFACE: &str =
+    "Symfony\\Component\\Config\\Resource\\SelfCheckingResourceInterface";
 
 /// `SelfCheckingResourceInterface`: a resource that knows whether it is
 /// fresh.
