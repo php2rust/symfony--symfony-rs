@@ -1,4 +1,4 @@
-//! ParameterizedHeaderTest.php at symfony/mime v8.2.2.
+//! ParameterizedHeaderTest.php at symfony/mime v8.2.3.
 //!
 //! Upstream: symfony/mime Tests/Header/ParameterizedHeaderTest.php
 

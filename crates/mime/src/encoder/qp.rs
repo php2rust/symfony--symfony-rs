@@ -201,23 +201,21 @@ impl MimeHeaderEncoderInterface for QpMimeHeaderEncoder {
 #[derive(Debug, Clone, Copy, Default)]
 pub struct QpContentEncoder;
 
-impl QpContentEncoder {
-    /// `QpContentEncoder::standardize()`.
-    fn standardize(string: &[u8]) -> Vec<u8> {
-        // quoted_printable_encode() keeps CRLF as is and encodes tabs, so only the encoded CR and LF are left
-        // to transform into CRLF, after encoding the space that precedes them
-        let mut string = str_replace(
-            string,
-            &[
-                (b" =0A", b"=20\r\n"),
-                (b" =0D", b"=20\r\n"),
-                (b"=0A", b"\r\n"),
-                (b"=0D", b"\r\n"),
-            ],
-        );
-        replace_last_blank(&mut string);
-        string
+/// `preg_replace('~\r\n?|\n~', "\r\n", $string)`.
+fn normalize_line_endings(string: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(string.len() + string.len() / 32 + 2);
+    let mut bytes = string.iter().copied().peekable();
+    while let Some(byte) = bytes.next() {
+        match byte {
+            b'\r' => {
+                bytes.next_if_eq(&b'\n');
+                out.extend_from_slice(b"\r\n");
+            }
+            b'\n' => out.extend_from_slice(b"\r\n"),
+            _ => out.push(byte),
+        }
     }
+    out
 }
 
 impl EncoderInterface for QpContentEncoder {
@@ -228,7 +226,12 @@ impl EncoderInterface for QpContentEncoder {
         _first_line_offset: i64,
         _max_line_length: i64,
     ) -> Result<Vec<u8>> {
-        Ok(Self::standardize(&quoted_printable_encode(string)))
+        // quoted_printable_encode() only starts a new line and encodes the space before it at CRLF
+        let mut string = normalize_line_endings(string);
+        string.extend_from_slice(b"\r\n");
+        let mut encoded = quoted_printable_encode(&string);
+        encoded.truncate(encoded.len().saturating_sub(2));
+        Ok(encoded)
     }
 }
 

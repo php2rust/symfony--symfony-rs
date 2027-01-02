@@ -1,11 +1,11 @@
-//! SMimeEncrypterTest.php at symfony/mime v8.2.2. The message is
+//! SMimeEncrypterTest.php at symfony/mime v8.2.3. The message is
 //! decrypted as `openssl_pkcs7_decrypt()` does (see
 //! `smime_test_case.rs`).
 //!
 //! Upstream: symfony/mime Tests/Crypto/SMimeEncrypterTest.php
 
-use php2rs_rustfony_mime::Message;
 use php2rs_rustfony_mime::crypto::{MessageRef, SMimeEncrypter, SMimeSigner};
+use php2rs_rustfony_mime::{Email, Message};
 
 use super::smime_test_case::{
     add_message_id, assert_message_headers, pkcs7_decrypt, sample, testing_email, without_cr,
@@ -79,4 +79,28 @@ fn testEncryptMessageWithMultipleCerts() {
 
     assert_message_is_encrypted_properly(&encrypter.encrypt(&message).unwrap(), &message);
     assert_message_is_encrypted_properly(&encrypter.encrypt(&message2).unwrap(), &message2);
+}
+
+#[test]
+fn testEncryptedMessageCanBeSentMoreThanOnce() {
+    let mut message = Email::default();
+    message
+        .from(["noreply@example.com"])
+        .unwrap()
+        .to(["fabien@symfony.com"])
+        .unwrap()
+        .text(Some("El Barto was not here".into()), "utf-8")
+        .unwrap();
+    let encrypted_message = SMimeEncrypter::new(&sample("encrypt.crt"), None)
+        .unwrap()
+        .encrypt(&message)
+        .unwrap();
+
+    let first = encrypted_message.clone();
+    let second = encrypted_message;
+
+    assert_eq!(
+        first.get_body().unwrap().to_iterable().unwrap().concat(),
+        second.get_body().unwrap().to_string().unwrap()
+    );
 }

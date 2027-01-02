@@ -1,4 +1,4 @@
-//! PgpTestingProcess.php at symfony/mime v8.2.2: verifies and decrypts
+//! PgpTestingProcess.php at symfony/mime v8.2.3: verifies and decrypts
 //! with the `gpg` program, in its own `GNUPGHOME`.
 //!
 //! Upstream: symfony/mime Tests/Crypto/PgpTestingProcess.php
@@ -108,7 +108,7 @@ fn temporary_gnupg_home() -> TemporaryDir {
 pub fn verify(data: &[u8], signature: &[u8], pgp_key: &str) -> bool {
     let home = temporary_gnupg_home();
     let pgp_key = path_argument(Path::new(pgp_key));
-    execute(&["--import", &pgp_key], b"", home.path()).unwrap();
+    execute(&["--batch", "--import", &pgp_key], b"", home.path()).unwrap();
     let files = TemporaryDir::new();
     let signature_file = files.path().join("signature");
     let data_file = files.path().join("data");
@@ -130,6 +130,7 @@ pub fn decrypt(data: &[u8], pgp_key: &str, passphrase: &str) -> String {
     let passphrase = ["--pinentry-mode", "loopback", "--passphrase", passphrase];
     execute(
         &[
+            &["--batch"],
             &passphrase[..],
             &["--import", &path_argument(Path::new(pgp_key))],
         ]

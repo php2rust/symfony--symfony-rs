@@ -1,4 +1,4 @@
-//! DataPartTest.php at symfony/mime v8.2.2. testConstructorWithNonStringOrResource
+//! DataPartTest.php at symfony/mime v8.2.3. testConstructorWithNonStringOrResource
 //! is `n/a` (Rust's types refuse a `stdClass` body); testFromPathWithUrl
 //! is `n/a` (a `File` is a local path: no `http://` stream wrapper). The
 //! `serialize()` tests use `php2rs_rustfony_mime::serialization`.

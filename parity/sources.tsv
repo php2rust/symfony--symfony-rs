@@ -5174,6 +5174,7 @@ crates/mime/tests/crypto/smime_signer_test.rs	symfony/mime	Tests/Crypto/SMimeSig
 crates/mime/tests/crypto/smime_test_case.rs	symfony/mime	Tests/Crypto/SMimeTestCase.php	f42731916f2706b42e3f8081f30eabb445508380
 crates/mime/tests/draft_email_test.rs	symfony/mime	Tests/DraftEmailTest.php	f42731916f2706b42e3f8081f30eabb445508380
 crates/mime/tests/email_test.rs	symfony/mime	Tests/EmailTest.php	f42731916f2706b42e3f8081f30eabb445508380
+crates/mime/tests/encoder/base64_content_encoder_test.rs	symfony/mime	Tests/Encoder/Base64ContentEncoderTest.php	f42731916f2706b42e3f8081f30eabb445508380
 crates/mime/tests/encoder/base64_encoder_test.rs	symfony/mime	Tests/Encoder/Base64EncoderTest.php	f42731916f2706b42e3f8081f30eabb445508380
 crates/mime/tests/encoder/base64_mime_header_encoder_test.rs	symfony/mime	Tests/Encoder/Base64MimeHeaderEncoderTest.php	f42731916f2706b42e3f8081f30eabb445508380
 crates/mime/tests/encoder/idn_address_encoder_test.rs	symfony/mime	Tests/Encoder/IdnAddressEncoderTest.php	f42731916f2706b42e3f8081f30eabb445508380

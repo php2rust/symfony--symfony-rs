@@ -318,7 +318,7 @@ impl PgpProcess {
         passphrase_file: Option<&PassphraseFile>,
         home: &GnupgHome,
     ) -> Result<()> {
-        let mut command = Vec::new();
+        let mut command = vec!["--batch".to_owned()];
         if let Some(file) = passphrase_file {
             command.extend(passphrase_arguments(file));
         }

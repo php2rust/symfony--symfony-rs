@@ -1,4 +1,4 @@
-//! DateHeaderTest.php at symfony/mime v8.2.2. A mutable `\DateTime` is a
+//! DateHeaderTest.php at symfony/mime v8.2.3. A mutable `\DateTime` is a
 //! `php2rs_compatibility_tools::date::DateTime` here; the header takes its value (`get()`), as
 //! PHP's `DateTimeImmutable::createFromInterface()`.
 //!

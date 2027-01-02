@@ -1,4 +1,4 @@
-//! UnstructuredHeaderTest.php at symfony/mime v8.2.2.
+//! UnstructuredHeaderTest.php at symfony/mime v8.2.3.
 //!
 //! Upstream: symfony/mime Tests/Header/UnstructuredHeaderTest.php
 
@@ -254,4 +254,22 @@ fn testManyEncodedWordsSeparatedByWhitespaceAreMerged() {
 fn testLongWhitespaceRunsAreKept() {
     let value = format!("a{}b", " ".repeat(20_000));
     assert_eq!(value.as_bytes(), quick_body(&value));
+}
+
+#[test]
+fn testManyWordsWithoutLineLengthLimit() {
+    let render = |words: usize| {
+        let value = vec!["a"; words].join(" ");
+        let mut header = header("Subject", &value);
+        header.set_max_line_length(i64::MAX);
+        let start = Instant::now();
+        let string = to_string(header.to_string());
+        (start.elapsed(), value, string)
+    };
+    let (short_duration, ..) = render(25_600);
+    let (duration, value, string) = render(256_000);
+
+    // Ten times more words should take about ten times longer, not a hundred
+    assert!(duration < Duration::from_secs(1) || duration < 25 * short_duration);
+    assert_eq!(format!("Subject: {value}"), string);
 }

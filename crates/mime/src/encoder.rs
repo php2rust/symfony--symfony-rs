@@ -66,12 +66,18 @@ pub trait AddressEncoderInterface: Send + Sync {
     fn encode_string(&self, address: &[u8]) -> Result<Vec<u8>>;
 }
 
+/// The bytes that upstream asks `fread()` for at a time.
+pub(crate) const READ_LENGTH: usize = 16372;
+
 /// The whole of a stream (`stream_get_contents()`, `fread()` loops), a
 /// read error as a `RuntimeException`.
 pub(crate) fn read_all(stream: &mut dyn Read) -> Result<Vec<u8>> {
     let mut bytes = Vec::new();
-    stream.read_to_end(&mut bytes).map_err(|e| {
-        crate::exception::Error::new(crate::exception::Class::Runtime, e.to_string())
+    crate::stream::read_to_eof(stream, &mut bytes).map_err(|_| {
+        crate::exception::Error::new(
+            crate::exception::Class::Runtime,
+            "Unable to read the content stream.",
+        )
     })?;
     Ok(bytes)
 }

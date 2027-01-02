@@ -6,7 +6,7 @@
 
 use std::io::Read;
 
-use super::{ContentEncoderInterface, EncoderInterface, read_all};
+use super::{ContentEncoderInterface, EncoderInterface, READ_LENGTH, read_all};
 use crate::exception::Result;
 
 /// `EightBitContentEncoder`: the content as it is.
@@ -32,7 +32,7 @@ impl ContentEncoderInterface for EightBitContentEncoder {
         _max_line_length: i64,
     ) -> Result<Vec<Vec<u8>>> {
         let bytes = read_all(stream)?;
-        Ok(bytes.chunks(16372).map(<[u8]>::to_vec).collect())
+        Ok(bytes.chunks(READ_LENGTH).map(<[u8]>::to_vec).collect())
     }
 
     fn get_name(&self) -> &'static str {

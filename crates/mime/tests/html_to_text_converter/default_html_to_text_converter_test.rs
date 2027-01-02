@@ -1,6 +1,8 @@
-//! DefaultHtmlToTextConverterTest.php at symfony/mime v8.2.2.
+//! DefaultHtmlToTextConverterTest.php at symfony/mime v8.2.3.
 //!
 //! Upstream: symfony/mime Tests/HtmlToTextConverter/DefaultHtmlToTextConverterTest.php
+
+use std::time::{Duration, Instant};
 
 use php2rs_rustfony_mime::html_to_text_converter::{
     DefaultHtmlToTextConverter, HtmlToTextConverterInterface,
@@ -56,4 +58,15 @@ fn testConvertKeepsEntitiesInACharsetUnknownToMbstring() {
         b"Tom &amp; Jerry".to_vec(),
         convert(b"<p>Tom &amp; Jerry</p>", "windows-1250")
     );
+}
+
+#[test]
+fn testConvertWithManyUnclosedTags() {
+    let html = format!("{}<head>head</head><b>HTML</b>", "<style>".repeat(40_000));
+
+    let start = Instant::now();
+    let text = convert(html.as_bytes(), "UTF-8");
+
+    assert!(start.elapsed() < Duration::from_secs(1));
+    assert_eq!(b"HTML".to_vec(), text);
 }

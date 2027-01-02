@@ -1,4 +1,4 @@
-//! EmailHtmlBodyContainsTest.php at symfony/mime v8.2.2.
+//! EmailHtmlBodyContainsTest.php at symfony/mime v8.2.3.
 //!
 //! Upstream: symfony/mime Tests/Test/Constraint/EmailHtmlBodyContainsTest.php
 

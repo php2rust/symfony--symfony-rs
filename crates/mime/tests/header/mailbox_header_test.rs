@@ -1,4 +1,4 @@
-//! MailboxHeaderTest.php at symfony/mime v8.2.2.
+//! MailboxHeaderTest.php at symfony/mime v8.2.3.
 //!
 //! Upstream: symfony/mime Tests/Header/MailboxHeaderTest.php
 
@@ -181,5 +181,16 @@ fn testLongDisplayNameThatIsNotAPhraseIsQuoted() {
     assert_eq!(
         format!("\"{name}\" <fabien@symfony.com>").into_bytes(),
         body
+    );
+}
+
+#[test]
+fn testDisplayNameWithManyNestedCommentsIsQuoted() {
+    let name = format!("a{}{}", "(".repeat(10_000), ")".repeat(10_000));
+    let header = header("Sender", address("fabien@symfony.com", &name));
+
+    assert_eq!(
+        format!("\"{name}\" <fabien@symfony.com>").into_bytes(),
+        header.get_body_as_string().unwrap()
     );
 }

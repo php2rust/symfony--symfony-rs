@@ -111,7 +111,11 @@ impl DkimSigner {
                 format!("Invalid DKIM signing algorithm \"{algorithm}\"."),
             ));
         }
-        let mut headers_to_ignore = vec!["return-path".to_owned(), "x-transport".to_owned()];
+        let mut headers_to_ignore = vec![
+            "return-path".to_owned(),
+            "x-transport".to_owned(),
+            "x-track".to_owned(),
+        ];
         headers_to_ignore.extend(
             options
                 .headers_to_ignore
@@ -144,7 +148,15 @@ impl DkimSigner {
         }
 
         // one more time than they occur, so that adding one breaks the signature (RFC 6376, section 8.15)
-        for name in ["Content-Type", "Content-Transfer-Encoding"] {
+        for name in [
+            "Content-Type",
+            "Content-Transfer-Encoding",
+            "From",
+            "Subject",
+            "To",
+            "Cc",
+            "Reply-To",
+        ] {
             if !headers_to_ignore.contains(&name.to_ascii_lowercase()) {
                 signed_header_names.push(name.to_owned());
             }
@@ -263,7 +275,7 @@ fn canonicalize_header(header: &[u8], header_canon: &str) -> Vec<u8> {
             i += 1;
         }
     }
-    // preg_replace("/[ \t][ \t]+/", ' ', ...): a run of two or more.
+    // preg_replace("/[ \t]+/", ' ', ...).
     let mut collapsed = Vec::with_capacity(value.len());
     let mut i = 0;
     while i < value.len() {
@@ -271,15 +283,12 @@ fn canonicalize_header(header: &[u8], header_canon: &str) -> Vec<u8> {
             .iter()
             .take_while(|b| **b == b' ' || **b == b'\t')
             .count();
-        match run {
-            0 | 1 => {
-                collapsed.push(value[i]);
-                i += 1;
-            }
-            _ => {
-                collapsed.push(b' ');
-                i += run;
-            }
+        if run == 0 {
+            collapsed.push(value[i]);
+            i += 1;
+        } else {
+            collapsed.push(b' ');
+            i += run;
         }
     }
     out.extend_from_slice(trim(&collapsed));
@@ -335,19 +344,17 @@ fn hash_body(body: &Part, body_canon: &str, max_length: i64) -> Result<(Vec<u8>,
             canon.truncate(keep);
             length += i64::try_from(canon.len()).unwrap_or(i64::MAX);
             hasher.update(&canon);
-            break;
+            // nothing after the length limit is part of the hash
+            return Ok((hasher.finalize().to_vec(), length));
         }
         length += canon_length;
         hasher.update(&canon);
     }
-    // Add trailing Line return if last line is non empty
-    if !current_line_empty {
-        hasher.update(b"\r\n");
-        length += 2;
-    }
-    if !relaxed && length == 0 {
-        hasher.update(b"\r\n");
-        length = 2;
+    // Add trailing Line return if last line is non empty, and for an empty body with the simple canonicalization
+    if !current_line_empty || (!relaxed && length == 0) {
+        let keep = max_length.saturating_sub(length).clamp(0, 2);
+        hasher.update(&b"\r\n"[..usize::try_from(keep).unwrap_or(0)]);
+        length += keep;
     }
     Ok((hasher.finalize().to_vec(), length))
 }
