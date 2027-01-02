@@ -36,3 +36,4 @@ mod validator;
 mod validator_builder_test;
 mod validator_cache_warmer_test;
 mod violation;
+mod violation_objects_recorded;

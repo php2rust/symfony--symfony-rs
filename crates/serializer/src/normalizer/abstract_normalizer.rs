@@ -17,10 +17,10 @@ use std::sync::{Arc, Mutex, PoisonError};
 use php2rs_compatibility_tools::value::reflection::{
     ClassInfo, MethodInfo, ParameterInfo, ParameterKind, Type,
 };
-use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Thrown, Value, ops};
 use symfony_property_access::PropertyPath;
 
-use crate::exception::{Class, Error};
+use crate::exception::{Class, Error, ErrorObject};
 use crate::mapping::AttributeMetadata;
 use crate::mapping::factory::ClassMetadataFactoryInterface;
 use crate::name_converter::NameConverterInterface;
@@ -111,6 +111,8 @@ impl ErrorCollector {
     }
 }
 
+/// The list is an array for PHP code, which adds its own exceptions to it
+/// (`$context['not_normalizable_value_exceptions'][] = $exception`).
 impl PhpObject for ErrorCollector {
     fn class(&self) -> &'static str {
         "array"
@@ -118,6 +120,42 @@ impl PhpObject for ErrorCollector {
 
     fn properties(&self) -> PhpArray {
         PhpArray::new()
+    }
+
+    fn offset_get(&self, offset: &Value) -> Option<std::result::Result<Value, Thrown>> {
+        let index = usize::try_from(ops::to_int(offset)).ok()?;
+        let error = self.errors().into_iter().nth(index);
+        Some(Ok(error.map_or(Value::Null, ErrorObject::value)))
+    }
+
+    fn offset_exists(&self, offset: &Value) -> Option<std::result::Result<bool, Thrown>> {
+        let index = usize::try_from(ops::to_int(offset));
+        Some(Ok(index.is_ok_and(|index| index < self.len())))
+    }
+
+    /// Only `$list[] = $exception`.
+    fn offset_set(
+        &self,
+        offset: Option<&Value>,
+        value: Value,
+    ) -> Option<std::result::Result<(), Thrown>> {
+        let Value::Object(exception) = value else {
+            return None;
+        };
+        if offset.is_some_and(|offset| !offset.is_null()) {
+            return None;
+        }
+        self.push(Error::php(Thrown::from_object(exception)));
+        Some(Ok(()))
+    }
+
+    fn php_count(&self) -> Option<std::result::Result<i64, Thrown>> {
+        Some(Ok(i64::try_from(self.len()).unwrap_or(i64::MAX)))
+    }
+
+    fn traverse(&self) -> Option<std::result::Result<Vec<(Value, Value)>, Thrown>> {
+        let errors = self.errors().into_iter().map(ErrorObject::value);
+        Some(Ok((0..).map(Value::Int).zip(errors).collect()))
     }
 }
 

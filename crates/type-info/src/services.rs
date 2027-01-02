@@ -20,6 +20,7 @@ use symfony_dependency_injection::exception::{Error, ErrorKind, Result};
 use symfony_dependency_injection::service_locator::ServiceLocator;
 
 use crate::reflection::Subject;
+use crate::ty::by_name::to_thrown;
 use crate::type_context::TypeContext;
 use crate::type_context_factory::TypeContextFactory;
 use crate::type_resolver::{
@@ -28,7 +29,7 @@ use crate::type_resolver::{
     ReflectionPropertyTypeResolver, ReflectionReturnTypeResolver, ReflectionTypeResolver, STRING,
     StringTypeResolver, TypeResolver, TypeResolverInterface,
 };
-use crate::{Exception, Type};
+use crate::{Exception, Type, TypeValue};
 
 /// `TypeContextFactory::class`.
 pub const TYPE_CONTEXT_FACTORY: &str =
@@ -113,6 +114,76 @@ impl PhpObject for TypeInfoObject {
         class.eq_ignore_ascii_case(self.class)
             || (!matches!(self.service, Service::TypeContextFactory(_))
                 && class.eq_ignore_ascii_case(TYPE_RESOLVER_INTERFACE))
+    }
+
+    fn methods(&self) -> Vec<String> {
+        let method = match self.service {
+            Service::TypeContextFactory(_) => "createFromClassName",
+            _ => "resolve",
+        };
+        vec![method.to_owned()]
+    }
+
+    /// `createFromClassName()` of the factory, and `resolve()` of a
+    /// resolver for a text.
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<std::result::Result<Value, Thrown>> {
+        let text = |index: usize| {
+            let text = arguments.get(index).filter(|given| !given.is_null())?;
+            let text = text.to_php_string()?;
+            Some(text.to_string_lossy().into_owned())
+        };
+        if let Service::TypeContextFactory(factory) = &self.service {
+            if !name.eq_ignore_ascii_case("createFromClassName") {
+                return None;
+            }
+            let class = text(0).unwrap_or_default();
+            let context = factory.create_from_class_name(&class, text(1).as_deref());
+            return Some(
+                context
+                    .map(|context| Value::new_object(TypeContextObject(context)))
+                    .map_err(|error| to_thrown(&error)),
+            );
+        }
+        if !name.eq_ignore_ascii_case("resolve") {
+            return None;
+        }
+        let resolver: Arc<dyn TypeResolverInterface> = match &self.service {
+            Service::TypeContextFactory(_) => return None,
+            Service::ReflectionType(resolver) => Arc::<ReflectionTypeResolver>::clone(resolver),
+            Service::String(resolver) => Arc::<StringTypeResolver>::clone(resolver),
+            Service::Resolver(resolver) => Arc::clone(resolver),
+        };
+        let given = arguments.first().unwrap_or(&Value::Null);
+        let subject = text(0);
+        let subject = subject
+            .as_deref()
+            .map_or(Subject::Value(given), Subject::String);
+        let context = arguments.get(1).and_then(Value::as_object);
+        let context = context.and_then(|context| context.downcast_ref::<TypeContextObject>());
+        Some(
+            resolver
+                .resolve(&subject, context.map(|context| &*context.0))
+                .map(|ty| TypeValue(ty).value())
+                .map_err(|error| to_thrown(&error)),
+        )
+    }
+}
+
+/// A `TypeContext` as a PHP object, to give to a resolver.
+#[derive(Debug)]
+struct TypeContextObject(Arc<TypeContext>);
+
+impl PhpObject for TypeContextObject {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\TypeInfo\\TypeContext\\TypeContext"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
     }
 }
 

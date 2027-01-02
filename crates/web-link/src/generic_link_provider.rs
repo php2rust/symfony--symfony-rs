@@ -14,9 +14,9 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value};
 
-use crate::link::Link;
+use crate::link::{LINK_INTERFACE, Link};
 
 /// `Symfony\Component\WebLink\GenericLinkProvider`.
 pub const CLASS: &str = "Symfony\\Component\\WebLink\\GenericLinkProvider";
@@ -119,17 +119,63 @@ impl PhpObject for GenericLinkProvider {
     }
 
     fn methods(&self) -> Vec<String> {
-        vec!["getLinks".to_owned()]
+        ["getLinks", "getLinksByRel", "withLink", "withoutLink"]
+            .map(str::to_owned)
+            .to_vec()
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        let _ = arguments;
-        name.eq_ignore_ascii_case("getLinks").then(|| {
-            Ok(Value::Array(PhpArray::list(
-                self.links
-                    .iter()
-                    .map(|link| Value::new_object(Link::clone(link))),
-            )))
-        })
+        let given = arguments.first().unwrap_or(&Value::Null);
+        Some(Ok(match name.to_ascii_lowercase().as_str() {
+            "getlinks" => list(&self.links),
+            "getlinksbyrel" => {
+                let rel = given.to_php_string_or_stringable().unwrap_or_default();
+                list(&self.get_links_by_rel(&rel.to_string_lossy()))
+            }
+            method @ ("withlink" | "withoutlink") => {
+                let (method, change): (_, fn(&Self, Arc<Link>) -> Self) = match method {
+                    "withlink" => ("withLink", Self::with_link),
+                    _ => ("withoutLink", |this, link| this.without_link(&link)),
+                };
+                match link(method, given) {
+                    Ok(link) => change(self, link).value(),
+                    Err(thrown) => return Some(Err(thrown)),
+                }
+            }
+            _ => return None,
+        }))
+    }
+}
+
+/// The links as PHP values: the same objects.
+fn list(links: &[Arc<Link>]) -> Value {
+    let links = links.iter().map(|link| {
+        let link: Object = Arc::clone(link) as _;
+        Value::Object(link)
+    });
+    PhpArray::list(links).into()
+}
+
+/// The link of the only argument of `$method`.
+fn link(method: &str, given: &Value) -> Result<Arc<Link>, Thrown> {
+    Link::of(given).ok_or_else(|| {
+        let given = given
+            .as_object()
+            .map_or_else(|| given.debug_type(), |object| object.class().to_owned());
+        let message = format!(
+            "{CLASS}::{method}(): Argument #1 ($link) must be of type {LINK_INTERFACE}, {given} given"
+        );
+        Thrown::new("TypeError", message, 0)
+    })
+}
+
+impl GenericLinkProvider {
+    /// `new GenericLinkProvider($links)`. An entry that is no [`Link`] is
+    /// left out.
+    #[must_use]
+    pub fn construct(arguments: &[Value]) -> Value {
+        let links = arguments.first().and_then(Value::as_array);
+        let links = links.into_iter().flat_map(PhpArray::values);
+        Self::new(links.filter_map(Link::of)).value()
     }
 }

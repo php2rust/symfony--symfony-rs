@@ -12,8 +12,13 @@
 //! Upstream: symfony/serializer Exception/ExceptionInterface.php Exception/BadMethodCallException.php Exception/CircularReferenceException.php Exception/ExtraAttributesException.php Exception/InvalidArgumentException.php Exception/LogicException.php Exception/MappingException.php Exception/MissingConstructorArgumentsException.php Exception/NotEncodableValueException.php Exception/NotNormalizableValueException.php Exception/PartialDenormalizationException.php Exception/RuntimeException.php Exception/UnexpectedPropertyException.php Exception/UnexpectedValueException.php Exception/UnsupportedException.php Exception/UnsupportedFormatException.php
 
 use std::fmt;
+use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{Thrown, Value};
+
+mod object;
+
+pub use object::ErrorObject;
 
 /// The namespace of the component's exceptions.
 pub const NAMESPACE: &str = "Symfony\\Component\\Serializer\\Exception\\";
@@ -384,8 +389,12 @@ impl Error {
         )
     }
 
-    /// What PHP code threw, passed through.
+    /// What PHP code threw, passed through. An exception of the component
+    /// that went through PHP code is that exception again.
     pub fn php(thrown: Thrown) -> Self {
+        if let Some(error) = thrown.object.as_ref().and_then(ErrorObject::of) {
+            return error.clone();
+        }
         let message = thrown.message.to_string_lossy().into_owned();
         let code = thrown.code;
         Self::new(Class::Php(Box::new(thrown)), message).with_code(code)
@@ -479,7 +488,8 @@ impl Error {
         if let Class::PropertyAccess(error) = &self.class {
             return error.to_thrown();
         }
-        let mut thrown = Thrown::new(self.class.name(), self.message.as_str(), self.code);
+        let mut thrown = Thrown::new(self.class.name(), self.message.as_str(), self.code)
+            .with_object(Arc::new(ErrorObject::new(self.clone())));
         thrown.previous = self.previous.as_ref().map(|p| Box::new(p.to_thrown()));
         thrown
     }
@@ -526,66 +536,3 @@ impl From<Thrown> for Error {
 
 /// The serializer's result type.
 pub type Result<T, E = Error> = std::result::Result<T, E>;
-
-/// A serializer exception as a PHP object: what a `catch` gives to PHP
-/// code, and what a kernel exception holds as its previous one
-/// (`ProblemNormalizer` reads it back with [`ErrorObject::error_of`]).
-#[derive(Debug, Clone)]
-pub struct ErrorObject {
-    error: Error,
-    class: String,
-}
-
-impl ErrorObject {
-    /// The exception as a PHP value.
-    pub fn value(error: Error) -> Value {
-        let class = error.class_name();
-        Value::new_object(Self { error, class })
-    }
-
-    /// The exception a value made by [`ErrorObject::value`] holds.
-    pub fn error_of(value: &Value) -> Option<&Error> {
-        value
-            .as_object()?
-            .downcast_ref::<Self>()
-            .map(|object| &object.error)
-    }
-}
-
-impl php2rs_compatibility_tools::value::PhpObject for ErrorObject {
-    fn class(&self) -> &str {
-        &self.class
-    }
-
-    fn properties(&self) -> PhpArray {
-        PhpArray::new()
-    }
-
-    fn instance_of(&self, class: &str) -> bool {
-        self.error.is_a(class)
-    }
-
-    fn methods(&self) -> Vec<String> {
-        ["getMessage", "getCode", "getPrevious"]
-            .iter()
-            .map(|m| (*m).to_owned())
-            .collect()
-    }
-
-    fn call_method(
-        &self,
-        name: &str,
-        _arguments: &[Value],
-    ) -> Option<std::result::Result<Value, Thrown>> {
-        Some(Ok(match name.to_ascii_lowercase().as_str() {
-            "getmessage" => Value::from(self.error.message.as_str()),
-            "getcode" => Value::Int(self.error.code),
-            "getprevious" => self
-                .error
-                .previous
-                .as_ref()
-                .map_or(Value::Null, |p| Self::value((**p).clone())),
-            _ => return None,
-        }))
-    }
-}

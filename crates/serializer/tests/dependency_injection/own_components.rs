@@ -5,11 +5,11 @@
 
 use std::sync::Mutex;
 
-use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, ops, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, json, ops, php_array};
 use php2rs_rustfony_serializer::dependency_injection::register_classes;
 use php2rs_rustfony_serializer::dependency_injection::service_objects::{
-    ARRAY_DENORMALIZER, ATTRIBUTE_LOADER, CLASS_METADATA_FACTORY, METADATA_AWARE_NAME_CONVERTER,
-    SERIALIZER,
+    ARRAY_DENORMALIZER, ATTRIBUTE_LOADER, CLASS_METADATA_FACTORY, JSON_DECODE, JSON_ENCODE,
+    JSON_ENCODER, METADATA_AWARE_NAME_CONVERTER, SERIALIZER,
 };
 use rstest::{fixture, rstest};
 use serde_json::{Value as Json, json};
@@ -307,6 +307,47 @@ fn the_name_converter_of_an_application_works_as_in_php(
 ) {
     assert_eq!(
         outcome(call(&converter, method, &arguments)),
+        recorded(name)
+    );
+}
+
+/// A `JsonEncoder` with an application's settings.
+fn json_encoder() -> Value {
+    let mut registry = ClassRegistry::new();
+    register_classes(&mut registry);
+    let make = |class: &str, arguments: PhpArray| {
+        let constructor = registry.class(class).unwrap().constructor.clone();
+        constructor.unwrap().call(&arguments).unwrap()
+    };
+    let options = json::JSON_HEX_TAG | json::JSON_UNESCAPED_UNICODE;
+    let encode = php_array!["json_encode_options" => options];
+    let decode = php_array!["json_decode_recursion_depth" => 2];
+    let parts = php_array![
+        make(JSON_ENCODE, php_array![encode]),
+        make(JSON_DECODE, php_array![decode]),
+    ];
+    make(JSON_ENCODER, parts)
+}
+
+#[rstest]
+#[case::encode("json_encode", "encode", php_array!["<é>", "/"], PhpArray::new())]
+#[case::encode_context(
+    "json_encode_context",
+    "encode",
+    php_array!["<é>", "/"],
+    php_array!["json_encode_options" => json::JSON_UNESCAPED_SLASHES]
+)]
+#[case::decode("json_decode", "decode", "[1, \"a\"]", PhpArray::new())]
+#[case::decode_depth("json_decode_depth", "decode", "[[[1]]]", PhpArray::new())]
+fn the_json_encoder_takes_its_parts_as_in_php(
+    #[case] name: &str,
+    #[case] method: &str,
+    #[case] data: impl Into<Value>,
+    #[case] context: PhpArray,
+) {
+    let arguments = [data.into(), "json".into(), context.into()];
+    assert_eq!(
+        outcome(call(&json_encoder(), method, &arguments)),
         recorded(name)
     );
 }

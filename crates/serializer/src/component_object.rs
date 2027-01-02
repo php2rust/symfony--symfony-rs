@@ -165,6 +165,9 @@ impl PhpObject for ComponentObject {
             "SerializerAwareInterface" => c.as_serializer_aware().is_some(),
             "Normalizer\\NormalizerAwareInterface" => c.as_normalizer_aware().is_some(),
             "Normalizer\\DenormalizerAwareInterface" => c.as_denormalizer_aware().is_some(),
+            "Normalizer\\AbstractNormalizer" | "Normalizer\\AbstractObjectNormalizer" => {
+                c.as_resettable().is_some()
+            }
             _ => class.eq_ignore_ascii_case(&self.class) || c.instance_of(class),
         }
     }

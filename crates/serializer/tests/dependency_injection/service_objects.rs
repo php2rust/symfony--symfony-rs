@@ -21,14 +21,18 @@ use php2rs_rustfony_serializer::dependency_injection::service_objects::{
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_property_access::dependency_injection as property_access_dependency_injection;
 
-fn registry() -> ClassRegistry {
+pub(super) fn registry() -> ClassRegistry {
     let mut registry = ClassRegistry::new();
     property_access_dependency_injection::register_classes(&mut registry);
     register_classes(&mut registry);
     registry
 }
 
-fn construct(registry: &ClassRegistry, class: &str, arguments: &PhpArray) -> Result<Value, String> {
+pub(super) fn construct(
+    registry: &ClassRegistry,
+    class: &str,
+    arguments: &PhpArray,
+) -> Result<Value, String> {
     registry
         .class(class)
         .unwrap()
