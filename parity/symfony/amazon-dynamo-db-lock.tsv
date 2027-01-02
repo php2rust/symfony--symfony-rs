@@ -1,4 +1,5 @@
-# symfony/amazon-dynamo-db-lock at d5b291c4b6f7f83fda0e18c99ec9da190288f2ec: upstream test	method	status	rust test
+# symfony/amazon-dynamo-db-lock at 810445d2e5bf133b771f46c20bdabdb8230c798d: upstream test	method	status	rust test
+Tests/Functional/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testAnotherKeyCannotRefreshTheLock	ported	crates/amazon-dynamo-db-lock/tests/functional/store/dynamo_db_store_test.rs::testAnotherKeyCannotRefreshTheLock
 Tests/Functional/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testDeleteIsolated	ported	crates/amazon-dynamo-db-lock/tests/functional/store/dynamo_db_store_test.rs::testDeleteIsolated
 Tests/Functional/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testSave	ported	crates/amazon-dynamo-db-lock/tests/functional/store/dynamo_db_store_test.rs::testSave
 Tests/Functional/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testSaveTwice	ported	crates/amazon-dynamo-db-lock/tests/functional/store/dynamo_db_store_test.rs::testSaveTwice
@@ -29,3 +30,5 @@ Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testFromInvalidDsn	ported	c
 Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testFromUnsupportedDsn	ported	crates/amazon-dynamo-db-lock/tests/store/dynamo_db_store_test.rs::testFromUnsupportedDsn
 Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testOptionsAreNotExposedInTrace	n/a: checks that PHP exception traces hide call arguments (#[\SensitiveParameter]); Rust errors keep no call arguments or traces	
 Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testPutOffExpirationWithoutStateThrows	ported	crates/amazon-dynamo-db-lock/tests/store/dynamo_db_store_test.rs::testPutOffExpirationWithoutStateThrows
+Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testRefreshIsScopedToTheOwnerToken	ported	crates/amazon-dynamo-db-lock/tests/store/dynamo_db_store_test.rs::testRefreshIsScopedToTheOwnerToken
+Tests/Store/DynamoDbStoreTest.php	DynamoDbStoreTest::testRefreshOfALockHeldBySomeoneElse	ported	crates/amazon-dynamo-db-lock/tests/store/dynamo_db_store_test.rs::testRefreshOfALockHeldBySomeoneElse

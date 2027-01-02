@@ -10,12 +10,14 @@ use php2rs_compatibility_tools::value::Value;
 use php2rs_rustfony_lock::pdo::{
     ERRMODE_EXCEPTION, Pdo, PdoInterface, PdoResult, PdoStatementInterface,
 };
-use php2rs_rustfony_lock::persisting_store_interface::PersistingStoreInterface as _;
+use php2rs_rustfony_lock::persisting_store_interface::{
+    BlockingStoreInterface as _, PersistingStoreInterface as _,
+};
 use php2rs_rustfony_lock::store::in_memory_store;
 use php2rs_rustfony_lock::store::mysql_store::{MysqlConnOrDsn, MysqlStore, MysqlStoreOptions};
 use php2rs_rustfony_lock::{Key, php};
 
-use crate::support::method;
+use crate::support::{method, time_sensitive};
 use crate::{
     abstract_store_test_case as base, blocking_store_test_trait as blocking, database_support as db,
 };
@@ -97,6 +99,14 @@ fn testSaveWithDifferentKeysOnSameResources() {
         return;
     };
     base::save_with_different_keys_on_same_resources(&get_store(), CLASS);
+}
+
+#[test]
+fn testAnotherKeyCannotRefreshTheLock() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    base::another_key_cannot_refresh_the_lock(&get_store(), CLASS);
 }
 
 #[test]
@@ -445,4 +455,86 @@ fn testCloseKeepsAnInjectedConnection() {
     store.close().unwrap();
 
     assert!(store.is_connected());
+}
+
+#[test]
+fn testWaitAndSaveOnMariaDb() {
+    let store = MysqlStore::new(
+        MysqlConnOrDsn::Pdo(Arc::new(db::MariaDbStub)),
+        MysqlStoreOptions::default(),
+    )
+    .unwrap();
+    let key = Key::new(test_method("testWaitAndSaveOnMariaDb"));
+    store.wait_and_save(&key).unwrap();
+
+    assert!(store.exists(&key).unwrap());
+}
+
+/// `killConnectionHolding($key)`.
+fn kill_connection_holding(key: &Key) {
+    let pdo = connection();
+    let id = pdo
+        .query_column(&format!(
+            "SELECT IS_USED_LOCK('{}')",
+            php::sha256_hex(key.resource().as_bytes())
+        ))
+        .unwrap();
+    let id = db::int(&id);
+    assert!(id > 0, "{id}");
+    execute(&pdo, &format!("KILL {id}"));
+}
+
+/// Whether the exception is a `\PDOException`: the locks of the session
+/// are lost, which should be reported.
+#[track_caller]
+fn assert_pdo_exception<T: std::fmt::Debug>(result: php2rs_rustfony_lock::exception::Result<T>) {
+    let e = result.expect_err("Losing the locks of the session should be reported.");
+    assert!(e.is_a("PDOException"), "{e:?}");
+}
+
+#[test]
+fn testReconnectsAfterTheServerEndedTheConnection() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    let _clock = time_sensitive();
+    let store = store_with_dsn();
+    let resource = test_method("testReconnectsAfterTheServerEndedTheConnection");
+    let lost = Key::new(&resource);
+    store.save(&lost).unwrap();
+    assert!(store.exists(&lost).unwrap());
+    kill_connection_holding(&lost);
+    php::sleep(1);
+
+    assert_pdo_exception(store.save(&Key::new("other")));
+
+    assert!(!store.exists(&lost).unwrap());
+    let key = Key::new(&resource);
+    store.save(&key).unwrap();
+    assert!(store.exists(&key).unwrap());
+    store.delete(&key).unwrap();
+    assert!(!store.exists(&key).unwrap());
+}
+
+#[test]
+fn testCloseAfterTheServerEndedTheConnection() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    let _clock = time_sensitive();
+    let store = store_with_dsn();
+    let resource = test_method("testCloseAfterTheServerEndedTheConnection");
+    let key = Key::new(&resource);
+    store.save(&key).unwrap();
+    kill_connection_holding(&key);
+    php::sleep(1);
+
+    store.close().unwrap();
+
+    assert_pdo_exception(store.exists(&key));
+
+    store.close().unwrap();
+    let key = Key::new(&resource);
+    store.save(&key).unwrap();
+    assert!(store.exists(&key).unwrap());
 }

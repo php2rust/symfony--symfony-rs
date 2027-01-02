@@ -8,18 +8,18 @@
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
 use php2rs_compatibility_tools::value::Value;
-use php2rs_rustfony_lock::Key;
 use php2rs_rustfony_lock::pdo::{
-    ERRMODE_EXCEPTION, Pdo, PdoInterface, PdoResult, PdoStatementInterface,
+    ERRMODE_EXCEPTION, Pdo, PdoException, PdoInterface, PdoResult, PdoStatementInterface,
 };
 use php2rs_rustfony_lock::persisting_store_interface::PersistingStoreInterface as _;
 use php2rs_rustfony_lock::store::pdo_store::{PdoConnOrDsn, PdoStore, PdoStoreOptions};
+use php2rs_rustfony_lock::{Exception, Key, php};
 use rstest::rstest;
 
 use crate::abstract_redis_store_test_case::uniqid;
 use crate::database_support::{self as db, class_guard};
 use crate::mysql_daylight_saving_time_test_trait::{self as mysql_dst, MysqlParams, MysqlStore};
-use crate::support::method;
+use crate::support::{method, time_sensitive};
 use crate::{
     abstract_store_test_case as base, expiring_store_test_trait as expiring,
     fresh_key_test_trait as fresh,
@@ -49,9 +49,24 @@ fn setup() -> MutexGuard<'static, ()> {
     class_guard(&GUARD)
 }
 
-/// `getStore()`.
+/// `getStore()`: on a busy disk, the flushes and the journal file can take
+/// longer than the TTL of the locks.
 fn get_store() -> PdoStore {
-    PdoStore::with_dsn(&format!("sqlite:{}", db_file())).unwrap()
+    let pdo = Pdo::new(&format!("sqlite:{}", db_file()), None, None).unwrap();
+    pdo.exec("PRAGMA synchronous = OFF").unwrap();
+    pdo.exec("PRAGMA journal_mode = MEMORY").unwrap();
+
+    store_on(&pdo)
+}
+
+/// `new \PDO('sqlite::memory:')`.
+fn memory() -> Pdo {
+    Pdo::new("sqlite::memory:", None, None).unwrap()
+}
+
+/// `__METHOD__` of a test of this class.
+fn test_method(name: &str) -> String {
+    method("Store\\PdoStoreTest", name)
 }
 
 #[test]
@@ -70,6 +85,12 @@ fn testSaveWithDifferentResources() {
 fn testSaveWithDifferentKeysOnSameResources() {
     let _guard = setup();
     base::save_with_different_keys_on_same_resources(&get_store(), CLASS);
+}
+
+#[test]
+fn testAnotherKeyCannotRefreshTheLock() {
+    let _guard = setup();
+    base::another_key_cannot_refresh_the_lock(&get_store(), CLASS);
 }
 
 #[test]
@@ -483,7 +504,7 @@ fn testPutOffExpirationOnFreshKeyThrows() {
 #[test]
 fn testCloseClosesTheConnection() {
     let _guard = setup();
-    let store = get_store();
+    let store = PdoStore::with_dsn(&format!("sqlite:{}", db_file())).unwrap();
     let key = Key::new(format!("{CLASS}::testCloseClosesTheConnection"));
     store.save(&key).unwrap();
     assert!(store.is_connected());
@@ -511,4 +532,373 @@ fn testCloseKeepsAnInjectedConnection() {
     store.close();
 
     assert!(store.is_connected());
+}
+
+#[test]
+fn testRefreshDoesNotTakeOverTheExpiredLockOfAnotherOwner() {
+    let connection = memory();
+    let store = store_on(&connection);
+    let resource = test_method("testRefreshDoesNotTakeOverTheExpiredLockOfAnotherOwner");
+    let key = Key::new(&resource);
+    let other = Key::new(&resource);
+    store.save(&key).unwrap();
+    connection
+        .exec("UPDATE lock_keys SET key_expiration = 0")
+        .unwrap();
+    store.save(&other).unwrap();
+    connection
+        .exec("UPDATE lock_keys SET key_expiration = 0")
+        .unwrap();
+
+    let e = store.put_off_expiration(&key, 30.0).unwrap_err();
+    assert!(e.is_conflicted(), "{e:?}");
+}
+
+#[test]
+fn testRefreshAnExpiredLockThatNobodyElseAcquired() {
+    let connection = memory();
+    let store = store_on(&connection);
+    let key = Key::new(test_method(
+        "testRefreshAnExpiredLockThatNobodyElseAcquired",
+    ));
+    store.save(&key).unwrap();
+    connection
+        .exec("UPDATE lock_keys SET key_expiration = 0")
+        .unwrap();
+    assert!(!store.exists(&key).unwrap());
+
+    store.put_off_expiration(&key, 30.0).unwrap();
+
+    assert!(store.exists(&key).unwrap());
+}
+
+/// `provideKeyNamesThatAreHashed()`.
+#[rstest]
+#[case::uppercase("Report")]
+#[case::longer_than_64_chars(&"a".repeat(65))]
+fn testKeyNamedAfterTheHashOfAnotherKeyIsADifferentLock(#[case] resource: &str) {
+    let _guard = setup();
+    let store = get_store();
+    let key = Key::new(resource);
+    let hash_key = Key::new(php::sha256_hex(resource.as_bytes()));
+
+    store.save(&key).unwrap();
+    store.save(&hash_key).unwrap();
+
+    assert!(store.exists(&key).unwrap());
+    assert!(store.exists(&hash_key).unwrap());
+
+    store.delete(&key).unwrap();
+    store.delete(&hash_key).unwrap();
+}
+
+/// `provideKeyNamesThatPostgreSqlCannotStore()`. Its data set `not UTF-8`
+/// is not here: the resource of a [`Key`] is a `String`.
+#[test]
+fn testKeyNamesThatPostgreSqlCannotStore() {
+    let Some(host) = db::postgres_host() else {
+        return;
+    };
+    let _guard = db::postgres_guard();
+    let conn = Pdo::new(&postgres_dsn(&host), None, None).unwrap();
+    let _finally = PostgresFinally(&conn);
+    let store = store_on(&conn);
+    store.create_table().unwrap();
+
+    let keys = ["report\0a", "report\0b"].map(Key::new);
+    for key in &keys {
+        store.save(key).unwrap();
+    }
+
+    for key in &keys {
+        assert!(store.exists(key).unwrap(), "{key:?}");
+    }
+}
+
+/// The key names of the test, without `"caf\xE9"`: the resource of a
+/// [`Key`] is a `String`.
+#[test]
+fn testMysqlKeyNamesThatTheCollationComparesAsEqualAreDifferentLocks() {
+    db::with_mysql_database("symfony_lock_test", |params| {
+        let (store, _) = create_mysql_store(params);
+
+        let keys = ["report", "Report", "cafe", "café"].map(Key::new);
+        for key in &keys {
+            store.save(key).unwrap();
+        }
+
+        for key in &keys {
+            assert!(store.exists(key).unwrap(), "{key:?}");
+        }
+    });
+}
+
+#[test]
+fn testReconnectsAfterTheServerEndedTheConnection() {
+    let Some(host) = db::postgres_host() else {
+        return;
+    };
+    let _guard = db::postgres_guard();
+    let _clock = time_sensitive();
+    let dsn = postgres_dsn(&host);
+    let pdo = Pdo::new(&dsn, None, None).unwrap();
+    let _finally = PostgresFinally(&pdo);
+
+    let store = PdoStore::with_dsn(&format!("{dsn};application_name=sf_pdo_store")).unwrap();
+    let key = Key::new(test_method(
+        "testReconnectsAfterTheServerEndedTheConnection",
+    ));
+    store.save(&key).unwrap();
+    let terminated = pdo
+        .query_column("SELECT pg_terminate_backend(pid, 5000) FROM pg_stat_activity WHERE application_name = 'sf_pdo_store'")
+        .unwrap();
+    assert_eq!(Value::Bool(true), terminated);
+    php::sleep(1);
+
+    assert!(store.exists(&key).unwrap());
+}
+
+#[test]
+fn testSaveCreatesTheTableInsidePostgresTransaction() {
+    let Some(host) = db::postgres_host() else {
+        return;
+    };
+    let _guard = db::postgres_guard();
+    let pdo = Pdo::new(&postgres_dsn(&host), None, None).unwrap();
+    pdo.exec("DROP TABLE IF EXISTS lock_keys").unwrap();
+    let _finally = PostgresFinally(&pdo);
+    let store = store_on(&pdo);
+
+    pdo.begin_transaction().unwrap();
+    let key = Key::new(uniqid(&test_method(
+        "testSaveCreatesTheTableInsidePostgresTransaction",
+    )));
+    store.save(&key).unwrap();
+    assert!(store.exists(&key).unwrap());
+    assert_eq!(
+        Value::from("alive"),
+        pdo.query_column("SELECT 'alive'").unwrap()
+    );
+    pdo.commit().unwrap();
+
+    assert!(store.exists(&key).unwrap());
+}
+
+/// `new class('sqlite::memory:') extends PdoStore`: another process
+/// creates the table at the same time, so the `CREATE TABLE` runs twice.
+#[derive(Debug)]
+struct ConcurrentCreation(Pdo);
+
+impl PdoInterface for ConcurrentCreation {
+    fn err_mode(&self) -> i64 {
+        self.0.err_mode()
+    }
+
+    fn driver_name(&self) -> String {
+        self.0.driver_name()
+    }
+
+    fn prepare(&self, sql: &str) -> PdoResult<Box<dyn PdoStatementInterface>> {
+        self.0.prepare(sql)
+    }
+
+    fn exec(&self, sql: &str) -> PdoResult<i64> {
+        if sql.starts_with("CREATE TABLE") {
+            self.0.exec(sql)?;
+        }
+        self.0.exec(sql)
+    }
+
+    fn in_transaction(&self) -> bool {
+        self.0.in_transaction()
+    }
+}
+
+#[test]
+fn testSaveSucceedsWhenTheTableIsCreatedConcurrently() {
+    let store = store_over(Arc::new(ConcurrentCreation(memory())), 0.01);
+    let key = Key::new(test_method(
+        "testSaveSucceedsWhenTheTableIsCreatedConcurrently",
+    ));
+
+    store.save(&key).unwrap();
+
+    assert!(store.exists(&key).unwrap());
+}
+
+/// `new PdoStore($pdo, [], $gcProbability)`.
+fn store_over(pdo: Arc<dyn PdoInterface>, gc_probability: f64) -> PdoStore {
+    PdoStore::new(
+        PdoConnOrDsn::Pdo(pdo),
+        PdoStoreOptions::default(),
+        gc_probability,
+        300,
+    )
+    .unwrap()
+}
+
+#[test]
+fn testSaveThrowsTheCreationErrorWhenTheTableCannotBeCreated() {
+    let pdo = memory();
+    pdo.exec("PRAGMA query_only = 1").unwrap();
+    let store = store_on(&pdo);
+
+    let e = store
+        .save(&Key::new(test_method(
+            "testSaveThrowsTheCreationErrorWhenTheTableCannotBeCreated",
+        )))
+        .unwrap_err();
+    assert!(e.is_a("PDOException"), "{e:?}");
+    assert!(e.message().contains("readonly database"), "{e:?}");
+}
+
+/// A store that prunes at each save, on a table with an expired row and a
+/// trigger that makes the prune fail with `RAISE($raise, 'Prune failed')`.
+fn store_with_failing_prune(pdo: &Pdo, raise: &str) -> PdoStore {
+    let store = store_over(Arc::new(pdo.clone()), 1.0);
+    store.create_table().unwrap();
+    pdo.exec("INSERT INTO lock_keys VALUES ('expired', 'token', 0)")
+        .unwrap();
+    pdo.exec(&format!("CREATE TRIGGER fail_prune BEFORE DELETE ON lock_keys BEGIN SELECT RAISE({raise}, 'Prune failed'); END"))
+        .unwrap();
+    store
+}
+
+#[test]
+fn testSaveSucceedsWhenThePruneFailsOutsideATransaction() {
+    let pdo = memory();
+    let store = store_with_failing_prune(&pdo, "ABORT");
+    let key = Key::new(test_method(
+        "testSaveSucceedsWhenThePruneFailsOutsideATransaction",
+    ));
+
+    store.save(&key).unwrap();
+
+    assert!(store.exists(&key).unwrap());
+}
+
+#[test]
+fn testSaveThrowsWhenTheFailedPruneRollsBackTheTransaction() {
+    let pdo = memory();
+    let store = store_with_failing_prune(&pdo, "ROLLBACK");
+    pdo.begin_transaction().unwrap();
+
+    let e = store
+        .save(&Key::new(test_method(
+            "testSaveThrowsWhenTheFailedPruneRollsBackTheTransaction",
+        )))
+        .unwrap_err();
+    assert!(e.is_a("PDOException"), "{e:?}");
+    assert!(e.message().contains("Prune failed"), "{e:?}");
+}
+
+/// `createFailingPdo($exception, $inTransaction)`: a `mysql` connection
+/// whose statements all fail.
+#[derive(Debug)]
+struct FailingPdo {
+    exception: PdoException,
+    in_transaction: bool,
+}
+
+struct FailingStatement(PdoException);
+
+impl PdoStatementInterface for FailingStatement {
+    fn bind_value(&mut self, _param: &str, _value: Value) -> PdoResult<()> {
+        Ok(())
+    }
+
+    fn execute(&mut self) -> PdoResult<()> {
+        Err(self.0.clone())
+    }
+
+    fn row_count(&self) -> i64 {
+        0
+    }
+
+    fn fetch_column(&mut self) -> PdoResult<Value> {
+        Ok(Value::Null)
+    }
+}
+
+impl PdoInterface for FailingPdo {
+    fn err_mode(&self) -> i64 {
+        ERRMODE_EXCEPTION
+    }
+
+    fn driver_name(&self) -> String {
+        "mysql".to_owned()
+    }
+
+    fn prepare(&self, _sql: &str) -> PdoResult<Box<dyn PdoStatementInterface>> {
+        Ok(Box::new(FailingStatement(self.exception.clone())))
+    }
+
+    fn exec(&self, _sql: &str) -> PdoResult<i64> {
+        Ok(0)
+    }
+
+    fn in_transaction(&self) -> bool {
+        self.in_transaction
+    }
+}
+
+/// The error of `save()` on a `createFailingPdo()` whose exception is
+/// `createPdoException($sqlState, $code)`.
+fn failing_save(test: &str, sql_state: &str, code: i64, in_transaction: bool) -> Exception {
+    let exception = PdoException {
+        message: "Statement failed".to_owned(),
+        sql_state: Some(sql_state.to_owned()),
+        code,
+    };
+    let store = store_over(
+        Arc::new(FailingPdo {
+            exception,
+            in_transaction,
+        }),
+        0.01,
+    );
+
+    store
+        .save(&Key::new(test_method(test)))
+        .expect_err("The save should have failed.")
+}
+
+/// Whether the exception is the one of `createPdoException()`.
+#[track_caller]
+fn assert_statement_failed(e: &Exception) {
+    assert!(e.is_a("PDOException"), "{e:?}");
+    assert_eq!("Statement failed", e.message());
+}
+
+#[test]
+fn testSaveConflictsWhenTheUpdateDeadlocksOutsideATransaction() {
+    let e = failing_save(
+        "testSaveConflictsWhenTheUpdateDeadlocksOutsideATransaction",
+        "40001",
+        1213,
+        false,
+    );
+
+    assert!(e.is_conflicted(), "{e:?}");
+    assert_statement_failed(e.previous().unwrap());
+}
+
+#[test]
+fn testSaveThrowsWhenTheUpdateDeadlocksInsideATransaction() {
+    assert_statement_failed(&failing_save(
+        "testSaveThrowsWhenTheUpdateDeadlocksInsideATransaction",
+        "40001",
+        1213,
+        true,
+    ));
+}
+
+#[test]
+fn testSaveThrowsWhenTheUpdateFailsWithoutDeadlock() {
+    assert_statement_failed(&failing_save(
+        "testSaveThrowsWhenTheUpdateFailsWithoutDeadlock",
+        "HY000",
+        2006,
+        false,
+    ));
 }

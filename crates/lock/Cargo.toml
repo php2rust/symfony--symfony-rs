@@ -101,6 +101,9 @@ symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection
 crc32fast = "1.5.0"
 # The DBAL store tests make their connections and doubles with DBAL.
 php2rust-doctrine-dbal = { workspace = true, features = ["pdo_pgsql", "pdo_mysql"] }
+# The JSON schema of the bundle's configuration.
+symfony-config = { package = "php2rs-rustfony-config", path = "../config" }
+symfony-yaml = { package = "php2rs-rustfony-yaml", path = "../yaml", features = ["json-schema"] }
 # The Redis store tests make their connections with these clients.
 predis = { workspace = true }
 symfony-cache = { package = "php2rs-rustfony-cache", path = "../cache", features = ["memcached", "redis"] }

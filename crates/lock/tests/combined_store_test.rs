@@ -8,13 +8,15 @@
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
+use php2rs_rustfony_lock::exception::{ExceptionClass, Result};
 use php2rs_rustfony_lock::persisting_store_interface::{
     PersistingStoreInterface, SharedLockStoreInterface,
 };
 use php2rs_rustfony_lock::store::CombinedStore;
 use php2rs_rustfony_lock::store::combined_store::Strategy;
-use php2rs_rustfony_lock::strategy::UnanimousStrategy;
+use php2rs_rustfony_lock::strategy::{ConsensusStrategy, UnanimousStrategy};
 use php2rs_rustfony_lock::{Exception, Key};
+use rstest::rstest;
 
 use crate::abstract_redis_store_test_case::{self as redis, CLOCK_DELAY};
 use crate::support::{Kind, MockStore, MockStrategy, method};
@@ -32,7 +34,7 @@ const CLASS: &str = "Symfony\\Component\\Lock\\Tests\\Store\\CombinedStoreTest";
 fn get_store() -> CombinedStore {
     let redis = symfony_cache::redis_trait::RedisConnection::Predis(redis::predis(Some(false)));
     let store = php2rs_rustfony_lock::store::RedisStore::with_connection(redis).unwrap();
-    CombinedStore::new(vec![Arc::new(store)], Arc::new(UnanimousStrategy))
+    CombinedStore::new(vec![Arc::new(store)], Arc::new(UnanimousStrategy)).unwrap()
 }
 
 /// The availability check of `getStore()`, then the tests one at a time.
@@ -54,6 +56,7 @@ fn create_combined_store(
         vec![store1.shared(), store2.shared()],
         Arc::clone(strategy) as Strategy,
     )
+    .unwrap()
 }
 
 fn blocking() -> MockStore {
@@ -64,6 +67,74 @@ fn assert_with_key(store: &MockStore, method: &str, key: &Key) {
     for call in store.calls(method) {
         assert!(call.key.same(key), "{call:?}");
     }
+}
+
+#[test]
+fn testEmptyStoreListCannotSatisfyUnanimousStrategy() {
+    let e = CombinedStore::new(Vec::new(), Arc::new(UnanimousStrategy)).unwrap_err();
+
+    assert!(
+        e.is_a("Symfony\\Component\\Lock\\Exception\\InvalidArgumentException"),
+        "{e:?}"
+    );
+    assert_eq!("At least one store must be specified.", e.message());
+}
+
+/// `$store->save($key)` or `$store->saveRead($key)`.
+fn save_with(store: &CombinedStore, method: &str, key: &Key) -> Result<()> {
+    if method == "save" {
+        store.save(key)
+    } else {
+        store.save_read(key)
+    }
+}
+
+/// `new LockAcquiringException('Store unavailable')`.
+fn store_unavailable() -> Exception {
+    Exception::new(ExceptionClass::LockAcquiring, "Store unavailable")
+}
+
+#[rstest]
+#[case::save("save")]
+#[case::save_read("saveRead")]
+fn testStoreOutageIsNotReportedAsContention(#[case] method: &'static str) {
+    let key = key("testStoreOutageIsNotReportedAsContention");
+    let first = Arc::new(MockStore::new(Kind::Shared));
+    let failure = store_unavailable();
+    let offline = Arc::new(MockStore::new(Kind::Shared).throws(method, failure.clone()));
+
+    let store = CombinedStore::new(
+        vec![first.shared(), offline.shared()],
+        Arc::new(UnanimousStrategy),
+    )
+    .unwrap();
+    let e = save_with(&store, method, &key).unwrap_err();
+
+    assert!(e.same(&failure), "{e:?}");
+    assert_eq!(1, first.count("delete"));
+    assert_with_key(&first, "delete", &key);
+}
+
+#[rstest]
+#[case::save("save")]
+#[case::save_read("saveRead")]
+fn testContentionIsReportedWhenAnotherStoreIsOffline(#[case] method: &'static str) {
+    let offline = Arc::new(MockStore::new(Kind::Shared).throws(method, store_unavailable()));
+    let locked = Arc::new(MockStore::new(Kind::Shared).throws(method, Exception::conflicted()));
+
+    let store = CombinedStore::new(
+        vec![offline.shared(), locked.shared(), locked.shared()],
+        Arc::new(ConsensusStrategy),
+    )
+    .unwrap();
+    let e = save_with(
+        &store,
+        method,
+        &key("testContentionIsReportedWhenAnotherStoreIsOffline"),
+    )
+    .unwrap_err();
+
+    assert!(e.is_conflicted(), "{e:?}");
 }
 
 #[test]
@@ -191,7 +262,8 @@ fn testPutOffExpirationIgnoreNonExpiringStorage() {
     let store = CombinedStore::new(
         vec![store1.shared(), store2.shared()],
         Arc::clone(&strategy) as Strategy,
-    );
+    )
+    .unwrap();
 
     let key = key("testPutOffExpirationIgnoreNonExpiringStorage");
     let ttl = ttl();
@@ -218,7 +290,8 @@ fn testPutOffExpirationDoesNotPassATtlBelowOneSecond() {
     let store = CombinedStore::new(
         vec![store1.shared(), store2.shared()],
         Arc::new(UnanimousStrategy),
-    );
+    )
+    .unwrap();
 
     store
         .put_off_expiration(
@@ -312,7 +385,7 @@ fn testSaveReadWithCompatibleStore() {
     let key = key("testSaveReadWithCompatibleStore");
     let good_store = Arc::new(MockStore::new(Kind::Shared));
 
-    let store = CombinedStore::new(vec![good_store.shared()], Arc::new(UnanimousStrategy));
+    let store = CombinedStore::new(vec![good_store.shared()], Arc::new(UnanimousStrategy)).unwrap();
     store.save_read(&key).unwrap();
 
     assert_eq!(1, good_store.count("saveRead"));
@@ -341,6 +414,14 @@ fn testSaveWithDifferentKeysOnSameResources() {
         return;
     };
     base::save_with_different_keys_on_same_resources(&get_store(), CLASS);
+}
+
+#[test]
+fn testAnotherKeyCannotRefreshTheLock() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    base::another_key_cannot_refresh_the_lock(&get_store(), CLASS);
 }
 
 #[test]

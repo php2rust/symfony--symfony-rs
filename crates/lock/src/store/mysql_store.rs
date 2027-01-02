@@ -5,10 +5,13 @@
 //! session hold several named locks at once. There are no shared locks:
 //! `Lock::acquire_read()` gives an exclusive lock. An advisory lock belongs
 //! to the database session, so the connection should be only for locks: a
-//! reconnection releases every lock, and nothing detects it.
+//! reconnection releases every lock. A store that made its connection from
+//! a DSN checks it at most once per second, and the call that finds it lost
+//! gives the `\PDOException`.
 //!
 //! Upstream: symfony/lock Store/MysqlStore.php
 
+use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php2rs_compatibility_tools::value::Value;
@@ -17,7 +20,7 @@ use crate::exception::{Exception, Result};
 use crate::key::Key;
 use crate::pdo::{ERRMODE_EXCEPTION, Pdo, PdoInterface};
 use crate::persisting_store_interface::{BlockingStoreInterface, PersistingStoreInterface};
-use crate::store::connection_registry::{ConnectionRegistry, finish, mysql_lock_result};
+use crate::store::connection_registry::{ConnectionRegistry, finish, mysql_lock_result, probe};
 use crate::store::in_memory_store::InMemoryStore;
 use crate::store::pdo_store::pdo_exception;
 
@@ -50,6 +53,8 @@ static REGISTRY: ConnectionRegistry<dyn PdoInterface> = ConnectionRegistry::new(
 pub struct MysqlStore {
     dsn: Option<String>,
     conn: Mutex<Option<Arc<dyn PdoInterface>>>,
+    /// `$connCheckedAt`.
+    conn_checked_at: AtomicI64,
     username: Option<String>,
     password: Option<String>,
 }
@@ -77,6 +82,7 @@ impl MysqlStore {
         Ok(Self {
             dsn,
             conn: Mutex::new(conn),
+            conn_checked_at: AtomicI64::new(0),
             username: options.username,
             password: options.password,
         })
@@ -105,6 +111,24 @@ impl MysqlStore {
     /// `getConnection()`: connects on first use, then checks the driver.
     fn connection(&self) -> Result<Arc<dyn PdoInterface>> {
         let mut slot = self.conn_slot();
+        // The server can end the connection of a long-running process, so check the one that was opened here at most once per second
+        if self.dsn.is_some()
+            && let Some(conn) = slot.as_ref()
+        {
+            let now = crate::php::time();
+            if self.conn_checked_at.load(Ordering::Relaxed) < now {
+                self.conn_checked_at.store(now, Ordering::Relaxed);
+                if let Err(e) = probe(conn.as_ref(), "SELECT 1") {
+                    if let Some(conn) = slot.take() {
+                        REGISTRY.release(&conn);
+                    }
+
+                    // The locks held by this process are lost too, so the caller has to know
+                    return Err(pdo_exception(&e));
+                }
+            }
+        }
+
         if let Some(conn) = slot.as_ref() {
             return Ok(Arc::clone(conn));
         }
@@ -114,6 +138,8 @@ impl MysqlStore {
                 .map_err(|e| pdo_exception(&e))?,
         );
         *slot = Some(Arc::clone(&pdo));
+        self.conn_checked_at
+            .store(crate::php::time(), Ordering::Relaxed);
         drop(slot);
         assert_mysql_driver(pdo.as_ref())?;
         Ok(pdo)
@@ -137,9 +163,11 @@ impl MysqlStore {
     /// None in practice: the store is connected when its locks are read.
     pub fn close(&self) -> Result<()> {
         if self.dsn.is_some()
-            && self.is_connected()
-            && self.internal_store()?.is_empty()
-            && let Some(conn) = self.conn_slot().take()
+            && let mut slot = self.conn_slot()
+            && slot
+                .as_ref()
+                .is_some_and(|conn| REGISTRY.get(conn).is_empty())
+            && let Some(conn) = slot.take()
         {
             REGISTRY.release(&conn);
         }
@@ -167,8 +195,7 @@ impl MysqlStore {
         stmt.fetch_column().map_err(|e| pdo_exception(&e))
     }
 
-    /// `saveWithTimeout($key, $timeout)`: 0 does not wait, -1 waits
-    /// forever.
+    /// `saveWithTimeout($key, $timeout)`: 0 does not wait.
     fn save_with_timeout(&self, key: &Key, timeout: i64) -> Result<()> {
         let store = self.internal_store()?;
         store.save(key)?;
@@ -288,6 +315,7 @@ impl PersistingStoreInterface for MysqlStore {
 
 impl BlockingStoreInterface for MysqlStore {
     fn wait_and_save(&self, key: &Key) -> Result<()> {
-        self.save_with_timeout(key, -1)
+        // MySQL turns a negative timeout into this one, MariaDB returns NULL instead of waiting
+        self.save_with_timeout(key, 0x7fff_ffff)
     }
 }

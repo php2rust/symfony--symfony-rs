@@ -11,7 +11,7 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::Value;
-use symfony_cache::php_memcached::{self, Memcached};
+use symfony_cache::php_memcached::{self, Memcached, Server};
 
 use crate::exception::{Exception, ExceptionClass, Result};
 use crate::key::Key;
@@ -43,6 +43,12 @@ pub trait MemcachedInterface: Send + Sync + std::fmt::Debug {
     /// `getResultCode()`.
     fn get_result_code(&self) -> i64;
 
+    /// `getResultMessage()`.
+    fn get_result_message(&self) -> String;
+
+    /// `getServerList()`.
+    fn get_server_list(&self) -> Vec<Server>;
+
     /// `getOption($option)`.
     fn get_option(&self, option: i64) -> Value;
 }
@@ -70,6 +76,14 @@ impl MemcachedInterface for Memcached {
 
     fn get_result_code(&self) -> i64 {
         Self::get_result_code(self)
+    }
+
+    fn get_result_message(&self) -> String {
+        Self::get_result_message(self).to_owned()
+    }
+
+    fn get_server_list(&self) -> Vec<Server> {
+        Self::get_server_list(self)
     }
 
     fn get_option(&self, option: i64) -> Value {
@@ -223,7 +237,8 @@ impl MemcachedStore {
         )]
         key.reduce_lifetime(ttl as f64);
         // Could happens when we ask a putOff after a timeout but in luck nobody steal the lock
-        if self.memcached.get_result_code() == php_memcached::RES_NOTFOUND {
+        let code = self.memcached.get_result_code();
+        if code == php_memcached::RES_NOTFOUND {
             if self.memcached.add(
                 &self.key_name(key),
                 &Value::from(token.as_str()),
@@ -234,6 +249,22 @@ impl MemcachedStore {
 
             // no luck, with concurrency, someone else acquire the lock
             return Err(Exception::conflicted());
+        }
+
+        if code == php_memcached::RES_SERVER_MARKED_DEAD
+            && self.memcached.get_server_list().len() > 1
+        {
+            // the failed server was just removed from the pool, the next attempt uses another one
+            return Err(Exception::conflicted());
+        }
+
+        if code != php_memcached::RES_SUCCESS {
+            return Err(Exception::with(
+                ExceptionClass::LockStorage,
+                self.memcached.get_result_message(),
+                code,
+                None,
+            ));
         }
 
         // Someone else steal the lock

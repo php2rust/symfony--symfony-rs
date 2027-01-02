@@ -318,23 +318,33 @@ impl MongoDbStore {
             .map_err(|e| thrown(&e))
     }
 
-    /// `upsert($key, $ttl)`.
-    fn upsert(&self, key: &Key, ttl: f64) -> std::result::Result<(), MongoException> {
+    /// `upsert($key, $ttl, $acquiring)`.
+    fn upsert(
+        &self,
+        key: &Key,
+        ttl: f64,
+        acquiring: bool,
+    ) -> std::result::Result<(), MongoException> {
         let now = php::microtime();
         let token = Self::unique_token(key);
 
+        let mut conditions = vec![Bson::Document(
+            Document::new().with("token", token.as_str()),
+        )];
+
+        if acquiring {
+            // Refreshing must not take over the expired lock of another owner, only a new acquisition can
+            conditions.push(Bson::Document(Document::new().with(
+                "expires_at",
+                Document::new().with("$lte", mongo_date_time(now)),
+            )));
+        }
+
         let mut write = BulkWrite::new();
         write.update(
-            Document::new().with("_id", key.to_string()).with(
-                "$or",
-                vec![
-                    Bson::Document(Document::new().with("token", token.as_str())),
-                    Bson::Document(Document::new().with(
-                        "expires_at",
-                        Document::new().with("$lte", mongo_date_time(now)),
-                    )),
-                ],
-            ),
+            Document::new()
+                .with("_id", key.to_string())
+                .with("$or", conditions),
             Document::new().with(
                 "$set",
                 Document::new()
@@ -383,7 +393,7 @@ impl PersistingStoreInterface for MongoDbStore {
     fn save(&self, key: &Key) -> Result<()> {
         key.reduce_lifetime(self.initial_ttl);
 
-        if let Err(e) = self.upsert(key, self.initial_ttl) {
+        if let Err(e) = self.upsert(key, self.initial_ttl, true) {
             if e.class != "BulkWriteException" {
                 return Err(thrown(&e));
             }
@@ -417,7 +427,7 @@ impl PersistingStoreInterface for MongoDbStore {
 
         key.reduce_lifetime(ttl);
 
-        if let Err(e) = self.upsert(key, ttl) {
+        if let Err(e) = self.upsert(key, ttl, false) {
             if e.class != "BulkWriteException" {
                 return Err(thrown(&e));
             }

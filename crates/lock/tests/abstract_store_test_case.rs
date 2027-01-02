@@ -102,3 +102,15 @@ pub fn delete_isolated(store: &dyn PersistingStoreInterface, class: &str) {
 
     store.delete(&key1).unwrap();
 }
+
+/// `testAnotherKeyCannotRefreshTheLock`.
+pub fn another_key_cannot_refresh_the_lock(store: &dyn PersistingStoreInterface, class: &str) {
+    let owner = key(class, "testAnotherKeyCannotRefreshTheLock", "");
+    store.save(&owner).unwrap();
+
+    let result = store.put_off_expiration(&Key::new(owner.to_string()), 30.0);
+    store.delete(&owner).unwrap();
+
+    let e = result.expect_err("LockConflictedException");
+    assert!(e.is_conflicted(), "{e:?}");
+}

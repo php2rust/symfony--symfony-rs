@@ -2,10 +2,15 @@
 //!
 //! Upstream: symfony/lock Tests/DependencyInjection/ConfigurationTest.php
 
-use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use std::sync::Arc;
+
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, json, php_array};
 use php2rs_rustfony_lock::bundle::LockBundle;
 use rstest::rstest;
 use symfony_bundle_test::process;
+use symfony_config::definition::dumper::JsonSchemaDumper;
+use symfony_config::definition::{Configuration, ConfigurationInterface as _};
+use symfony_yaml::schema::{SchemaValidator, SchemaValidatorInterface as _};
 
 fn advisory() -> PhpArray {
     php_array!["service_id" => "my_connection", "advisory" => true]
@@ -147,4 +152,38 @@ fn testResourceNamesWithDashesAreNotNormalized() {
             resources.keys().collect::<Vec<_>>()
         );
     }
+}
+
+/// `provideConfigsForTheJsonSchema()`.
+#[rstest]
+#[case::list_of_stores(php_array!["resources" => php_array!["flock", "semaphore"]], true)]
+#[case::list_of_stores_at_the_root(php_array!["flock", "semaphore"], true)]
+#[case::named_resources(php_array!["resources" => php_array!["foo" => "flock", "bar" => php_array!["flock", "semaphore"]]], true)]
+#[case::list_of_integers(php_array!["resources" => php_array![1, 2]], false)]
+fn testTheJsonSchemaAcceptsTheDocumentedShapes(#[case] config: PhpArray, #[case] valid: bool) {
+    let tree = Configuration::new(Arc::new(LockBundle), None, "lock")
+        .get_config_tree_builder()
+        .unwrap()
+        .build_tree()
+        .unwrap();
+    let schema = JsonSchemaDumper::default()
+        .dump(&tree, &PhpArray::new())
+        .unwrap();
+    let schema = json::encode(&Value::Array(schema), 0, 512).unwrap();
+    let schema_file = std::env::temp_dir().join(format!(
+        "sf_schema_{}_{valid}_{}",
+        std::process::id(),
+        php2rs_rustfony_lock::php::random_int(0, i64::MAX)
+    ));
+    std::fs::write(&schema_file, schema.json.unwrap()).unwrap();
+
+    let errors = SchemaValidator::new().validate(
+        &Value::Array(config),
+        &schema_file.to_string_lossy().into_owned().into(),
+        None,
+    );
+    std::fs::remove_file(&schema_file).unwrap();
+
+    let errors = errors.unwrap();
+    assert_eq!(valid, errors.is_empty(), "{errors:?}");
 }

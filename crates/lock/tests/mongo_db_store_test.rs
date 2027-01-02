@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php2rs_rustfony_lock::Key;
-use php2rs_rustfony_lock::mongodb::{Bson, Document, Manager};
+use php2rs_rustfony_lock::mongodb::{Bson, BulkWrite, Document, Manager, WriteConcern};
 use php2rs_rustfony_lock::persisting_store_interface::PersistingStoreInterface as _;
 use php2rs_rustfony_lock::store::mongo_db_store::{
     ClientInterface, CollectionInterface, DatabaseInterface, Mongo, MongoDbStore,
@@ -88,6 +88,12 @@ fn testSaveWithDifferentResources() {
 fn testSaveWithDifferentKeysOnSameResources() {
     let Some(_guard) = setup() else { return };
     base::save_with_different_keys_on_same_resources(&get_store(), CLASS);
+}
+
+#[test]
+fn testAnotherKeyCannotRefreshTheLock() {
+    let Some(_guard) = setup() else { return };
+    base::another_key_cannot_refresh_the_lock(&get_store(), CLASS);
 }
 
 #[test]
@@ -482,5 +488,76 @@ fn testExistsWithSharedKey() {
     let shared = Key::unserialize_data(&key.serialize_data().unwrap()).unwrap();
     assert!(new_store().exists(&shared).unwrap());
 
+    store.delete(&key).unwrap();
+}
+
+/// `['database' => 'test', 'collection' => 'lock_without_index',
+/// 'gcProbability' => 0.0]`: this collection has no TTL index, so that
+/// `MongoDB` doesn't remove the expired locks.
+fn store_without_index() -> MongoDbStore {
+    MongoDbStore::with_options(
+        Mongo::Manager(Arc::new(get_mongo_manager())),
+        MongoDbStoreOptions {
+            gc_probability: 0.0,
+            ..options(Some("test"), Some("lock_without_index"))
+        },
+    )
+    .unwrap()
+}
+
+/// `expireLocks('test.lock_without_index')`.
+fn expire_locks() {
+    let mut write = BulkWrite::new();
+    write.update_many(
+        Document::new(),
+        Document::new().with(
+            "$set",
+            Document::new().with("expires_at", Bson::DateTime(0)),
+        ),
+    );
+    get_mongo_manager()
+        .execute_bulk_write("test.lock_without_index", &write, WriteConcern::Default)
+        .unwrap();
+}
+
+#[test]
+fn testRefreshDoesNotTakeOverTheExpiredLockOfAnotherOwner() {
+    let Some(_guard) = setup() else { return };
+    let store = store_without_index();
+    let resource = method(
+        "Store\\MongoDbStoreTest",
+        "testRefreshDoesNotTakeOverTheExpiredLockOfAnotherOwner",
+    );
+    let key = Key::new(&resource);
+    let other = Key::new(&resource);
+    store.save(&key).unwrap();
+    expire_locks();
+    store.save(&other).unwrap();
+    expire_locks();
+
+    let result = store.put_off_expiration(&key, 30.0);
+    let exists = store.exists(&key);
+    store.delete(&other).unwrap();
+
+    let e = result.expect_err("The lock of another owner should not be refreshed.");
+    assert!(e.is_conflicted(), "{e:?}");
+    assert!(!exists.unwrap());
+}
+
+#[test]
+fn testRefreshAnExpiredLockThatNobodyElseAcquired() {
+    let Some(_guard) = setup() else { return };
+    let store = store_without_index();
+    let key = Key::new(method(
+        "Store\\MongoDbStoreTest",
+        "testRefreshAnExpiredLockThatNobodyElseAcquired",
+    ));
+    store.save(&key).unwrap();
+    expire_locks();
+    assert!(!store.exists(&key).unwrap());
+
+    store.put_off_expiration(&key, 30.0).unwrap();
+
+    assert!(store.exists(&key).unwrap());
     store.delete(&key).unwrap();
 }

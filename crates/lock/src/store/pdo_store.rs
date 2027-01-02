@@ -7,14 +7,18 @@
 //!
 //! Upstream: symfony/lock Store/PdoStore.php
 
+use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php2rs_compatibility_tools::value::Value;
 
 use crate::exception::{Exception, ExceptionClass, Result};
 use crate::key::Key;
-use crate::pdo::{ERRMODE_EXCEPTION, Pdo, PdoException, PdoInterface, PdoStatementInterface};
+use crate::pdo::{
+    ERRMODE_EXCEPTION, Pdo, PdoException, PdoInterface, PdoResult, PdoStatementInterface,
+};
 use crate::persisting_store_interface::PersistingStoreInterface;
+use crate::store::connection_registry::probe;
 use crate::store::database_table_trait::{DatabaseTable, TableOptions};
 use crate::store::expiring_store_trait::check_not_expired;
 
@@ -47,6 +51,8 @@ pub struct PdoStore {
     table: DatabaseTable,
     dsn: Option<String>,
     conn: Mutex<Option<Arc<dyn PdoInterface>>>,
+    /// `$connCheckedAt`.
+    conn_checked_at: AtomicI64,
     username: Option<String>,
     password: Option<String>,
 }
@@ -66,6 +72,34 @@ pub(crate) fn pdo_exception(e: &PdoException) -> Exception {
         0,
         None,
     )
+}
+
+/// What ends `updateExpiration()`: the `PDOException` of the database as it
+/// is (for its SQLSTATE), or an exception of the store.
+enum UpdateFailure {
+    Pdo(PdoException),
+    Store(Exception),
+}
+
+impl From<PdoException> for UpdateFailure {
+    fn from(e: PdoException) -> Self {
+        Self::Pdo(e)
+    }
+}
+
+impl From<Exception> for UpdateFailure {
+    fn from(e: Exception) -> Self {
+        Self::Store(e)
+    }
+}
+
+impl From<UpdateFailure> for Exception {
+    fn from(failure: UpdateFailure) -> Self {
+        match failure {
+            UpdateFailure::Pdo(e) => pdo_exception(&e),
+            UpdateFailure::Store(e) => e,
+        }
+    }
 }
 
 impl PdoStore {
@@ -98,6 +132,7 @@ impl PdoStore {
             table,
             dsn,
             conn: Mutex::new(conn),
+            conn_checked_at: AtomicI64::new(0),
             username: options.username,
             password: options.password,
         })
@@ -120,7 +155,25 @@ impl PdoStore {
 
     /// `getConnection()`: connects on first use.
     fn connection(&self) -> Result<Arc<dyn PdoInterface>> {
-        let mut conn = self.conn.lock().unwrap_or_else(PoisonError::into_inner);
+        let mut conn = self.lock_conn();
+        // The server can end the connection of a long-running process, so check the one that was opened here at most once per second
+        if self.dsn.is_some()
+            && let Some(own) = conn.as_ref()
+        {
+            let now = crate::php::time();
+            if self.conn_checked_at.load(Ordering::Relaxed) < now {
+                self.conn_checked_at.store(now, Ordering::Relaxed);
+                let sql = if own.driver_name() == "oci" {
+                    "SELECT 1 FROM DUAL"
+                } else {
+                    "SELECT 1"
+                };
+                if probe(own.as_ref(), sql).is_err() {
+                    *conn = None;
+                }
+            }
+        }
+
         if let Some(conn) = conn.as_ref() {
             return Ok(Arc::clone(conn));
         }
@@ -133,6 +186,8 @@ impl PdoStore {
             .map_err(|e| pdo_exception(&e))?,
         );
         *conn = Some(Arc::clone(&new));
+        self.conn_checked_at
+            .store(crate::php::time(), Ordering::Relaxed);
         Ok(new)
     }
 
@@ -216,11 +271,14 @@ impl PdoStore {
             self.expiration_statement(self.initial_ttl_f64())?
         );
         let conn = self.connection()?;
+        // Read first, since a deadlock can end the transaction
+        let in_transaction = conn.in_transaction();
+
         let mut statement = match conn.prepare(&sql) {
             Ok(statement) => statement,
             Err(e) => {
                 if self.is_table_missing(&e)? && self.may_create_table(&*conn)? {
-                    self.create_table()?;
+                    self.create_missing_table()?;
                 }
                 conn.prepare(&sql).map_err(|e| pdo_exception(&e))?
             }
@@ -228,16 +286,36 @@ impl PdoStore {
         self.bind(&mut *statement, key)?;
         if let Err(e) = statement.execute() {
             if self.is_table_missing(&e)? && self.may_create_table(&*conn)? {
-                self.create_table()?;
+                self.create_missing_table()?;
+
                 if statement.execute().is_err() {
-                    self.put_off(key, self.initial_ttl_f64())?;
+                    self.save_existing(key, in_transaction)?;
                 }
             } else {
                 // the lock is already acquired. It could be us. Let's try to put off.
-                self.put_off(key, self.initial_ttl_f64())?;
+                self.save_existing(key, in_transaction)?;
             }
         }
         Ok(())
+    }
+
+    /// `saveExisting($key, $inTransaction)`: takes over the existing row
+    /// after a failed INSERT.
+    fn save_existing(&self, key: &Key, in_transaction: bool) -> Result<()> {
+        match self.update_expiration(key, self.initial_ttl_f64(), true) {
+            // The deadlock comes from other processes competing for the key. If it rolled back a transaction of the caller, the caller has to know.
+            Err(UpdateFailure::Pdo(e))
+                if !in_transaction && e.sql_state.as_deref() == Some("40001") =>
+            {
+                Err(Exception::with(
+                    ExceptionClass::LockConflicted,
+                    "",
+                    0,
+                    Some(pdo_exception(&e)),
+                ))
+            }
+            other => other.map_err(Into::into),
+        }
     }
 
     /// `doSavePostgres($key)`: `INSERT ... ON CONFLICT`, which never
@@ -254,29 +332,19 @@ impl PdoStore {
         let sql = format!(
             "INSERT INTO {table} ({id_col}, {token_col}, {expiration_col}) VALUES (:id, :token, {expiration}) ON CONFLICT ({id_col}) DO UPDATE SET {token_col} = EXCLUDED.{token_col}, {expiration_col} = EXCLUDED.{expiration_col} WHERE {table}.{token_col} = EXCLUDED.{token_col} OR {table}.{expiration_col} <= {now}"
         );
-        let conn = self.connection()?;
-        let mut statement = match conn.prepare(&sql) {
+        let statement = match self.execute_in_savepoint(&sql, key)? {
             Ok(statement) => statement,
             Err(e) => {
                 if !self.is_table_missing(&e)? {
                     return Err(pdo_exception(&e));
                 }
                 // PostgreSQL supports DDL inside a transaction, so we can always create the table.
-                self.create_table()?;
-                conn.prepare(&sql).map_err(|e| pdo_exception(&e))?
+                self.create_missing_table()?;
+                self.execute_in_savepoint(&sql, key)?
+                    .map_err(|e| pdo_exception(&e))?
             }
         };
-        self.bind(&mut *statement, key)?;
-        if let Err(e) = statement.execute() {
-            // Emulated prepares surface 42P01 at execute() time.
-            if !self.is_table_missing(&e)? {
-                return Err(pdo_exception(&e));
-            }
-            self.create_table()?;
-            statement = conn.prepare(&sql).map_err(|e| pdo_exception(&e))?;
-            self.bind(&mut *statement, key)?;
-            statement.execute().map_err(|e| pdo_exception(&e))?;
-        }
+
         if statement.row_count() == 0 {
             return Err(Exception::conflicted());
         }
@@ -306,6 +374,16 @@ impl PdoStore {
             return Err(Exception::conflicted());
         }
 
+        self.update_expiration(key, ttl, false).map_err(Into::into)
+    }
+
+    /// `updateExpiration($key, $ttl, $acquiring)`.
+    fn update_expiration(
+        &self,
+        key: &Key,
+        ttl: f64,
+        acquiring: bool,
+    ) -> std::result::Result<(), UpdateFailure> {
         key.reduce_lifetime(ttl);
 
         let TableOptions {
@@ -314,31 +392,81 @@ impl PdoStore {
             token_col,
             expiration_col,
         } = &self.table.options;
-        let now = self.current_timestamp()?;
+        // Refreshing must not take over the expired row of another owner, only a new acquisition can
+        let condition = if acquiring {
+            format!(" OR {expiration_col} <= {}", self.current_timestamp()?)
+        } else {
+            String::new()
+        };
         let expiration = self.expiration_statement(ttl)?;
         let sql = format!(
-            "UPDATE {table} SET {expiration_col} = {expiration}, {token_col} = :token1 WHERE {id_col} = :id AND ({token_col} = :token2 OR {expiration_col} <= {now})"
+            "UPDATE {table} SET {expiration_col} = {expiration}, {token_col} = :token1 WHERE {id_col} = :id AND ({token_col} = :token2{condition})"
         );
         let conn = self.connection()?;
-        let mut statement = conn.prepare(&sql).map_err(|e| pdo_exception(&e))?;
+        let mut statement = conn.prepare(&sql)?;
         let token = Value::from(self.table.unique_token(key));
-        statement
-            .bind_value(":id", Value::from(DatabaseTable::key_name(key)))
-            .map_err(|e| pdo_exception(&e))?;
-        statement
-            .bind_value(":token1", token.clone())
-            .map_err(|e| pdo_exception(&e))?;
-        statement
-            .bind_value(":token2", token)
-            .map_err(|e| pdo_exception(&e))?;
-        statement.execute().map_err(|e| pdo_exception(&e))?;
+        statement.bind_value(":id", Value::from(DatabaseTable::key_name(key)))?;
+        statement.bind_value(":token1", token.clone())?;
+        statement.bind_value(":token2", token)?;
+        statement.execute()?;
 
         // If this method is called twice in the same second, the row wouldn't be updated. We have to call exists to know if we are the owner
         if statement.row_count() == 0 && !self.exists(key)? {
-            return Err(Exception::conflicted());
+            return Err(Exception::conflicted().into());
         }
 
-        check_not_expired(self, key)
+        Ok(check_not_expired(self, key)?)
+    }
+
+    /// `executeInSavepoint($sql, $id, $token)`: runs the statement in a
+    /// savepoint when a transaction is active, since a failed statement
+    /// aborts the whole transaction on PostgreSQL. The inner result has the
+    /// `PDOException` of the statement.
+    fn execute_in_savepoint(
+        &self,
+        sql: &str,
+        key: &Key,
+    ) -> Result<PdoResult<Box<dyn PdoStatementInterface>>> {
+        let conn = self.connection()?;
+        let exec = |sql: &str| conn.exec(sql).map_err(|e| pdo_exception(&e));
+
+        let savepoint = conn.in_transaction();
+        if savepoint {
+            exec("SAVEPOINT lock_save")?;
+        }
+
+        let execute = || {
+            let mut statement = conn.prepare(sql)?;
+            statement.bind_value(":id", Value::from(DatabaseTable::key_name(key)))?;
+            statement.bind_value(":token", Value::from(self.table.unique_token(key)))?;
+            statement.execute()?;
+            Ok(statement)
+        };
+        let statement = execute();
+        if savepoint {
+            exec(if statement.is_ok() {
+                "RELEASE SAVEPOINT lock_save"
+            } else {
+                "ROLLBACK TO SAVEPOINT lock_save"
+            })?;
+        }
+
+        Ok(statement)
+    }
+
+    /// `createMissingTable()`: another process may create the table at the
+    /// same time.
+    fn create_missing_table(&self) -> Result<()> {
+        let Err(e) = self.create_table() else {
+            return Ok(());
+        };
+        let conn = self.connection()?;
+        if !e.is_a("PDOException") || conn.in_transaction() {
+            return Err(e);
+        }
+
+        let sql = format!("SELECT 1 FROM {} WHERE 1 = 0", self.table.options.table);
+        probe(&*conn, &sql).map_err(|_| e)
     }
 
     /// `createTable()`: creates the table of the locks.
@@ -400,10 +528,15 @@ impl PdoStore {
             "DELETE FROM {table} WHERE {expiration_col} <= {}",
             self.current_timestamp()?
         );
-        self.connection()?
-            .exec(&sql)
-            .map_err(|e| pdo_exception(&e))?;
-        Ok(())
+        let conn = self.connection()?;
+        // Read first, since a failed statement can end the transaction on SQLite
+        let in_transaction = conn.in_transaction();
+
+        match conn.exec(&sql) {
+            // The key is already committed, unless a transaction is open
+            Err(e) if in_transaction => Err(pdo_exception(&e)),
+            _ => Ok(()),
+        }
     }
 
     /// `close()`: closes the connection created from a DSN.

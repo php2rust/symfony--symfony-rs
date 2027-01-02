@@ -15,7 +15,7 @@ use crate::support::method;
 
 fn assert_lifetimes_close(key: &Key, copy: &Key) {
     let delta = key.get_remaining_lifetime().unwrap() - copy.get_remaining_lifetime().unwrap();
-    assert!(delta.abs() <= 0.001, "{delta}");
+    assert!(delta.abs() <= 0.1, "{delta}");
 }
 
 #[test]

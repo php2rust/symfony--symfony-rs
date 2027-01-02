@@ -9,7 +9,6 @@
 use std::sync::{Arc, MutexGuard};
 
 use php2rs_compatibility_tools::value::Value;
-use php2rs_rustfony_lock::Key;
 use php2rs_rustfony_lock::pdo::{Pdo, PdoInterface as _};
 use php2rs_rustfony_lock::persisting_store_interface::{
     BlockingSharedLockStoreInterface as _, BlockingStoreInterface as _,
@@ -18,8 +17,10 @@ use php2rs_rustfony_lock::persisting_store_interface::{
 use php2rs_rustfony_lock::store::postgre_sql_store::{
     PostgreSqlConnOrDsn, PostgreSqlStore, PostgreSqlStoreOptions,
 };
+use php2rs_rustfony_lock::{Key, php};
+use rstest::rstest;
 
-use crate::support::method;
+use crate::support::{method, time_sensitive};
 use crate::{
     abstract_store_test_case as base, blocking_store_test_trait as blocking,
     database_support as db, shared_lock_store_test_trait as shared,
@@ -100,6 +101,14 @@ fn testSaveWithDifferentKeysOnSameResources() {
         return;
     };
     base::save_with_different_keys_on_same_resources(&get_store(), CLASS);
+}
+
+#[test]
+fn testAnotherKeyCannotRefreshTheLock() {
+    let Some((_host, _guard)) = setup() else {
+        return;
+    };
+    base::another_key_cannot_refresh_the_lock(&get_store(), CLASS);
 }
 
 #[test]
@@ -511,4 +520,119 @@ fn testCloseKeepsAnInjectedConnection() {
     store.close().unwrap();
 
     assert!(store.is_connected());
+}
+
+/// Ends the connections of an application: `SELECT
+/// pg_terminate_backend(pid, 5000) ...` gives true.
+fn terminate_backend(host: &str, application_name: &str) {
+    let terminated = pdo(host)
+        .query_column(&format!(
+            "SELECT pg_terminate_backend(pid, 5000) FROM pg_stat_activity WHERE application_name = '{application_name}'"
+        ))
+        .unwrap();
+    assert_eq!(Value::Bool(true), terminated);
+}
+
+/// `new PostgreSqlStore($dsn.';application_name='.$name)`.
+fn store_of_application(host: &str, application_name: &str) -> PostgreSqlStore {
+    PostgreSqlStore::with_dsn(
+        &format!(
+            "pgsql:host={host};user=postgres;password=password;application_name={application_name}"
+        ),
+        None,
+        None,
+    )
+    .unwrap()
+}
+
+#[test]
+fn testReconnectsAfterTheServerEndedTheConnection() {
+    let Some((host, _guard)) = setup() else {
+        return;
+    };
+    let _clock = time_sensitive();
+    let store = store_of_application(&host, "sf_postgresql_store");
+    let resource = test_method("testReconnectsAfterTheServerEndedTheConnection");
+    let lost = Key::new(&resource);
+    store.save(&lost).unwrap();
+    terminate_backend(&host, "sf_postgresql_store");
+    php::sleep(1);
+
+    let e = store
+        .save(&Key::new("other"))
+        .expect_err("Losing the locks of the session should be reported.");
+    assert!(e.is_a("PDOException"), "{e:?}");
+
+    assert!(!store.exists(&lost).unwrap());
+    let key = Key::new(&resource);
+    store.save(&key).unwrap();
+    assert!(store.exists(&key).unwrap());
+}
+
+#[test]
+fn testCloseAfterTheServerEndedTheConnection() {
+    let Some((host, _guard)) = setup() else {
+        return;
+    };
+    let _clock = time_sensitive();
+    let store = store_of_application(&host, "sf_postgresql_store_close");
+    let key = Key::new(test_method("testCloseAfterTheServerEndedTheConnection"));
+    store.save(&key).unwrap();
+    store.delete(&key).unwrap();
+    terminate_backend(&host, "sf_postgresql_store_close");
+    php::sleep(1);
+
+    store.close().unwrap();
+
+    store.save(&key).unwrap();
+    assert!(store.exists(&key).unwrap());
+}
+
+#[rstest]
+#[case::exclusive(false)]
+#[case::shared(true)]
+fn testDeleteLeavesTransactionLockOnTheSameKey(#[case] shared: bool) {
+    let Some((host, _guard)) = setup() else {
+        return;
+    };
+    let conn = pdo(&host);
+    let store = store_on(&conn);
+    let key = Key::new(test_method("testDeleteLeavesTransactionLockOnTheSameKey"));
+    conn.begin_transaction().unwrap();
+    conn.exec(&format!(
+        "SELECT pg_advisory_xact_lock{}({})",
+        if shared { "_shared" } else { "" },
+        crc32fast::hash(key.resource().as_bytes())
+    ))
+    .unwrap();
+    if shared {
+        store.save_read(&key).unwrap();
+    } else {
+        store.save(&key).unwrap();
+    }
+    store.delete(&key).unwrap();
+    assert!(!store.exists(&key).unwrap());
+    conn.roll_back().unwrap();
+}
+
+#[test]
+fn testDifferentAdvisoryKeyWithSameLowBitsDoesNotKeepLockAlive() {
+    let Some((host, _guard)) = setup() else {
+        return;
+    };
+    let conn = pdo(&host);
+    let store = store_on(&conn);
+    let key = Key::new(test_method(
+        "testDifferentAdvisoryKeyWithSameLowBitsDoesNotKeepLockAlive",
+    ));
+    store.save(&key).unwrap();
+
+    conn.exec("SELECT pg_advisory_unlock_all()").unwrap();
+    conn.exec(&format!(
+        "SELECT pg_advisory_lock(4294967296 + {})",
+        crc32fast::hash(key.resource().as_bytes())
+    ))
+    .unwrap();
+
+    assert!(!store.exists(&key).unwrap());
 }

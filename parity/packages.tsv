@@ -11,7 +11,7 @@
 # package	version	reference	repository
 symfony/aha-send-mailer	v8.2.0	ddb8e0b73a7132e7f994634b00cee965f5c726a5	https://github.com/symfony/aha-send-mailer.git
 symfony/all-my-sms-notifier	v8.2.0	0609ceecfb105ecbd5498e3a2bdad0d7b9ff89a5	https://github.com/symfony/all-my-sms-notifier.git
-symfony/amazon-dynamo-db-lock	v8.2.0	d5b291c4b6f7f83fda0e18c99ec9da190288f2ec	https://github.com/symfony/dynamo-db-lock.git
+symfony/amazon-dynamo-db-lock	v8.2.3	810445d2e5bf133b771f46c20bdabdb8230c798d	https://github.com/symfony/dynamo-db-lock.git
 symfony/amazon-mailer	v8.2.1	c30bd80bf27756a8e04948fdcd60034ce4f9009a	https://github.com/symfony/amazon-mailer.git
 symfony/amazon-sns-notifier	v8.2.0	7d3b28587c8c37eaee13ec82308b2265c741ae5d	https://github.com/symfony/amazon-sns-notifier.git
 symfony/amazon-sqs-messenger	v8.2.0	ed11ecfd10948ceb7e0b1828cb3fddd6b018b687	https://github.com/symfony/amazon-sqs-messenger.git
@@ -97,7 +97,7 @@ symfony/light-sms-notifier	v8.2.1	d45a71358f8c3158d00e2ed54292cd8ca65eefbf	https
 symfony/line-bot-notifier	v8.2.0	69ae12950852b495b8ab0670d4e46b3379a40da3	https://github.com/symfony/line-bot-notifier.git
 symfony/line-notify-notifier	v8.2.0	b7fbf23e23d073671261f538a1653355fa09c8d5	https://github.com/symfony/line-notify-notifier.git
 symfony/linked-in-notifier	v8.2.0	95e6cdc694e18aef308c6e0055c65692a427d2a2	https://github.com/symfony/linked-in-notifier.git
-symfony/lock	v8.2.1	1304282f60fc3a34f44a30097f2e6c22021983a2	https://github.com/symfony/lock.git
+symfony/lock	v8.2.3	b467b2cd94d8697db86deb4c34c501e255d9cb5d	https://github.com/symfony/lock.git
 symfony/loco-translation-provider	v8.2.0	2b00ffd82e9b3a0084e193c5cfa38171ace573b2	https://github.com/symfony/loco-translation-provider.git
 symfony/lokalise-translation-provider	v8.2.1	b3c503a5cb0caf4620a1dc710ec49b97e3820698	https://github.com/symfony/lokalise-translation-provider.git
 symfony/lox24-notifier	v8.2.0	2ccd7bef47779036fabadc8e60e605427f9731c4	https://github.com/symfony/lox24-notifier.git

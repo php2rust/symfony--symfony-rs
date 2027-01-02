@@ -6393,6 +6393,7 @@ dependencies = [
  "php2rs-rustfony-mongodb-driver",
  "php2rs-rustfony-rate-limiter",
  "php2rs-rustfony-serializer",
+ "php2rs-rustfony-yaml",
  "rstest",
  "same-file",
  "sha1 0.11.0",

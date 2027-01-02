@@ -13,6 +13,7 @@ use std::future::Future;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{Key as PhpKey, PhpArray, Value};
+use php2rust_doctrine_dbal::connections::PrimaryReadReplicaConnection;
 use php2rust_doctrine_dbal::driver::poll_now;
 use php2rust_doctrine_dbal::platforms::AbstractPlatform;
 use php2rust_doctrine_dbal::schema::name::UnqualifiedName;
@@ -35,6 +36,25 @@ pub const CLASS: &str = "Symfony\\Component\\Lock\\Store\\DoctrineDbalStore";
 
 /// `TableNotFoundException::class`.
 const TABLE_NOT_FOUND: &str = "Doctrine\\DBAL\\Exception\\TableNotFoundException";
+
+/// `ConnectionLost::class`.
+const CONNECTION_LOST: &str = "Doctrine\\DBAL\\Exception\\ConnectionLost";
+
+/// `DeadlockException::class`.
+const DEADLOCK: &str = "Doctrine\\DBAL\\Exception\\DeadlockException";
+
+type DbalResult<T> = std::result::Result<T, php2rust_doctrine_dbal::Exception>;
+
+/// Runs a call of the DBAL port, which finishes when it is first polled,
+/// and gives its own exception.
+fn now<T>(future: impl Future<Output = DbalResult<T>>) -> DbalResult<T> {
+    poll_now(future).unwrap_or_else(|| {
+        Err(php2rust_doctrine_dbal::Exception::new(
+            DBAL_EXCEPTION,
+            "a synchronous call cannot wait for the database: open the connection without the parameter \"async\"",
+        ))
+    })
+}
 
 /// `Doctrine\DBAL\Exception`.
 const DBAL_EXCEPTION: &str = "Doctrine\\DBAL\\Exception";
@@ -66,6 +86,17 @@ pub(crate) fn dbal_exception(e: &php2rust_doctrine_dbal::Exception) -> Exception
         },
         e.message().to_string_lossy().into_owned(),
     )
+}
+
+/// `$conn->ensureConnectedToPrimary()` of a
+/// `PrimaryReadReplicaConnection`: an advisory lock is only known to the
+/// server that holds it; with replicas, each process could get the lock on
+/// another one.
+pub(crate) fn ensure_connected_to_primary(conn: &Connection) -> Result<()> {
+    if conn.instance_of(PrimaryReadReplicaConnection::CLASS) {
+        run(conn.ensure_connected_to_primary())?;
+    }
+    Ok(())
 }
 
 /// Runs a DBAL call and converts its exception.
@@ -261,14 +292,57 @@ impl DoctrineDbalStore {
         sql: &str,
         params: &PhpArray,
         types: &ParameterTypes,
-    ) -> std::result::Result<i64, php2rust_doctrine_dbal::Exception> {
-        match poll_now(self.conn.execute_statement(sql, params, types)) {
-            Some(result) => result,
-            None => Err(php2rust_doctrine_dbal::Exception::new(
-                DBAL_EXCEPTION,
-                "a synchronous call cannot wait for the database: open the connection without the parameter \"async\"",
-            )),
+    ) -> DbalResult<i64> {
+        now(self.conn.execute_statement(sql, params, types))
+    }
+
+    /// `retryOnLostConnection($statement)`: runs the statement again when
+    /// the server ended the connection, e.g. while a worker was idle: DBAL
+    /// closes it, so the second run opens a new one.
+    fn retry_on_lost_connection<T>(&self, statement: impl Fn() -> DbalResult<T>) -> DbalResult<T> {
+        let in_transaction = self.conn.is_transaction_active();
+
+        match statement() {
+            // The transaction of the caller is lost too, so the caller has to know
+            Err(e) if e.is_instance_of(CONNECTION_LOST) && !in_transaction => {}
+            result => return result,
         }
+
+        // A new connection would read from a replica
+        if self.conn.instance_of(PrimaryReadReplicaConnection::CLASS) {
+            now(self.conn.ensure_connected_to_primary())?;
+        }
+
+        statement()
+    }
+
+    /// `executeInSavepoint($sql, $params, $types)`: runs the statement in a
+    /// savepoint when a transaction is active, since a failed statement
+    /// aborts the whole transaction on PostgreSQL.
+    fn execute_in_savepoint(
+        &self,
+        sql: &str,
+        params: &PhpArray,
+        types: &ParameterTypes,
+    ) -> DbalResult<i64> {
+        if !self.conn.is_transaction_active() {
+            return self.execute_statement(sql, params, types);
+        }
+
+        now(self.conn.create_savepoint("lock_save"))?;
+
+        let rows = match self.execute_statement(sql, params, types) {
+            Ok(rows) => rows,
+            Err(e) => {
+                now(self.conn.rollback_savepoint("lock_save"))?;
+
+                return Err(e);
+            }
+        };
+
+        now(self.conn.release_savepoint("lock_save"))?;
+
+        Ok(rows)
     }
 
     /// The parameters of the INSERT: the key name and token.
@@ -302,30 +376,48 @@ impl DoctrineDbalStore {
             "INSERT INTO {table} ({id_col}, {token_col}, {expiration_col}) VALUES (?, ?, {})",
             self.expiration_statement(self.initial_ttl_f64())?
         );
+        // Read first, since a deadlock can end the transaction
+        let in_transaction = self.conn.is_transaction_active();
         let (params, param_types) = self.insert_params(key);
-        match self.execute_statement(&sql, &params, &param_types) {
+        match self.retry_on_lost_connection(|| self.execute_statement(&sql, &params, &param_types))
+        {
             Ok(_) => {}
+            Err(e) if e.is_instance_of(CONNECTION_LOST) => return Err(dbal_exception(&e)),
             Err(e) if e.is_instance_of(TABLE_NOT_FOUND) => {
                 if !self.conn.is_transaction_active()
                     || self.platform_supports_table_creation_in_transaction()?
                 {
-                    self.create_table()?;
+                    self.create_missing_table()?;
                 }
                 match self.execute_statement(&sql, &params, &param_types) {
                     Ok(_) => {}
                     Err(e) if e.is_instance_of(DBAL_EXCEPTION) => {
-                        self.put_off(key, self.initial_ttl_f64())?;
+                        self.save_existing(key, in_transaction)?;
                     }
                     Err(e) => return Err(dbal_exception(&e)),
                 }
             }
             Err(e) if e.is_instance_of(DBAL_EXCEPTION) => {
                 // the lock is already acquired. It could be us. Let's try to put off.
-                self.put_off(key, self.initial_ttl_f64())?;
+                self.save_existing(key, in_transaction)?;
             }
             Err(e) => return Err(dbal_exception(&e)),
         }
         Ok(())
+    }
+
+    /// `saveExisting($key, $inTransaction)`: takes over the existing row
+    /// after a failed INSERT.
+    fn save_existing(&self, key: &Key, in_transaction: bool) -> Result<()> {
+        self.update_expiration(key, self.initial_ttl_f64(), true)
+            .map_err(|e| {
+                // The deadlock comes from other processes competing for the key. If it rolled back a transaction of the caller, the caller has to know.
+                if in_transaction || !e.is_a(DEADLOCK) {
+                    e
+                } else {
+                    Exception::with(ExceptionClass::LockConflicted, "", 0, Some(e))
+                }
+            })
     }
 
     /// `doSavePostgres($key)`: `INSERT ... ON CONFLICT`, which never
@@ -343,13 +435,13 @@ impl DoctrineDbalStore {
             "INSERT INTO {table} ({id_col}, {token_col}, {expiration_col}) VALUES (?, ?, {expiration}) ON CONFLICT ({id_col}) DO UPDATE SET {token_col} = EXCLUDED.{token_col}, {expiration_col} = EXCLUDED.{expiration_col} WHERE {table}.{token_col} = EXCLUDED.{token_col} OR {table}.{expiration_col} <= {now}"
         );
         let (params, param_types) = self.insert_params(key);
-        let rows = match self.execute_statement(&sql, &params, &param_types) {
+        let execute = || self.execute_in_savepoint(&sql, &params, &param_types);
+        let rows = match self.retry_on_lost_connection(execute) {
             Ok(rows) => rows,
             Err(e) if e.is_instance_of(TABLE_NOT_FOUND) => {
                 // PostgreSQL supports DDL inside a transaction, so we can always create the table.
-                self.create_table()?;
-                self.execute_statement(&sql, &params, &param_types)
-                    .map_err(|e| dbal_exception(&e))?
+                self.create_missing_table()?;
+                execute().map_err(|e| dbal_exception(&e))?
             }
             Err(e) => return Err(dbal_exception(&e)),
         };
@@ -374,6 +466,11 @@ impl DoctrineDbalStore {
             return Err(Exception::conflicted());
         }
 
+        self.update_expiration(key, ttl, false)
+    }
+
+    /// `updateExpiration($key, $ttl, $acquiring)`.
+    fn update_expiration(&self, key: &Key, ttl: f64, acquiring: bool) -> Result<()> {
         key.reduce_lifetime(ttl);
 
         let TableOptions {
@@ -382,10 +479,15 @@ impl DoctrineDbalStore {
             token_col,
             expiration_col,
         } = &self.table.options;
-        let now = self.current_timestamp()?;
+        // Refreshing must not take over the expired row of another owner, only a new acquisition can
+        let condition = if acquiring {
+            format!(" OR {expiration_col} <= {}", self.current_timestamp()?)
+        } else {
+            String::new()
+        };
         let expiration = self.expiration_statement(ttl)?;
         let sql = format!(
-            "UPDATE {table} SET {expiration_col} = {expiration}, {token_col} = ? WHERE {id_col} = ? AND ({token_col} = ? OR {expiration_col} <= {now})"
+            "UPDATE {table} SET {expiration_col} = {expiration}, {token_col} = ? WHERE {id_col} = ? AND ({token_col} = ?{condition})"
         );
         let token = Value::from(self.table.unique_token(key));
         let params = list([
@@ -398,10 +500,11 @@ impl DoctrineDbalStore {
             ParameterType::String,
             ParameterType::String,
         ]);
-        let row_count = {
-            let result = run(self.conn.execute_query(&sql, &params, &param_types))?;
-            result.row_count().map_err(|e| dbal_exception(&e))?
-        };
+        let row_count = self
+            .retry_on_lost_connection(|| {
+                now(self.conn.execute_query(&sql, &params, &param_types))?.row_count()
+            })
+            .map_err(|e| dbal_exception(&e))?;
 
         // If this method is called twice in the same second, the row wouldn't be updated. We have to call exists to know if we are the owner
         if row_count == 0 && !self.exists(key)? {
@@ -409,6 +512,26 @@ impl DoctrineDbalStore {
         }
 
         check_not_expired(self, key)
+    }
+
+    /// `createMissingTable()`: another process may create the table at the
+    /// same time.
+    fn create_missing_table(&self) -> Result<()> {
+        let Err(e) = self.create_table() else {
+            return Ok(());
+        };
+        if !e.is_a(DBAL_EXCEPTION) || self.conn.is_transaction_active() {
+            return Err(e);
+        }
+
+        let sql = format!("SELECT 1 FROM {} WHERE 1 = 0", self.table.options.table);
+        match now(self
+            .conn
+            .execute_query(&sql, &PhpArray::new(), &ParameterTypes::new()))
+        {
+            Ok(_) => Ok(()),
+            Err(_) => Err(e),
+        }
     }
 
     /// `createTable()`: creates the table of the locks.
@@ -511,9 +634,16 @@ impl DoctrineDbalStore {
             "DELETE FROM {table} WHERE {expiration_col} <= {}",
             self.current_timestamp()?
         );
-        self.execute_statement(&sql, &PhpArray::new(), &ParameterTypes::new())
-            .map_err(|e| dbal_exception(&e))?;
-        Ok(())
+        // Read first, since DBAL forgets the transaction when the connection is lost
+        let in_transaction = self.conn.is_transaction_active();
+
+        match self.execute_statement(&sql, &PhpArray::new(), &ParameterTypes::new()) {
+            // The key is already committed, unless a transaction is open
+            Err(e) if in_transaction || !e.is_instance_of(DBAL_EXCEPTION) => {
+                Err(dbal_exception(&e))
+            }
+            _ => Ok(()),
+        }
     }
 }
 
@@ -565,9 +695,12 @@ impl PersistingStoreInterface for DoctrineDbalStore {
             PhpKey::from(token_col.as_str()),
             Value::from(self.table.unique_token(key)),
         );
-        run(self
-            .conn
-            .delete(&self.table.options.table, &criteria, &ParameterTypes::new()))?;
+        self.retry_on_lost_connection(|| {
+            now(self
+                .conn
+                .delete(&self.table.options.table, &criteria, &ParameterTypes::new()))
+        })
+        .map_err(|e| dbal_exception(&e))?;
         Ok(())
     }
 
@@ -587,7 +720,9 @@ impl PersistingStoreInterface for DoctrineDbalStore {
             self.current_timestamp()?
         );
         let (params, param_types) = self.insert_params(key);
-        let result = run(self.conn.fetch_one(&sql, &params, &param_types))?;
+        let result = self
+            .retry_on_lost_connection(|| now(self.conn.fetch_one(&sql, &params, &param_types)))
+            .map_err(|e| dbal_exception(&e))?;
         Ok(result.is_some_and(|v| v.is_truthy()))
     }
 

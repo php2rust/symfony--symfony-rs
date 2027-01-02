@@ -61,11 +61,21 @@ impl ZookeeperStore {
         };
 
         let host = String::from_utf8_lossy(params.host.as_deref().unwrap_or_default()).into_owned();
+        // `/:\d++$/D`
+        let has_port = |host: &str| {
+            host.rsplit_once(':').is_some_and(|(_, port)| {
+                !port.is_empty() && port.bytes().all(|byte| byte.is_ascii_digit())
+            })
+        };
+        let port = params.port.map_or(2181, i64::from);
         let hosts: Vec<String> = host
             .split(',')
-            .map(|host| match params.port {
-                Some(port) => format!("{host}:{port}"),
-                None => host.to_owned(),
+            .map(|host| {
+                if has_port(host) {
+                    host.to_owned()
+                } else {
+                    format!("{host}:{port}")
+                }
             })
             .collect();
 
@@ -162,8 +172,10 @@ impl PersistingStoreInterface for ZookeeperStore {
         })
     }
 
-    fn put_off_expiration(&self, _key: &Key, _ttl: f64) -> Result<()> {
-        // do nothing, zookeeper locks forever.
+    fn put_off_expiration(&self, key: &Key, _ttl: f64) -> Result<()> {
+        if !self.exists(key)? {
+            return Err(Exception::conflicted());
+        }
         Ok(())
     }
 

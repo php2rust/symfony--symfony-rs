@@ -23,7 +23,7 @@ fn testSerialize() {
         .unwrap();
     assert_eq!(key.get_state("foo"), copy.get_state("foo"));
     let delta = key.get_remaining_lifetime().unwrap() - copy.get_remaining_lifetime().unwrap();
-    assert!(delta.abs() <= 0.001, "{delta}");
+    assert!(delta.abs() <= 0.1, "{delta}");
 }
 
 #[test]

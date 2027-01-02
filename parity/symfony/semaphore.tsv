@@ -114,7 +114,7 @@ Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testSaveWithDiffere
 Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testSaveWithDifferentResources	ported	crates/semaphore/tests/store/redis_cluster_store_test.rs::testSaveWithDifferentResources
 Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testSaveWithLimitAt2	ported	crates/semaphore/tests/store/redis_cluster_store_test.rs::testSaveWithLimitAt2
 Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testSaveWithWeightAndLimitAt3	ported	crates/semaphore/tests/store/redis_cluster_store_test.rs::testSaveWithWeightAndLimitAt3
-Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testStoreWorksWhenTheScriptCommandIsNotAvailable	pending	
+Tests/Store/RedisClusterStoreTest.php	RedisClusterStoreTest::testStoreWorksWhenTheScriptCommandIsNotAvailable	n/a: skipped upstream: ACL users are defined on each node of a cluster	
 Tests/Store/RedisStoreTest.php	RedisStoreTest::testCloseKeepsAnEagerConnection	ported	crates/semaphore/tests/store/redis_store_test.rs::testCloseKeepsAnEagerConnection
 Tests/Store/RedisStoreTest.php	RedisStoreTest::testCloseResetsALazyConnection	ported	crates/semaphore/tests/store/redis_store_test.rs::testCloseResetsALazyConnection
 Tests/Store/RedisStoreTest.php	RedisStoreTest::testExpirationIsNotTruncatedToTheSecond	ported	crates/semaphore/tests/store/redis_store_test.rs::testExpirationIsNotTruncatedToTheSecond
@@ -131,7 +131,7 @@ Tests/Store/RedisStoreTest.php	RedisStoreTest::testSaveWithLimitAt2	ported	crate
 Tests/Store/RedisStoreTest.php	RedisStoreTest::testSaveWithWeightAndLimitAt3	ported	crates/semaphore/tests/store/redis_store_test.rs::testSaveWithWeightAndLimitAt3
 Tests/Store/RedisStoreTest.php	RedisStoreTest::testStoreWorksWhenTheScriptCommandIsNotAvailable	ported	crates/semaphore/tests/store/redis_store_test.rs::testStoreWorksWhenTheScriptCommandIsNotAvailable
 Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testExpirationIsNotTruncatedToTheSecond	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testExpiredPermitDoesNotExistBeforeCleanup	pending	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testExpiredPermitDoesNotExistBeforeCleanup	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testPutOffExpiration	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testPutOffExpirationWhenSaveHasNotBeenCalled	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveAndPutOffExpirationWithFractionalTtl	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
@@ -142,9 +142,9 @@ Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveWithDiffere
 Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveWithDifferentResources	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveWithLimitAt2	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testSaveWithWeightAndLimitAt3	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
-Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testStoreWorksWhenTheScriptCommandIsNotAvailable	pending	
+Tests/Store/RelayClusterStoreTest.php	RelayClusterStoreTest::testStoreWorksWhenTheScriptCommandIsNotAvailable	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Store/RelayStoreTest.php	RelayStoreTest::testExpirationIsNotTruncatedToTheSecond	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testExpiredPermitDoesNotExistBeforeCleanup	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testExpiredPermitDoesNotExistBeforeCleanup	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Store/RelayStoreTest.php	RelayStoreTest::testPutOffExpiration	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Store/RelayStoreTest.php	RelayStoreTest::testPutOffExpirationWhenSaveHasNotBeenCalled	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveAndPutOffExpirationWithFractionalTtl	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
@@ -155,6 +155,6 @@ Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveWithDifferentKeysOnSameRe
 Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveWithDifferentResources	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveWithLimitAt2	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Store/RelayStoreTest.php	RelayStoreTest::testSaveWithWeightAndLimitAt3	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
-Tests/Store/RelayStoreTest.php	RelayStoreTest::testStoreWorksWhenTheScriptCommandIsNotAvailable	pending	
+Tests/Store/RelayStoreTest.php	RelayStoreTest::testStoreWorksWhenTheScriptCommandIsNotAvailable	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Store/StoreFactoryTest.php	StoreFactoryTest::testCreateStore	ported	crates/semaphore/tests/store/store_factory_test.rs::testCreateStore
 Tests/Store/StoreFactoryTest.php	StoreFactoryTest::testCreateStoreWithUnsupportedDsnDoesNotLeakCredentials	ported	crates/semaphore/tests/store/store_factory_test.rs::testCreateStoreWithUnsupportedDsnDoesNotLeakCredentials

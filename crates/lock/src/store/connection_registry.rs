@@ -60,6 +60,15 @@ pub(crate) fn hashed_key(key: &crate::key::Key) -> i64 {
     i64::from(crc32fast::hash(key.to_string().as_bytes()))
 }
 
+/// `@$pdo->query($sql)`: whether the server still answers.
+pub(crate) fn probe(
+    conn: &dyn crate::pdo::PdoInterface,
+    sql: &str,
+) -> std::result::Result<(), crate::pdo::PdoException> {
+    let mut statement = conn.prepare(sql)?;
+    statement.execute()
+}
+
 /// `$value > 0` for the `count(*)` the database gives.
 pub(crate) fn greater_than_zero(value: &php2rs_compatibility_tools::value::Value) -> bool {
     use php2rs_compatibility_tools::value::Value;
