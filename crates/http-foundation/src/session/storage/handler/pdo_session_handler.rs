@@ -206,6 +206,7 @@ impl fmt::Debug for PdoSessionHandler {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("PdoSessionHandler")
             .field("table", &self.table)
+            .field("ttl", &self.ttl)
             .field("lock_mode", &self.lock_mode)
             .finish_non_exhaustive()
     }

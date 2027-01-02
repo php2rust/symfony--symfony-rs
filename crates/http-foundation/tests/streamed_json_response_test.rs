@@ -8,14 +8,15 @@
 //!
 //! Upstream: symfony/http-foundation Tests/StreamedJsonResponseTest.php
 
-use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Weak};
 
 use php2rs_compatibility_tools::value::json::{
-    JSON_FORCE_OBJECT, JSON_HEX_QUOT, JSON_NUMERIC_CHECK, JSON_PRETTY_PRINT,
-    JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE,
+    JSON_FORCE_OBJECT, JSON_HEX_QUOT, JSON_INVALID_UTF8_IGNORE, JSON_NUMERIC_CHECK,
+    JSON_PRETTY_PRINT, JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE,
 };
 use php2rs_compatibility_tools::value::object::{ArrayObject, StdClass};
-use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use php2rs_rustfony_http_foundation::generator::Generator;
 use php2rs_rustfony_http_foundation::header_bag::HeaderValues;
 use php2rs_rustfony_http_foundation::json_response::JsonResponse;
@@ -66,12 +67,15 @@ fn send(response: &mut Response) -> Result<String, Box<dyn std::error::Error>> {
 }
 
 fn create_send_response(data: Value) -> Result<String, Box<dyn std::error::Error>> {
-    let mut response = streamed_json_response::new(
-        data,
-        200,
-        NO_HEADERS,
-        JsonResponse::DEFAULT_ENCODING_OPTIONS,
-    )?;
+    create_send_response_with(data, JsonResponse::DEFAULT_ENCODING_OPTIONS)
+}
+
+/// `createSendResponse($data, $encodingOptions)`.
+fn create_send_response_with(
+    data: Value,
+    encoding_options: i64,
+) -> Result<String, Box<dyn std::error::Error>> {
+    let mut response = streamed_json_response::new(data, 200, NO_HEADERS, encoding_options)?;
     send(&mut response)
 }
 
@@ -472,6 +476,91 @@ fn testStreamingDoesNotReplaceReferencedObjects() -> TestResult {
 
 /// An array cannot hold itself here: one that is nested too deep stands
 /// for it.
+/// The `\IteratorAggregate` that yields itself.
+#[derive(Debug)]
+struct Collection {
+    this: Weak<Self>,
+    calls: AtomicUsize,
+}
+
+impl PhpObject for Collection {
+    fn class(&self) -> &'static str {
+        "IteratorAggregate@anonymous"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        matches!(class, "Traversable" | "IteratorAggregate")
+    }
+
+    fn traverse(&self) -> Option<Result<Vec<(Value, Value)>, Thrown>> {
+        if self.calls.fetch_add(1, Ordering::Relaxed) >= 2 {
+            return Some(Err(Thrown::new(
+                "LogicException",
+                "Unbounded recursion.",
+                0,
+            )));
+        }
+        let this = self.this.upgrade()?;
+        let children = map(vec![("children", Value::Object(this))]);
+        Some(Ok(vec![(Value::Int(0), children)]))
+    }
+}
+
+#[test]
+fn testSelfReferencingIterableThrowsAJsonException() -> TestResult {
+    let collection = Arc::new_cyclic(|this| Collection {
+        this: this.clone(),
+        calls: AtomicUsize::new(0),
+    });
+
+    let error = create_send_response(Value::Object(collection))
+        .err()
+        .ok_or("JsonException")?;
+
+    // \JSON_ERROR_RECURSION
+    assert!(error.to_string().contains("Recursion detected"), "{error}");
+    Ok(())
+}
+
+#[test]
+fn testPlaceholderAfterAQuoteInAString() -> TestResult {
+    let content = create_send_response_with(
+        map(vec![
+            ("title", s("\"__symfony_json__")),
+            ("items", generator_simple("Item", 1)),
+        ]),
+        0,
+    )?;
+
+    assert_eq!(
+        r#"{"title":"\"__symfony_json__","items":["Item 1"]}"#,
+        content
+    );
+    Ok(())
+}
+
+#[test]
+fn testPlaceholderAfterIgnoringInvalidUtf8() -> TestResult {
+    let mut data = PhpArray::new();
+    data.insert(
+        "title",
+        Value::String(PhpString::from(&b"__symfony\xFF_json__"[..])),
+    );
+    data.insert(Key::from_bytes(b"__symfony_json__\xFF"), Value::Bool(true));
+    data.insert("items", generator_simple("Item", 1));
+    let content = create_send_response_with(Value::Array(data), JSON_INVALID_UTF8_IGNORE)?;
+
+    assert_eq!(
+        r#"{"title":"__symfony_json__","__symfony_json__":true,"items":["Item 1"]}"#,
+        content
+    );
+    Ok(())
+}
+
 #[test]
 fn testSelfReferencingArrayRespectsTheJsonDepthLimit() -> TestResult {
     let nested = (0..512).fold(map(vec![("title", s("Example"))]), |inner, _| {

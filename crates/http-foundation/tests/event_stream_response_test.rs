@@ -206,6 +206,15 @@ fn testStreamEventWith0Data() -> TestResult {
 }
 
 #[test]
+fn testStreamEventWith0IdTypeAndComment() -> TestResult {
+    let zero = || Some(PhpString::from("0"));
+    let event = ServerEvent::new("foo", zero(), None, zero(), zero());
+    let mut response = new(yields(vec![event]), None)?;
+
+    assert_same_response_content(": 0\nid: 0\nevent: 0\ndata: foo\n\n", &mut response)
+}
+
+#[test]
 fn testStreamEventEmptyStringIgnored() -> TestResult {
     let mut response = new(yields(vec![ServerEvent::data("")]), None)?;
 

@@ -44,6 +44,7 @@ fn get_ipv4_data() -> Vec<(bool, &'static str, Vec<&'static str>)> {
         (false, "192.168.1.1", vec!["1.2.3.4/1", "4.3.2.1/1"]),
         (true, "1.2.3.4", vec!["0.0.0.0/0"]),
         (true, "1.2.3.4", vec!["192.168.1.0/0"]),
+        (true, "1.2.3.4", vec!["192.168.1.0/00"]),
         (false, "1.2.3.4", vec!["192.168.1.0/0.5"]),
         (false, "1.2.3.4", vec!["256.256.256/0"]), // invalid CIDR notation
         (false, "an_invalid_ip", vec!["192.168.1.0/24"]),
@@ -88,6 +89,11 @@ fn get_ipv6_data() -> Vec<(bool, &'static str, Vec<&'static str>)> {
             true,
             "0:0:603:0:396e:4789:8e99:0001",
             vec!["2a01:198:603:0::/0"],
+        ),
+        (
+            true,
+            "0:0:603:0:396e:4789:8e99:0001",
+            vec!["2a01:198:603:0::/00"],
         ),
         (
             true,

@@ -232,3 +232,13 @@ pub fn use_ttl_option(case: &Case, ttl: i64) {
     assert!(ttl - 5 < redis_ttl);
     assert!(ttl + 5 > redis_ttl);
 }
+
+pub fn update_timestamp_succeeds_for_session_destroyed_since_read(case: &Case) {
+    case.redis("SET", "id", &[b"data"]);
+    assert_eq!(Some("data".into()), case.storage.read(b"id").unwrap());
+
+    case.redis("DEL", "id", &[]);
+
+    assert!(case.storage.update_timestamp(b"id", b"data").unwrap());
+    assert!(!case.exists("id"));
+}

@@ -324,7 +324,7 @@ impl File {
 
     /// The `FileException` of a failed move, with the warning PHP gave.
     pub(crate) fn move_failed(&self, target: &Self, warning: Option<&str>) -> Error {
-        let warning = warning.map_or_default(php::html_warning);
+        let warning = warning.map_or_else(|| "unknown error".to_owned(), php::html_warning);
         Error::new(
             Class::File,
             format!(

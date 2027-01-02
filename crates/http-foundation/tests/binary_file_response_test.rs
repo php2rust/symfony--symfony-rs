@@ -20,7 +20,9 @@ use php2rs_rustfony_http_foundation::binary_file_response::{
 use php2rs_rustfony_http_foundation::file::{File, FileLike};
 use php2rs_rustfony_http_foundation::file_stream::Stream;
 use php2rs_rustfony_http_foundation::header_bag::HeaderValues;
-use php2rs_rustfony_http_foundation::header_utils::{DISPOSITION_ATTACHMENT, DISPOSITION_INLINE};
+use php2rs_rustfony_http_foundation::header_utils::{
+    DISPOSITION_ATTACHMENT, DISPOSITION_INLINE, quote,
+};
 use php2rs_rustfony_http_foundation::php::{OutputCall, with_output};
 use php2rs_rustfony_http_foundation::request::{Create, Request};
 use php2rs_rustfony_http_foundation::response::Response;
@@ -725,6 +727,52 @@ fn testXAccelMapping() -> TestResult {
     Ok(())
 }
 
+#[rstest]
+#[case::x_sendfile("X-Sendfile", false, None)]
+#[case::x_accel_redirect("X-Accel-Redirect", false, None)]
+#[case::x_accel_redirect_without_mapping(
+    "X-Accel-Redirect",
+    true,
+    Some("/not-the-directory/=/files/")
+)]
+fn testDeleteFileAfterSendIsIgnoredWithXSendfile(
+    #[case] kind: &str,
+    #[case] deleted: bool,
+    #[case] mapping: Option<&str>,
+) -> TestResult {
+    let scratch = files::Scratch::new(&format!("bfr-sendfile-{kind}-{deleted}"))?;
+    let path_text = scratch.path("foo");
+    std::fs::write(&path_text, b"foo")?;
+    let real_path = String::from_utf8(files::realpath(&path_text).ok_or("no realpath")?)?;
+    let directory = real_path.strip_suffix("/foo").ok_or("no directory")?;
+
+    let mut request = Request::create("/")?;
+    set_header(&mut request, "X-Sendfile-Type", kind)?;
+    let mapping = mapping.map_or_else(
+        || {
+            let directory = quote(directory.as_bytes());
+            format!("{}=/files", directory.to_string_lossy())
+        },
+        str::to_owned,
+    );
+    set_header(&mut request, "X-Accel-Mapping", &mapping)?;
+
+    trust_x_sendfile_type_header();
+    let mut response = response(path(path_text.clone().into_bytes()), 200, octet_stream())?;
+    response
+        .binary_file_mut()
+        .ok_or("not a BinaryFileResponse")?
+        .delete_file_after_send(true);
+    response.prepare(&mut request)?;
+
+    let expected: &[u8] = if deleted { b"foo" } else { b"" };
+    assert_eq!(expected, send_content(&mut response)?);
+
+    assert_eq!(!deleted, response.headers().has(kind));
+    assert_eq!(!deleted, files::exists(&path_text));
+    Ok(())
+}
+
 #[test]
 fn testDeleteFileAfterSend() -> TestResult {
     let scratch = files::Scratch::new("bfr-delete")?;
@@ -891,7 +939,7 @@ fn provide_response() -> Result<Response, Box<dyn std::error::Error>> {
 }
 
 #[test]
-fn testNoCacheControlHeaderOnAttachmentUsingHTTPSAndMSIE() -> TestResult {
+fn testPrivateCacheControlHeaderOnAttachmentUsingHTTPSAndMSIE() -> TestResult {
     let attachment = |request: &mut Request| -> Result<Response, Box<dyn std::error::Error>> {
         let mut response = provide_response()?;
         response.headers_mut().set(
@@ -899,6 +947,9 @@ fn testNoCacheControlHeaderOnAttachmentUsingHTTPSAndMSIE() -> TestResult {
             "attachment; filename=\"fname.ext\"",
             true,
         )?;
+        response
+            .headers_mut()
+            .set(b"Cache-Control", "no-store", true)?;
         response.prepare(request)?;
         Ok(response)
     };
@@ -913,7 +964,10 @@ fn testNoCacheControlHeaderOnAttachmentUsingHTTPSAndMSIE() -> TestResult {
     let mut request = Request::default();
     request.server_mut().set("HTTPS", Value::Bool(true));
     agent(&mut request, ie8);
-    assert!(!attachment(&mut request)?.headers().has("Cache-Control"));
+    assert_eq!(
+        Some("private".to_owned()),
+        get(&attachment(&mut request)?, "Cache-Control")
+    );
 
     // Check for IE 10 and HTTPS
     agent(
@@ -948,6 +1002,47 @@ fn testNoCacheControlHeaderOnAttachmentUsingHTTPSAndMSIE() -> TestResult {
     // Check for non-IE and HTTP
     request.server_mut().set("HTTPS", Value::Bool(false));
     assert!(attachment(&mut request)?.headers().has("Cache-Control"));
+    Ok(())
+}
+
+#[test]
+fn testTemporaryFileIsSentEvenWhenXSendfileIsEnabled() -> TestResult {
+    let file = TempFile::default();
+    file.write(b"report");
+    let mut request = Request::default();
+    set_header(&mut request, "X-Sendfile-Type", "X-Sendfile")?;
+    trust_x_sendfile_type_header();
+
+    let mut response = response(FileArgument::Temp(file), 200, NO_HEADERS)?;
+    response.prepare(&mut request)?;
+
+    assert!(!response.headers().has("X-Sendfile"));
+    assert_eq!(b"report", send_content(&mut response)?.as_slice());
+    Ok(())
+}
+
+#[test]
+fn testTemporaryFileEtagChangesWithTheContent() -> TestResult {
+    let file = TempFile::default();
+    file.write(b"first");
+    let mut response = response(FileArgument::Temp(file.clone()), 200, NO_HEADERS)?;
+    response.set_auto_etag()?;
+    let mut request = Request::create("/")?;
+    let etag = response.get_etag().ok_or("no ETag")?;
+    request.headers_mut().set(b"If-None-Match", etag, true)?;
+
+    file.rewind();
+    file.write(b"other");
+    file.seek(2);
+    response.set_auto_etag()?;
+
+    assert_eq!(2, file.tell());
+    assert!(!response.is_not_modified(&mut request)?);
+    // '"'.base64_encode(hash('xxh128', 'other', true)).'"'
+    assert_eq!(
+        Some(PhpString::from("\"8aHe0YPt7vLKvREtWLTx6Q==\"")),
+        response.get_etag()
+    );
     Ok(())
 }
 

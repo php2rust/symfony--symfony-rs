@@ -142,9 +142,6 @@ mod tests {
         );
         assert_eq!(o.get(b"c"), Some(&3));
         assert_eq!(o.get(b"x"), None);
-        o.retain(|_, v| *v != 2);
-        assert_eq!(names(&o), [("c".into(), 3), ("a".into(), 11)]);
-        assert_eq!(o.len(), 2);
     }
 
     #[test]

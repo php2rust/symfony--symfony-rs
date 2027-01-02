@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 use super::metadata_bag::MetadataBag;
 use super::native_session_storage::SaveHandler;
-use super::native_session_storage_factory::{cookie_secure, secure_request};
+use super::native_session_storage_factory::DefaultCookieSecure;
 use super::php_bridge_session_storage;
 use super::session_storage_factory_interface::SessionStorageFactoryInterface;
 use super::session_storage_interface::SessionStorageInterface;
@@ -23,6 +23,7 @@ pub struct PhpBridgeSessionStorageFactory {
     handler: Option<SaveHandler>,
     meta_bag: Option<Arc<MetadataBag>>,
     secure: bool,
+    default_cookie_secure: DefaultCookieSecure,
 }
 
 impl PhpBridgeSessionStorageFactory {
@@ -35,6 +36,7 @@ impl PhpBridgeSessionStorageFactory {
             handler,
             meta_bag,
             secure,
+            default_cookie_secure: DefaultCookieSecure::default(),
         }
     }
 }
@@ -45,8 +47,10 @@ impl SessionStorageFactoryInterface for PhpBridgeSessionStorageFactory {
         request: Option<&RequestHandle>,
     ) -> Result<Arc<dyn SessionStorageInterface>> {
         let storage = php_bridge_session_storage::new(self.handler.clone(), self.meta_bag.clone())?;
-        if secure_request(self.secure, request)? {
-            storage.set_options(&cookie_secure());
+        if self.secure
+            && let Some(request) = request
+        {
+            storage.set_options(&self.default_cookie_secure.options(request)?);
         }
         Ok(Arc::new(storage))
     }

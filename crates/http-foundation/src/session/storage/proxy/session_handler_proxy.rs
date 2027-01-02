@@ -2,8 +2,8 @@
 //! a save handler given to PHP through the proxy, which passes each call
 //! on.
 //!
-//! The save handler's name is `session.save_handler`'s (when the proxy is
-//! made) for PHP's own `\SessionHandler`, alone or in a
+//! The save handler's name is `session.save_handler`'s (the last one that
+//! is not `user` when the proxy is made) for PHP's own `\SessionHandler`, alone or in a
 //! `StrictSessionHandler`; `user` otherwise. `validateId()` is `true` for
 //! a handler without it, and `updateTimestamp()` a `write()`.
 //!
@@ -11,6 +11,7 @@
 //!
 //! Upstream: symfony/http-foundation Session/Storage/Proxy/SessionHandlerProxy.php
 
+use std::cell::RefCell;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::PhpString;
@@ -27,6 +28,12 @@ use crate::session::storage::handler::{
 pub const CLASS: &str =
     "Symfony\\Component\\HttpFoundation\\Session\\Storage\\Proxy\\SessionHandlerProxy";
 
+thread_local! {
+    /// `self::$nativeSaveHandlerName`, kept per thread as the ini settings
+    /// of a session are.
+    static NATIVE_SAVE_HANDLER_NAME: RefCell<Option<String>> = const { RefCell::new(None) };
+}
+
 /// `new SessionHandlerProxy($handler)`.
 #[derive(Debug)]
 pub struct SessionHandlerProxy {
@@ -37,8 +44,15 @@ pub struct SessionHandlerProxy {
 impl SessionHandlerProxy {
     pub fn new(handler: Arc<dyn SessionHandlerInterface>) -> Self {
         let wrapper = handler.is_native();
+        let save_handler = ini_get("save_handler").map(|n| n.to_string_lossy().into_owned());
+        // session_set_save_handler() changes the ini setting to "user", while \SessionHandler keeps using the previous handler
+        if save_handler.as_deref() != Some("user") {
+            NATIVE_SAVE_HANDLER_NAME.set(save_handler.clone());
+        }
         let name = if wrapper || handler.is_strict_wrapper() {
-            ini_get("save_handler").map(|n| n.to_string_lossy().into_owned())
+            NATIVE_SAVE_HANDLER_NAME
+                .with_borrow(Clone::clone)
+                .or(save_handler)
         } else {
             Some("user".to_owned())
         };

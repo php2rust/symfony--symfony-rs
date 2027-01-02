@@ -369,6 +369,28 @@ fn tampered_cookie() {
 }
 
 #[test]
+fn testRegenerateInvalidSessionIdWhenSaveHandlerIsAlreadyRegistered() -> TestResult {
+    let _save_path = SavePath::set_up();
+    ini_set("save_handler", "files");
+
+    // the first instance changes the "session.save_handler" ini setting to "user"
+    NativeSessionStorage::new(&PhpArray::new(), None, None)?;
+    assert_eq!(Some(PhpString::from("user")), ini_get("save_handler"));
+
+    tampered_cookie();
+    let storage = NativeSessionStorage::new(&PhpArray::new(), None, None)?;
+
+    assert_eq!(
+        Some("files".to_owned()),
+        storage.get_save_handler().get_save_handler_name()
+    );
+    assert!(storage.start()?);
+    assert!(valid_id(session_id().as_bytes()));
+    storage.save()?;
+    Ok(())
+}
+
+#[test]
 fn testRegenerateInvalidSessionIdForNativeFileSessionHandler() -> TestResult {
     let _save_path = SavePath::set_up();
     tampered_cookie();

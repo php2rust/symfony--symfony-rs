@@ -49,7 +49,7 @@ use php2rs_compatibility_tools::value::numeric::{float_to_string, string_to_int}
 use php2rs_compatibility_tools::value::ops::to_int;
 use php2rs_compatibility_tools::value::path::{basename, dirname};
 use php2rs_compatibility_tools::value::url::{
-    QueryEncoding, http_build_query, http_build_query_with, parse_url, rawurldecode,
+    QueryEncoding, http_build_query, http_build_query_with, parse_url, rawurldecode, rawurlencode,
 };
 use php2rs_compatibility_tools::value::vars::parse_str;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
@@ -186,6 +186,8 @@ pub type ClientIps = Vec<Option<PhpString>>;
 
 struct Statics {
     formats: Option<Vec<(PhpString, Vec<PhpString>)>>,
+    /// `self::$formatsByMimeType`; `None` once `formats` changed.
+    formats_by_mime_type: Option<HashMap<Vec<u8>, PhpString>>,
     trusted_proxies: Vec<PhpString>,
     trusted_host_patterns: Vec<PhpString>,
     http_method_parameter_override: bool,
@@ -200,6 +202,7 @@ impl Statics {
     fn new() -> Self {
         Self {
             formats: None,
+            formats_by_mime_type: None,
             trusted_proxies: Vec::new(),
             trusted_host_patterns: Vec::new(),
             http_method_parameter_override: false,
@@ -277,6 +280,20 @@ fn initialize_formats(s: &mut Statics) -> &mut Vec<(PhpString, Vec<PhpString>)> 
             })
             .collect()
     })
+}
+
+/// The format of each mime type, in lower case: the last one registered
+/// for it.
+fn formats_by_mime_type(s: &mut Statics) -> &HashMap<Vec<u8>, PhpString> {
+    if s.formats_by_mime_type.is_none() {
+        let formats = initialize_formats(s).iter().flat_map(|(format, types)| {
+            types
+                .iter()
+                .map(|t| (lowercase_media_type(t.as_bytes()), format.clone()))
+        });
+        s.formats_by_mime_type = Some(formats.collect());
+    }
+    s.formats_by_mime_type.get_or_insert_default()
 }
 
 /// The `$_SERVER` defaults `create()` starts from.
@@ -383,30 +400,6 @@ fn trim<'a>(s: &'a [u8], chars: &[u8]) -> &'a [u8] {
     &s[start..]
 }
 
-/// `substr($s, $start, $length)` for a start and length PHP may give
-/// negative.
-fn substr(s: &[u8], start: i64, length: Option<i64>) -> &[u8] {
-    let len = i64::try_from(s.len()).unwrap_or(i64::MAX);
-    let mut from = if start < 0 {
-        (len + start).max(0)
-    } else {
-        start
-    };
-    if from > len {
-        from = len;
-    }
-    let to = match length {
-        None => len,
-        Some(l) if l < 0 => (len + l).max(from),
-        Some(l) => (from + l).min(len),
-    };
-    let (from, to) = (
-        usize::try_from(from).unwrap_or(0),
-        usize::try_from(to).unwrap_or(0),
-    );
-    &s[from..to.max(from)]
-}
-
 /// `filter_var($value, FILTER_VALIDATE_IP)`, with `FILTER_FLAG_IPV4`
 /// and `FILTER_FLAG_IPV6` as `v4` and `v6` (neither: both).
 #[expect(
@@ -495,7 +488,7 @@ fn host_matches(regex: &Pcre, host: &[u8]) -> bool {
 static LANGUAGE: LazyLock<std::result::Result<Pcre, php2rs_compatibility_tools::regex::PcreError>> =
     LazyLock::new(|| {
         Pcre::new(
-            b"/^([a-zA-Z]{2,3}|i-[a-zA-Z]{5,})(?:-([a-zA-Z]{4}))?(?:-([a-zA-Z]{2}))?(?:-(.+))?$/",
+            b"/^([a-zA-Z]{2,3}|i-[a-zA-Z]{5,})(?:-([a-zA-Z]{4}))?(?:-([a-zA-Z]{2}|\\d{3}))?(?:-(.+))?$/",
         )
     });
 
@@ -508,6 +501,34 @@ fn is_prefix_path(prefix: &[u8]) -> bool {
             && !prefix
                 .iter()
                 .any(|c| matches!(c, b' ' | b'\t'..=b'\r' | b'\\' | b'?' | b'#'))
+}
+
+/// `preg_split('/"[^"]*+"(*SKIP)(*F)|\s*,\s*/', $header, -1,
+/// PREG_SPLIT_NO_EMPTY)`.
+fn split_etags(header: &[u8]) -> Vec<PhpString> {
+    let space = |c: &u8| matches!(c, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r');
+    let spaces = |at: usize| header[at..].iter().take_while(|c| space(c)).count();
+    let mut etags = Vec::new();
+    let (mut start, mut at) = (0, 0);
+    while at < header.len() {
+        if header[at] == b'"'
+            && let Some(length) = header[at + 1..].iter().position(|&c| c == b'"')
+        {
+            at += length + 2;
+            continue;
+        }
+        let comma = at + spaces(at);
+        if header.get(comma) == Some(&b',') {
+            etags.push(&header[start..at]);
+            at = comma + 1 + spaces(comma + 1);
+            start = at;
+        } else {
+            at = comma.max(at + 1);
+        }
+    }
+    etags.push(&header[start..]);
+    etags.retain(|etag| !etag.is_empty());
+    etags.into_iter().map(PhpString::from).collect()
 }
 
 /// Whether every quoted-string of a header is closed:
@@ -1401,6 +1422,41 @@ impl Request {
             return Ok(PhpString::default());
         };
         let mut parsed = header_utils::parse_query(qs, false, b"&")?;
+
+        // PHP reads names like "a.b", "a b" and "a_b" as the same parameter, so the order of such pairs matters
+        let names: HashSet<Vec<u8>> = parsed
+            .keys()
+            .map(|name| {
+                let name = name.bytes();
+                let merged = name.iter().map(|b| match b {
+                    b'.' | b' ' | b'[' => b'_',
+                    other => *other,
+                });
+                merged.collect()
+            })
+            .collect();
+        if names.len() < parsed.len() {
+            let mut pairs: Vec<Vec<u8>> = Vec::new();
+            for pair in qs.split(|&b| b == b'&').filter(|pair| !pair.is_empty()) {
+                for (name, values) in header_utils::parse_query(pair, true, b"&")?.iter() {
+                    let value = match values {
+                        Value::Array(values) => values.values().next(),
+                        _ => None,
+                    };
+                    let value = value.and_then(Value::to_php_string).unwrap_or_default();
+                    pairs.push(
+                        [
+                            rawurlencode(&name.bytes()),
+                            b"=".to_vec(),
+                            rawurlencode(value.as_bytes()),
+                        ]
+                        .concat(),
+                    );
+                }
+            }
+            return Ok(PhpString::from(pairs.join(&b'&')));
+        }
+
         parsed.ksort();
         http_build_query_with(&parsed, b"&", QueryEncoding::Rfc3986)
             .map(PhpString::from)
@@ -1452,7 +1508,10 @@ impl Request {
     /// `self::$formats = null` (`RequestStack::resetRequestFormats()`):
     /// the formats go back to the defaults on next use.
     pub fn reset_formats() {
-        statics(|s| s.formats = None);
+        statics(|s| {
+            s.formats = None;
+            s.formats_by_mime_type = None;
+        });
     }
 
     fn remote_addr(&self) -> Result<Option<PhpString>> {
@@ -1894,23 +1953,9 @@ impl Request {
             None
         };
         let (exact, canonical_format) = statics(|s| {
-            let mut exact = None;
-            let mut canonical_format = None;
-            for (format, types) in initialize_formats(s).iter() {
-                let types: Vec<Vec<u8>> = types
-                    .iter()
-                    .map(|t| lowercase_media_type(t.as_bytes()))
-                    .collect();
-                if mime_type.is_some_and(|m| types.iter().any(|t| t == m)) {
-                    exact = Some(format.clone());
-                }
-                if let Some(c) = &canonical
-                    && types.contains(c)
-                {
-                    canonical_format = Some(format.clone());
-                }
-            }
-            (exact, canonical_format)
+            let formats = formats_by_mime_type(s);
+            let format = |mime_type: Option<&[u8]>| formats.get(mime_type?).cloned();
+            (format(mime_type), format(canonical.as_deref()))
         });
         if let Some(format) = exact.or(canonical_format)
             && truthy(format.as_bytes())
@@ -1971,6 +2016,7 @@ impl Request {
         let format = format.into();
         let types: Vec<PhpString> = mime_types.into_iter().map(Into::into).collect();
         statics(|s| {
+            s.formats_by_mime_type = None;
             let formats = initialize_formats(s);
             match formats.iter_mut().find(|(f, _)| *f == format) {
                 Some((_, existing)) => *existing = types,
@@ -2242,33 +2288,16 @@ impl Request {
         Self::decode_json(content.as_bytes())
     }
 
-    /// `getETags()`: `If-None-Match` split on commas and the whitespace
-    /// around them (`preg_split('/\s*,\s*/', ..., PREG_SPLIT_NO_EMPTY)`).
+    /// `getETags()`: the `If-None-Match` headers split on commas and the
+    /// whitespace around them. A comma inside an opaque tag is part of the
+    /// tag (RFC 9110, section 8.8.3).
     pub fn get_etags(&self) -> Vec<PhpString> {
-        let header = self
-            .headers
-            .get("If-None-Match", Some(""))
-            .unwrap_or_default();
-        let space = |c: &u8| matches!(c, b' ' | b'\t' | b'\n' | 0x0b | 0x0c | b'\r');
-        let pieces: Vec<&[u8]> = header.as_bytes().split(|&c| c == b',').collect();
-        let last = pieces.len() - 1;
-        pieces
+        let headers = self.headers.all_of("If-None-Match");
+        let headers: Vec<&[u8]> = headers
             .iter()
-            .enumerate()
-            .map(|(i, piece)| {
-                let mut piece: &[u8] = piece;
-                if i > 0 {
-                    piece = &piece[piece.iter().take_while(|c| space(c)).count()..];
-                }
-                if i < last {
-                    piece =
-                        &piece[..piece.len() - piece.iter().rev().take_while(|c| space(c)).count()];
-                }
-                piece
-            })
-            .filter(|p| !p.is_empty())
-            .map(PhpString::from)
-            .collect()
+            .map(|header| header.as_ref().map_or(&b""[..], PhpString::as_bytes))
+            .collect();
+        split_etags(&headers.join(&b','))
     }
 
     /// `isNoCache()`.
@@ -2841,13 +2870,11 @@ impl Request {
         for value in ips {
             let mut client_ip = string_of(&value)?.as_bytes().to_vec();
             let mut value = value;
-            if client_ip.starts_with(b"[") {
+            if let Some(rest) = client_ip.strip_prefix(b"[")
+                && let Some(end) = rest.iter().position(|&c| c == b']')
+            {
                 // strip brackets and :port from IPv6 addresses
-                let end = client_ip[1..]
-                    .iter()
-                    .position(|&c| c == b']')
-                    .map_or(-1, |p| i64::try_from(p).unwrap_or(i64::MAX));
-                client_ip = substr(&client_ip, 1, Some(end)).to_vec();
+                client_ip = rest[..end].to_vec();
                 value = Value::string(client_ip.clone());
             } else if client_ip
                 .iter()

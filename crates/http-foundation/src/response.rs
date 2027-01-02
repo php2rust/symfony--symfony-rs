@@ -225,7 +225,7 @@ fn split_vary(item: &[u8]) -> Vec<PhpString> {
     let mut at = 0;
     while at < item.len() {
         if separator(&item[at]) {
-            pieces.push(PhpString::from(&item[start..at]));
+            pieces.push(&item[start..at]);
             while at < item.len() && separator(&item[at]) {
                 at += 1;
             }
@@ -234,8 +234,12 @@ fn split_vary(item: &[u8]) -> Vec<PhpString> {
             at += 1;
         }
     }
-    pieces.push(PhpString::from(&item[start..]));
+    pieces.push(&item[start..]);
     pieces
+        .into_iter()
+        .filter(|piece| !piece.is_empty())
+        .map(PhpString::from)
+        .collect()
 }
 
 /// `array_diff($a, $b)`'s values: those of `a` whose string form is not
@@ -1349,7 +1353,7 @@ impl Response {
             }
         }
         // Only do If-Modified-Since date comparison when If-None-Match is not present as per https://tools.ietf.org/html/rfc7232#section-3.3.
-        else if truthy(&modified_since) && truthy(&last_modified) {
+        else if if_none_match.is_empty() && truthy(&modified_since) && truthy(&last_modified) {
             // invalid dates are ignored, as RFC 9110 Section 13.1.3 says for If-Modified-Since
             if let Ok(since) = request.headers().get_date("If-Modified-Since", None)
                 && let Ok(last) = self.get_last_modified()
@@ -1416,11 +1420,8 @@ impl Response {
     pub fn is_redirect(&self, location: Option<&[u8]>) -> bool {
         [201, 301, 302, 303, 307, 308].contains(&self.status_code)
             && location.is_none_or(|location| {
-                let header = self
-                    .headers
-                    .get("Location", None)
-                    .map_or(Value::Null, Value::String);
-                loose_equals(&Value::string(location), &header)
+                let header = self.headers.get("Location", None);
+                header.is_some_and(|header| header.as_bytes() == location)
             })
     }
 
@@ -1525,7 +1526,7 @@ impl Response {
             .replace(&agent.as_bytes()[start..end], b"$2")
             .map_err(not_ported)?;
         if string_to_int(&version) < 9 {
-            self.headers.remove("Cache-Control");
+            self.headers.set(b"Cache-Control", "private", true)?;
         }
         Ok(())
     }

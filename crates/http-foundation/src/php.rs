@@ -504,6 +504,11 @@ impl Stream {
         state.eof = false;
     }
 
+    /// `ftell($stream)`.
+    pub fn tell(&self) -> usize {
+        self.state().position
+    }
+
     /// `fstat($stream)['size']`.
     pub fn size(&self) -> usize {
         self.state().bytes.len()

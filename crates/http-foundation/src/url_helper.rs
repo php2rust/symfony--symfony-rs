@@ -62,11 +62,6 @@ pub struct UrlHelper {
     request_context: Option<Arc<dyn UrlContextProvider>>,
 }
 
-/// `str_contains($path, '://') || str_starts_with($path, '//')`.
-fn is_network_or_absolute(path: &[u8]) -> bool {
-    path.windows(3).any(|w| w == b"://") || path.starts_with(b"//")
-}
-
 /// `preg_match('/^[a-z][a-z0-9+.-]*:/i', $path)`.
 fn has_scheme(path: &[u8]) -> bool {
     let Some((first, rest)) = path.split_first() else {
@@ -104,7 +99,7 @@ impl UrlHelper {
 
     /// `getAbsoluteUrl($path)`.
     pub fn get_absolute_url(&self, path: &[u8]) -> Result<PhpString> {
-        if is_network_or_absolute(path) || has_scheme(path) {
+        if path.starts_with(b"//") || has_scheme(path) {
             return Ok(PhpString::from(path));
         }
 
@@ -166,7 +161,7 @@ impl UrlHelper {
 
     /// `getRelativePath($path)`.
     pub fn get_relative_path(&self, path: &[u8]) -> Result<PhpString> {
-        if is_network_or_absolute(path) {
+        if path.starts_with(b"//") {
             return Ok(PhpString::from(path));
         }
 

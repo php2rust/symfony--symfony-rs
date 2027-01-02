@@ -226,7 +226,7 @@ pub fn check_ip6(request_ip: &str, ip: &str) -> bool {
         if !net::validate_ip(address.as_bytes(), false, true) {
             return cache(key, false);
         }
-        if netmask == "0" {
+        if !netmask.is_empty() && netmask.bytes().all(|b| b == b'0') {
             // (bool) unpack('n*', @inet_pton($address))
             return cache(key, true);
         }
