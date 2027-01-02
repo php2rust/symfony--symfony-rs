@@ -16,7 +16,7 @@ use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpObject, Value};
 use php2rs_rustfony_http_kernel::argument_resolver::ValueResolverInterface;
 use php2rs_rustfony_http_kernel::controller_metadata::ArgumentMetadata;
 use php2rs_rustfony_http_kernel::date_time_value_resolver::{
-    DateTimeValueResolver, MapDateTime, ResolverClock,
+    DateClassFactory, DateTimeValueResolver, MapDateTime, ResolverClock,
 };
 use php2rs_rustfony_http_kernel::exception::{HttpException, message_of};
 use rstest::{fixture, rstest};
@@ -26,6 +26,10 @@ use symfony_http_foundation::request_stack::RequestHandle;
 
 const FOO_DATE_TIME: &str =
     "Symfony\\Component\\HttpKernel\\Tests\\Controller\\ArgumentResolver\\FooDateTime";
+
+const IMMUTABLE: &str = "DateTimeImmutable";
+const DATE_POINT: &str = "Symfony\\Component\\Clock\\DatePoint";
+const THROWING: &str = "Symfony\\Component\\HttpKernel\\Tests\\Controller\\ArgumentResolver\\ThrowingDateTimeImmutable";
 
 /// `class FooDateTime extends \DateTimeImmutable {}`.
 #[derive(Debug, Clone)]
@@ -398,6 +402,13 @@ fn testWithFormat(
     "2016-09-08 +1 hour",
     "2016-09-08 01:00:00.000000"
 )]
+#[case::end_of_day(Class::Interface, "2016-09-08 24:00", "2016-09-09 00:00:00.000000")]
+#[case::day_of_year(Class::Interface, "2016-060", "2016-02-29 00:00:00.000000")]
+#[case::last_day_of_february(
+    Class::Interface,
+    "last day of february",
+    "2022-02-28 00:00:00.000000"
+)]
 fn testRelativeDateWithClock(
     #[case] class: Class,
     #[case] value: &str,
@@ -496,16 +507,25 @@ fn testWithFormatAndClock(
 }
 
 #[rstest]
-#[case::invalid_date(None, "Invalid DateTime Format")]
-#[case::invalid_format(Some("d.m.Y"), "2012-07-21")]
-#[case::invalid_ymd_format(Some("Y-m-d"), "2012-21-07")]
-#[case::null_byte_with_format(Some("Y-m-d"), "2012-07-21\0")]
-fn test404Exception(#[case] format: Option<&str>, #[case] value: &str) {
+#[case::invalid_date(IMMUTABLE, None, "Invalid DateTime Format")]
+#[case::nonexistent_date(IMMUTABLE, None, "2021-02-29")]
+#[case::nonexistent_date_with_date_point(DATE_POINT, None, "2021-02-29")]
+#[case::invalid_format(IMMUTABLE, Some("d.m.Y"), "2012-07-21")]
+#[case::invalid_ymd_format(IMMUTABLE, Some("Y-m-d"), "2012-21-07")]
+#[case::invalid_format_with_date_point(DATE_POINT, Some("d.m.Y"), "2012-07-21")]
+#[case::invalid_format_with_a_class_that_throws(THROWING, Some("d.m.Y"), "2012-07-21")]
+#[case::null_byte_with_format(IMMUTABLE, Some("Y-m-d"), "2012-07-21\0")]
+fn test404Exception(#[case] class: &str, #[case] format: Option<&str>, #[case] value: &str) {
     let attributes = format.map_or_else(Vec::new, |format| {
         vec![MapDateTime::new(Some(format)).object()]
     });
-    let argument = argument("DateTimeImmutable", false, attributes);
+    let argument = argument(class, false, attributes);
+    // `createFromFormat()` of both classes throws where its parent gives
+    // `false`; the resolver reads the date before it makes the object
+    let factory: DateClassFactory = Arc::new(Value::new_object);
     let error = resolver(None)
+        .with_class(DATE_POINT, Arc::clone(&factory))
+        .with_class(THROWING, factory)
         .resolve(
             &request_with_attributes(vec![("dummy", Value::string(value))]),
             &argument,

@@ -16,11 +16,12 @@ use php2rs_rustfony_http_client::contracts::{
 };
 use php2rs_rustfony_http_client::exception::{Exception, Result};
 use php2rs_rustfony_http_client::http_client_kernel::HttpClientKernel;
+use php2rs_rustfony_http_client::http_client_trait::BodyCallback;
 use php2rs_rustfony_http_client::mock_http_client::{MockHttpClient, ResponseFactory};
 use php2rs_rustfony_http_client::response::mock_response::{MockBody, MockResponse};
 use rstest::rstest;
 use symfony_http_foundation::php::{Globals, OutputCall, set_globals, with_output};
-use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request::{Content, Create, Request};
 use symfony_http_foundation::response::Response as HttpResponse;
 use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::exception::{Throwable, message_of};
@@ -334,4 +335,36 @@ fn testHandleThrowsOnIncrementalErrorResponseWhenNotCatching() {
         e.downcast_ref::<Exception>()
             .is_some_and(|e| e.is_a("Symfony\\Component\\HttpClient\\Exception\\ServerException"))
     );
+}
+
+#[test]
+fn testHandleForwardsABodyMadeOfZero() {
+    let request = Request::create_with(
+        "http://localhost/",
+        Create {
+            method: Some(PhpString::from("POST")),
+            server: php_array! { "CONTENT_TYPE" => "application/json" },
+            content: Content::from("0"),
+            ..Create::default()
+        },
+    )
+    .unwrap();
+
+    let client = Arc::new(MockClient::default());
+    let kernel = HttpClientKernel::new(Some(Arc::clone(&client) as _)).unwrap();
+    kernel
+        .handle(
+            &Handle::new(request),
+            <dyn HttpKernelInterface>::MAIN_REQUEST,
+            true,
+        )
+        .unwrap();
+
+    let calls = client.calls.lock().unwrap();
+    assert_eq!(1, calls.len(), "request() is called once");
+    let body = calls[0].2.get(&Key::from("body")).unwrap().as_object();
+    let body = body
+        .and_then(|o| o.downcast_ref::<BodyCallback>())
+        .expect("a body that streams");
+    assert_eq!(b"0".to_vec(), body.read(16_384).unwrap());
 }

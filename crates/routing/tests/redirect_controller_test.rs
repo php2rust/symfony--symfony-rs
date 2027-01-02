@@ -103,7 +103,7 @@ fn assert_redirect_url(response: &Response, expected_url: &str) {
 /// The status code of the `HttpException` a call fails with.
 fn http_status<T: std::fmt::Debug>(result: Result<T, Error>) -> i64 {
     match result {
-        Err(Error::HttpStatus(status)) => status,
+        Err(Error::HttpStatus(status) | Error::Http(status, _)) => status,
         other => panic!(
             "Expected Symfony\\Component\\HttpKernel\\Exception\\HttpException to be thrown, got {other:?}"
         ),
@@ -232,6 +232,8 @@ fn testRoute(
         "_route_params" => php_array![
             "route" => route,
             "permanent" => permanent,
+            "_stateless" => true,
+            "_firewall" => "main",
             "additional-parameter" => "value",
             "ignoreAttributes" => ignore_value(&ignore_attributes),
             "keepRequestMethod" => keep_request_method,
@@ -702,6 +704,49 @@ fn testRedirectWithQueryWithRouteParamsOveriding() {
 }
 
 #[test]
+fn testKeptQueryParamsCannotChooseTheHostWithBytesParseUrlReplaces() {
+    let generator = ServiceObject::new("Mock_UrlGeneratorInterface")
+        .implements("Symfony\\Component\\Routing\\Generator\\UrlGeneratorInterface")
+        .method("generate", |_, arguments| -> DiResult<Value> {
+            let domain = match &arguments[1] {
+                Value::Array(parameters) => parameters.get(&"domain".into()).cloned(),
+                _ => None,
+            };
+            let domain = domain.and_then(|domain| domain.to_php_string());
+            let domain = domain.unwrap_or_else(|| "example.com".into());
+            Ok(Value::string(format!(
+                "http://m.{}/",
+                domain.to_string_lossy()
+            )))
+        })
+        .into_value();
+
+    // parse_url() replaces control characters with "_", and more bytes depending on the locale
+    let request = create_request_object(
+        "http",
+        "www.example.com",
+        80,
+        "",
+        "domain=attacker.test%09",
+        PhpArray::new(),
+    );
+    set_route_params(&request, PhpArray::new());
+
+    let response = RedirectController::new(Some(generator), None, None)
+        .redirect_action(
+            &request,
+            "target",
+            false,
+            &IgnoreAttributes::All(false),
+            false,
+            true,
+        )
+        .unwrap();
+
+    assert_redirect_url(&response, "http://m.example.com/");
+}
+
+#[test]
 fn testMissingPathOrRouteParameter() {
     assert_eq!(
         "The parameter \"path\" or \"route\" is required to configure the redirect action in \"_redirect\" routing configuration.",
@@ -957,6 +1002,31 @@ fn testKeptQueryParamsCannotFillAHostPlaceholderWithoutDefault() {
         ),
         other => panic!("MissingMandatoryParametersException expected, got {other:?}"),
     }
+}
+
+#[rstest]
+#[case::requirement_strict(Some(true))]
+#[case::requirement_lax(Some(false))]
+fn testKeptQueryParamsThatCannotGenerateAUrl(#[case] strict_requirements: Option<bool>) {
+    let mut routes = RouteCollection::new();
+    routes.add(
+        "target",
+        route(
+            "/post/{id}",
+            PhpArray::new(),
+            php_array!["id" => "\\d+"],
+            "",
+        ),
+        0,
+    );
+
+    let mut generator = UrlGenerator::new(routes, context(), None, None);
+    generator.set_strict_requirements(strict_requirements);
+
+    assert_eq!(
+        404,
+        http_status(redirect_to_target(generator, "id=abc", PhpArray::new()))
+    );
 }
 
 #[rstest]

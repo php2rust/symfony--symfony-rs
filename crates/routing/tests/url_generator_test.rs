@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 use common::{TestResult, s, strings, values};
 use php2rs_compatibility_tools::value::object::{GenericObject, StdClass, StringableObject};
-use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value, php_array};
 use php2rs_rustfony_routing::exception::Error;
 use php2rs_rustfony_routing::request_context::RequestContext;
 use php2rs_rustfony_routing::route::{Arguments, Route};
@@ -1331,6 +1331,84 @@ fn testArrayQueryParamSameAsDefault() -> TestResult {
 }
 
 #[test]
+fn testQueryParamLooselyEqualToDefaultIsKept() -> TestResult {
+    let nested = |value: &str| {
+        let values = PhpArray::list([Value::string(value)]);
+        Value::Array(php_array!["v" => values])
+    };
+    // provideQueryParamsLooselyEqualToDefault()
+    for (expected_query_string, default, value) in [
+        ("?param=1.10", Value::string("1.1"), Value::string("1.10")),
+        ("?param=007", Value::string("7"), Value::string("007")),
+        ("?param=0e12", Value::string("0"), Value::string("0e12")),
+        ("?param=01", Value::Int(1), Value::string("01")),
+        ("?param=0", Value::Null, Value::Int(0)),
+        (
+            "?param=1.10",
+            Value::string("1.1"),
+            StringableObject::object("class@anonymous", "1.10"),
+        ),
+        ("?param%5Bv%5D%5B0%5D=1.10", nested("1.1"), nested("1.10")),
+    ] {
+        let routes = routes(
+            "test",
+            route("/test", values(vec![("param", default)]), none())?,
+        );
+
+        let parameters = values(vec![("param", value)]);
+        assert_eq!(
+            format!("/app.php/test{expected_query_string}"),
+            generate(&generator(routes), "test", parameters, AbsolutePath)?
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testFragmentLooselyEqualToDefaultIsKept() -> TestResult {
+    let routes = routes(
+        "test",
+        route("/changelog", strings(&[("_fragment", "1.1")]), none())?,
+    );
+    let generator = generator(routes);
+
+    for fragment in ["1.10", "1.1"] {
+        assert_eq!(
+            format!("/app.php/changelog#{fragment}"),
+            generate(
+                &generator,
+                "test",
+                strings(&[("_fragment", fragment)]),
+                AbsolutePath
+            )?
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testBooleanArrayAndObjectQueryParamsAreComparedLooselyToDefault() -> TestResult {
+    let std_class = || Value::new_object(StdClass::default());
+    let defaults = values(vec![
+        ("bool", Value::Bool(false)),
+        ("array", Value::Null),
+        ("object", std_class()),
+    ]);
+    let routes = routes("test", route("/test", defaults, none())?);
+
+    let parameters = values(vec![
+        ("bool", Value::Int(0)),
+        ("array", Value::Array(PhpArray::new())),
+        ("object", std_class()),
+    ]);
+    assert_eq!(
+        "/app.php/test",
+        generate(&generator(routes), "test", parameters, AbsolutePath)?
+    );
+    Ok(())
+}
+
+#[test]
 fn testGenerateWithSpecialRouteName() -> TestResult {
     let routes = routes("$péß^a|", Route::new("/bar")?);
     assert_eq!(
@@ -2002,6 +2080,71 @@ fn testHostParameterWithForbiddenCharactersInNonStrictMode() -> TestResult {
     Ok(())
 }
 
+/// `new Route($path, [], [], [], $host)`.
+fn with_host(path: &str, host: &str) -> Result<Route, Error> {
+    Route::with(
+        path,
+        Arguments {
+            host: PhpString::from(host),
+            ..Arguments::default()
+        },
+    )
+}
+
+/// `['foo' => ['evil.example']]`.
+fn foo_array() -> PhpArray {
+    let hosts = PhpArray::list([Value::string("evil.example")]);
+    values(vec![("foo", Value::Array(hosts))])
+}
+
+#[test]
+fn testParameterThatIsNotAString() -> TestResult {
+    // provideRoutesWithAPlaceholder()
+    for route in [with_host("/about", "{foo}")?, Route::new("/about/{foo}")?] {
+        let generator = generator(routes("test", route));
+        let e = throws(
+            generate(&generator, "test", foo_array(), AbsoluteUrl),
+            INVALID_PARAMETER,
+        );
+        assert_eq!(
+            "Parameter \"foo\" for route \"test\" must be a string (\"array\" given) to generate a corresponding URL.",
+            e.message().to_string_lossy()
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testParameterThatIsNotAStringInNonStrictMode() -> TestResult {
+    // provideNonStrictRequirements()
+    for strict_requirements in [Some(false), None] {
+        let routes = routes("test", with_host("/about", "{foo}")?);
+        let logger = Arc::new(Logger::default());
+        let mut generator = generator_with(routes, |_| {}, Some(logger.clone()), None);
+        generator.set_strict_requirements(strict_requirements);
+
+        assert_eq!("", generate(&generator, "test", foo_array(), AbsoluteUrl)?);
+        let records = logger.0.lock().map_err(|e| e.to_string())?;
+        assert_eq!(records.iter().filter(|r| r.0 == LogLevel::Error).count(), 1);
+    }
+    Ok(())
+}
+
+#[test]
+fn testStringableParameters() -> TestResult {
+    let routes = routes("test", with_host("/about/{foo}", "{bar}.example.com")?);
+
+    let parameters = values(vec![
+        ("foo", stringable_object()),
+        ("bar", object(StringableObjectWithPublicProperty)),
+    ]);
+    assert_eq!(
+        "http://bar.example.com/app.php/about/bar",
+        generate(&generator(routes), "test", parameters, AbsoluteUrl)?
+    );
+    Ok(())
+}
+
 #[test]
 fn testHostParameterWithValidCharacters() -> TestResult {
     let generator = generator(routes(
@@ -2624,6 +2767,21 @@ fn testRoutePathParameterAndQueryParameterWithSameName() -> TestResult {
         AbsolutePath,
     )?;
     assert_eq!(url, "/app.php/user/123?id=456");
+    Ok(())
+}
+
+#[test]
+fn testFragmentAndQueryParameterWithSameName() -> TestResult {
+    let generator = generator(routes("test", Route::new("/product")?));
+
+    let parameters = values(vec![
+        ("_fragment", Value::string("reviews")),
+        ("_query", Value::Array(strings(&[("_fragment", "card")]))),
+    ]);
+    assert_eq!(
+        "/app.php/product?_fragment=card#reviews",
+        generate(&generator, "test", parameters, AbsolutePath)?
+    );
     Ok(())
 }
 

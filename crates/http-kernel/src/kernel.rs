@@ -52,9 +52,9 @@ use crate::exception::Throwable;
 use crate::http_kernel::{HttpKernelInterface, TerminableInterface};
 
 /// `Kernel::VERSION`.
-pub const VERSION: &str = "8.2.2";
+pub const VERSION: &str = "8.2.3";
 /// `Kernel::VERSION_ID`.
-pub const VERSION_ID: i64 = 80202;
+pub const VERSION_ID: i64 = 80203;
 /// `Kernel::MAJOR_VERSION`.
 pub const MAJOR_VERSION: i64 = 8;
 /// `Kernel::MINOR_VERSION`.

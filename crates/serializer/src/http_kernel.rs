@@ -15,7 +15,7 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::reflection::Type;
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use symfony_http_kernel::request_payload_value_resolver::{
-    NotNormalizableError, PayloadError, PayloadSerializer,
+    NotNormalizableError, PayloadError, PayloadSerializer, UnexpectedData,
 };
 use symfony_http_kernel::serialize_controller_result_attribute_listener::{
     ResultSerializer, SerializeError,
@@ -85,7 +85,30 @@ pub fn payload_error(error: Error) -> PayloadError {
     if is_a("InvalidArgumentException") {
         return PayloadError::InvalidArgument(Arc::new(error));
     }
+    if is_a("NotNormalizableValueException") {
+        return PayloadError::NotNormalizable(Arc::new(error));
+    }
     PayloadError::Other(Arc::new(error))
+}
+
+/// `PartialDenormalizationException` of one value of another type.
+fn unexpected_data_type(unexpected: &UnexpectedData) -> PayloadError {
+    let mut error = Error::for_unexpected_data_type(
+        unexpected.message.as_str(),
+        &unexpected.data,
+        &[unexpected.expected_type],
+        unexpected.path.as_deref(),
+        true,
+    );
+    let previous = unexpected.previous.as_ref();
+    if let Some(previous) = previous.and_then(|previous| previous.downcast_ref::<Error>()) {
+        error.previous = Some(Box::new(previous.clone()));
+    }
+    payload_error(Error::partial_denormalization(
+        Value::Null,
+        vec![error],
+        &[],
+    ))
 }
 
 /// The names in the native type of a property: the named type, or those
@@ -114,6 +137,21 @@ fn supports_decoding(serializer: &dyn SerializerComponent, format: &str) -> bool
     serializer
         .as_decoder()
         .is_some_and(|decoder| decoder.supports_decoding(format, &PhpArray::new()))
+}
+
+/// `$serializer->decode($data, $format, $context)` of a
+/// `DecoderInterface`.
+fn decode(
+    serializer: &dyn SerializerComponent,
+    data: &PhpString,
+    format: &str,
+    context: &PhpArray,
+) -> Result<Option<Value>, PayloadError> {
+    serializer
+        .as_decoder()
+        .map(|decoder| decoder.decode(data.as_bytes(), format, context))
+        .transpose()
+        .map_err(payload_error)
 }
 
 /// A serializer as the resolver's serializer.
@@ -156,6 +194,19 @@ where
 
     fn supports_decoding(&self, format: &str) -> bool {
         supports_decoding(self.0.as_ref(), format)
+    }
+
+    fn decode(
+        &self,
+        data: &PhpString,
+        format: &str,
+        context: &PhpArray,
+    ) -> Result<Option<Value>, PayloadError> {
+        decode(self.0.as_ref(), data, format, context)
+    }
+
+    fn unexpected_data_type(&self, error: UnexpectedData) -> PayloadError {
+        unexpected_data_type(&error)
     }
 
     fn native_type_names(&self, class: &str, property: &str) -> Vec<String> {
@@ -263,6 +314,19 @@ impl PayloadSerializer for ComponentAdapter {
 
     fn supports_decoding(&self, format: &str) -> bool {
         supports_decoding(self.0.as_ref(), format)
+    }
+
+    fn decode(
+        &self,
+        data: &PhpString,
+        format: &str,
+        context: &PhpArray,
+    ) -> Result<Option<Value>, PayloadError> {
+        decode(self.0.as_ref(), data, format, context)
+    }
+
+    fn unexpected_data_type(&self, error: UnexpectedData) -> PayloadError {
+        unexpected_data_type(&error)
     }
 
     fn native_type_names(&self, class: &str, property: &str) -> Vec<String> {

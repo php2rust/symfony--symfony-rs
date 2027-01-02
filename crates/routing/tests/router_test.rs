@@ -24,6 +24,7 @@ use php2rs_rustfony_routing::router::{
     COMPILED_URL_GENERATOR, COMPILED_URL_MATCHER, Router, RouterMatcher, URL_GENERATOR,
 };
 use php2rs_rustfony_routing::url_generator::ReferenceType;
+use rstest::rstest;
 use symfony_config::definition::exception::{Class as ConfigClass, Error as ConfigError};
 use symfony_config::loader::{LoaderInterface, LoaderResolverInterface};
 use symfony_http_foundation::request::Request;
@@ -366,5 +367,31 @@ fn testGenerateWithinRunWithUsesTheGivenContext() -> TestResult {
 
     assert_eq!(PhpString::from("https://acme.example.com/home"), url);
     assert_eq!(PhpString::from("http://localhost/home"), home(&mut router)?);
+    Ok(())
+}
+
+#[rstest]
+#[case::target("article")]
+#[case::alias("old_article")]
+fn testGenerateUrlAfterRemovingTargetOfChainedAliases(#[case] name: &str) -> TestResult {
+    let mut routes = RouteCollection::new();
+    routes.add("article", Route::new("/article")?, 0);
+    routes.add("home", Route::new("/home")?, 0);
+    routes.add_alias(b"legacy_article", b"old_article")?;
+    routes.add_alias(b"old_article", b"article")?;
+    let homepage = routes.add_alias(b"homepage", b"home")?.clone();
+
+    routes.remove(name.as_bytes());
+
+    let aliases = routes.aliases();
+    assert_eq!(vec![(&PhpString::from("homepage"), &homepage)], aliases);
+
+    let loader = Loader::will_return(RouteCollectionObject::new(routes).to_value());
+    let url = get_router(Some(loader))?.generate(
+        b"home",
+        PhpArray::new(),
+        ReferenceType::AbsolutePath,
+    )?;
+    assert_eq!("/home", url.to_string_lossy());
     Ok(())
 }

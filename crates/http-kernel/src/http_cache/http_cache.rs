@@ -24,6 +24,7 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak};
 
 use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone};
 use php2rs_compatibility_tools::value::numeric::int_cast;
+use php2rs_compatibility_tools::value::url::parse_url;
 use php2rs_compatibility_tools::value::{Handle, PhpString, Value, clock};
 use symfony_http_foundation::exception::Class as FoundationClass;
 use symfony_http_foundation::header_bag::HeaderValues;
@@ -327,6 +328,9 @@ impl HttpCache {
                 .map_err(foundation)?
         {
             self.pass(request, catch)?
+        } else if is_query(request)? && !self.store.is_keyed_by_body() {
+            // the body must be part of the cache key, and StoreInterface doesn't require it from other stores
+            self.pass(request, catch)?
         } else if has_only_parsed_body(request)? {
             // PHP parsed the body, like a multipart/form-data one, and left no raw content to build the cache key from
             self.pass(request, catch)?
@@ -443,12 +447,16 @@ impl HttpCache {
 
                 let server = request.with(server_with_headers);
 
-                // As per the RFC, invalidate Location and Content-Location URLs if present
+                // As per the RFC, invalidate Location and Content-Location URLs if present and of the same origin
                 for header in ["Location", "Content-Location"] {
                     let uri = response
                         .with(|r| r.headers().get(header, None))
                         .filter(|u| !u.is_empty() && u.as_bytes() != b"0");
-                    if let Some(uri) = uri {
+                    if let Some(uri) = uri
+                        && request
+                            .with_mut(|r| is_same_origin(r, uri.as_bytes()))
+                            .map_err(foundation)?
+                    {
                         let sub_request = Request::create_with(
                             uri.as_bytes(),
                             Create {
@@ -611,6 +619,25 @@ impl HttpCache {
                 }
             }
 
+            // the cached body can still depend on the headers that the 304 doesn't list
+            let known = new_entry.with(Response::get_vary);
+            let vary: Vec<PhpString> = response
+                .with(Response::get_vary)
+                .into_iter()
+                .filter(|name| {
+                    !known
+                        .iter()
+                        .any(|other| other.as_bytes().eq_ignore_ascii_case(name.as_bytes()))
+                })
+                .collect();
+            if !vary.is_empty() {
+                let vary: Vec<&[u8]> = vary.iter().map(PhpString::as_bytes).collect();
+                let vary = PhpString::from(vary.join(b", ".as_slice()));
+                new_entry
+                    .with_mut(|r| r.set_vary(HeaderValues::One(Some(vary)), false).map(|_| ()))
+                    .map_err(foundation)?;
+            }
+
             response = new_entry;
         } else {
             self.record(request, "invalid");
@@ -765,6 +792,13 @@ impl HttpCache {
                     // marked as private, as opposed to the "private" directive that
                     // ResponseHeaderBag adds when no other directive says so
                     || r.headers().has_own_cache_control_directive("private")
+            })
+            && (public || {
+                // A 304 freshens the stored response, so the status code of that response is the one that counts
+                let status = response.with(Response::get_status_code);
+                let entry = entry.filter(|_| status == 304);
+                let status = entry.map_or(status, |e| e.with(Response::get_status_code));
+                HEURISTICALLY_CACHEABLE.contains(&status)
             })
         {
             response
@@ -1026,6 +1060,17 @@ impl HttpCache {
             && surrogate.needs_parsing(response)?
         {
             surrogate.process(request, response)?;
+        } else {
+            response
+                .with_mut(|r| {
+                    let control = r.headers().get("Surrogate-Control", None);
+                    if control.is_some_and(|c| c.to_string_lossy().contains("content=")) {
+                        // the tags of another surrogate are only rendered for the requests that declare its capability
+                        r.set_vary("Surrogate-Capability", false)?;
+                    }
+                    Ok(())
+                })
+                .map_err(foundation)?;
         }
         Ok(())
     }
@@ -1308,4 +1353,37 @@ impl HttpCache {
     pub fn this(&self) -> Option<Arc<Self>> {
         self.this.upgrade()
     }
+}
+
+/// RFC 9111, section 4.2.2: the status codes of RFC 9110, section 15.1 that
+/// may get a heuristic freshness without an explicit `public`.
+const HEURISTICALLY_CACHEABLE: [i64; 12] =
+    [200, 203, 204, 206, 300, 301, 308, 404, 405, 410, 414, 501];
+
+/// `'QUERY' === $request->getMethod()`.
+fn is_query(request: &RequestHandle) -> Result<bool, Throwable> {
+    let method = request.with_mut(Request::get_method).map_err(foundation)?;
+    Ok(method.as_bytes() == b"QUERY")
+}
+
+/// `isSameOrigin($request, $uri)`: RFC 9111, section 4.4: a URI of another
+/// origin than the request must not be invalidated.
+fn is_same_origin(
+    request: &mut Request,
+    uri: &[u8],
+) -> symfony_http_foundation::exception::Result<bool> {
+    let Some((url, host)) = parse_url(uri).and_then(|mut url| url.host.take().map(|h| (url, h)))
+    else {
+        return Ok(true);
+    };
+    let request_scheme = request.get_scheme()?.as_bytes();
+    let scheme = url
+        .scheme
+        .map_or_else(|| request_scheme.to_vec(), |s| s.to_ascii_lowercase());
+    let port = url
+        .port
+        .unwrap_or(if scheme == b"https" { 443 } else { 80 });
+    Ok(host.to_ascii_lowercase() == request.get_host()?.as_bytes()
+        && scheme == request_scheme
+        && port == int_cast(&request.get_port()?))
 }

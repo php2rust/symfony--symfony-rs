@@ -10,7 +10,12 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use php2rs_compatibility_tools::value::object::Closure;
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
-use php2rs_rustfony_http_kernel::controller::{Controller, ControllerResult, as_request};
+use php2rs_rustfony_http_kernel::controller::{
+    Controller, ControllerResolverInterface, ControllerResult, as_request,
+};
+use php2rs_rustfony_http_kernel::controller_resolver::{
+    ClassRegistry, ClosureObject, ControllerResolver,
+};
 use php2rs_rustfony_http_kernel::event::ControllerEvent;
 use php2rs_rustfony_http_kernel::exception::{instance_of, message_of};
 use rstest::rstest;
@@ -86,6 +91,30 @@ fn testGetAttributesByInvalidClassName(#[case] case: &str) {
     let event = event(provided(case));
 
     assert_eq!(PhpArray::new(), event.get_attributes(Some("stdClass")));
+}
+
+#[test]
+fn testGetAttributesOfClosureCalledThroughInvoke() {
+    // [#[Bar('closure')] static fn () => null, '__invoke']
+    let closure = Controller::new(|_| Ok(ControllerResult::Value(Value::Null)))
+        .with_attributes([bar("closure")]);
+    let closure = Value::new_object(ClosureObject::anonymous(closure, Vec::<String>::new()));
+    let request = request();
+    request.with_mut(|r| {
+        r.attributes_mut()
+            .set("_controller", method_callable(&closure, "__invoke"));
+    });
+    let controller = ControllerResolver::new(Arc::new(ClassRegistry::new()), None)
+        .get_controller(&request)
+        .unwrap()
+        .unwrap();
+
+    let expected = php_array! { BAR => PhpArray::list([bar("closure")]) };
+
+    assert!(equals(
+        &Value::Array(expected),
+        &Value::Array(event(controller).get_attributes(None))
+    ));
 }
 
 #[test]

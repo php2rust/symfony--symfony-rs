@@ -5,6 +5,7 @@
 //!
 //! Upstream: symfony/http-kernel Tests/Controller/ArgumentResolver/RequestHeaderValueResolverTest.php
 
+use php2rs_compatibility_tools::date::DateTimeImmutable;
 use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value};
 use php2rs_rustfony_http_kernel::argument_resolver::ValueResolverInterface;
 use php2rs_rustfony_http_kernel::controller_metadata::ArgumentMetadata;
@@ -249,9 +250,30 @@ fn testMissingHeaderForANullableStagedArgumentType() {
     );
 
     assert_eq!(
-        Vec::<Value>::new(),
+        vec![Value::Null],
         RequestHeaderValueResolver
             .resolve(&Handle::new(Request::create("/").unwrap()), &metadata)
             .unwrap()
     );
+}
+
+#[test]
+fn testMissingHeaderForAStagedArgumentTypeWithDefaultValue() {
+    let default = Value::new_object(DateTimeImmutable::new("2026-01-15", None).unwrap());
+    let metadata = ArgumentMetadata::new(
+        "since",
+        Some(DATE_TIME),
+        false,
+        true,
+        default.clone(),
+        false,
+        vec![MapRequestHeader::new(Some("x-since")).object()],
+        "n/a",
+    );
+
+    let values = RequestHeaderValueResolver
+        .resolve(&Handle::new(Request::create("/").unwrap()), &metadata)
+        .unwrap();
+
+    assert!(matches!(values.as_slice(), [value] if value.identical(&default)));
 }

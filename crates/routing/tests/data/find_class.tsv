@@ -3923,6 +3923,7 @@ symfony/cache/Tests/Fixtures/StrictKeysRedis.php	Symfony\Component\Cache\Tests\F
 symfony/cache/Tests/Fixtures/StringableTag.php	Symfony\Component\Cache\Tests\Fixtures\StringableTag
 symfony/cache/Tests/Fixtures/TestEnum.php	false
 symfony/cache/Tests/Fixtures/gc-function-mock.php	false
+symfony/cache/Tests/Fixtures/usleep.php	false
 symfony/cache/Tests/LockRegistryTest.php	Symfony\Component\Cache\Tests\LockRegistryTest
 symfony/cache/Tests/Marshaller/DefaultMarshallerTest.php	Symfony\Component\Cache\Tests\Marshaller\DefaultMarshallerTest
 symfony/cache/Tests/Marshaller/DeflateMarshallerTest.php	Symfony\Component\Cache\Tests\Marshaller\DeflateMarshallerTest
@@ -3949,8 +3950,10 @@ symfony/cache/Traits/PdoTrait.php	false
 symfony/cache/Traits/ProxyTrait.php	false
 symfony/cache/Traits/Redis62ProxyTrait.php	false
 symfony/cache/Traits/Redis63ProxyTrait.php	false
+symfony/cache/Traits/Redis64ProxyTrait.php	false
 symfony/cache/Traits/RedisCluster62ProxyTrait.php	false
 symfony/cache/Traits/RedisCluster63ProxyTrait.php	false
+symfony/cache/Traits/RedisCluster64ProxyTrait.php	false
 symfony/cache/Traits/RedisClusterNodeProxy.php	Symfony\Component\Cache\Traits\RedisClusterNodeProxy
 symfony/cache/Traits/RedisClusterProxy.php	Symfony\Component\Cache\Traits\RedisClusterProxy
 symfony/cache/Traits/RedisProxy.php	Symfony\Component\Cache\Traits\RedisProxy
@@ -6247,6 +6250,7 @@ symfony/filesystem/Tests/FilesystemTestCase.php	Symfony\Component\Filesystem\Tes
 symfony/filesystem/Tests/Fixtures/MockStream/MockStream.php	Symfony\Component\Filesystem\Tests\Fixtures\MockStream\MockStream
 symfony/filesystem/Tests/Fixtures/remove_collision.php	false
 symfony/filesystem/Tests/Fixtures/remove_without_rename.php	false
+symfony/filesystem/Tests/Fixtures/usleep.php	false
 symfony/filesystem/Tests/Fixtures/web/index.php	false
 symfony/filesystem/Tests/PathTest.php	Symfony\Component\Filesystem\Tests\PathTest
 symfony/finder/Comparator/Comparator.php	Symfony\Component\Finder\Comparator\Comparator
@@ -8216,6 +8220,7 @@ symfony/http-kernel/Tests/Fixtures/Controller/CountedAttributeController.php	Sym
 symfony/http-kernel/Tests/Fixtures/Controller/ExpressionsController.php	Symfony\Component\HttpKernel\Tests\Fixtures\Controller\ExpressionsController
 symfony/http-kernel/Tests/Fixtures/Controller/ExtendingRequest.php	Symfony\Component\HttpKernel\Tests\Fixtures\Controller\ExtendingRequest
 symfony/http-kernel/Tests/Fixtures/Controller/ExtendingSession.php	Symfony\Component\HttpKernel\Tests\Fixtures\Controller\ExtendingSession
+symfony/http-kernel/Tests/Fixtures/Controller/LazyAttributeController.php	Symfony\Component\HttpKernel\Tests\Fixtures\Controller\LazyAttributeController
 symfony/http-kernel/Tests/Fixtures/Controller/NullableController.php	Symfony\Component\HttpKernel\Tests\Fixtures\Controller\NullableController
 symfony/http-kernel/Tests/Fixtures/Controller/VariadicController.php	Symfony\Component\HttpKernel\Tests\Fixtures\Controller\VariadicController
 symfony/http-kernel/Tests/Fixtures/DataCollector/CloneVarDataCollector.php	Symfony\Component\HttpKernel\Tests\Fixtures\DataCollector\CloneVarDataCollector
@@ -9915,6 +9920,7 @@ symfony/intl/Tests/ResourceBundleTestCase.php	Symfony\Component\Intl\Tests\Resou
 symfony/intl/Tests/ScriptsTest.php	Symfony\Component\Intl\Tests\ScriptsTest
 symfony/intl/Tests/TimezonesTest.php	Symfony\Component\Intl\Tests\TimezonesTest
 symfony/intl/Tests/Util/GitRepositoryTest.php	Symfony\Component\Intl\Tests\Util\GitRepositoryTest
+symfony/intl/Tests/Util/GzipStreamWrapperTest.php	Symfony\Component\Intl\Tests\Util\GzipStreamWrapperTest
 symfony/intl/Tests/Util/IcuVersionTest.php	Symfony\Component\Intl\Tests\Util\IcuVersionTest
 symfony/intl/Tests/Util/VersionTest.php	Symfony\Component\Intl\Tests\Util\VersionTest
 symfony/intl/Timezones.php	Symfony\Component\Intl\Timezones
@@ -9931,6 +9937,12 @@ symfony/isendpro-notifier/IsendproTransport.php	Symfony\Component\Notifier\Bridg
 symfony/isendpro-notifier/IsendproTransportFactory.php	Symfony\Component\Notifier\Bridge\Isendpro\IsendproTransportFactory
 symfony/isendpro-notifier/Tests/IsendproTransportFactoryTest.php	Symfony\Component\Notifier\Bridge\Isendpro\Tests\IsendproTransportFactoryTest
 symfony/isendpro-notifier/Tests/IsendproTransportTest.php	Symfony\Component\Notifier\Bridge\Isendpro\Tests\IsendproTransportTest
+symfony/joli-notif-notifier/JoliNotifOptions.php	Symfony\Component\Notifier\Bridge\JoliNotif\JoliNotifOptions
+symfony/joli-notif-notifier/JoliNotifTransport.php	Symfony\Component\Notifier\Bridge\JoliNotif\JoliNotifTransport
+symfony/joli-notif-notifier/JoliNotifTransportFactory.php	Symfony\Component\Notifier\Bridge\JoliNotif\JoliNotifTransportFactory
+symfony/joli-notif-notifier/Tests/JoliNotifOptionsTest.php	Symfony\Component\Notifier\Bridge\JoliNotif\Tests\JoliNotifOptionsTest
+symfony/joli-notif-notifier/Tests/JoliNotifTransportFactoryTest.php	Symfony\Component\Notifier\Bridge\JoliNotif\Tests\JoliNotifTransportFactoryTest
+symfony/joli-notif-notifier/Tests/JoliNotifTransportTest.php	Symfony\Component\Notifier\Bridge\JoliNotif\Tests\JoliNotifTransportTest
 symfony/json-path/Attribute/AsJsonPathFunction.php	Symfony\Component\JsonPath\Attribute\AsJsonPathFunction
 symfony/json-path/DependencyInjection/JsonPathPass.php	Symfony\Component\JsonPath\DependencyInjection\JsonPathPass
 symfony/json-path/Exception/ExceptionInterface.php	false
@@ -10632,6 +10644,7 @@ symfony/ldap/Tests/Security/CheckLdapCredentialsListenerTest.php	Symfony\Compone
 symfony/ldap/Tests/Security/LdapAuthenticatorTest.php	Symfony\Component\Ldap\Tests\Security\LdapAuthenticatorTest
 symfony/ldap/Tests/Security/LdapUserProviderTest.php	Symfony\Component\Ldap\Tests\Security\LdapUserProviderTest
 symfony/ldap/Tests/Security/LdapUserTest.php	Symfony\Component\Ldap\Tests\Security\LdapUserTest
+symfony/ldap/Tests/Security/SensitiveParameterTest.php	Symfony\Component\Ldap\Tests\Security\SensitiveParameterTest
 symfony/light-sms-notifier/LightSmsTransport.php	Symfony\Component\Notifier\Bridge\LightSms\LightSmsTransport
 symfony/light-sms-notifier/LightSmsTransportFactory.php	Symfony\Component\Notifier\Bridge\LightSms\LightSmsTransportFactory
 symfony/light-sms-notifier/Tests/LightSmsTransportFactoryTest.php	Symfony\Component\Notifier\Bridge\LightSms\Tests\LightSmsTransportFactoryTest
@@ -10715,6 +10728,7 @@ symfony/lock/Tests/DependencyInjection/Fixtures/lock_service_and_env.php	false
 symfony/lock/Tests/DependencyInjection/LockBundleExtensionTest.php	Symfony\Component\Lock\Tests\DependencyInjection\LockBundleExtensionTest
 symfony/lock/Tests/Fixtures/flock_waiter.php	false
 symfony/lock/Tests/Fixtures/gc-function-mock.php	false
+symfony/lock/Tests/Fixtures/sem_get.php	false
 symfony/lock/Tests/KeyTest.php	Symfony\Component\Lock\Tests\KeyTest
 symfony/lock/Tests/LockBundleTest.php	Symfony\Component\Lock\Tests\LockBundleTest
 symfony/lock/Tests/LockFactoryTest.php	Symfony\Component\Lock\Tests\LockFactoryTest
@@ -10752,6 +10766,7 @@ symfony/lock/Tests/Store/SemaphoreStoreTest.php	Symfony\Component\Lock\Tests\Sto
 symfony/lock/Tests/Store/SharedLockStoreTestTrait.php	false
 symfony/lock/Tests/Store/StoreFactoryTest.php	Symfony\Component\Lock\Tests\Store\StoreFactoryTest
 symfony/lock/Tests/Store/UnserializableTestTrait.php	false
+symfony/lock/Tests/Store/ZookeeperStoreConnectionTest.php	Symfony\Component\Lock\Tests\Store\ZookeeperStoreConnectionTest
 symfony/lock/Tests/Store/ZookeeperStoreFactoryTest.php	Symfony\Component\Lock\Tests\Store\ZookeeperStoreFactoryTest
 symfony/lock/Tests/Store/ZookeeperStoreTest.php	Symfony\Component\Lock\Tests\Store\ZookeeperStoreTest
 symfony/lock/Tests/Store/stubs/mongodb.php	MongoDB\Client
@@ -11764,6 +11779,7 @@ symfony/notifier/Exception/MultipleExclusiveOptionsUsedException.php	Symfony\Com
 symfony/notifier/Exception/RuntimeException.php	Symfony\Component\Notifier\Exception\RuntimeException
 symfony/notifier/Exception/TransportException.php	Symfony\Component\Notifier\Exception\TransportException
 symfony/notifier/Exception/TransportExceptionInterface.php	false
+symfony/notifier/Exception/TransportGroupException.php	Symfony\Component\Notifier\Exception\TransportGroupException
 symfony/notifier/Exception/UnsupportedMessageTypeException.php	Symfony\Component\Notifier\Exception\UnsupportedMessageTypeException
 symfony/notifier/Exception/UnsupportedOptionsException.php	Symfony\Component\Notifier\Exception\UnsupportedOptionsException
 symfony/notifier/Exception/UnsupportedSchemeException.php	Symfony\Component\Notifier\Exception\UnsupportedSchemeException
@@ -11841,6 +11857,8 @@ symfony/notifier/Tests/Transport/DummyMessage.php	Symfony\Component\Notifier\Tes
 symfony/notifier/Tests/Transport/FailoverTransportTest.php	Symfony\Component\Notifier\Tests\Transport\FailoverTransportTest
 symfony/notifier/Tests/Transport/NullTransportFactoryTest.php	Symfony\Component\Notifier\Tests\Transport\NullTransportFactoryTest
 symfony/notifier/Tests/Transport/NullTransportTest.php	Symfony\Component\Notifier\Tests\Transport\NullTransportTest
+symfony/notifier/Tests/Transport/RoundRobinTransportTest.php	Symfony\Component\Notifier\Tests\Transport\RoundRobinTransportTest
+symfony/notifier/Tests/Transport/SensitiveParameterTest.php	Symfony\Component\Notifier\Tests\Transport\SensitiveParameterTest
 symfony/notifier/Tests/Transport/TransportsTest.php	Symfony\Component\Notifier\Tests\Transport\TransportsTest
 symfony/notifier/Tests/TransportTest.php	Symfony\Component\Notifier\Tests\TransportTest
 symfony/notifier/Texter.php	Symfony\Component\Notifier\Texter
@@ -12727,6 +12745,7 @@ symfony/primotexto-notifier/PrimotextoTransport.php	Symfony\Component\Notifier\B
 symfony/primotexto-notifier/PrimotextoTransportFactory.php	Symfony\Component\Notifier\Bridge\Primotexto\PrimotextoTransportFactory
 symfony/primotexto-notifier/Tests/PrimotextoOptionsTest.php	Symfony\Component\Notifier\Bridge\Primotexto\Tests\PrimotextoOptionsTest
 symfony/primotexto-notifier/Tests/PrimotextoTransportFactoryTest.php	Symfony\Component\Notifier\Bridge\Primotexto\Tests\PrimotextoTransportFactoryTest
+symfony/primotexto-notifier/Tests/PrimotextoTransportTest.php	Symfony\Component\Notifier\Bridge\Primotexto\Tests\PrimotextoTransportTest
 symfony/process/Exception/ExceptionInterface.php	false
 symfony/process/Exception/InvalidArgumentException.php	Symfony\Component\Process\Exception\InvalidArgumentException
 symfony/process/Exception/LogicException.php	Symfony\Component\Process\Exception\LogicException
@@ -12832,6 +12851,7 @@ symfony/property-access/Tests/Fixtures/TypeHinted.php	Symfony\Component\Property
 symfony/property-access/Tests/Fixtures/UninitializedObjectProperty.php	Symfony\Component\PropertyAccess\Tests\Fixtures\UninitializedObjectProperty
 symfony/property-access/Tests/Fixtures/UninitializedPrivateProperty.php	Symfony\Component\PropertyAccess\Tests\Fixtures\UninitializedPrivateProperty
 symfony/property-access/Tests/Fixtures/UninitializedProperty.php	Symfony\Component\PropertyAccess\Tests\Fixtures\UninitializedProperty
+symfony/property-access/Tests/Fixtures/UnreferenceableArrays.php	Symfony\Component\PropertyAccess\Tests\Fixtures\UnreferenceableArrays
 symfony/property-access/Tests/Fixtures/UntypedVirtualProperty.php	Symfony\Component\PropertyAccess\Tests\Fixtures\UntypedVirtualProperty
 symfony/property-access/Tests/PropertyAccessBundleTest.php	Symfony\Component\PropertyAccess\Tests\PropertyAccessBundleTest
 symfony/property-access/Tests/PropertyAccessorArrayAccessTestCase.php	Symfony\Component\PropertyAccess\Tests\PropertyAccessorArrayAccessTestCase
@@ -12899,6 +12919,7 @@ symfony/property-info/Tests/Fixtures/ChildDummyWithSelfReturningAccessor.php	Sym
 symfony/property-info/Tests/Fixtures/ConstructorDummy.php	Symfony\Component\PropertyInfo\Tests\Fixtures\ConstructorDummy
 symfony/property-info/Tests/Fixtures/ConstructorDummyWithPropertyDocBlock.php	Symfony\Component\PropertyInfo\Tests\Fixtures\ConstructorDummyWithPropertyDocBlock
 symfony/property-info/Tests/Fixtures/ConstructorDummyWithUnsupportedType.php	Symfony\Component\PropertyInfo\Tests\Fixtures\ConstructorDummyWithUnsupportedType
+symfony/property-info/Tests/Fixtures/ConstructorDummyWithUntypedParams.php	Symfony\Component\PropertyInfo\Tests\Fixtures\ConstructorDummyWithUntypedParams
 symfony/property-info/Tests/Fixtures/ConstructorDummyWithVarTagsDocBlock.php	Symfony\Component\PropertyInfo\Tests\Fixtures\ConstructorDummyWithVarTagsDocBlock
 symfony/property-info/Tests/Fixtures/ConstructorDummyWithoutDocBlock.php	Symfony\Component\PropertyInfo\Tests\Fixtures\ConstructorDummyWithoutDocBlock
 symfony/property-info/Tests/Fixtures/DefaultValue.php	Symfony\Component\PropertyInfo\Tests\Fixtures\DefaultValue
@@ -12946,6 +12967,7 @@ symfony/property-info/Tests/Fixtures/IntEnumDummy.php	false
 symfony/property-info/Tests/Fixtures/IntRangeDummy.php	Symfony\Component\PropertyInfo\Tests\Fixtures\IntRangeDummy
 symfony/property-info/Tests/Fixtures/InvalidDummy.php	Symfony\Component\PropertyInfo\Tests\Fixtures\InvalidDummy
 symfony/property-info/Tests/Fixtures/LiteralDummy.php	Symfony\Component\PropertyInfo\Tests\Fixtures\LiteralDummy
+symfony/property-info/Tests/Fixtures/LoneAdderDummy.php	Symfony\Component\PropertyInfo\Tests\Fixtures\LoneAdderDummy
 symfony/property-info/Tests/Fixtures/MultiParameterAdderDocDummy.php	Symfony\Component\PropertyInfo\Tests\Fixtures\MultiParameterAdderDocDummy
 symfony/property-info/Tests/Fixtures/MultiParameterAdderDummy.php	Symfony\Component\PropertyInfo\Tests\Fixtures\MultiParameterAdderDummy
 symfony/property-info/Tests/Fixtures/MutatorPrefixesDummy.php	Symfony\Component\PropertyInfo\Tests\Fixtures\MutatorPrefixesDummy
@@ -13033,6 +13055,7 @@ symfony/puffer-post-mailer/Transport/PufferPostTransportFactory.php	Symfony\Comp
 symfony/pushover-notifier/PushoverOptions.php	Symfony\Component\Notifier\Bridge\Pushover\PushoverOptions
 symfony/pushover-notifier/PushoverTransport.php	Symfony\Component\Notifier\Bridge\Pushover\PushoverTransport
 symfony/pushover-notifier/PushoverTransportFactory.php	Symfony\Component\Notifier\Bridge\Pushover\PushoverTransportFactory
+symfony/pushover-notifier/Tests/PushoverOptionsTest.php	Symfony\Component\Notifier\Bridge\Pushover\Tests\PushoverOptionsTest
 symfony/pushover-notifier/Tests/PushoverTransportFactoryTest.php	Symfony\Component\Notifier\Bridge\Pushover\Tests\PushoverTransportFactoryTest
 symfony/pushover-notifier/Tests/PushoverTransportTest.php	Symfony\Component\Notifier\Bridge\Pushover\Tests\PushoverTransportTest
 symfony/pushy-notifier/Enum/InterruptionLevel.php	false
@@ -13076,7 +13099,9 @@ symfony/rate-limiter/Tests/CompoundLimiterTest.php	Symfony\Component\RateLimiter
 symfony/rate-limiter/Tests/CompoundRateLimiterFactoryTest.php	Symfony\Component\RateLimiter\Tests\CompoundRateLimiterFactoryTest
 symfony/rate-limiter/Tests/DependencyInjection/ConfigurationTest.php	Symfony\Component\RateLimiter\Tests\DependencyInjection\ConfigurationTest
 symfony/rate-limiter/Tests/DependencyInjection/DefaultLockFactoryPassTest.php	Symfony\Component\RateLimiter\Tests\DependencyInjection\DefaultLockFactoryPassTest
+symfony/rate-limiter/Tests/Fixtures/reservation_clock.php	false
 symfony/rate-limiter/Tests/LimiterTest.php	Symfony\Component\RateLimiter\Tests\LimiterTest
+symfony/rate-limiter/Tests/Policy/CalendarAlignedWindowTest.php	Symfony\Component\RateLimiter\Tests\Policy\CalendarAlignedWindowTestToStringGadget
 symfony/rate-limiter/Tests/Policy/FixedWindowLimiterTest.php	Symfony\Component\RateLimiter\Tests\Policy\FixedWindowLimiterTest
 symfony/rate-limiter/Tests/Policy/NoLimiterTest.php	Symfony\Component\RateLimiter\Tests\Policy\NoLimiterTest
 symfony/rate-limiter/Tests/Policy/RateTest.php	Symfony\Component\RateLimiter\Tests\Policy\RateTest
@@ -13134,6 +13159,7 @@ symfony/remote-event/Resources/config/remote_event.php	false
 symfony/remote-event/Tests/Event/Sms/SmsEventTest.php	Symfony\Component\RemoteEvent\Tests\Event\Sms\SmsEventTest
 symfony/remote-event/Tests/Fixtures/TestConsumer.php	Symfony\Component\RemoteEvent\Tests\Fixtures\TestConsumer
 symfony/remote-event/Tests/RemoteEventBundleTest.php	Symfony\Component\RemoteEvent\Tests\RemoteEventBundleTest
+symfony/remote-event/Tests/RemoteEventTest.php	Symfony\Component\RemoteEvent\Tests\RemoteEventTest
 symfony/resend-mailer/RemoteEvent/ResendPayloadConverter.php	Symfony\Component\Mailer\Bridge\Resend\RemoteEvent\ResendPayloadConverter
 symfony/resend-mailer/Tests/RemoteEvent/ResendPayloadConverterTest.php	Symfony\Component\Mailer\Bridge\Resend\Tests\RemoteEvent\ResendPayloadConverterTest
 symfony/resend-mailer/Tests/Transport/ResendApiTransportTest.php	Symfony\Component\Mailer\Bridge\Resend\Tests\Transport\ResendApiTransportTest
@@ -13325,6 +13351,7 @@ symfony/routing/Tests/Fixtures/Psr4Controllers/SubNamespace/IrrelevantEnum.php	f
 symfony/routing/Tests/Fixtures/Psr4Controllers/SubNamespace/IrrelevantInterface.php	false
 symfony/routing/Tests/Fixtures/Psr4Controllers/SubNamespace/MyAbstractController.php	Symfony\Component\Routing\Tests\Fixtures\Psr4Controllers\SubNamespace\MyAbstractController
 symfony/routing/Tests/Fixtures/Psr4Controllers/SubNamespace/MyChildController.php	Symfony\Component\Routing\Tests\Fixtures\Psr4Controllers\SubNamespace\MyChildController
+symfony/routing/Tests/Fixtures/Psr4Controllers/SubNamespace/MyController.php	Symfony\Component\Routing\Tests\Fixtures\Psr4Controllers\SubNamespace\MyController
 symfony/routing/Tests/Fixtures/Psr4Controllers/SubNamespace/MyControllerWithATrait.php	Symfony\Component\Routing\Tests\Fixtures\Psr4Controllers\SubNamespace\MyControllerWithATrait
 symfony/routing/Tests/Fixtures/Psr4Controllers/SubNamespace/SomeSharedImplementation.php	false
 symfony/routing/Tests/Fixtures/RedirectableUrlMatcher.php	Symfony\Component\Routing\Tests\Fixtures\RedirectableUrlMatcher
@@ -13401,6 +13428,7 @@ symfony/routing/Tests/Loader/AttributeFileLoaderTest.php	Symfony\Component\Routi
 symfony/routing/Tests/Loader/AttributeRouteControllerLoaderTest.php	Symfony\Component\Routing\Tests\Loader\AttributeRouteControllerLoaderTest
 symfony/routing/Tests/Loader/AttributeServicesLoaderTest.php	Symfony\Component\Routing\Tests\Loader\AttributeServicesLoaderTest
 symfony/routing/Tests/Loader/ClosureLoaderTest.php	Symfony\Component\Routing\Tests\Loader\ClosureLoaderTest
+symfony/routing/Tests/Loader/Configurator/Traits/HostTraitTest.php	Symfony\Component\Routing\Tests\Loader\Configurator\Traits\HostTraitTest
 symfony/routing/Tests/Loader/Configurator/Traits/PrefixTraitTest.php	Symfony\Component\Routing\Tests\Loader\Configurator\Traits\PrefixTraitTest
 symfony/routing/Tests/Loader/ContainerLoaderTest.php	Symfony\Component\Routing\Tests\Loader\ContainerLoaderTest
 symfony/routing/Tests/Loader/DelegatingLoaderTest.php	Symfony\Component\Routing\Tests\Loader\DelegatingLoaderTest
@@ -14667,6 +14695,7 @@ symfony/serializer/Tests/Fixtures/PropertyCircularReferenceDummy.php	Symfony\Com
 symfony/serializer/Tests/Fixtures/PropertySiblingHolder.php	Symfony\Component\Serializer\Tests\Fixtures\PropertySiblingHolder
 symfony/serializer/Tests/Fixtures/ProxyDummy.php	Symfony\Component\Serializer\Tests\Fixtures\ProxyDummy
 symfony/serializer/Tests/Fixtures/RecursiveConstructorDummy.php	Symfony\Component\Serializer\Tests\Fixtures\RecursiveConstructorDummy
+symfony/serializer/Tests/Fixtures/RecursiveListConstructorDummy.php	Symfony\Component\Serializer\Tests\Fixtures\RecursiveListConstructorDummy
 symfony/serializer/Tests/Fixtures/RecursiveVariadicConstructorDummy.php	Symfony\Component\Serializer\Tests\Fixtures\RecursiveVariadicConstructorDummy
 symfony/serializer/Tests/Fixtures/ScalarDummy.php	Symfony\Component\Serializer\Tests\Fixtures\ScalarDummy
 symfony/serializer/Tests/Fixtures/ScalarNormalizer.php	Symfony\Component\Serializer\Tests\Fixtures\ScalarNormalizer
@@ -14946,6 +14975,7 @@ symfony/sweego-notifier/Tests/SweegoTransportTest.php	Symfony\Component\Notifier
 symfony/sweego-notifier/Tests/Webhook/Fixtures/clicked.php	false
 symfony/sweego-notifier/Tests/Webhook/Fixtures/sent.php	false
 symfony/sweego-notifier/Tests/Webhook/Fixtures/stop.php	false
+symfony/sweego-notifier/Tests/Webhook/Fixtures/undelivered.php	false
 symfony/sweego-notifier/Tests/Webhook/SweegoRequestParserTest.php	Symfony\Component\Notifier\Bridge\Sweego\Tests\Webhook\SweegoRequestParserTest
 symfony/sweego-notifier/Tests/Webhook/SweegoWrongSignatureRequestParserTest.php	Symfony\Component\Notifier\Bridge\Sweego\Tests\Webhook\SweegoWrongSignatureRequestParserTest
 symfony/sweego-notifier/Webhook/SweegoRequestParser.php	Symfony\Component\Notifier\Bridge\Sweego\Webhook\SweegoRequestParser
@@ -15521,6 +15551,7 @@ symfony/twig-bridge/Tests/Extension/HttpFoundationExtensionTest.php	Symfony\Brid
 symfony/twig-bridge/Tests/Extension/HttpKernelExtensionTest.php	Symfony\Bridge\Twig\Tests\Extension\HttpKernelExtensionTest
 symfony/twig-bridge/Tests/Extension/ImportMapExtensionTest.php	Symfony\Bridge\Twig\Tests\Extension\ImportMapExtensionTest
 symfony/twig-bridge/Tests/Extension/LogoutUrlExtensionTest.php	Symfony\Bridge\Twig\Tests\Extension\LogoutUrlExtensionTest
+symfony/twig-bridge/Tests/Extension/ProfilerExtensionTest.php	Symfony\Bridge\Twig\Tests\Extension\ProfilerExtensionTest
 symfony/twig-bridge/Tests/Extension/RoutingExtensionTest.php	Symfony\Bridge\Twig\Tests\Extension\RoutingExtensionTest
 symfony/twig-bridge/Tests/Extension/SecurityExtensionTest.php	Symfony\Bridge\Twig\Tests\Extension\SecurityExtensionTest
 symfony/twig-bridge/Tests/Extension/SerializerExtensionTest.php	Symfony\Bridge\Twig\Tests\Extension\SerializerExtensionTest
@@ -15568,6 +15599,7 @@ symfony/twig-bundle/DependencyInjection/Compiler/TwigLoaderPass.php	Symfony\Bund
 symfony/twig-bundle/DependencyInjection/Configuration.php	Symfony\Bundle\TwigBundle\DependencyInjection\Configuration
 symfony/twig-bundle/DependencyInjection/Configurator/EnvironmentConfigurator.php	Symfony\Bundle\TwigBundle\DependencyInjection\Configurator\EnvironmentConfigurator
 symfony/twig-bundle/DependencyInjection/TwigExtension.php	Symfony\Bundle\TwigBundle\DependencyInjection\TwigExtension
+symfony/twig-bundle/Extension/AttributeCallablesExtension.php	Symfony\Bundle\TwigBundle\Extension\AttributeCallablesExtension
 symfony/twig-bundle/Resources/config/console.php	false
 symfony/twig-bundle/Resources/config/form.php	false
 symfony/twig-bundle/Resources/config/importmap.php	false
@@ -15638,10 +15670,12 @@ symfony/type-info/Tests/Fixtures/Dummy.php	Symfony\Component\TypeInfo\Tests\Fixt
 symfony/type-info/Tests/Fixtures/DummyBackedEnum.php	false
 symfony/type-info/Tests/Fixtures/DummyBackedEnumInterface.php	false
 symfony/type-info/Tests/Fixtures/DummyCollection.php	Symfony\Component\TypeInfo\Tests\Fixtures\DummyCollection
+symfony/type-info/Tests/Fixtures/DummyCollectionWithTypeAlias.php	Symfony\Component\TypeInfo\Tests\Fixtures\DummyCollectionWithTypeAlias
 symfony/type-info/Tests/Fixtures/DummyEnum.php	false
 symfony/type-info/Tests/Fixtures/DummyExtendingParentDummyWithTemplate.php	Symfony\Component\TypeInfo\Tests\Fixtures\DummyExtendingParentDummyWithTemplate
 symfony/type-info/Tests/Fixtures/DummyExtendingStdClass.php	Symfony\Component\TypeInfo\Tests\Fixtures\DummyExtendingStdClass
 symfony/type-info/Tests/Fixtures/DummyImplementingInterfaceWithTemplate.php	Symfony\Component\TypeInfo\Tests\Fixtures\DummyImplementingInterfaceWithTemplate
+symfony/type-info/Tests/Fixtures/DummyImportingTypeAliasFromCollection.php	Symfony\Component\TypeInfo\Tests\Fixtures\DummyImportingTypeAliasFromCollection
 symfony/type-info/Tests/Fixtures/DummyImportingUnresolvableTypeAlias.php	Symfony\Component\TypeInfo\Tests\Fixtures\DummyImportingUnresolvableTypeAlias
 symfony/type-info/Tests/Fixtures/DummyInterfaceWithTemplate.php	false
 symfony/type-info/Tests/Fixtures/DummyReimportingUnresolvableTypeAlias.php	Symfony\Component\TypeInfo\Tests\Fixtures\DummyReimportingUnresolvableTypeAlias
@@ -15654,6 +15688,7 @@ symfony/type-info/Tests/Fixtures/DummyWithCovariantTemplates.php	Symfony\Compone
 symfony/type-info/Tests/Fixtures/DummyWithMixedTemplates.php	Symfony\Component\TypeInfo\Tests\Fixtures\DummyWithMixedTemplates
 symfony/type-info/Tests/Fixtures/DummyWithMutuallyImportedTypeAliasesA.php	Symfony\Component\TypeInfo\Tests\Fixtures\DummyWithMutuallyImportedTypeAliasesA
 symfony/type-info/Tests/Fixtures/DummyWithMutuallyImportedTypeAliasesB.php	Symfony\Component\TypeInfo\Tests\Fixtures\DummyWithMutuallyImportedTypeAliasesB
+symfony/type-info/Tests/Fixtures/DummyWithNullableNativeTypes.php	Symfony\Component\TypeInfo\Tests\Fixtures\DummyWithNullableNativeTypes
 symfony/type-info/Tests/Fixtures/DummyWithPhpDoc.php	Symfony\Component\TypeInfo\Tests\Fixtures\DummyWithPhpDoc
 symfony/type-info/Tests/Fixtures/DummyWithPhpstanCovariantTemplates.php	Symfony\Component\TypeInfo\Tests\Fixtures\DummyWithPhpstanCovariantTemplates
 symfony/type-info/Tests/Fixtures/DummyWithPhpstanTemplates.php	Symfony\Component\TypeInfo\Tests\Fixtures\DummyWithPhpstanTemplates
@@ -15667,6 +15702,7 @@ symfony/type-info/Tests/Fixtures/DummyWithTemplates.php	Symfony\Component\TypeIn
 symfony/type-info/Tests/Fixtures/DummyWithTypeAliases.php	Symfony\Component\TypeInfo\Tests\Fixtures\DummyWithTypeAliases
 symfony/type-info/Tests/Fixtures/DummyWithUnresolvableTypeAlias.php	Symfony\Component\TypeInfo\Tests\Fixtures\DummyWithUnresolvableTypeAlias
 symfony/type-info/Tests/Fixtures/DummyWithUses.php	Symfony\Component\TypeInfo\Tests\Fixtures\DummyWithUses
+symfony/type-info/Tests/Fixtures/DummyWithUsesAndComments.php	Symfony\Component\TypeInfo\Tests\Fixtures\DummyWithUsesAndComments
 symfony/type-info/Tests/Fixtures/DummyWithUsesWindowsLineEndings.php	Symfony\Component\TypeInfo\Tests\Fixtures\DummyWithUsesWindowsLineEndings
 symfony/type-info/Tests/Fixtures/InheritedTemplates.php	Symfony\Component\TypeInfo\Tests\Fixtures\InheritedTemplates\Envelope
 symfony/type-info/Tests/Fixtures/ParentDummyWithIntTemplate.php	Symfony\Component\TypeInfo\Tests\Fixtures\ParentDummyWithIntTemplate

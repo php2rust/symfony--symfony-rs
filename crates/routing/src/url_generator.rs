@@ -133,6 +133,8 @@ const DOT_SEGMENTS_MESSAGE: &[u8] = b"Parameter \"{parameter}\" for route \"{rou
 const HOST_MESSAGE: &[u8] = b"Parameter \"{parameter}\" for route \"{route}\" must not contain characters that are forbidden in a host (\"{given}\" given) to generate a corresponding URL.";
 const MESSAGE: &[u8] = b"Parameter \"{parameter}\" for route \"{route}\" must match \"{expected}\" (\"{given}\" given) to generate a corresponding URL.";
 
+const NOT_A_STRING_MESSAGE: &[u8] = b"Parameter \"{parameter}\" for route \"{route}\" must be a string (\"{given}\" given) to generate a corresponding URL.";
+
 type Compiled = Result<Arc<Pcre>, PcreError>;
 
 /// `UrlGenerator`.
@@ -403,6 +405,33 @@ impl UrlGenerator {
         Ok(())
     }
 
+    /// What a parameter of a placeholder that is no string does: as
+    /// [`Self::invalid`].
+    fn not_a_string(&self, parameter: &[u8], name: &[u8], value: &Value) -> Result<(), Error> {
+        let given = value.debug_type();
+        if self.strict_requirements == Some(true) {
+            let message = strtr(
+                NOT_A_STRING_MESSAGE,
+                &[
+                    (b"{parameter}", parameter),
+                    (b"{route}", name),
+                    (b"{given}", given.as_bytes()),
+                ],
+            );
+            return Err(Error::new(Class::InvalidParameter, message));
+        }
+        if let Some(logger) = &self.logger {
+            let text = |b: &[u8]| ContextValue::String(String::from_utf8_lossy(b).into_owned());
+            let context = vec![
+                ("parameter".to_owned(), text(parameter)),
+                ("route".to_owned(), text(name)),
+                ("given".to_owned(), text(given.as_bytes())),
+            ];
+            logger.error(&String::from_utf8_lossy(NOT_A_STRING_MESSAGE), context);
+        }
+        Ok(())
+    }
+
     /// `doGenerate()`: `Ok('')` when a parameter fails its requirement and
     /// requirements are not strict.
     #[allow(clippy::too_many_arguments)]
@@ -469,6 +498,18 @@ impl UrlGenerator {
             .collect();
         if !missing.is_empty() {
             return Err(Error::missing_mandatory_parameters(name, missing));
+        }
+
+        for (key, value) in merged.iter().filter(|(key, _)| flipped.contains_key(key)) {
+            let is_string = match value {
+                Value::Array(_) => false,
+                Value::Object(object) => object.is_stringable(),
+                _ => true,
+            };
+            if !is_string {
+                self.not_a_string(&key_bytes(key), name, value)?;
+                return Ok(PhpString::default());
+            }
         }
 
         let parameter = |token: &Value| -> Result<(Key, Value), Error> {
@@ -626,35 +667,35 @@ impl UrlGenerator {
         };
 
         // add a query string if needed
+        let fragment_key = Key::from("_fragment");
+        let mut fragment = Value::Null;
         let mut extra = default_query;
         for (key, value) in parameters.iter() {
             if flipped.contains_key(key) {
                 continue;
             }
-            if defaults
-                .get(key)
-                .is_some_and(|default| loose_equals(value, default))
+            if let Some(default) = defaults.get(key)
+                && is_same_value(value, default)?
             {
                 continue;
             }
-            extra.insert(key.clone(), value.clone());
+            if *key == fragment_key {
+                fragment = value.clone();
+            } else {
+                extra.insert(key.clone(), value.clone());
+            }
+        }
+        if fragment.is_null() {
+            fragment = defaults.get(&fragment_key).cloned().unwrap_or_default();
+        }
+        if fragment.is_null() {
+            fragment = Value::string("");
         }
         for (key, value) in query_parameters.iter() {
             extra.insert(key.clone(), value.clone());
         }
         let mut seen = Vec::new();
-        let mut extra = cast_objects(&extra, &mut seen, name)?;
-
-        // extract fragment
-        let mut fragment = defaults
-            .get(&Key::from("_fragment"))
-            .filter(|v| !v.is_null())
-            .cloned()
-            .unwrap_or_else(|| Value::string(""));
-        if let Some(value) = get(&extra, b"_fragment") {
-            fragment = value.clone();
-            extra.remove(&Key::from("_fragment"));
-        }
+        let extra = cast_objects(&extra, &mut seen, name)?;
 
         if !extra.is_empty() {
             let query = http_build_query_with(&extra, b"&", QueryEncoding::Rfc3986)
@@ -665,6 +706,11 @@ impl UrlGenerator {
             }
         }
 
+        // a `\Stringable` object is cast before the comparison with `''`
+        let stringable = matches!(&fragment, Value::Object(o) if o.is_stringable());
+        if stringable {
+            fragment = Value::String(cast(&fragment)?);
+        }
         if !fragment.identical(&Value::string("")) {
             let fragment = argument(&fragment, "rawurlencode", 1, "string")?;
             url.push(b'#');
@@ -855,6 +901,34 @@ fn decoded_value(value: &Value, checked: bool) -> Result<Vec<u8>, Error> {
         argument(value, "strpbrk", 1, "string")?
     };
     Ok(decode_slashes(value.as_bytes()))
+}
+
+/// `isSameValue($a, $b)`.
+fn is_same_value(a: &Value, b: &Value) -> Result<bool, Error> {
+    if !loose_equals(a, b) {
+        return Ok(false);
+    }
+
+    if let (Value::Array(a), Value::Array(b)) = (a, b) {
+        for (key, value) in a.iter() {
+            if !is_same_value(value, b.get(key).unwrap_or(&Value::Null))? {
+                return Ok(false);
+            }
+        }
+        return Ok(true);
+    }
+
+    let compares_loosely = |value: &Value| match value {
+        Value::Bool(_) | Value::Array(_) => true,
+        Value::Object(object) => !object.is_stringable(),
+        _ => false,
+    };
+    if compares_loosely(a) || compares_loosely(b) {
+        return Ok(true);
+    }
+
+    // PHP compares numeric strings as numbers, so "1.10" == "1.1" and "0e1" == "0"
+    Ok(cast(a)? == cast(b)?)
 }
 
 /// `str_replace('%2F', '/', $value)`.

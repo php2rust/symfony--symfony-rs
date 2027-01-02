@@ -3,8 +3,8 @@
 # moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/http-client-contracts symfony/service-contracts symfony/translation-contracts (v3.8.1)
 # moved: symfony/debug-bundle symfony/options-resolver symfony/password-hasher symfony/security-csrf symfony/stopwatch (v8.2.0)
 # moved: symfony/event-dispatcher symfony/runtime (v8.2.1)
-# moved: symfony/console symfony/dependency-injection symfony/form symfony/framework-bundle symfony/http-client symfony/http-foundation symfony/http-kernel symfony/mailer symfony/mime symfony/routing symfony/security-core symfony/security-http symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle (v8.2.2)
-# moved: symfony/asset symfony/asset-mapper symfony/browser-kit symfony/cache symfony/clock symfony/config symfony/css-selector symfony/doctrine-bridge symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/html-sanitizer symfony/intl symfony/monolog-bridge symfony/process symfony/property-access symfony/property-info symfony/security-bundle symfony/string symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper symfony/yaml (v8.2.3)
+# moved: symfony/console symfony/dependency-injection symfony/form symfony/framework-bundle symfony/http-client symfony/http-foundation symfony/mailer symfony/mime symfony/security-core symfony/security-http symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle (v8.2.2)
+# moved: symfony/asset symfony/asset-mapper symfony/browser-kit symfony/cache symfony/clock symfony/config symfony/css-selector symfony/doctrine-bridge symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/html-sanitizer symfony/http-kernel symfony/intl symfony/monolog-bridge symfony/process symfony/property-access symfony/property-info symfony/routing symfony/security-bundle symfony/string symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper symfony/yaml (v8.2.3)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -78,7 +78,7 @@ symfony/html-sanitizer	v8.2.3	411cd671762ebbfb00c2bd437019c0d48aeda511	https://g
 symfony/http-client	v8.2.2	76286980ba2eb91cff4e7de054ddcae2de9bbf50	https://github.com/symfony/http-client.git
 symfony/http-client-contracts	v3.8.1	f9f94260f787446c6fd430b2ae1969fe41ae1ba8	https://github.com/symfony/http-client-contracts.git
 symfony/http-foundation	v8.2.2	1508356a5d5a6c23f99137da09ade1b4221eacc4	https://github.com/symfony/http-foundation.git
-symfony/http-kernel	v8.2.2	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164	https://github.com/symfony/http-kernel.git
+symfony/http-kernel	v8.2.3	51bbbde0bc6db7e8546d60fadaf89b58d6cd2142	https://github.com/symfony/http-kernel.git
 symfony/infobip-mailer	v8.2.2	cb3f587071c7ff933cb3c133b7cbb5b66b16c750	https://github.com/symfony/infobip-mailer.git
 symfony/infobip-notifier	v8.2.3	94728784226b3c9f044a88ed669201ff66372911	https://github.com/symfony/infobip-notifier.git
 symfony/instagram-notifier	v8.2.0	8f1193a40346eb92dae3f61cc8b53eecfe79ad4d	https://github.com/symfony/instagram-notifier.git
@@ -154,7 +154,7 @@ symfony/remote-event	v8.2.3	e5f9c5db631afc9e294703c214a0ec1993ab4639	https://git
 symfony/resend-mailer	v8.2.2	765df4b0d9fa8e2b942490e1b5586866d821d480	https://github.com/symfony/resend-mailer.git
 symfony/ring-central-notifier	v8.2.3	5e9c446ccb6a5f287cf318a845bbab07e9db73c8	https://github.com/symfony/ring-central-notifier.git
 symfony/rocket-chat-notifier	v8.2.3	2cc60d7570a84c06225b41109fed287da449f9c3	https://github.com/symfony/rocket-chat-notifier.git
-symfony/routing	v8.2.2	a5496397cbc2be35e9fa19dd5bfccbf35ef73006	https://github.com/symfony/routing.git
+symfony/routing	v8.2.3	4d29273abfdd2e10edc187ce27b04791bd5026bd	https://github.com/symfony/routing.git
 symfony/runtime	v8.2.1	f73948381537bee9c97662d36ffe17d5658c9131	https://github.com/symfony/runtime.git
 symfony/scaleway-key-management	v8.2.0	1d4f66146854eb3d595ea65e679dcab9d8ed1a55	https://github.com/symfony/scaleway-key-management.git
 symfony/scaleway-mailer	v8.2.0	2bf4fa5dedade3c4884f0d3e05303a28bab46fa9	https://github.com/symfony/scaleway-mailer.git

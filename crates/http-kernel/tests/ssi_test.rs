@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/http-kernel Tests/HttpCache/SsiTest.php
 
-use php2rs_rustfony_http_kernel::exception::{class_of, instance_of};
+use php2rs_rustfony_http_kernel::exception::instance_of;
 use php2rs_rustfony_http_kernel::http_cache::{Ssi, SurrogateInterface};
 
 use crate::http_cache::{
@@ -158,16 +158,25 @@ fn testProcessEscapesPhpTags() {
 }
 
 #[test]
-fn testProcessWhenNoSrcInAnSsi() {
+fn testProcessLeavesTagsWithoutVirtualAsIs() {
     let ssi = Ssi::new();
 
     let request = create("/");
-    let response = new_response("foo <!--#include -->", 200, &[]);
-    let e = ssi.process(&request, &response).unwrap_err();
-    assert!(
-        instance_of(e.as_ref(), "RuntimeException"),
-        "{}",
-        class_of(e.as_ref())
+    let response = new_response(
+        r#"foo <!--#include --> <script>var bio = "<!--#include virtual=\"\/x\" -->";</script> <!--#include virtual="/a" -->"#,
+        200,
+        &[],
+    );
+    ssi.process(&request, &response).unwrap();
+
+    assert_eq!(
+        vec![
+            "",
+            r#"foo <!--#include --> <script>var bio = "<!--#include virtual=\"\/x\" -->";</script> "#,
+            "/a\n\n\n",
+            ""
+        ],
+        explode_boundary(&response)
     );
 }
 

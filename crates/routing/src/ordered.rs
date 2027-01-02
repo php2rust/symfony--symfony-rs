@@ -71,19 +71,6 @@ impl<T> Ordered<T> {
         removed
     }
 
-    /// Keeps the entries `keep` accepts, in order.
-    pub(crate) fn retain(&mut self, mut keep: impl FnMut(&PhpString, &T) -> bool) {
-        for slot in &mut self.slots {
-            if let Some((name, value)) = slot
-                && !keep(name, value)
-            {
-                self.index.remove(name.as_bytes());
-                *slot = None;
-            }
-        }
-        self.compact();
-    }
-
     pub(crate) fn iter(&self) -> impl Iterator<Item = (&PhpString, &T)> {
         self.slots.iter().flatten().map(|(n, v)| (n, v))
     }

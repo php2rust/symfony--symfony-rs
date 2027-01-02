@@ -388,8 +388,17 @@ impl ValueResolverInterface for DateTimeValueResolver {
             {
                 text = format!("@{text}");
             }
+            // the parser moves a date that does not exist, like February 29 of
+            // a common year, to the next month
+            let parsed = date_parse(&text);
+            let is_nonexistent = parsed.year.is_some()
+                && parsed.day.is_none_or(|day| day <= 31)
+                && parsed
+                    .warnings
+                    .iter()
+                    .any(|(_, warning)| *warning == "The parsed date was invalid");
             match DateTimeImmutable::new(&text, zone.as_ref()) {
-                Ok(date) => Some(date),
+                Ok(date) => (!is_nonexistent).then_some(date),
                 // A text this port does not read is not PHP's exception.
                 Err(e @ DateError::Unsupported(_)) => return Err(date_error(&e)),
                 Err(_) => None,

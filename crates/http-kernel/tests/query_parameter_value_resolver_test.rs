@@ -412,6 +412,30 @@ fn testStagingRejectsAnArrayValue(resolver: QueryParameterValueResolver) {
 }
 
 #[rstest]
+#[case::nullable(false, true, Value::Null)]
+#[case::with_default(true, false, Value::Bool(false))]
+fn testMissingParameterForAStagedArgumentType(
+    resolver: QueryParameterValueResolver,
+    #[case] has_default: bool,
+    #[case] nullable: bool,
+    #[case] expected: Value,
+) {
+    let metadata = metadata(
+        "standardClass",
+        "stdClass",
+        false,
+        has_default,
+        nullable,
+        attr(),
+    );
+
+    assert_eq!(
+        vec![expected],
+        resolver.resolve(&request(Vec::new()), &metadata).unwrap()
+    );
+}
+
+#[rstest]
 fn testResolvingVariadicOfUnsupportedType(resolver: QueryParameterValueResolver) {
     let request = request(vec![("standardClass", s("test"))]);
     let metadata = metadata("standardClass", "stdClass", true, false, false, attr());

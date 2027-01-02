@@ -99,6 +99,17 @@ pub fn create_localized_route(
     }
 
     for (locale, path) in paths {
+        if locale == Key::Int(0) {
+            let route = create_route(&path)?;
+            let local_name = PhpString::from(name);
+            let full_name = PhpString::from(concat(&[name_prefix, name]));
+            routes.add(local_name.clone(), route.clone(), 0);
+            collection.add(full_name.clone(), route, 0);
+            links.push((local_name, full_name));
+
+            continue;
+        }
+
         let locale_bytes = key_of(&locale);
         let mut route = create_route(&path)?;
         route

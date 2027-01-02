@@ -7,7 +7,7 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use php2rs_rustfony_http_kernel::controller::ResponseHandle;
-use php2rs_rustfony_http_kernel::exception::{Throwable, class_of, instance_of, message_of};
+use php2rs_rustfony_http_kernel::exception::{Throwable, instance_of, message_of};
 use php2rs_rustfony_http_kernel::http_cache::{Esi, SurrogateCache, SurrogateInterface};
 use symfony_http_foundation::request_stack::RequestHandle;
 
@@ -226,16 +226,25 @@ fn testProcessEscapesPhpTags() {
 }
 
 #[test]
-fn testProcessWhenNoSrcInAnEsi() {
+fn testProcessLeavesTagsWithoutSrcAsIs() {
     let esi = Esi::new();
 
     let request = create("/");
-    let response = new_response("foo <esi:include />", 200, &[]);
-    let e = esi.process(&request, &response).unwrap_err();
-    assert!(
-        instance_of(e.as_ref(), "RuntimeException"),
-        "{}",
-        class_of(e.as_ref())
+    let response = new_response(
+        r#"foo <esi:include /> <script>var bio = "<esi:include src=\"\/x\" \/>";</script> <esi:include src="/a" />"#,
+        200,
+        &[],
+    );
+    assert!(esi.process(&request, &response).unwrap().same(&response));
+
+    assert_eq!(
+        vec![
+            "",
+            r#"foo <esi:include /> <script>var bio = "<esi:include src=\"\/x\" \/>";</script> "#,
+            "/a\n\n\n",
+            ""
+        ],
+        explode_boundary(&response)
     );
 }
 
