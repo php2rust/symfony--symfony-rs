@@ -467,5 +467,133 @@
                 "Uncaught PHP Exception TypeError: \"Wrong\""
             ]
         ]
+    },
+    {
+        "case": "a_bad_request",
+        "class": "Symfony\\Component\\HttpFoundation\\Exception\\BadRequestException",
+        "above": [
+            "Symfony\\Component\\HttpFoundation\\Exception\\UnexpectedValueException",
+            "UnexpectedValueException",
+            "RuntimeException",
+            "Exception",
+            "Throwable",
+            "Stringable",
+            "Symfony\\Component\\HttpFoundation\\Exception\\RequestExceptionInterface"
+        ],
+        "message": "Input value \"p\" cannot be converted to \"int\".",
+        "code": 0,
+        "status_code": null,
+        "headers": [],
+        "previous": null,
+        "settings": [],
+        "status": 400,
+        "sent": [],
+        "page": [
+            "Symfony\\Component\\HttpKernel\\Exception\\BadRequestHttpException",
+            400,
+            "Symfony\\Component\\HttpFoundation\\Exception\\BadRequestException"
+        ],
+        "log": [
+            [
+                "warning",
+                "Uncaught PHP Exception Symfony\\Component\\HttpKernel\\Exception\\BadRequestHttpException: \"Input value \"p\" cannot be converted to \"int\".\""
+            ]
+        ]
+    },
+    {
+        "case": "a_missing_session",
+        "class": "Symfony\\Component\\HttpFoundation\\Exception\\SessionNotFoundException",
+        "above": [
+            "LogicException",
+            "Exception",
+            "Throwable",
+            "Stringable",
+            "Symfony\\Component\\HttpFoundation\\Exception\\RequestExceptionInterface"
+        ],
+        "message": "There is currently no session available.",
+        "code": 0,
+        "status_code": null,
+        "headers": [],
+        "previous": null,
+        "settings": [],
+        "status": 400,
+        "sent": [],
+        "page": [
+            "Symfony\\Component\\HttpKernel\\Exception\\BadRequestHttpException",
+            400,
+            "Symfony\\Component\\HttpFoundation\\Exception\\SessionNotFoundException"
+        ],
+        "log": [
+            [
+                "warning",
+                "Uncaught PHP Exception Symfony\\Component\\HttpKernel\\Exception\\BadRequestHttpException: \"There is currently no session available.\""
+            ]
+        ]
+    },
+    {
+        "case": "an_unexpected_value",
+        "class": "Symfony\\Component\\HttpFoundation\\Exception\\UnexpectedValueException",
+        "above": [
+            "UnexpectedValueException",
+            "RuntimeException",
+            "Exception",
+            "Throwable",
+            "Stringable"
+        ],
+        "message": "Wrong",
+        "code": 0,
+        "status_code": null,
+        "headers": [],
+        "previous": null,
+        "settings": [],
+        "status": 500,
+        "sent": [],
+        "page": [
+            "Symfony\\Component\\HttpFoundation\\Exception\\UnexpectedValueException",
+            500,
+            null
+        ],
+        "log": [
+            [
+                "critical",
+                "Uncaught PHP Exception Symfony\\Component\\HttpFoundation\\Exception\\UnexpectedValueException: \"Wrong\""
+            ]
+        ]
+    },
+    {
+        "case": "a_setting_for_a_parent_of_a_file_exception",
+        "class": "Symfony\\Component\\HttpFoundation\\File\\Exception\\FileNotFoundException",
+        "above": [
+            "Symfony\\Component\\HttpFoundation\\File\\Exception\\FileException",
+            "RuntimeException",
+            "Exception",
+            "Throwable",
+            "Stringable"
+        ],
+        "message": "The file \"/none\" does not exist",
+        "code": 0,
+        "status_code": null,
+        "headers": [],
+        "previous": null,
+        "settings": {
+            "RuntimeException": {
+                "status_code": 410,
+                "log_level": "info",
+                "log_channel": null
+            }
+        },
+        "status": 410,
+        "sent": [],
+        "page": [
+            "Symfony\\Component\\HttpKernel\\Exception\\GoneHttpException",
+            410,
+            "Symfony\\Component\\HttpFoundation\\File\\Exception\\FileNotFoundException"
+        ],
+        "log": [
+            [
+                "info",
+                "Uncaught PHP Exception Symfony\\Component\\HttpKernel\\Exception\\GoneHttpException: \"The file \"/none\" does not exist\""
+            ]
+        ]
     }
 ]

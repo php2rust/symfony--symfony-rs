@@ -1,7 +1,8 @@
 //! What PHP-style code threw, a [`Thrown`], as the kernel asks a throwable:
 //! `instanceof`, `getPrevious()`, and the status code and the headers of an
 //! `HttpExceptionInterface`. An exception object answers itself; for a
-//! [`Thrown`] without one, the kernel knows its own classes and those of PHP.
+//! [`Thrown`] without one, the kernel knows its own classes, those of
+//! `HttpFoundation` and those of PHP.
 //!
 //! Upstream: none
 
@@ -33,6 +34,9 @@ pub(crate) fn is_a(thrown: &Thrown, class: &str) -> bool {
 fn ancestry(name: &str) -> Vec<&'static str> {
     if let Some(class) = HttpClass::named(name) {
         return class.ancestry();
+    }
+    if let Some(class) = symfony_http_foundation::exception::Class::named(name) {
+        return class.ancestry().to_vec();
     }
     let known = PhpClass::ALL
         .iter()

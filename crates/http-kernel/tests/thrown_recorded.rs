@@ -232,19 +232,27 @@ fn recorded(name: &str) -> (Case, Json) {
 #[case("a_class_of_php")]
 #[case("a_setting_for_a_parent_in_php")]
 #[case("an_error_of_php")]
+#[case("a_bad_request")]
+#[case("a_missing_session")]
+#[case("an_unexpected_value")]
+#[case("a_setting_for_a_parent_of_a_file_exception")]
 fn an_object_is_answered_as_in_php(#[case] name: &str) {
     let (case, expected) = recorded(name);
     let thrown = Thrown::from_object(new_object(Own(case.clone())));
     assert_eq!(answer(&case, thrown), expected);
 }
 
-/// A class of the kernel or of PHP, without an object.
+/// A class of the kernel, of `HttpFoundation` or of PHP, without an object.
 #[rstest]
 #[case("a_class_of_the_kernel")]
 #[case("a_class_below_a_class_of_the_kernel")]
 #[case("a_class_of_php")]
 #[case("a_setting_for_a_parent_in_php")]
 #[case("an_error_of_php")]
+#[case("a_bad_request")]
+#[case("a_missing_session")]
+#[case("an_unexpected_value")]
+#[case("a_setting_for_a_parent_of_a_file_exception")]
 fn a_name_is_answered_as_in_php(#[case] name: &str) {
     let (case, expected) = recorded(name);
     let thrown = Thrown::new(case.class.as_str(), case.message.as_str(), case.code);
