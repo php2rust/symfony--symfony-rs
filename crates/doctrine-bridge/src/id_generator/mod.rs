@@ -47,6 +47,12 @@ pub fn register() {
         php2rust_doctrine_orm::id::register_custom_generator_class(uuid_generator::CLASS, || {
             Arc::new(UuidGenerator::default())
         });
+        // `cache.system` keeps the generator with the metadata of its entity.
+        php2rust_doctrine_orm::id::register_serialized_generator(
+            uuid_generator::CLASS,
+            &[UUID_FACTORY],
+            uuid_generator::from_serialized,
+        );
     });
 }
 

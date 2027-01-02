@@ -11,7 +11,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{Object, Thrown, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 use php2rust_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use php2rust_doctrine_orm::id::AbstractIdGenerator;
 use symfony_uid::factory::{
@@ -51,6 +51,12 @@ pub trait UuidFactoryInterface: Send + Sync {
     ///
     /// `LogicException` without a namespace.
     fn name_based(&self, namespace: Option<UuidArg>) -> Result<NameBasedUuidFactory>;
+
+    /// The factory as `serialize()` writes it; `None` when it cannot be
+    /// serialized.
+    fn to_serialized(&self) -> Option<Value> {
+        None
+    }
 }
 
 impl UuidFactoryInterface for UuidFactory {
@@ -68,6 +74,10 @@ impl UuidFactoryInterface for UuidFactory {
 
     fn name_based(&self, namespace: Option<UuidArg>) -> Result<NameBasedUuidFactory> {
         Self::name_based(self, namespace)
+    }
+
+    fn to_serialized(&self) -> Option<Value> {
+        Self::to_serialized(self)
     }
 }
 
@@ -227,4 +237,32 @@ impl AbstractIdGenerator for UuidGenerator {
         let entity = entity.map_or(Value::Null, |entity| Value::Object(entity.clone()));
         Self::generate_id(self, em, &entity)
     }
+
+    /// The private properties; `None` with a factory that cannot be
+    /// serialized, or with one that `nameBased()`, `randomBased()` or
+    /// `timeBased()` made.
+    fn serialized_properties(&self) -> Option<PhpArray> {
+        if !matches!(self.factory, Factory::Proto) {
+            return None;
+        }
+        let factory = self.proto_factory.to_serialized()?;
+        let mut properties = PhpArray::new();
+        properties.insert(private_name("protoFactory"), factory.clone());
+        properties.insert(private_name("factory"), factory);
+        properties.insert(private_name("entityGetter"), Value::Null);
+        Some(properties)
+    }
+}
+
+/// The key of a private property in `(array) $generator`.
+fn private_name(name: &str) -> Key {
+    Key::from(format!("\0{CLASS}\0{name}"))
+}
+
+/// The generator with these
+/// [`serialized_properties()`](AbstractIdGenerator::serialized_properties).
+pub(super) fn from_serialized(properties: &PhpArray) -> Option<Arc<dyn AbstractIdGenerator>> {
+    let factory = properties.get(&private_name("protoFactory"))?;
+    let factory = UuidFactory::from_serialized(factory)?;
+    Some(Arc::new(UuidGenerator::new(Some(Arc::new(factory)))))
 }

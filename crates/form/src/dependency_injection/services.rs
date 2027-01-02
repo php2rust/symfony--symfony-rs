@@ -135,11 +135,21 @@ impl<T: ?Sized + Send + Sync + 'static> ServiceObject<T> {
         interfaces: &'static [&'static str],
         inner: Arc<T>,
     ) -> Value {
+        Self::with_methods(class, interfaces, inner, &[])
+    }
+
+    /// The same, with methods that code can call by name.
+    pub fn with_methods(
+        class: impl Into<String>,
+        interfaces: &'static [&'static str],
+        inner: Arc<T>,
+        methods: &'static [Method<T>],
+    ) -> Value {
         Value::Object(Arc::new(Self {
             class: class.into(),
             interfaces,
             inner,
-            methods: &[],
+            methods,
         }))
     }
 
