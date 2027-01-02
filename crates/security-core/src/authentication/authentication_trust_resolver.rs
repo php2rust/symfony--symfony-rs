@@ -13,24 +13,24 @@ use symfony_deprecation_contracts::trigger_deprecation;
 
 use super::token::remember_me_token::REMEMBER_ME_TOKEN;
 use super::token::token_interface::{TOKEN_INTERFACE, is_instance_of};
-use super::token::{SwitchUserToken, TokenInterface};
+use super::token::{SwitchUserToken, TokenRef};
 
 /// `interface AuthenticationTrustResolverInterface`.
 pub trait AuthenticationTrustResolverInterface: Send + Sync {
     /// `isAuthenticated($token)`.
-    fn is_authenticated(&self, token: Option<&dyn TokenInterface>) -> bool;
+    fn is_authenticated(&self, token: Option<&TokenRef>) -> bool;
 
     /// `isRememberMe($token)`.
-    fn is_remember_me(&self, token: Option<&dyn TokenInterface>) -> bool;
+    fn is_remember_me(&self, token: Option<&TokenRef>) -> bool;
 
     /// `isFullFledged($token)`.
-    fn is_full_fledged(&self, token: Option<&dyn TokenInterface>) -> bool;
+    fn is_full_fledged(&self, token: Option<&TokenRef>) -> bool;
 
     /// `isAuthenticatedRecently($token)`: whether the user authenticated
     /// recently enough for a sensitive action. `None` is a resolver whose
     /// class does not have the method, whatever the token is; that is
     /// deprecated since Symfony 8.2.
-    fn is_authenticated_recently(&self, token: Option<&dyn TokenInterface>) -> Option<bool> {
+    fn is_authenticated_recently(&self, token: Option<&TokenRef>) -> Option<bool> {
         let _ = token;
         None
     }
@@ -38,7 +38,7 @@ pub trait AuthenticationTrustResolverInterface: Send + Sync {
     /// `isAuthenticatedVeryRecently($token)`, for the most sensitive
     /// actions. `None` is as for
     /// [`AuthenticationTrustResolverInterface::is_authenticated_recently`].
-    fn is_authenticated_very_recently(&self, token: Option<&dyn TokenInterface>) -> Option<bool> {
+    fn is_authenticated_very_recently(&self, token: Option<&TokenRef>) -> Option<bool> {
         let _ = token;
         None
     }
@@ -93,7 +93,7 @@ impl AuthenticationTrustResolver {
     /// override `isFullFledged()`).
     pub fn is_authenticated_within(
         &self,
-        token: Option<&dyn TokenInterface>,
+        token: Option<&TokenRef>,
         is_full_fledged: bool,
         lifetime: i64,
     ) -> bool {
@@ -132,28 +132,28 @@ fn proof_time(proof: &Value) -> i64 {
 }
 
 impl AuthenticationTrustResolverInterface for AuthenticationTrustResolver {
-    fn is_authenticated(&self, token: Option<&dyn TokenInterface>) -> bool {
+    fn is_authenticated(&self, token: Option<&TokenRef>) -> bool {
         token.is_some_and(|token| token.get_user().is_some())
     }
 
-    fn is_remember_me(&self, token: Option<&dyn TokenInterface>) -> bool {
+    fn is_remember_me(&self, token: Option<&TokenRef>) -> bool {
         // an impersonation is only as trusted as the authentication of the
         // impersonator
         let token = token.map(|token| {
-            (token as &dyn PhpObject)
+            (&**token as &dyn PhpObject)
                 .downcast_ref::<SwitchUserToken>()
-                .map_or(token, |switch| &**switch.get_original_token())
+                .map_or(token, SwitchUserToken::get_original_token)
         });
-        token.is_some_and(|token| is_instance_of(token, REMEMBER_ME_TOKEN))
+        token.is_some_and(|token| is_instance_of(&**token, REMEMBER_ME_TOKEN))
     }
 
-    fn is_full_fledged(&self, token: Option<&dyn TokenInterface>) -> bool {
+    fn is_full_fledged(&self, token: Option<&TokenRef>) -> bool {
         self.is_authenticated(token) && !self.is_remember_me(token)
     }
 
     /// The default answers on time alone, counted from whichever method was
     /// proven last.
-    fn is_authenticated_recently(&self, token: Option<&dyn TokenInterface>) -> Option<bool> {
+    fn is_authenticated_recently(&self, token: Option<&TokenRef>) -> Option<bool> {
         Some(self.is_authenticated_within(
             token,
             self.is_full_fledged(token),
@@ -161,7 +161,7 @@ impl AuthenticationTrustResolverInterface for AuthenticationTrustResolver {
         ))
     }
 
-    fn is_authenticated_very_recently(&self, token: Option<&dyn TokenInterface>) -> Option<bool> {
+    fn is_authenticated_very_recently(&self, token: Option<&TokenRef>) -> Option<bool> {
         Some(self.is_authenticated_within(
             token,
             self.is_full_fledged(token),

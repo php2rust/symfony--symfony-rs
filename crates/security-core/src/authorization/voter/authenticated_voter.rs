@@ -12,9 +12,9 @@ use super::voter_interface::{
     add_reason,
 };
 use crate::authentication::AuthenticationTrustResolverInterface;
+use crate::authentication::token::TokenRef;
 use crate::authentication::token::switch_user_token::SWITCH_USER_TOKEN;
 use crate::authentication::token::token_interface::{OFFLINE_TOKEN_INTERFACE, is_instance_of};
-use crate::authentication::token::{TokenInterface, TokenRef};
 use crate::exception::{Class, Error};
 
 /// `AuthenticatedVoter::IS_AUTHENTICATED_VERY_RECENTLY`.
@@ -89,7 +89,7 @@ impl AuthenticatedVoter {
 
     /// The trust resolver's answer for one of the two recency attributes,
     /// or `None` when its class does not have the method.
-    fn recency(&self, token: Option<&dyn TokenInterface>, attribute: &str) -> Option<bool> {
+    fn recency(&self, token: Option<&TokenRef>, attribute: &str) -> Option<bool> {
         let resolver = &self.authentication_trust_resolver;
         if attribute == IS_AUTHENTICATED_RECENTLY {
             resolver.is_authenticated_recently(token)
@@ -107,7 +107,7 @@ impl AuthenticatedVoter {
 
     /// `isAuthenticatedRecently($token, $attribute)`.
     fn is_authenticated_recently(&self, token: &TokenRef, attribute: &str) -> bool {
-        self.recency(Some(&**token), attribute).unwrap_or_else(|| {
+        self.recency(Some(token), attribute).unwrap_or_else(|| {
             let method = if attribute == IS_AUTHENTICATED_RECENTLY {
                 "isAuthenticatedRecently"
             } else {
@@ -148,7 +148,7 @@ impl AuthenticatedVoter {
         // anyone else has to log in
         let cures = if attribute == IS_AUTHENTICATED_FULLY {
             self.authentication_trust_resolver
-                .is_remember_me(Some(&**token))
+                .is_remember_me(Some(token))
         } else {
             self.can_tell_recency(attribute)
         };
@@ -175,7 +175,7 @@ impl VoterInterface for AuthenticatedVoter {
         }
 
         let resolver = &self.authentication_trust_resolver;
-        let token_ref = Some(&**token);
+        let token_ref = Some(token);
         let mut result = ACCESS_ABSTAIN;
         for attribute in attributes {
             let Value::String(attribute) = attribute else {

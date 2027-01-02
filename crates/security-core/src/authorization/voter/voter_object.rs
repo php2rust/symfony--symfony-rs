@@ -10,7 +10,7 @@ use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Val
 
 use super::voter_interface::{CacheableVoterInterface, Vote, VoterInterface};
 use crate::authentication::token::TokenRef;
-use crate::authentication::token::token_interface::token_value;
+use crate::authentication::token::token_interface::{TOKEN_INTERFACE, token_of, token_value};
 use crate::exception::Error;
 
 /// `VoterInterface::class`.
@@ -105,9 +105,66 @@ impl CacheableVoterInterface for VoterObject {
     }
 }
 
+/// Calls `vote()`, `supportsAttribute()` or `supportsType()` of a voter of
+/// the class `class` by its name in PHP, as an application's own voter calls
+/// the voter that it decorates.
+///
+/// # Errors
+///
+/// What the voter throws, and PHP's `TypeError` for a value that is not a
+/// token.
+pub fn call_voter(
+    class: &str,
+    voter: &dyn VoterInterface,
+    method: &str,
+    arguments: &[Value],
+) -> Result<Value, Thrown> {
+    let argument = |index: usize| arguments.get(index).cloned().unwrap_or_default();
+    let given = argument(0);
+    if method != "vote" {
+        let name = ops::to_string(&given)?.to_string_lossy().into_owned();
+        let supports = voter.as_cacheable().is_none_or(|voter| {
+            if method == "supportsAttribute" {
+                voter.supports_attribute(&name)
+            } else {
+                voter.supports_type(&name)
+            }
+        });
+        return Ok(supports.into());
+    }
+    let token = token_of(&given).ok_or_else(|| {
+        let message = format!(
+            "{class}::vote(): Argument #1 ($token) must be of type {TOKEN_INTERFACE}, {} given",
+            given.debug_type()
+        );
+        Thrown::new("TypeError", message, 0)
+    })?;
+    let attributes = argument(2).as_array().cloned().unwrap_or_default();
+    let attributes: Vec<Value> = attributes.values().cloned().collect();
+    let vote = argument(3);
+    let object = vote
+        .as_object()
+        .and_then(|vote| vote.downcast_ref::<VoteObject>());
+    // The voter writes in a copy: the lock is free while it votes.
+    let mut vote = object.map(|object| object.lock().clone());
+    let result = voter.vote(&token, &argument(1), &attributes, vote.as_mut());
+    if let (Some(vote), Some(object)) = (vote, object) {
+        *object.lock() = vote;
+    }
+    result
+        .map(|result| i64::from(result).into())
+        .map_err(|error| error.to_thrown())
+}
+
 /// The `$vote` that such a voter gets: a `Vote`.
 #[derive(Debug)]
 struct VoteObject(Mutex<Vote>);
+
+/// A `Vote` as a value, which a voter writes in.
+#[must_use]
+pub fn vote_value(vote: Vote) -> Value {
+    Value::Object(VoteObject::shared(vote))
+}
 
 impl VoteObject {
     fn shared(vote: Vote) -> Arc<Self> {

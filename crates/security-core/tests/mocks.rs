@@ -5,7 +5,7 @@
 use std::sync::{Arc, Mutex};
 
 use php2rs_compatibility_tools::value::Value;
-use php2rs_rustfony_security_core::authentication::token::{TokenInterface, TokenRef};
+use php2rs_rustfony_security_core::authentication::token::TokenRef;
 use php2rs_rustfony_security_core::authentication::{
     AuthenticationTrustResolver, AuthenticationTrustResolverInterface,
 };
@@ -161,15 +161,15 @@ pub struct CustomTrustResolver {
 }
 
 impl AuthenticationTrustResolverInterface for CustomTrustResolver {
-    fn is_authenticated(&self, token: Option<&dyn TokenInterface>) -> bool {
+    fn is_authenticated(&self, token: Option<&TokenRef>) -> bool {
         self.parent.is_authenticated(token)
     }
 
-    fn is_remember_me(&self, token: Option<&dyn TokenInterface>) -> bool {
+    fn is_remember_me(&self, token: Option<&TokenRef>) -> bool {
         !self.legacy && self.parent.is_remember_me(token)
     }
 
-    fn is_full_fledged(&self, token: Option<&dyn TokenInterface>) -> bool {
+    fn is_full_fledged(&self, token: Option<&TokenRef>) -> bool {
         self.full_fledged.unwrap_or_else(|| {
             if self.legacy {
                 self.is_authenticated(token)
@@ -179,7 +179,7 @@ impl AuthenticationTrustResolverInterface for CustomTrustResolver {
         })
     }
 
-    fn is_authenticated_recently(&self, token: Option<&dyn TokenInterface>) -> Option<bool> {
+    fn is_authenticated_recently(&self, token: Option<&TokenRef>) -> Option<bool> {
         let overridden = *self.recently.lock().unwrap();
         if overridden.is_some() || self.legacy {
             return overridden;
@@ -190,7 +190,7 @@ impl AuthenticationTrustResolverInterface for CustomTrustResolver {
         )
     }
 
-    fn is_authenticated_very_recently(&self, token: Option<&dyn TokenInterface>) -> Option<bool> {
+    fn is_authenticated_very_recently(&self, token: Option<&TokenRef>) -> Option<bool> {
         let overridden = *self.very_recently.lock().unwrap();
         if overridden.is_some() || self.legacy {
             return overridden;
