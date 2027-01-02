@@ -14,9 +14,7 @@
 //!
 //! Upstream: symfony/doctrine-bridge Serializer/Normalizer/CollectionDenormalizer.php
 
-use php2rs_compatibility_tools::value::reflection::{
-    ClassInfo, MethodInfo, ParameterInfo, ParameterKind,
-};
+use php2rs_compatibility_tools::value::reflection::ParameterKind;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 use php2rust_doctrine_collections::object::{ARRAY_COLLECTION, ArrayCollectionObject};
 use symfony_property_info::TypeValue;
@@ -25,7 +23,7 @@ use symfony_serializer::normalizer::{
     DenormalizerAwareInterface, DenormalizerInterface, SupportedTypes, SupportedTypesInterface,
 };
 use symfony_serializer::{Context, Error, Link, LinkSlot, Result, SerializerComponent, php};
-use symfony_type_info::{Identifier, Type, TypeIdentifier, class_table};
+use symfony_type_info::{Identifier, Type, TypeIdentifier};
 
 use crate::collection_classes;
 

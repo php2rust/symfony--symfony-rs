@@ -107,7 +107,7 @@ pub(super) const ROLE_HIERARCHY_METHODS: &[Method<dyn RoleHierarchyInterface>] =
 /// `UserProviderInterface`.
 pub(super) const USER_PROVIDER_METHODS: &[Method<dyn UserProviderInterface>] = &[
     ("loadUserByIdentifier", |provider, arguments| {
-        let identifier = arguments.first().map(string).unwrap_or_default();
+        let identifier = arguments.first().map_or_default(string);
         let user = provider.load_user_by_identifier(&identifier);
         user.map(|user| user_value(&user))
             .map_err(|error| error.to_thrown())
@@ -119,7 +119,7 @@ pub(super) const USER_PROVIDER_METHODS: &[Method<dyn UserProviderInterface>] = &
             .map_err(|error| error.to_thrown())
     }),
     ("supportsClass", |provider, arguments| {
-        let class = arguments.first().map(string).unwrap_or_default();
+        let class = arguments.first().map_or_default(string);
         Ok(provider.supports_class(&class).into())
     }),
 ];

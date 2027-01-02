@@ -76,15 +76,19 @@ use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Core\Exception\CustomUserMessageAccountStatusException;
 use Symfony\Component\Security\Core\Exception\DisabledException;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
+use Symfony\Component\Security\Core\Role\RoleHierarchy;
 use Symfony\Component\Security\Core\User\ChainUserChecker;
 use Symfony\Component\Security\Core\User\ChainUserProvider;
 use Symfony\Component\Security\Core\User\InMemoryUser;
+use Symfony\Component\Security\Core\User\InMemoryUserChecker;
+use Symfony\Component\Security\Core\User\InMemoryUserProvider;
 use Symfony\Component\Security\Core\User\LegacyPasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
 use Symfony\Component\Security\Core\User\UserCheckerInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\UserProviderInterface;
+use Symfony\Component\Security\Http\AccessMap;
 use Symfony\Component\Translation\Loader\ArrayLoader;
 use Symfony\Component\Translation\Loader\LoaderInterface;
 use Symfony\Component\Translation\MessageCatalogue;
@@ -1421,6 +1425,32 @@ function security(): array
             }
 
             return $seen;
+        },
+        'the_access_decision_manager' => static function () use ($storage) {
+            $manager = new AccessDecisionManager([new RoleVoter()]);
+            $token = $storage()->getToken();
+
+            return [$manager->decide($token, ['ROLE_USER']), $manager->decide($token, ['ROLE_ADMIN']), $manager->decide($token, ['ROLE_ADMIN', 'ROLE_USER'], null, null, true)];
+        },
+        'the_role_hierarchy' => static fn () => (new RoleHierarchy(['ROLE_ADMIN' => ['ROLE_USER']]))->getReachableRoleNames(['ROLE_ADMIN', 'ROLE_X']),
+        'the_user_provider' => static function () {
+            $provider = new InMemoryUserProvider(['anna' => ['password' => 'pass', 'roles' => ['ROLE_USER']]]);
+            $user = $provider->loadUserByIdentifier('anna');
+
+            return [$user->getUserIdentifier(), $provider->refreshUser($user)->getRoles(), $provider->supportsClass($user::class), $provider->supportsClass('stdClass')];
+        },
+        'a_user_that_is_not_there' => static fn () => (new InMemoryUserProvider())->loadUserByIdentifier('bert'),
+        'the_user_checker' => static function () use ($user, $storage) {
+            $checker = new InMemoryUserChecker();
+
+            return [$checker->checkPreAuth($user), $checker->checkPostAuth($user, $storage()->getToken())];
+        },
+        'a_disabled_user' => static fn () => (new InMemoryUserChecker())->checkPreAuth(new InMemoryUser('bert', 'pass', [], false)),
+        'the_access_map' => static function () {
+            $map = new AccessMap();
+            $map->add(new PathRequestMatcher('^/a'), ['ROLE_A'], 'https');
+
+            return [$map->getPatterns(Request::create('/a')), $map->getPatterns(Request::create('/b'))];
         },
         'no_firewall' => static fn () => [$helper(true, false)->getFirewallConfig(new Request()), $map(false)->getFirewallConfig(new Request())],
     ];
