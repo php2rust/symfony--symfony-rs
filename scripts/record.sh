@@ -2327,7 +2327,7 @@ security_bundle_functional_kernel() {
             AccessTokenTest|Oidc*) jose=(-v "${JOSE_VENDOR_DIR:?a composer require web-token/jwt-library:4.3.1 directory}:/jose:ro") ;;
         esac
         docker run --rm "${jose[@]}" -v "$PWD":/work:ro -w /work \
-            php:8.4.27-cli-bookworm php oracle/recorders/security_bundle_functional_kernel.php "$case" > "$tmp"
+            php:8.4.27-cli-bookworm php -d memory_limit=1G oracle/recorders/security_bundle_functional_kernel.php "$case" > "$tmp"
         python -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$tmp"
         mv "$tmp" "$dir/$case.json"
         echo "SecurityBundle functional kernel vectors written to $dir/$case.json"

@@ -86,6 +86,7 @@ mod oidc_token_handler_test;
 mod oidc_token_refresh_listener_test;
 mod oidc_token_refresher_test;
 mod oidc_user_info_token_handler_test;
+mod parameter_bag_utils_test;
 mod password_migrating_listener_test;
 mod persistent_remember_me_handler_test;
 mod php_test;

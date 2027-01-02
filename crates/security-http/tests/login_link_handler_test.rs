@@ -883,11 +883,15 @@ fn assert_not_created(case: &Case, parameters: &PhpArray, message: &str) {
 )]
 #[case::comma(
     "a,b",
-    "Login link parameter names must match \"[A-Za-z0-9_.-]+\", \"a,b\" given."
+    "Login link parameter names must match \"[A-Za-z0-9_-]+\", \"a,b\" given."
 )]
 #[case::brackets(
     "a[b]",
-    "Login link parameter names must match \"[A-Za-z0-9_.-]+\", \"a[b]\" given."
+    "Login link parameter names must match \"[A-Za-z0-9_-]+\", \"a[b]\" given."
+)]
+#[case::dot(
+    "a.b",
+    "Login link parameter names must match \"[A-Za-z0-9_-]+\", \"a.b\" given."
 )]
 fn testCreateLoginLinkRejectsReservedAndMalformedParameterNames(
     case: Case,

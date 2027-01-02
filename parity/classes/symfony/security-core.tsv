@@ -1,4 +1,4 @@
-# symfony/security-core at f2000fe26901772676bf4f12553b94d87a79ff13: upstream file	classes	code lines	status	rust files
+# symfony/security-core at 38c107481bf15c5c4a66834fae4dd74fdd179fd7: upstream file	classes	code lines	status	rust files
 Authentication/AuthenticationMethod.php	AuthenticationMethod	26	ported	crates/security-core/src/authentication/authentication_method.rs
 Authentication/AuthenticationTrustResolver.php	AuthenticationTrustResolver	52	ported	crates/security-core/src/authentication/authentication_trust_resolver.rs
 Authentication/AuthenticationTrustResolverInterface.php	AuthenticationTrustResolverInterface	8	ported	crates/security-core/src/authentication/authentication_trust_resolver.rs
@@ -81,13 +81,13 @@ Exception/TooManyLoginAttemptsAuthenticationException.php	TooManyLoginAttemptsAu
 Exception/UnsupportedUserException.php	UnsupportedUserException	4	ported	crates/security-core/src/exception.rs
 Exception/UserNotFoundException.php	UserNotFoundException	33	ported	crates/security-core/src/exception.rs
 Role/Role.php	Role	12	n/a: reads Symfony 4 session payloads only	
-Role/RoleHierarchy.php	RoleHierarchy	98	ported	crates/security-core/src/role/role_hierarchy.rs
+Role/RoleHierarchy.php	RoleHierarchy	111	ported	crates/security-core/src/role/role_hierarchy.rs
 Role/RoleHierarchyInterface.php	RoleHierarchyInterface	5	ported	crates/security-core/src/role/role_hierarchy.rs
 Role/SwitchUserRole.php	SwitchUserRole	6	n/a: reads Symfony 4 session payloads only	
 Signature/Exception/ExpiredSignatureException.php	ExpiredSignatureException	5	ported	crates/security-core/src/signature/mod.rs
 Signature/Exception/InvalidSignatureException.php	InvalidSignatureException	5	ported	crates/security-core/src/signature/mod.rs
 Signature/ExpiredSignatureStorage.php	ExpiredSignatureStorage	27	ported	crates/security-core/src/signature/expired_signature_storage.rs
-Signature/SignatureHasher.php	SignatureHasher	102	ported	crates/security-core/src/signature/signature_hasher.rs
+Signature/SignatureHasher.php	SignatureHasher	106	ported	crates/security-core/src/signature/signature_hasher.rs
 Test/AccessDecisionStrategyTestCase.php	AccessDecisionStrategyTestCase	46	ported	crates/security-core/tests/access_decision_manager_test.rs
 User/AttributesBasedUserProviderInterface.php	AttributesBasedUserProviderInterface	6	ported	crates/security-core/src/user/user_provider_interface.rs
 User/ChainUserChecker.php	ChainUserChecker	20	ported	crates/security-core/src/user/chain_user_checker.rs

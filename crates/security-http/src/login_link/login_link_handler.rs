@@ -267,14 +267,14 @@ impl LoginLinkHandler {
     }
 }
 
-/// `preg_match('/^[A-Za-z0-9_.-]++$/', $name)`; the `$` also matches before
+/// `preg_match('/^[A-Za-z0-9_-]++$/', $name)`; the `$` also matches before
 /// a last newline.
 fn is_parameter_name(name: &[u8]) -> bool {
     let name = name.strip_suffix(b"\n").unwrap_or(name);
     !name.is_empty()
         && name
             .iter()
-            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'-'))
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
 }
 
 /// The value of a request parameter.
@@ -345,7 +345,7 @@ impl LoginLinkHandlerInterface for LoginLinkHandler {
                 return Err(Error::php(
                     "InvalidArgumentException",
                     format!(
-                        "Login link parameter names must match \"[A-Za-z0-9_.-]+\", \"{}\" given.",
+                        "Login link parameter names must match \"[A-Za-z0-9_-]+\", \"{}\" given.",
                         String::from_utf8_lossy(&text)
                     ),
                 ));

@@ -149,6 +149,27 @@ fn testHandleNonStringUsernameWithArray(
 }
 
 #[rstest]
+fn testHandleScalarInPlaceOfTheFormOfANestedUsernameParameter(
+    user_provider: UserProviderRef,
+    #[values(true, false)] post: bool,
+) {
+    let result = authenticate(
+        user_provider,
+        &php_array![
+            "post_only" => post,
+            "username_parameter" => "login[username]",
+            "password_parameter" => "login[password]",
+        ],
+        php_array!["login" => "foo"],
+    );
+
+    assert_bad_request(
+        result,
+        "The key \"login[username]\" must be a string, \"NULL\" given.",
+    );
+}
+
+#[rstest]
 fn testHandleNonStringUsernameWithInt(
     user_provider: UserProviderRef,
     #[values(true, false)] post: bool,

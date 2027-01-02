@@ -122,6 +122,27 @@ fn date_format_c(object: &dyn php2rs_compatibility_tools::value::PhpObject) -> O
         .map(|date| date.format("c"))
 }
 
+/// `getDigest($tokenValue)`: the digest of a token value that has the format
+/// written by this class (`{^[A-Za-z0-9_-]{44}(?:\.([A-Za-z0-9_-]{32}))?$}D`),
+/// or `None` for any other value. The digest is empty when the value was
+/// written without one.
+fn get_digest(token_value: &str) -> Option<&str> {
+    let is_url_safe_base64 = |part: &str, length: usize| {
+        part.len() == length
+            && part
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+    };
+    let (value, digest) = token_value
+        .split_once(DIGEST_SEPARATOR)
+        .map_or((token_value, None), |(value, digest)| (value, Some(digest)));
+    if !is_url_safe_base64(value, 44) || digest.is_some_and(|d| !is_url_safe_base64(d, 32)) {
+        return None;
+    }
+
+    Some(digest.unwrap_or_default())
+}
+
 fn property_error(e: &symfony_property_access::exception::Error) -> Error {
     Error::thrown(e.to_thrown())
 }
@@ -190,9 +211,10 @@ impl PersistentRememberMeHandler {
         remember_me_details: &RememberMeDetails,
         user: &UserRef,
     ) -> Result<(), Error> {
-        let mut parts = remember_me_details.get_value().splitn(4, ':');
+        let mut parts = remember_me_details.get_value().splitn(5, ':');
         let last_used = parts.next().unwrap_or_default();
         let series = parts.next().unwrap_or_default();
+        let token_digest = parts.next().unwrap_or_default();
         let token_value = parts.next().unwrap_or_default();
         let last_used = DateTimeImmutable::from_timestamp(
             last_used.parse().unwrap_or_default(),
@@ -207,9 +229,7 @@ impl PersistentRememberMeHandler {
         )?;
 
         let digest = self.hash_token_signature(user)?;
-        let stored_digest = token_value
-            .find(DIGEST_SEPARATOR)
-            .map(|i| &token_value[i + 1..]);
+        let stored_digest = (!token_digest.is_empty()).then_some(token_digest);
 
         let matches_digest = |stored_digest: &str| {
             digest
@@ -417,11 +437,17 @@ impl RememberMeHandlerInterface for PersistentRememberMeHandler {
             return Err(Error::new(Class::Authentication, "The cookie has expired."));
         }
 
+        // Token providers may store a transformed value: the digest is then
+        // read from the cookie value that was verified
+        let digest = get_digest(token.get_token_value())
+            .or_else(|| get_digest(token_value))
+            .unwrap_or_default();
+
         self.parent.consume_remember_me_cookie(
             &RememberMeDetails::new(
                 token.get_user_identifier(),
                 expires,
-                &format!("{last_used}:{series}:{}:", token.get_token_value()),
+                &format!("{last_used}:{series}:{digest}:{}:", token.get_token_value()),
             ),
             |details, user| self.process_remember_me(details, user),
         )

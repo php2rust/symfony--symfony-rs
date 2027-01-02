@@ -7,13 +7,14 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value, php_array};
 use php2rs_rustfony_security_http::event::SwitchUserEvent;
 use php2rs_rustfony_security_http::firewall::{FirewallListenerInterface, SwitchUserListener};
 use php2rs_rustfony_security_http::http_utils::UrlGenerator;
 use php2rs_rustfony_security_http::security_events::SWITCH_USER;
 use rstest::{fixture, rstest};
 use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface, Listener};
+use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::event::RequestEvent;
 use symfony_http_kernel::exception::{Throwable, instance_of, message_of};
@@ -402,8 +403,9 @@ fn testExitUserUpdatesToken(mut case: Case) {
     ));
 }
 
-/// `$this->createStub(UrlGeneratorInterface::class)`: never called here.
-struct StubGenerator;
+/// `$this->createStub(UrlGeneratorInterface::class)`, whose `generate()`
+/// gives this URL.
+struct StubGenerator(&'static str);
 
 impl UrlGenerator for StubGenerator {
     fn generate(
@@ -412,7 +414,7 @@ impl UrlGenerator for StubGenerator {
         _parameters: PhpArray,
         _reference_type: ReferenceType,
     ) -> Result<PhpString, RoutingError> {
-        Ok(PhpString::from(""))
+        Ok(PhpString::from(self.0))
     }
 
     fn context_base_url(&self) -> PhpString {
@@ -431,7 +433,7 @@ fn testExitUserDoesNotRedirectToTargetRoute(mut case: Case) {
     case.set_switch_user(SwitchUserListener::EXIT_VALUE);
     let listener = case
         .listener(None, None, None)
-        .with_target_route(Some(Arc::new(StubGenerator)), Some("whatever"));
+        .with_target_route(Some(Arc::new(StubGenerator(""))), Some("whatever"));
 
     case.authenticate(&listener).unwrap();
 
@@ -940,6 +942,45 @@ fn testSwitchUserViaPathNeutralizesOpenRedirectTargetPath() {
     );
 }
 
+#[rstest]
+#[case::with_the_base_url(Some("/app/dashboard?page=2"), "http://localhost/app/dashboard?page=2")]
+#[case::without_the_base_url(Some("/dashboard"), "http://localhost/app/dashboard")]
+#[case::two_slashes(Some("/app//example.com"), "http://localhost/app//example.com")]
+#[case::target_route(None, "http://localhost/app/after-switch")]
+fn testSwitchUserViaPathDoesNotRepeatTheBaseUrl(
+    #[case] target_path: Option<&str>,
+    #[case] expected_url: &str,
+) {
+    let mut parameters = php_array!["_switch_user" => "kuba"];
+    if let Some(target_path) = target_path {
+        parameters.insert("_target_path", Value::from(target_path));
+    }
+    let mut request = Request::create_with(
+        "/app/impersonate",
+        Create {
+            method: Some("GET".into()),
+            parameters,
+            server: php_array![
+                "SCRIPT_NAME" => "/app/index.php",
+                "SCRIPT_FILENAME" => "index.php",
+            ],
+            ..Create::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(PhpString::from("/app"), request.get_base_url().unwrap());
+    let mut case = Case::handling(Handle::new(request));
+    case.log_in(&["ROLE_FOO"]);
+    let listener = case.path_listener(true).with_target_route(
+        Some(Arc::new(StubGenerator("/app/after-switch"))),
+        Some("whatever"),
+    );
+
+    case.authenticate(&listener).unwrap();
+
+    assert_eq!(PhpString::from(expected_url), case.target_url().0);
+}
+
 impl Case {
     /// The switch is refused for its CSRF token.
     fn assert_csrf_token_refused(&mut self, manager: Arc<MockCsrfTokenManager>) {
@@ -1065,7 +1106,7 @@ fn testExitUserViaPathDoesNotRedirectToTargetRoute() {
     let original_token = case.impersonate();
     let listener = case
         .path_listener(false)
-        .with_target_route(Some(Arc::new(StubGenerator)), Some("whatever"));
+        .with_target_route(Some(Arc::new(StubGenerator(""))), Some("whatever"));
 
     case.authenticate(&listener).unwrap();
 

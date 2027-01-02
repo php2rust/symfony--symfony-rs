@@ -7534,6 +7534,7 @@ dependencies = [
  "php2rs-rustfony-property-access",
  "php2rs-rustfony-string",
  "php2rs-rustfony-translation",
+ "php2rs-rustfony-translation-contracts",
  "php2rs-rustfony-type-info",
  "php2rs-rustfony-validator",
  "rstest",

@@ -31,7 +31,7 @@ use crate::access_token::oidc::jose::{
 use crate::access_token::{Challenge, SenderConstraintInterface};
 use crate::authenticator::oidc::oidc_token_refresher::string;
 use crate::oidc::oidc_ended_sessions::FlagCache;
-use crate::oidc::{invalid_argument, now, xxh128};
+use crate::oidc::{invalid_argument, logic, now, xxh128};
 use crate::util::hash_equals;
 
 /// The header that a proof travels in (RFC 9449, Section 4.1).
@@ -297,6 +297,12 @@ impl SenderConstraintInterface for DpopSenderConstraint {
         access_token: &str,
         claims: &PhpArray,
     ) -> Result<(), Throwable> {
+        if Request::get_trusted_hosts().is_empty() {
+            return Err(Arc::new(logic(
+                "DPoP authentication requires trusted hosts to be configured to prevent host header injection; configure the \"framework.trusted_hosts\" option or call \"Request::setTrustedHosts()\".",
+            )));
+        }
+
         request
             .with_mut(|request| self.check_proof(request, access_token, claims))
             .inspect_err(|e| {

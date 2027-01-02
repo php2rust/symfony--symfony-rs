@@ -952,3 +952,34 @@ fn testGetParentRoleNamesDoesNotReturnPlaceholders() {
         role.get_parent_role_names(&roles(&["ROLE_USER"]))
     );
 }
+
+/// `assertEqualsCanonicalizing()`: the same roles, in any order.
+fn sorted(mut roles: Vec<String>) -> Vec<String> {
+    roles.sort();
+    roles
+}
+
+#[rstest]
+#[case::user(
+    "ROLE_USER",
+    &["ROLE_USER", "ROLE_READER", "ROLE_BLOG_EDITOR", "ROLE_WRITER", "ROLE_ADMIN", "ROLE_BLOG_MODERATOR", "GUEST"]
+)]
+#[case::reader(
+    "ROLE_READER",
+    &["ROLE_READER", "ROLE_BLOG_EDITOR", "ROLE_BLOG_MODERATOR", "ROLE_ADMIN", "GUEST"]
+)]
+#[case::writer("ROLE_WRITER", &["ROLE_WRITER", "ROLE_BLOG_EDITOR", "ROLE_ADMIN"])]
+fn testGetParentRoleNamesWithPlaceholders(#[case] role: &str, #[case] expected: &[&str]) {
+    let hierarchy = hierarchy(&[
+        ("ROLE_*", &["ROLE_USER"]),
+        ("ROLE_BLOG_*", &["ROLE_READER"]),
+        ("ROLE_BLOG_EDITOR", &["ROLE_WRITER"]),
+        ("ROLE_ADMIN", &["ROLE_BLOG_EDITOR", "ROLE_BLOG_MODERATOR"]),
+        ("GUEST", &["ROLE_READER"]),
+    ]);
+
+    assert_eq!(
+        sorted(roles(expected)),
+        sorted(hierarchy.get_parent_role_names(&roles(&[role])))
+    );
+}

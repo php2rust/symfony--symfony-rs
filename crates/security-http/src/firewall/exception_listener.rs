@@ -170,7 +170,9 @@ impl ExceptionListener {
                 }
 
                 if let Some(response) = error.lazy_response_of() {
-                    event.set_response(response.clone());
+                    let response = response.clone();
+                    response.with_mut(make_private)?;
+                    event.set_response(response);
                     return Ok(());
                 }
 
@@ -199,9 +201,12 @@ impl ExceptionListener {
         }
 
         let request = event.get_request().clone();
-        match self.start_authentication(&request, thrown, exception) {
+        match self
+            .start_authentication(&request, thrown, exception)
+            .and_then(private)
+        {
             Ok(response) => {
-                event.set_response(Handle::new(response));
+                event.set_response(response);
                 event.allow_custom_response_code();
             }
             Err(e) => match catch_exception(e) {
@@ -276,12 +281,15 @@ impl ExceptionListener {
 
             let request = event.get_request().clone();
             let insufficient = shared(&insufficient_authentication_exception);
-            match self.start_authentication(
-                &request,
-                &insufficient,
-                &insufficient_authentication_exception,
-            ) {
-                Ok(response) => event.set_response(Handle::new(response)),
+            match self
+                .start_authentication(
+                    &request,
+                    &insufficient,
+                    &insufficient_authentication_exception,
+                )
+                .and_then(private)
+            {
+                Ok(response) => event.set_response(response),
                 Err(e) => event.set_throwable(catch_exception(e)?),
             }
 
@@ -300,7 +308,7 @@ impl ExceptionListener {
                 let response = handler.handle(event.get_request(), exception)?;
 
                 if let Some(response) = response {
-                    event.set_response(Handle::new(response));
+                    event.set_response(private(response)?);
                 }
             } else if let Some(error_page) = &self.error_page {
                 let request = event.get_request().clone();
@@ -318,6 +326,7 @@ impl ExceptionListener {
                     <dyn HttpKernelInterface>::SUB_REQUEST,
                     true,
                 )?;
+                response.with_mut(make_private)?;
                 event.set_response(response);
                 event.allow_custom_response_code();
             }
@@ -381,9 +390,13 @@ impl ExceptionListener {
                 Value::from(attribute),
             );
         });
-        event.set_response(Handle::new(
-            entry_point.start_re_authentication(&request, token)?,
-        ));
+        match entry_point
+            .start_re_authentication(&request, token)
+            .and_then(private)
+        {
+            Ok(response) => event.set_response(response),
+            Err(e) => event.set_throwable(catch_exception(e)?),
+        }
 
         Ok(())
     }
@@ -503,6 +516,30 @@ impl ExceptionListener {
         )
         .throwable()
     }
+}
+
+/// `makePrivate($response)`.
+fn make_private(response: &mut Response) -> Result<(), Throwable> {
+    // Set the computed header explicitly, so that nothing makes the response
+    // public after the listener
+    let cache_control = response
+        .headers()
+        .get("Cache-Control", Some("private"))
+        .unwrap_or_default();
+    response
+        .headers_mut()
+        .set(b"Cache-Control", cache_control, true)
+        .map_err(boxed)?;
+    response.set_private().map_err(boxed)?;
+
+    Ok(())
+}
+
+/// The response as the event holds it, after [`make_private`].
+fn private(mut response: Response) -> Result<Handle<Response>, Throwable> {
+    make_private(&mut response)?;
+
+    Ok(Handle::new(response))
 }
 
 /// `getReAuthenticationAttribute($exception)`: the attribute a voter that

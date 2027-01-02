@@ -5,7 +5,7 @@
 //!
 //! Upstream: symfony/security-http Tests/Firewall/ContextListenerTest.php
 
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use php2rs_compatibility_tools::value::serialize::{Classes, TryConstructor, serialize};
@@ -14,6 +14,7 @@ use php2rs_compatibility_tools::value::{
 };
 use php2rs_rustfony_security_http::authenticator::token::PostAuthenticationToken;
 use php2rs_rustfony_security_http::event::{CheckRefreshedUserEvent, TokenDeauthenticatedEvent};
+use php2rs_rustfony_security_http::firewall::context_listener::SessionTrackerEnabler;
 use php2rs_rustfony_security_http::firewall::{ContextListener, FirewallListenerInterface};
 use psr_log::{Context, LogLevel, LoggerInterface};
 use rstest::rstest;
@@ -24,8 +25,11 @@ use symfony_http_foundation::request::{Parameters, Request};
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::response::Response;
 use symfony_http_foundation::session::Session;
+use symfony_http_foundation::session::session_bag_interface::SessionBagInterface;
 use symfony_http_foundation::session::session_interface::SessionInterface;
+use symfony_http_foundation::session::storage::metadata_bag::MetadataBag;
 use symfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
+use symfony_http_foundation::session::storage::session_storage_interface::SessionStorageInterface;
 use symfony_http_kernel::event::{RequestEvent, ResponseEvent};
 use symfony_http_kernel::exception::{Throwable, instance_of, message_of};
 use symfony_http_kernel::http_kernel::HttpKernelInterface;
@@ -37,7 +41,7 @@ use symfony_security_core::authentication::token::token_interface::{
     TOKEN_INTERFACE, TokenInterface, is_instance_of, register_token_class, token_value,
 };
 use symfony_security_core::authentication::token::{
-    SwitchUserToken, TokenRef, UsernamePasswordToken,
+    RememberMeToken, SwitchUserToken, TokenRef, UsernamePasswordToken,
 };
 use symfony_security_core::exception::Class;
 use symfony_security_core::user::in_memory_user_provider::InMemoryUserProvider;
@@ -337,7 +341,12 @@ fn run_session_on_kernel_response(
 
 /// The token the session holds, unserialized.
 fn stored_token(session: &Session) -> TokenRef {
-    let Value::String(data) = session.get("_security_session", Value::Null).unwrap() else {
+    unserialized(&session.get("_security_session", Value::Null).unwrap())
+}
+
+/// `unserialize($serialized)`, a token.
+fn unserialized(serialized: &Value) -> TokenRef {
+    let Value::String(data) = serialized else {
         panic!("a serialized token");
     };
     let value = symfony_security_core::php::unserialize(
@@ -1504,4 +1513,382 @@ fn new_process_reads_the_token_of_an_authenticator() {
 
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(output.status.success(), "{stdout}");
+}
+
+/// `class StrictModeMockArraySessionStorage extends MockArraySessionStorage`:
+/// starts a session destroyed by another request under a new id, as PHP does
+/// in strict mode.
+#[derive(Debug, Default)]
+struct StrictModeMockArraySessionStorage {
+    parent: MockArraySessionStorage,
+    destroyed: AtomicBool,
+}
+
+type SessionResult<T> = symfony_http_foundation::exception::Result<T>;
+
+impl StrictModeMockArraySessionStorage {
+    fn destroy(&self) {
+        self.destroyed.store(true, Ordering::SeqCst);
+    }
+}
+
+impl SessionStorageInterface for StrictModeMockArraySessionStorage {
+    fn start(&self) -> SessionResult<bool> {
+        if !self.parent.is_started() && self.destroyed.swap(false, Ordering::SeqCst) {
+            let id = php2rs_compatibility_tools::value::random::random_bytes(16).unwrap();
+            let id = php2rs_compatibility_tools::value::url::bin2hex(&id);
+            self.parent.set_id(&String::from_utf8(id).unwrap())?;
+            self.parent.set_session_data(&PhpArray::new());
+        }
+        self.parent.start()
+    }
+
+    fn is_started(&self) -> bool {
+        self.parent.is_started()
+    }
+
+    fn get_id(&self) -> String {
+        self.parent.get_id()
+    }
+
+    fn set_id(&self, id: &str) -> SessionResult<()> {
+        self.parent.set_id(id)
+    }
+
+    fn get_name(&self) -> String {
+        self.parent.get_name()
+    }
+
+    fn set_name(&self, name: &str) -> SessionResult<()> {
+        self.parent.set_name(name)
+    }
+
+    fn regenerate(&self, destroy: bool, lifetime: Option<i64>) -> SessionResult<bool> {
+        self.start()?;
+        self.parent.regenerate(destroy, lifetime)
+    }
+
+    fn save(&self) -> SessionResult<()> {
+        self.parent.save()
+    }
+
+    fn clear(&self) -> SessionResult<()> {
+        self.parent.clear()
+    }
+
+    fn get_bag(&self, name: &str) -> SessionResult<Arc<dyn SessionBagInterface>> {
+        self.start()?;
+        self.parent.get_bag(name)
+    }
+
+    fn register_bag(&self, bag: Arc<dyn SessionBagInterface>) -> SessionResult<()> {
+        self.parent.register_bag(bag)
+    }
+
+    fn get_metadata_bag(&self) -> Arc<MetadataBag> {
+        self.parent.get_metadata_bag()
+    }
+}
+
+const SESSION_KEY: &str = "_security_context_key";
+
+/// What `authenticateFromSession()` returns, with the session and its
+/// storage.
+struct FromSession {
+    storage: Arc<StrictModeMockArraySessionStorage>,
+    session: Arc<Session>,
+    request: RequestHandle,
+    token_storage: Arc<TokenStorage>,
+    listener: Arc<ContextListener>,
+}
+
+impl FromSession {
+    /// A request with this session cookie, if any, and its listener, which
+    /// has authenticated it.
+    fn authenticate(
+        storage: Arc<StrictModeMockArraySessionStorage>,
+        session: Arc<Session>,
+        cookie: Option<&str>,
+        providers: Vec<Arc<dyn UserProviderInterface>>,
+        session_tracker_enabler: Option<SessionTrackerEnabler>,
+    ) -> Self {
+        let request = request_with(&session, false);
+        if let Some(cookie) = cookie {
+            request.with_mut(|r| {
+                r.cookies_mut()
+                    .set("MOCKSESSID", Value::from(cookie))
+                    .unwrap();
+            });
+        }
+
+        let token_storage = Arc::new(TokenStorage::new());
+        let listener = ContextListener::new(
+            token_storage.clone(),
+            providers,
+            "context_key",
+            None,
+            None,
+            None,
+            session_tracker_enabler,
+        )
+        .unwrap();
+        listener.authenticate(&mut request_event(&request)).unwrap();
+
+        Self {
+            storage,
+            session,
+            request,
+            token_storage,
+            listener,
+        }
+    }
+
+    /// `authenticateFromSession($storage, $token, $users)`.
+    fn with(token: &TokenRef, users: &PhpArray) -> Self {
+        let storage = Arc::new(StrictModeMockArraySessionStorage::default());
+        let session = Arc::new(Session::new(storage.clone(), None, None, None).unwrap());
+        session.set(SESSION_KEY, serialized(token)).unwrap();
+        session.save().unwrap();
+
+        let id = session.get_id();
+        Self::authenticate(
+            storage,
+            session,
+            Some(&id),
+            vec![Arc::new(InMemoryUserProvider::new(users).unwrap())],
+            Some(Arc::new(|| {})),
+        )
+    }
+
+    fn new() -> Self {
+        Self::with(&foo_token(), &users())
+    }
+
+    fn on_kernel_response(&self) {
+        self.listener
+            .on_kernel_response(&response_event(&self.request))
+            .unwrap();
+    }
+
+    fn token(&self) -> TokenRef {
+        self.token_storage.get_token().unwrap().unwrap()
+    }
+
+    fn set_token(&self, token: TokenRef) {
+        self.token_storage.set_token(Some(token)).unwrap();
+    }
+
+    /// `unserialize($session->get('_security_context_key'))`.
+    fn stored(&self) -> TokenRef {
+        unserialized(&self.session.get(SESSION_KEY, Value::Null).unwrap())
+    }
+
+    fn has_stored(&self) -> bool {
+        self.session.has(SESSION_KEY).unwrap()
+    }
+}
+
+/// The default users of `authenticateFromSession()`.
+fn users() -> PhpArray {
+    php_array![
+        "foo" => php_array!["password" => "bar"],
+        "admin" => php_array!["password" => "bar"],
+    ]
+}
+
+fn bar_token() -> TokenRef {
+    password_token(in_memory("bar", "bar", &[]), "context_key", &["ROLE_USER"])
+}
+
+#[test]
+fn testTokenIsNotStoredInANewSessionWhenTheSessionWasDestroyedAfterBeingSaved() {
+    let test = FromSession::new();
+    let session_id = test.session.get_id();
+
+    test.session.save().unwrap();
+    test.storage.destroy();
+    test.on_kernel_response();
+
+    assert_ne!(session_id, test.session.get_id());
+    assert_eq!(PhpArray::new(), test.session.all().unwrap());
+}
+
+#[test]
+fn testTokenIsNotStoredWhenTheSessionWasDestroyedAndStartedAgainDuringTheRequest() {
+    let test = FromSession::new();
+
+    test.session.save().unwrap();
+    test.storage.destroy();
+    test.session.set("foo", Value::from("bar")).unwrap();
+    test.on_kernel_response();
+
+    assert_eq!(php_array!["foo" => "bar"], test.session.all().unwrap());
+}
+
+#[test]
+fn testTokenIsStoredWhenTheSessionWasSavedDuringTheRequest() {
+    let test = FromSession::new();
+    let session_id = test.session.get_id();
+
+    test.session.save().unwrap();
+    test.token()
+        .set_attribute("foo", Value::from("bar"))
+        .unwrap();
+    let usage_index = usage(&test.session);
+    test.on_kernel_response();
+
+    assert_eq!(session_id, test.session.get_id());
+    assert_eq!(usage_index, usage(&test.session));
+    assert_eq!(
+        Value::from("bar"),
+        test.stored().get_attribute("foo").unwrap()
+    );
+}
+
+#[test]
+fn testTokenIsStoredWhenTheSessionWasMigratedDuringTheRequest() {
+    let test = FromSession::new();
+    let session_id = test.session.get_id();
+
+    test.session.migrate(true, None).unwrap();
+    test.session.save().unwrap();
+    test.token()
+        .set_attribute("foo", Value::from("bar"))
+        .unwrap();
+    test.on_kernel_response();
+
+    assert_ne!(session_id, test.session.get_id());
+    assert_eq!(
+        Value::from("bar"),
+        test.stored().get_attribute("foo").unwrap()
+    );
+}
+
+#[test]
+fn testTokenIsStoredWhenTheSessionWasClearedDuringTheRequest() {
+    let test = FromSession::new();
+
+    test.session.clear().unwrap();
+    test.on_kernel_response();
+
+    assert_eq!("foo", test.stored().get_user_identifier());
+}
+
+const USERNAME_PASSWORD_TOKEN: &str =
+    "Symfony\\Component\\Security\\Core\\Authentication\\Token\\UsernamePasswordToken";
+const SWITCH_USER_TOKEN: &str =
+    "Symfony\\Component\\Security\\Core\\Authentication\\Token\\SwitchUserToken";
+const REMEMBER_ME_TOKEN: &str =
+    "Symfony\\Component\\Security\\Core\\Authentication\\Token\\RememberMeToken";
+
+#[rstest]
+#[case::login_that_migrates_the_session(
+    |test: &FromSession| {
+        test.session.migrate(true, None).unwrap();
+        test.set_token(bar_token());
+    },
+    USERNAME_PASSWORD_TOKEN,
+    "bar"
+)]
+#[case::login_that_invalidates_the_session(
+    |test: &FromSession| {
+        test.session.invalidate(None).unwrap();
+        test.set_token(bar_token());
+    },
+    USERNAME_PASSWORD_TOKEN,
+    "bar"
+)]
+#[case::impersonation(
+    |test: &FromSession| {
+        let user = in_memory("bar", "bar", &[]);
+        test.set_token(switch_user_token(user, &["ROLE_USER"], test.token()));
+    },
+    SWITCH_USER_TOKEN,
+    "bar"
+)]
+#[case::exit_of_impersonation(
+    |test: &FromSession| {
+        let token = test.token();
+        let switch = (&*token as &dyn PhpObject)
+            .downcast_ref::<SwitchUserToken>()
+            .unwrap();
+        test.set_token(Arc::clone(switch.get_original_token()));
+    },
+    USERNAME_PASSWORD_TOKEN,
+    "admin"
+)]
+fn testTokenSetDuringTheRequestIsStored(
+    #[case] change_token: fn(&FromSession),
+    #[case] expected_class: &str,
+    #[case] expected_user_identifier: &str,
+) {
+    let original = password_token(
+        in_memory("admin", "bar", &[]),
+        "context_key",
+        &["ROLE_ADMIN"],
+    );
+    let token = switch_user_token(in_memory("foo", "bar", &[]), &["ROLE_USER"], original);
+    let test = FromSession::with(&token, &users());
+
+    change_token(&test);
+    test.on_kernel_response();
+
+    let token = test.stored();
+    assert_eq!(expected_class, token.class());
+    assert_eq!(expected_user_identifier, token.get_user_identifier());
+}
+
+#[test]
+fn testTokenSetDuringTheRequestIsStoredInTheNewSessionOfAnExpiredSessionCookie() {
+    let storage = Arc::new(StrictModeMockArraySessionStorage::default());
+    storage.set_id("expired").unwrap();
+    storage.destroy();
+    let session = Arc::new(Session::new(storage.clone(), None, None, None).unwrap());
+    let test = FromSession::authenticate(storage, session, Some("expired"), Vec::new(), None);
+    assert!(test.token_storage.get_token().unwrap().is_none());
+    let session_id = test.session.get_id();
+
+    let token = RememberMeToken::new(in_memory("foo", "bar", &[]), "context_key").unwrap();
+    test.set_token(token.into_ref());
+    test.session.save().unwrap();
+    test.storage.destroy();
+    test.on_kernel_response();
+
+    assert_ne!(session_id, test.session.get_id());
+    assert_eq!(REMEMBER_ME_TOKEN, test.stored().class());
+}
+
+#[test]
+fn testTokenSetDuringTheRequestIsStoredWithoutSessionCookie() {
+    let storage = Arc::new(StrictModeMockArraySessionStorage::default());
+    let session = Arc::new(Session::new(storage.clone(), None, None, None).unwrap());
+    let test = FromSession::authenticate(storage, session, None, Vec::new(), None);
+
+    test.set_token(foo_token());
+    test.on_kernel_response();
+
+    assert_eq!("foo", test.stored().get_user_identifier());
+}
+
+#[test]
+fn testTokenIsRemovedOnLogout() {
+    let test = FromSession::new();
+
+    test.token_storage.set_token(None).unwrap();
+    test.session.invalidate(None).unwrap();
+    test.on_kernel_response();
+
+    assert!(!test.has_stored());
+}
+
+#[test]
+fn testTokenIsRemovedWhenTheUserChanged() {
+    let users = php_array!["foo" => php_array!["password" => "changed"]];
+    let test = FromSession::with(&foo_token(), &users);
+    assert!(test.token_storage.get_token().unwrap().is_none());
+
+    test.session.save().unwrap();
+    test.on_kernel_response();
+
+    assert!(!test.has_stored());
 }
