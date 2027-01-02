@@ -15,16 +15,19 @@ use php2rust_doctrine_orm::object::{EntityObject, construct, declare_unserialize
 use php2rust_doctrine_persistence::php_reflection::{self, ReflectionProperty};
 use symfony_type_info::class_table;
 
+use crate::collection_classes;
+
 /// Declares the entity `class` and its parent classes in the class table.
 /// A class that is there already keeps its declaration. The bodies of the
 /// entity's methods must be registered with the ORM first.
 ///
 /// `unserialize()` knows the class too: the session gives back the user of
-/// an application.
+/// an application. The collections that an entity has are declared too.
 ///
 /// `false` when persistence's class registry has no class `class`.
 pub fn declare(class: &str) -> bool {
     crate::form::clone_with_orm();
+    collection_classes::declare();
     if php_reflection::class_info(class).is_some() {
         declare_unserialize(class);
     }

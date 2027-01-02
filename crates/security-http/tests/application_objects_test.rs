@@ -4,12 +4,13 @@
 //!
 //! Upstream: none
 
+use std::slice;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpObject, Thrown, Value};
 use php2rs_rustfony_security_http::application_objects::{
     ACCESS_DENIED_HANDLER_INTERFACE, ApplicationObject, FAILURE_HANDLER_INTERFACE,
-    SUCCESS_HANDLER_INTERFACE,
+    FIREWALL_LISTENER_INTERFACE, SUCCESS_HANDLER_INTERFACE,
 };
 use php2rs_rustfony_security_http::authentication::{
     AuthenticationFailureHandlerInterface, AuthenticationSuccessHandlerInterface,
@@ -18,15 +19,92 @@ use php2rs_rustfony_security_http::authorization::AccessDeniedHandlerInterface;
 use php2rs_rustfony_security_http::entry_point::{
     AuthenticationEntryPointInterface, ENTRY_POINT_INTERFACE,
 };
+use php2rs_rustfony_security_http::firewall::FirewallListenerInterface;
 use rstest::rstest;
 use symfony_http_foundation::response::Response;
 use symfony_http_foundation::response_object::ResponseObject;
+use symfony_http_kernel::event::RequestEvent;
 use symfony_http_kernel::exception::Throwable;
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::NullToken;
 use symfony_security_core::exception::Class;
 
-use crate::common::request;
+use crate::common::{kernel, request};
+
+/// A firewall listener of an application that redirects, or throws when it
+/// has no response.
+#[derive(Debug)]
+struct OwnListener {
+    supports: Value,
+    response: Option<Value>,
+}
+
+impl PhpObject for OwnListener {
+    fn class(&self) -> &'static str {
+        "App\\Listener"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        class == FIREWALL_LISTENER_INTERFACE
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        match name {
+            "supports" => Some(Ok(self.supports.clone())),
+            "authenticate" => match &self.response {
+                Some(response) => arguments[0]
+                    .as_object()?
+                    .call_method("setResponse", slice::from_ref(response)),
+                None => Some(Err(Thrown::new("LogicException", "no response", 0))),
+            },
+            "getPriority" => Some(Ok((-191).into())),
+            _ => None,
+        }
+    }
+}
+
+fn listener(supports: Value, response: Option<Value>) -> Arc<dyn FirewallListenerInterface> {
+    let value = Value::new_object(OwnListener { supports, response });
+    ApplicationObject::of(&value, FIREWALL_LISTENER_INTERFACE).unwrap()
+}
+
+#[rstest]
+#[case::always(Value::Bool(true), Some(true))]
+#[case::never(Value::Bool(false), Some(false))]
+#[case::lazily(Value::Null, None)]
+fn a_listener_says_if_it_supports_the_request(
+    #[case] supports: Value,
+    #[case] expected: Option<bool>,
+) {
+    let given = listener(supports, None).supports(&request()).unwrap();
+    assert_eq!(given, expected);
+}
+
+#[test]
+fn the_event_gets_the_response_of_a_listener() {
+    let mut event = RequestEvent::new(kernel(), request(), Some(1));
+    let listener = listener(Value::Bool(true), Some(response()));
+    listener.authenticate(&mut event).unwrap();
+    let given = event.get_response().unwrap();
+    assert_eq!(given.with(Response::get_status_code), 202);
+}
+
+#[test]
+fn the_exception_of_a_listener_goes_up() {
+    let mut event = RequestEvent::new(kernel(), request(), Some(1));
+    let listener = listener(Value::Bool(true), None);
+    let error = listener.authenticate(&mut event).unwrap_err();
+    assert_eq!(error.to_string(), "LogicException: no response");
+}
+
+#[test]
+fn a_listener_has_the_priority_of_its_class() {
+    assert_eq!(listener(Value::Null, None).get_priority(), -191);
+}
 
 /// A class of an application with all the interfaces, whose methods give
 /// one value when they get the expected classes of arguments.

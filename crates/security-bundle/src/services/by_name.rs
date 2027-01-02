@@ -1,5 +1,6 @@
-//! The methods of the trust resolver, the authorization checker, the `Security` helper, the
-//! firewall map, `HttpUtils` and a firewall's configuration, which an application's
+//! The methods of the trust resolver, the access decision manager, the authorization
+//! checker, the role hierarchy, the user providers and checkers, the `Security` helper,
+//! the firewall map, `HttpUtils` and a firewall's configuration, which an application's
 //! PHP-style code calls by name.
 //!
 //! Upstream: none
@@ -16,13 +17,19 @@ use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::authentication::token::token_interface::{
     TOKEN_INTERFACE, token_of, token_value,
 };
-use symfony_security_core::authorization::AuthorizationChecker;
+use symfony_security_core::authorization::access_decision_manager::MultipleAttributes;
 use symfony_security_core::authorization::authorization_checker::call_checker;
 use symfony_security_core::authorization::voter::VoterInterface;
 use symfony_security_core::authorization::voter::voter_object::call_voter;
-use symfony_security_core::user::user_interface::user_value;
+use symfony_security_core::authorization::{AccessDecisionManagerInterface, AuthorizationChecker};
+use symfony_security_core::role::RoleHierarchyInterface;
+use symfony_security_core::user::UserRef;
+use symfony_security_core::user::user_checker_interface::UserCheckerInterface;
+use symfony_security_core::user::user_interface::{USER_INTERFACE, user_of, user_value};
+use symfony_security_core::user::user_provider_interface::UserProviderInterface;
 use symfony_security_http::http_utils::HttpUtils;
 
+use super::authentication_listeners::USER_CHECKER_INTERFACE;
 use super::object::{Method, ServiceObject};
 use super::{
     AUTHORIZATION_CHECKER, FIREWALL_CONFIG, FIREWALL_MAP, HTTP_UTILS, SECURITY_HELPER,
@@ -56,6 +63,116 @@ pub(super) const TRUST_RESOLVER_METHODS: &[Method<dyn AuthenticationTrustResolve
         Ok(recently.unwrap_or_default().into())
     }),
 ];
+
+/// `AccessDecisionManagerInterface`.
+pub(super) const ACCESS_DECISION_MANAGER_METHODS: &[Method<dyn AccessDecisionManagerInterface>] =
+    &[("decide", |manager, arguments| decide(manager, arguments))];
+
+/// `$manager->decide($token, $attributes, $object, $accessDecision,
+/// $allowMultipleAttributes)`. The manager does not fill in the decision.
+pub(super) fn decide(
+    manager: &dyn AccessDecisionManagerInterface,
+    arguments: &[Value],
+) -> Result<Value, Thrown> {
+    let method = "Symfony\\Component\\Security\\Core\\Authorization\\AccessDecisionManager::decide";
+    let token = arguments.first().and_then(token_of);
+    let token =
+        token.ok_or_else(|| wrong_type(method, (0, "token", TOKEN_INTERFACE), arguments))?;
+    let attributes = arguments.get(1).and_then(Value::as_array);
+    let attributes =
+        attributes.ok_or_else(|| wrong_type(method, (1, "attributes", "array"), arguments))?;
+    let attributes: Vec<Value> = attributes.values().cloned().collect();
+    let object = arguments.get(2).unwrap_or(&Value::Null);
+    let allow = match arguments.get(4) {
+        Some(allow) if allow.is_truthy() => MultipleAttributes::Allow,
+        _ => MultipleAttributes::Refuse,
+    };
+    let granted = manager.decide_allowing(&token, &attributes, object, None, allow);
+    granted.map(Value::Bool).map_err(|error| error.to_thrown())
+}
+
+/// `RoleHierarchyInterface`.
+pub(super) const ROLE_HIERARCHY_METHODS: &[Method<dyn RoleHierarchyInterface>] =
+    &[("getReachableRoleNames", |hierarchy, arguments| {
+        let roles = arguments.first().and_then(Value::as_array);
+        let roles: Vec<String> = roles
+            .into_iter()
+            .flat_map(PhpArray::values)
+            .map(string)
+            .collect();
+        let names = hierarchy.get_reachable_role_names(&roles);
+        Ok(PhpArray::list(names.into_iter().map(Value::from)).into())
+    })];
+
+/// `UserProviderInterface`.
+pub(super) const USER_PROVIDER_METHODS: &[Method<dyn UserProviderInterface>] = &[
+    ("loadUserByIdentifier", |provider, arguments| {
+        let identifier = arguments.first().map_or_default(string);
+        let user = provider.load_user_by_identifier(&identifier);
+        user.map(|user| user_value(&user))
+            .map_err(|error| error.to_thrown())
+    }),
+    ("refreshUser", |provider, arguments| {
+        let user = user(&format!("{}::refreshUser", provider.class()), arguments)?;
+        let user = provider.refresh_user(&user);
+        user.map(|user| user_value(&user))
+            .map_err(|error| error.to_thrown())
+    }),
+    ("supportsClass", |provider, arguments| {
+        let class = arguments.first().map_or_default(string);
+        Ok(provider.supports_class(&class).into())
+    }),
+];
+
+/// `UserCheckerInterface`.
+pub(super) const USER_CHECKER_METHODS: &[Method<dyn UserCheckerInterface>] = &[
+    ("checkPreAuth", |checker, arguments| {
+        let user = user(
+            &format!("{USER_CHECKER_INTERFACE}::checkPreAuth"),
+            arguments,
+        )?;
+        let checked = checker.check_pre_auth(&user);
+        checked
+            .map(|()| Value::Null)
+            .map_err(|error| error.to_thrown())
+    }),
+    ("checkPostAuth", |checker, arguments| {
+        let user = user(
+            &format!("{USER_CHECKER_INTERFACE}::checkPostAuth"),
+            arguments,
+        )?;
+        let token = arguments.get(1).and_then(token_of);
+        let checked = checker.check_post_auth(&user, token.as_ref());
+        checked
+            .map(|()| Value::Null)
+            .map_err(|error| error.to_thrown())
+    }),
+];
+
+/// The argument `$user` of `$method($user)`.
+fn user(method: &str, arguments: &[Value]) -> Result<UserRef, Thrown> {
+    let user = arguments.first().and_then(user_of);
+    user.ok_or_else(|| wrong_type(method, (0, "user", USER_INTERFACE), arguments))
+}
+
+fn string(value: &Value) -> String {
+    let text = value.to_php_string().unwrap_or_default();
+    text.to_string_lossy().into_owned()
+}
+
+/// PHP's error for an argument of another type.
+fn wrong_type(
+    method: &str,
+    (position, parameter, expected): (usize, &str, &str),
+    arguments: &[Value],
+) -> Thrown {
+    let given = arguments.get(position).unwrap_or(&Value::Null).debug_type();
+    let position = position + 1;
+    let message = format!(
+        "{method}(): Argument #{position} (${parameter}) must be of type {expected}, {given} given"
+    );
+    Thrown::new("TypeError", message, 0)
+}
 
 /// The token that a method of the trust resolver gets.
 fn token(method: &str, arguments: &[Value]) -> Result<Option<TokenRef>, Thrown> {

@@ -16,6 +16,7 @@ mod access_listener_test;
 mod access_map_test;
 mod access_token_authenticator_test;
 mod application_authenticator_recorded;
+mod application_authenticator_test;
 mod application_objects_test;
 mod authentication_method_badge_test;
 mod authentication_proofs_listener_test;

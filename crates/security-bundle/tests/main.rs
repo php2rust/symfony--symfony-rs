@@ -44,3 +44,4 @@ mod security;
 mod security_bundle_test;
 mod security_extension_test;
 mod security_test;
+mod services_by_name;

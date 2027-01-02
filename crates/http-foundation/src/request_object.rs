@@ -17,6 +17,7 @@ use php2rs_compatibility_tools::value::{
     Key, Object, PhpArray, PhpObject, PhpString, Thrown, Value,
 };
 
+pub use crate::bag_object::construct as construct_bag;
 use crate::bag_object::{Bag, BagObject};
 use crate::exception::Error;
 use crate::request::{Content, ContentValue, Create, Duplicate, Parameters, Request};
@@ -412,18 +413,18 @@ impl PhpObject for RequestObject {
     }
 
     fn properties(&self) -> PhpArray {
-        [
-            ("attributes", Bag::Attributes),
-            ("request", Bag::Request),
-            ("query", Bag::Query),
-            ("server", Bag::Server),
-            ("files", Bag::Files),
-            ("cookies", Bag::Cookies),
-            ("headers", Bag::Headers),
-        ]
-        .into_iter()
-        .map(|(name, bag)| (Key::from(name), BagObject::value(self.0.clone(), bag)))
-        .collect()
+        Bag::ALL
+            .into_iter()
+            .map(|(name, bag)| (Key::from(name), BagObject::value(self.0.clone(), bag)))
+            .collect()
+    }
+
+    /// The `set` hooks of the bags.
+    fn set_property(&self, name: &[u8], value: Value) -> Option<Result<(), Thrown>> {
+        let (name, bag) = Bag::ALL
+            .into_iter()
+            .find(|(bag, _)| bag.as_bytes() == name)?;
+        Some(bag.assign(&self.0, name, &value))
     }
 
     /// `__toString()`: the request as text, as it is sent.

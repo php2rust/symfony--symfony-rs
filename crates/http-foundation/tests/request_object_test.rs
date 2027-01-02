@@ -12,13 +12,15 @@
 use std::iter;
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{Handle, PhpString, Value};
+use php2rs_compatibility_tools::php_array;
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Thrown, Value};
 use php2rs_rustfony_http_foundation::request::{Create, Request};
 use php2rs_rustfony_http_foundation::request_object::{self, RequestObject};
 use php2rs_rustfony_http_foundation::request_stack::RequestHandle;
 use php2rs_rustfony_http_foundation::session::Session;
 use php2rs_rustfony_http_foundation::session::storage::mock_array_session_storage::MockArraySessionStorage;
 use php2rs_rustfony_http_foundation::session_object::SessionObject;
+use rstest::rstest;
 
 fn create(uri: &str) -> RequestHandle {
     Handle::new(Request::create(uri).unwrap())
@@ -229,5 +231,53 @@ fn methods_take_their_arguments_and_defaults() {
     assert_eq!(
         call(&object, "getUriForPath", &[string("/other")]),
         string("https://example.com:8443/other")
+    );
+}
+
+/// `new $class($parameters)`.
+fn bag(class: &str, parameters: PhpArray) -> Value {
+    request_object::construct_bag(class, &[parameters.into()])
+        .expect("a bag")
+        .unwrap()
+}
+
+/// `$object->$name = $value`.
+fn assign(object: &Value, name: &str, value: Value) -> Result<(), Thrown> {
+    let object = object.as_object().expect("an object");
+    object
+        .set_property(name.as_bytes(), value)
+        .expect("a property")
+}
+
+/// `RequestHandle` reads the bag that PHP code puts in a property, as the
+/// body listener of `FOSRestBundle` does.
+#[rstest]
+#[case::attributes("attributes", "ParameterBag")]
+#[case::attributes_from_input("attributes", "InputBag")]
+#[case::request("request", "InputBag")]
+#[case::query("query", "InputBag")]
+#[case::cookies("cookies", "InputBag")]
+#[case::server("server", "ServerBag")]
+#[case::headers("headers", "HeaderBag")]
+fn a_bag_can_be_assigned(#[case] name: &str, #[case] class: &str) {
+    let object = RequestObject::value(create("/?a=1"));
+    let class = format!("Symfony\\Component\\HttpFoundation\\{class}");
+    let given = bag(&class, php_array!["b" => "2"]);
+    assign(&object, name, given).unwrap();
+    let assigned = property(&object, name);
+    assert_eq!(call(&assigned, "get", &[string("b")]), string("2"));
+    assert_eq!(call(&assigned, "count", &[]), Value::Int(1));
+}
+
+#[test]
+fn an_assigned_bag_must_have_the_class_of_the_property() {
+    let object = RequestObject::value(create("/"));
+    let class = request_object::PARAMETER_BAG_CLASS;
+    let error = assign(&object, "request", bag(class, PhpArray::new())).unwrap_err();
+    assert_eq!(
+        error.to_string(),
+        "TypeError: Symfony\\Component\\HttpFoundation\\Request::$request::set(): Argument #1 \
+         ($value) must be of type Symfony\\Component\\HttpFoundation\\InputBag, \
+         Symfony\\Component\\HttpFoundation\\ParameterBag given"
     );
 }

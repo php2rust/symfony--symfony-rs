@@ -4273,7 +4273,7 @@ dependencies = [
 [[package]]
 name = "php2rs-compatibility-tools"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#71d9597922b5f428779348fa4139e5f162d182dd"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#c35d5eed981eb4f4308be6f3101a4974ef03599e"
 dependencies = [
  "ahash",
  "crc32fast",
@@ -4318,7 +4318,7 @@ dependencies = [
 [[package]]
 name = "php2rs-composer-semver"
 version = "0.1.0+3.6.2"
-source = "git+https://github.com/php2rust/composer--semver-rs?branch=main#58b31fa61e06d873886cbbac8809677cb0cec8fd"
+source = "git+https://github.com/php2rust/composer--semver-rs?branch=main#a74caa2dae5f908b5d0d4145cd8140b0a8404b9a"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4326,7 +4326,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-collections"
 version = "0.1.0+3.1.1"
-source = "git+https://github.com/php2rust/doctrine--collections-rs?branch=main#a382e3ac81493701a7f609fa1ab331515fc51e60"
+source = "git+https://github.com/php2rust/doctrine--collections-rs?branch=main#bfde72dda103ea5a525bb100873c9231be56374f"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-doctrine-deprecations",
@@ -4391,7 +4391,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-orm"
 version = "0.1.0+3.8.0"
-source = "git+https://github.com/php2rust/doctrine--orm-rs?branch=main#ad18563c6a08c3e3b8ced7ce8b47361fef3e7e59"
+source = "git+https://github.com/php2rust/doctrine--orm-rs?branch=main#21cf88cdbd6000a4b93230e490718204c167edae"
 dependencies = [
  "md-5",
  "php2rs-compatibility-tools",
@@ -4474,7 +4474,7 @@ dependencies = [
 [[package]]
 name = "php2rs-ext-mongodb"
 version = "0.1.0+2.6.0"
-source = "git+https://github.com/php2rust/mongodb--mongo-php-library-rs?branch=main#445ffdad770c340ccd4fc54b6585d163b61ce5c9"
+source = "git+https://github.com/php2rust/mongodb--mongo-php-library-rs?branch=main#05d5a8daa1131714e9cbb6c8ec115e410adbe388"
 dependencies = [
  "mongodb",
  "php2rs-compatibility-tools",
@@ -4491,7 +4491,7 @@ dependencies = [
 [[package]]
 name = "php2rs-graylog2-gelf-php"
 version = "0.1.0+2.0.2"
-source = "git+https://github.com/php2rust/Seldaek--monolog-rs?branch=main#9c773dfe386540aeafa2e84f60acadb89944f60c"
+source = "git+https://github.com/php2rust/Seldaek--monolog-rs?branch=main#e715416db10e4b23da5f0366b40304b3f0d70f0f"
 dependencies = [
  "base64 0.23.1",
  "flate2",
@@ -4581,7 +4581,7 @@ dependencies = [
 [[package]]
 name = "php2rs-nyholm-psr7"
 version = "0.1.0+1.8.3"
-source = "git+https://github.com/php2rust/nyholm--psr7-rs?branch=main#312343c49da3781fd6f4521d87a0455268dc32fc"
+source = "git+https://github.com/php2rust/nyholm--psr7-rs?branch=main#3ebb227801ff62de0475b99e290e03514ce3edcd"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-php-fig-http-factory",
@@ -4591,7 +4591,7 @@ dependencies = [
 [[package]]
 name = "php2rs-opis-json-schema"
 version = "0.1.0+2.6.3"
-source = "git+https://github.com/php2rust/opis--json-schema-rs?branch=main#45cc3a6d525c8a7d898121f83c2e4ab2ec7758db"
+source = "git+https://github.com/php2rust/opis--json-schema-rs?branch=main#9c2cdc772266bde405b62f1216c1f0767c2cc350"
 dependencies = [
  "idna",
  "idna_adapter",
@@ -4606,7 +4606,7 @@ dependencies = [
 [[package]]
 name = "php2rs-opis-string"
 version = "0.1.0+2.2.0"
-source = "git+https://github.com/php2rust/opis--json-schema-rs?branch=main#45cc3a6d525c8a7d898121f83c2e4ab2ec7758db"
+source = "git+https://github.com/php2rust/opis--json-schema-rs?branch=main#9c2cdc772266bde405b62f1216c1f0767c2cc350"
 dependencies = [
  "encoding_rs",
 ]
@@ -4614,7 +4614,7 @@ dependencies = [
 [[package]]
 name = "php2rs-opis-uri"
 version = "0.1.0+1.2.0"
-source = "git+https://github.com/php2rust/opis--json-schema-rs?branch=main#45cc3a6d525c8a7d898121f83c2e4ab2ec7758db"
+source = "git+https://github.com/php2rust/opis--json-schema-rs?branch=main#9c2cdc772266bde405b62f1216c1f0767c2cc350"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-opis-string",
@@ -4623,7 +4623,7 @@ dependencies = [
 [[package]]
 name = "php2rs-pheanstalk-pheanstalk"
 version = "0.1.0+8.0.2"
-source = "git+https://github.com/php2rust/pheanstalk--pheanstalk-rs?branch=main#6c20b05a8e1959e8158179ca518257c720190c1f"
+source = "git+https://github.com/php2rust/pheanstalk--pheanstalk-rs?branch=main#72adf3aba4627759e696223c75bd39fb9af2d652"
 dependencies = [
  "regex",
  "socket2",
@@ -4632,7 +4632,7 @@ dependencies = [
 [[package]]
 name = "php2rs-php-console-php-console"
 version = "0.1.0+3.1.8"
-source = "git+https://github.com/php2rust/Seldaek--monolog-rs?branch=main#9c773dfe386540aeafa2e84f60acadb89944f60c"
+source = "git+https://github.com/php2rust/Seldaek--monolog-rs?branch=main#e715416db10e4b23da5f0366b40304b3f0d70f0f"
 dependencies = [
  "base64 0.23.1",
  "encoding_rs",
@@ -4645,7 +4645,7 @@ dependencies = [
 [[package]]
 name = "php2rs-php-fig-cache"
 version = "0.1.0+3.0.0"
-source = "git+https://github.com/php2rust/php-fig--cache-rs?branch=main#85d43bc7f1ea5d6d99bfad855b62f373d58896a2"
+source = "git+https://github.com/php2rust/php-fig--cache-rs?branch=main#2c2763529b9fd3b05b18e47555554f745dee7caa"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4661,7 +4661,7 @@ dependencies = [
 [[package]]
 name = "php2rs-php-fig-http-client"
 version = "0.1.0+1.0.3"
-source = "git+https://github.com/php2rust/php-fig--http-client-rs?branch=main#af83314dfce6a63c6ff241cbd68a26e8e18d672f"
+source = "git+https://github.com/php2rust/php-fig--http-client-rs?branch=main#f78c16763fa1c66d7e622be7ba3b3a57afa75d16"
 dependencies = [
  "php2rs-php-fig-http-message",
 ]
@@ -4669,7 +4669,7 @@ dependencies = [
 [[package]]
 name = "php2rs-php-fig-http-factory"
 version = "0.1.0+1.1.0"
-source = "git+https://github.com/php2rust/php-fig--http-factory-rs?branch=main#285aa88608ae51cf6cf92ea1dac4d74cd1714e5a"
+source = "git+https://github.com/php2rust/php-fig--http-factory-rs?branch=main#0e29b7bdfbe43f5012cc72e90d2df3a2b7bc5e94"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-php-fig-http-message",
@@ -4678,7 +4678,7 @@ dependencies = [
 [[package]]
 name = "php2rs-php-fig-http-message"
 version = "0.1.0+2.0"
-source = "git+https://github.com/php2rust/php-fig--http-message-rs?branch=main#c24efd587a327f9d37b0fd4fcd75fe0b28c281ff"
+source = "git+https://github.com/php2rust/php-fig--http-message-rs?branch=main#44bba3503131b0e6713a55a5f09cab99820fed60"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4694,7 +4694,7 @@ dependencies = [
 [[package]]
 name = "php2rs-php-fig-simple-cache"
 version = "0.1.0+3.0.0"
-source = "git+https://github.com/php2rust/php-fig--simple-cache-rs?branch=main#8c4cc2c01fac36202d9062f393531e9c2b325adb"
+source = "git+https://github.com/php2rust/php-fig--simple-cache-rs?branch=main#fd6a77af38395a2832badda03a0aacdeadab561b"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4702,7 +4702,7 @@ dependencies = [
 [[package]]
 name = "php2rs-php-http-httplug"
 version = "0.1.0+2.4.1"
-source = "git+https://github.com/php2rust/php-http--httplug-rs?branch=main#8852673ace6ed51a102089ed1dee857fd63c51cc"
+source = "git+https://github.com/php2rust/php-http--httplug-rs?branch=main#54e0aa2d3850699cc1ac84a0a17cef5c10c3c901"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-php-fig-http-client",
@@ -4713,7 +4713,7 @@ dependencies = [
 [[package]]
 name = "php2rs-php-http-promise"
 version = "0.1.0+1.3.1"
-source = "git+https://github.com/php2rust/php-http--promise-rs?branch=main#de00c4f2b5208a163a5ebb2f5b794e41b030bd24"
+source = "git+https://github.com/php2rust/php-http--promise-rs?branch=main#dc403354a0df8a4caae17ba6d53b57529a702a1c"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4781,7 +4781,7 @@ dependencies = [
 [[package]]
 name = "php2rs-revolt-event-loop"
 version = "0.1.0+1.1.0"
-source = "git+https://github.com/php2rust/revolt--event-loop-rs?branch=main#a127a06928b03f9eb19da5c9bc74930176d78960"
+source = "git+https://github.com/php2rust/revolt--event-loop-rs?branch=main#7fecbc6cf58e740f38f5f9a880b7c06cff7dd00e"
 dependencies = [
  "generator",
  "indexmap",
@@ -5658,7 +5658,7 @@ dependencies = [
 [[package]]
 name = "php2rs-rustfony-fileinfo"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/symfony--symfony-rs?branch=main#01ee9f1ed4d5ca6e760d38478795cdddbfe34a72"
+source = "git+https://github.com/php2rust/symfony--symfony-rs?branch=main#917b09c15a24c915496af801dbbf9454fbe35789"
 dependencies = [
  "encoding_rs",
  "magic-embed",
@@ -8537,7 +8537,7 @@ dependencies = [
 [[package]]
 name = "php2rs-seld-jsonlint"
 version = "0.1.0+1.12.5"
-source = "git+https://github.com/php2rust/seld--jsonlint-rs?branch=main#822758cd4666c7838aae4cb54d47a8adaf9b978d"
+source = "git+https://github.com/php2rust/seld--jsonlint-rs?branch=main#f024516382abf3456479291b56a8a76cad3a5040"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -8545,7 +8545,7 @@ dependencies = [
 [[package]]
 name = "php2rs-seldaek-monolog"
 version = "0.1.0+3.14.0"
-source = "git+https://github.com/php2rust/Seldaek--monolog-rs?branch=main#9c773dfe386540aeafa2e84f60acadb89944f60c"
+source = "git+https://github.com/php2rust/Seldaek--monolog-rs?branch=main#e715416db10e4b23da5f0366b40304b3f0d70f0f"
 dependencies = [
  "backtrace",
  "base64 0.23.1",

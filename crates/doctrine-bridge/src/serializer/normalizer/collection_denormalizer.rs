@@ -14,9 +14,7 @@
 //!
 //! Upstream: symfony/doctrine-bridge Serializer/Normalizer/CollectionDenormalizer.php
 
-use php2rs_compatibility_tools::value::reflection::{
-    ClassInfo, MethodInfo, ParameterInfo, ParameterKind,
-};
+use php2rs_compatibility_tools::value::reflection::ParameterKind;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Thrown, Value};
 use php2rust_doctrine_collections::object::{ARRAY_COLLECTION, ArrayCollectionObject};
 use symfony_property_info::TypeValue;
@@ -25,7 +23,9 @@ use symfony_serializer::normalizer::{
     DenormalizerAwareInterface, DenormalizerInterface, SupportedTypes, SupportedTypesInterface,
 };
 use symfony_serializer::{Context, Error, Link, LinkSlot, Result, SerializerComponent, php};
-use symfony_type_info::{Identifier, Type, TypeIdentifier, class_table};
+use symfony_type_info::{Identifier, Type, TypeIdentifier};
+
+use crate::collection_classes;
 
 /// `Doctrine\Common\Collections\Collection`.
 const COLLECTION: &str = "Doctrine\\Common\\Collections\\Collection";
@@ -47,7 +47,7 @@ impl CollectionDenormalizer {
     /// target type is an interface.
     #[must_use]
     pub fn new() -> Self {
-        declare_collections();
+        collection_classes::declare();
         Self {
             collection_class: ARRAY_COLLECTION.to_owned(),
             denormalizer: LinkSlot::new(),
@@ -129,42 +129,6 @@ struct Element<'a> {
     key: &'a Key,
     value: &'a Value,
     path: String,
-}
-
-/// Declares `ArrayCollection` and its interfaces, as PHP's autoloader
-/// finds them; an application's own declarations stay.
-fn declare_collections() {
-    let name = |short: &str| format!("Doctrine\\Common\\Collections\\{short}");
-    for (interface, parents) in [
-        (
-            name("ReadableCollection"),
-            vec!["Countable".to_owned(), "IteratorAggregate".to_owned()],
-        ),
-        (name("Selectable"), Vec::new()),
-        (
-            COLLECTION.to_owned(),
-            vec![name("ReadableCollection"), "ArrayAccess".to_owned()],
-        ),
-    ] {
-        if !class_table::exists(&interface) {
-            let parents: Vec<&str> = parents.iter().map(String::as_str).collect();
-            class_table::declare_interface(&interface, &parents);
-        }
-    }
-    if !class_table::exists(ARRAY_COLLECTION) {
-        let mut constructor = MethodInfo::new("__construct").parameter(
-            ParameterInfo::new("elements")
-                .typed("array")
-                .optional(Value::Array(PhpArray::new())),
-        );
-        ARRAY_COLLECTION.clone_into(&mut constructor.class);
-        let info = ClassInfo::new(ARRAY_COLLECTION)
-            .implements(COLLECTION)
-            .implements(&name("Selectable"))
-            .implements("Stringable")
-            .method(constructor);
-        class_table::declare_class(info);
-    }
 }
 
 /// `new $collectionClass()`.

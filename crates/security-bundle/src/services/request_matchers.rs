@@ -47,22 +47,13 @@ fn matcher(class: &str, matcher: Arc<dyn RequestMatcherInterface>) -> Value {
 
 /// `matches($request)`, for the code of an application that takes the
 /// matcher of a firewall.
-const MATCHER_METHODS: &[object::Method<dyn RequestMatcherInterface>] = &[(
-    "matches",
-    |matcher, arguments| {
-        let request = arguments.first().unwrap_or(&Value::Null);
-        let request = RequestObject::handle(request).ok_or_else(|| {
-            let message = format!(
-                "{REQUEST_MATCHER_INTERFACE}::matches(): Argument #1 ($request) must be of type {}, {} given",
-                request_object::CLASS,
-                request.debug_type()
-            );
-            Thrown::new("TypeError", message, 0)
-        })?;
+const MATCHER_METHODS: &[object::Method<dyn RequestMatcherInterface>] =
+    &[("matches", |matcher, arguments| {
+        let method = format!("{REQUEST_MATCHER_INTERFACE}::matches");
+        let request = request_argument(&method, arguments)?;
         let matches = matcher.matches_shared(&request);
         matches.map(Value::Bool).map_err(|error| to_thrown(&*error))
-    },
-)];
+    })];
 
 /// A `string|string[]` argument: its strings.
 fn strings(value: &Value) -> Vec<PhpString> {
@@ -95,7 +86,7 @@ impl AccessMapInterface for SharedAccessMap {
 }
 
 /// `add($requestMatcher, $attributes, $channel)`.
-const ACCESS_MAP_METHODS: &[object::Method<SharedAccessMap>] = &[("add", |map, arguments| {
+fn add_rule(map: &SharedAccessMap, arguments: &[Value]) -> Result<Value, Thrown> {
     let value = |i: usize| arguments.get(i).cloned().unwrap_or_default();
     let request_matcher = match value(0) {
         Value::Null => None,
@@ -119,7 +110,35 @@ const ACCESS_MAP_METHODS: &[object::Method<SharedAccessMap>] = &[("add", |map, a
     map.lock()
         .add(request_matcher, attributes, channel.as_deref());
     Ok(Value::Null)
-})];
+}
+
+/// The request argument of `$class::$method($request)`.
+fn request_argument(method: &str, arguments: &[Value]) -> Result<RequestHandle, Thrown> {
+    let given = arguments.first().unwrap_or(&Value::Null);
+    RequestObject::handle(given).ok_or_else(|| {
+        let message = format!(
+            "{method}(): Argument #1 ($request) must be of type {}, {} given",
+            request_object::CLASS,
+            given.debug_type()
+        );
+        Thrown::new("TypeError", message, 0)
+    })
+}
+
+/// The methods of the access map.
+const ACCESS_MAP_METHODS: &[object::Method<SharedAccessMap>] = &[
+    ("add", add_rule),
+    ("getPatterns", |map, arguments| {
+        let request = request_argument(&format!("{}::getPatterns", AccessMap::CLASS), arguments)?;
+        let patterns = map.get_patterns(&request);
+        let (attributes, channel) = patterns.map_err(|error| to_thrown(&*error))?;
+        Ok(PhpArray::list([
+            attributes.map_or(Value::Null, Value::from),
+            channel.map_or(Value::Null, Value::from),
+        ])
+        .into())
+    }),
+];
 
 /// The access map a value holds.
 pub fn access_map_of(value: &Value) -> Option<Arc<dyn AccessMapInterface>> {
