@@ -4273,7 +4273,7 @@ dependencies = [
 [[package]]
 name = "php2rs-compatibility-tools"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#e84c00efe7fb43aedd3f90fb62c5a01657be88b0"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#c3d7b7a8ac267d768515d60ae2cf0a570e2d7c5c"
 dependencies = [
  "ahash",
  "crc32fast",
@@ -4391,7 +4391,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-orm"
 version = "0.1.0+3.8.0"
-source = "git+https://github.com/php2rust/doctrine--orm-rs?branch=main#3aba082fbb267930e15901ac6ff0c0efb471e557"
+source = "git+https://github.com/php2rust/doctrine--orm-rs?branch=main#a9e35792f2f91d0d545b9ddd9a9923a33f70d0df"
 dependencies = [
  "md-5",
  "php2rs-compatibility-tools",

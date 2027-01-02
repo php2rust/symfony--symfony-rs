@@ -61,6 +61,7 @@ pub(crate) fn hashed_key(key: &crate::key::Key) -> i64 {
 }
 
 /// `@$pdo->query($sql)`: whether the server still answers.
+#[cfg(feature = "pdo")]
 pub(crate) fn probe(
     conn: &dyn crate::pdo::PdoInterface,
     sql: &str,

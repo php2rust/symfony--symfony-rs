@@ -1,7 +1,7 @@
-# symfony/doctrine-bridge at f3b287df264b29b147af40de2e24e03291b7a12f: upstream file	classes	code lines	status	rust files
+# symfony/doctrine-bridge at c9376775283fb88253470f406a669db6f4ff217e: upstream file	classes	code lines	status	rust files
 ArgumentResolver/Console/EntityValueResolver.php	EntityValueResolver	150	ported	crates/doctrine-bridge/src/argument_resolver/console/entity_value_resolver.rs
 ArgumentResolver/EntityValueResolver.php	EntityValueResolver	114	ported	crates/doctrine-bridge/src/argument_resolver/entity_value_resolver.rs
-ArgumentResolver/EntityValueResolverTrait.php	EntityValueResolverTrait	109	ported	crates/doctrine-bridge/src/argument_resolver/entity_value_resolver.rs
+ArgumentResolver/EntityValueResolverTrait.php	EntityValueResolverTrait	120	ported	crates/doctrine-bridge/src/argument_resolver/entity_value_resolver.rs
 Attribute/MapEntity.php	MapEntity	54	ported	crates/doctrine-bridge/src/attribute/map_entity.rs
 CacheWarmer/ProxyCacheWarmer.php	ProxyCacheWarmer	38	ported	crates/doctrine-bridge/src/cache_warmer/proxy_cache_warmer.rs
 ContainerAwareEventManager.php	ContainerAwareEventManager	172	ported	crates/doctrine-bridge/src/container_aware_event_manager.rs
@@ -16,10 +16,10 @@ DependencyInjection/Security/UserProvider/EntityFactory.php	EntityFactory	40	por
 Form/ChoiceList/DoctrineChoiceLoader.php	DoctrineChoiceLoader	63	ported	crates/doctrine-bridge/src/form/choice_list/doctrine_choice_loader.rs
 Form/ChoiceList/EntityLoaderInterface.php	EntityLoaderInterface	6	ported	crates/doctrine-bridge/src/form/choice_list/entity_loader_interface.rs
 Form/ChoiceList/IdReader.php	IdReader	58	ported	crates/doctrine-bridge/src/form/choice_list/id_reader.rs
-Form/ChoiceList/ORMQueryBuilderLoader.php	ORMQueryBuilderLoader	73	ported	crates/doctrine-bridge/src/form/choice_list/orm_query_builder_loader.rs
+Form/ChoiceList/ORMQueryBuilderLoader.php	ORMQueryBuilderLoader	78	ported	crates/doctrine-bridge/src/form/choice_list/orm_query_builder_loader.rs
 Form/DataTransformer/CollectionToArrayTransformer.php	CollectionToArrayTransformer	31	ported	crates/doctrine-bridge/src/form/data_transformer/collection_to_array_transformer.rs
 Form/DoctrineOrmExtension.php	DoctrineOrmExtension	22	ported	crates/doctrine-bridge/src/form/doctrine_orm_extension.rs
-Form/DoctrineOrmTypeGuesser.php	DoctrineOrmTypeGuesser	147	ported	crates/doctrine-bridge/src/form/doctrine_orm_type_guesser.rs
+Form/DoctrineOrmTypeGuesser.php	DoctrineOrmTypeGuesser	151	ported	crates/doctrine-bridge/src/form/doctrine_orm_type_guesser.rs
 Form/EventListener/MergeDoctrineCollectionListener.php	MergeDoctrineCollectionListener	24	ported	crates/doctrine-bridge/src/form/event_listener/merge_doctrine_collection_listener.rs
 Form/Type/DoctrineType.php	DoctrineType	163	ported	crates/doctrine-bridge/src/form/types/doctrine_type.rs
 Form/Type/EntityType.php	EntityType	51	ported	crates/doctrine-bridge/src/form/types/entity_type.rs
@@ -66,8 +66,8 @@ Types/TimePointType.php	TimePointType	20	ported	crates/doctrine-bridge/src/types
 Types/UlidType.php	UlidType	14	ported	crates/doctrine-bridge/src/types/ulid_type.rs
 Types/UuidType.php	UuidType	14	ported	crates/doctrine-bridge/src/types/uuid_type.rs
 Validator/Constraints/EntityExists.php	EntityExists	34	ported	crates/doctrine-bridge/src/validator/constraints/entity_exists.rs
-Validator/Constraints/EntityExistsValidator.php	EntityExistsValidator	107	ported	crates/doctrine-bridge/src/validator/constraints/entity_exists_validator.rs
+Validator/Constraints/EntityExistsValidator.php	EntityExistsValidator	110	ported	crates/doctrine-bridge/src/validator/constraints/entity_exists_validator.rs
 Validator/Constraints/UniqueEntity.php	UniqueEntity	53	ported	crates/doctrine-bridge/src/validator/constraints/unique_entity.rs
-Validator/Constraints/UniqueEntityValidator.php	UniqueEntityValidator	222	ported	crates/doctrine-bridge/src/validator/constraints/unique_entity_validator.rs
+Validator/Constraints/UniqueEntityValidator.php	UniqueEntityValidator	225	ported	crates/doctrine-bridge/src/validator/constraints/unique_entity_validator.rs
 Validator/DoctrineInitializer.php	DoctrineInitializer	14	ported	crates/doctrine-bridge/src/validator/doctrine_initializer.rs
 Validator/DoctrineLoader.php	DoctrineLoader	98	ported	crates/doctrine-bridge/src/validator/doctrine_loader.rs

@@ -21,7 +21,7 @@ use php2rust_doctrine_orm::entity_manager_interface::EntityManagerInterface;
 use php2rust_doctrine_orm::entity_repository::{EntityRepository, register_repository_method};
 use php2rust_doctrine_orm::run_now::run_now;
 use php2rust_doctrine_orm::tools::SchemaTool;
-use php2rust_doctrine_persistence::{ManagerRegistry, ObjectManager};
+use php2rust_doctrine_persistence::{ManagerRegistry, ObjectManager, ObjectRepository};
 use rstest::{fixture, rstest};
 use symfony_uid::Uuid;
 use symfony_uid::value::{Uid, UidValue};
@@ -30,7 +30,7 @@ use symfony_validator::exception::Error;
 use symfony_validator::test::ConstraintValidatorTestCase;
 
 use crate::doctrine_test_helper::{FIXTURES, create_test_entity_manager, fixture};
-use crate::mocks::StubRegistry;
+use crate::mocks::{StubObjectManager, StubRegistry, driver_exception};
 use crate::register_uid_types;
 
 thread_local! {
@@ -410,6 +410,88 @@ fn testRaiseInvalidValueViolationWhenValueReferencesNoEntity(
         &value,
         EntityExists::INVALID_VALUE_ERROR,
     );
+}
+
+/// `createStub(EntityRepository::class)`: `findOneBy()` throws.
+struct RejectingRepository(Thrown);
+
+impl ObjectRepository for RejectingRepository {
+    fn find(&self, _: &Value) -> Result<Option<Object>, Thrown> {
+        Ok(None)
+    }
+
+    fn find_all(&self) -> Result<Vec<Object>, Thrown> {
+        Ok(Vec::new())
+    }
+
+    fn find_by(
+        &self,
+        _: &PhpArray,
+        _: Option<&PhpArray>,
+        _: Option<i64>,
+        _: Option<i64>,
+    ) -> Result<Vec<Object>, Thrown> {
+        Ok(Vec::new())
+    }
+
+    fn find_one_by(&self, _: &PhpArray) -> Result<Option<Object>, Thrown> {
+        Err(self.0.clone())
+    }
+
+    fn get_class_name(&self) -> String {
+        class("SingleIntIdEntity")
+    }
+}
+
+impl Case {
+    /// `rejectValues($exception)`: `getClassMetadata()` is the entity
+    /// manager's, and the repository's `findOneBy()` throws.
+    fn reject_values(&mut self, exception: Thrown) {
+        let metadata = ObjectManager::get_class_metadata(&*self.em, &class("SingleIntIdEntity"));
+        let manager: Arc<dyn ObjectManager> = Arc::new(StubObjectManager {
+            repository: Arc::new(RejectingRepository(exception)),
+            metadata: metadata.unwrap(),
+        });
+        self.with_registry(StubRegistry {
+            managers: vec![("default".to_owned(), Arc::clone(&manager))],
+            manager_for_class: Some(manager),
+            ..StubRegistry::default()
+        });
+    }
+}
+
+#[rstest]
+#[case::numeric_value_out_of_range("22003")]
+#[case::invalid_text_representation("22P02")]
+fn testRaiseInvalidValueViolationWhenTheDatabaseRejectsTheValue(
+    mut case: Case,
+    #[case] sql_state: &str,
+) {
+    case.reject_values(driver_exception(sql_state));
+
+    let value = Value::from("4397945181");
+    case.validate(&value, &exists("SingleIntIdEntity")).unwrap();
+
+    case.assert_violation(
+        "myInvalidMessage",
+        "\"4397945181\"",
+        &value,
+        EntityExists::INVALID_VALUE_ERROR,
+    );
+}
+
+#[rstest]
+fn testRethrowsOtherDriverExceptions(mut case: Case) {
+    let exception = driver_exception("42P01");
+    case.reject_values(exception.clone());
+
+    let error = case
+        .validate(&Value::Int(1), &exists("SingleIntIdEntity"))
+        .unwrap_err();
+
+    let expected = Error::php(exception);
+    assert_eq!(expected.class, error.class);
+    assert_eq!(expected.message, error.message);
 }
 
 #[rstest]

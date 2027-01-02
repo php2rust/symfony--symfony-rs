@@ -26,6 +26,7 @@ use symfony_http_kernel::exception::{Throwable, to_thrown};
 use crate::entity_resolver_mocks::{
     MockManager, MockRepository, create_registry, language, map_entity, same, std_class,
 };
+use crate::mocks::driver_exception;
 
 const NEAR_MISS: &str = "Symfony\\Component\\HttpKernel\\Exception\\NearMissValueResolverException";
 const NOT_FOUND: &str = "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException";
@@ -315,6 +316,78 @@ fn testResolveWithConversionFailedException() {
             vec!["stdClass".to_owned()]
         )
     );
+}
+
+#[rstest]
+#[case::numeric_value_out_of_range("22003")]
+#[case::invalid_text_representation("22P02")]
+fn testResolveWithIdRejectedByTheDatabase(#[case] sql_state: &str) {
+    let exception = driver_exception(sql_state);
+    let (manager, _) = MockManager::with_repository(MockRepository {
+        find: Some(Box::new(move |_| Err(exception.clone()))),
+        ..MockRepository::default()
+    });
+    let request = request(&[("id", Value::from("4397945181"))]);
+    let argument = create_argument(Some("stdClass"), None, "arg", false);
+
+    let (class, _) = error(resolver(Some(manager)).resolve(&request, &argument));
+
+    assert_eq!(NOT_FOUND, class);
+}
+
+#[rstest]
+#[case::numeric_value_out_of_range("22003")]
+#[case::invalid_text_representation("22P02")]
+fn testResolveWithCriteriaRejectedByTheDatabase(#[case] sql_state: &str) {
+    let exception = driver_exception(sql_state);
+    let (manager, _) = MockManager::with_repository(MockRepository {
+        find_one_by: Some(Box::new(move |_| Err(exception.clone()))),
+        ..MockRepository::default()
+    });
+    let request = request(&[("number", Value::from("4397945181"))]);
+    let entity = map_entity(&[("mapping", Value::from(php_array!["number" => "number"]))]);
+    let argument = create_argument(Some("stdClass"), Some(entity), "arg", false);
+
+    let (class, _) = error(resolver(Some(manager)).resolve(&request, &argument));
+
+    assert_eq!(NOT_FOUND, class);
+}
+
+#[rstest]
+#[case::numeric_value_out_of_range("22003")]
+#[case::invalid_text_representation("22P02")]
+fn testResolveArrayWithCriteriaRejectedByTheDatabase(#[case] sql_state: &str) {
+    let (manager, _) = MockManager::with_repository(MockRepository {
+        find_by_error: Some(driver_exception(sql_state)),
+        ..MockRepository::default()
+    });
+    let request = request(&[("number", Value::from("4397945181"))]);
+    let argument = array_argument(
+        "arg",
+        &[("mapping", Value::from(php_array!["number" => "number"]))],
+    );
+
+    let result = resolver(Some(manager))
+        .resolve(&request, &argument)
+        .unwrap();
+
+    assert!(same(&[Value::from(PhpArray::new())], &result));
+}
+
+#[rstest]
+fn testResolveRethrowsOtherDriverExceptions() {
+    let exception = driver_exception("42P01");
+    let thrown = exception.clone();
+    let (manager, _) = MockManager::with_repository(MockRepository {
+        find: Some(Box::new(move |_| Err(thrown.clone()))),
+        ..MockRepository::default()
+    });
+    let request = request(&[("id", Value::from("1"))]);
+    let argument = create_argument(Some("stdClass"), None, "arg", false);
+
+    let result = resolver(Some(manager)).resolve(&request, &argument);
+
+    assert_eq!(exception, to_thrown(&*result.expect_err("an exception")));
 }
 
 #[rstest]
