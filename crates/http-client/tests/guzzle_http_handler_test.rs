@@ -1,9 +1,9 @@
 //! The tests of GuzzleHttpHandlerTest.php at symfony/http-client
-//! 76286980ba2eb91cff4e7de054ddcae2de9bbf50.
+//! 020afd9d29ab335de99ba997346a900f8f983d5f.
 //!
 //! `$handler($request, $options)` is [`GuzzleHttpHandler::invoke`]; Guzzle
 //! requests and responses are the `guzzle-psr7` types, and a promise's
-//! value is a [`GuzzleResponseObject`]. The spy `\stdClass` of
+//! value is the one of [`guzzle::php::response_value()`]. The spy `\stdClass` of
 //! `makeHandler()` is a [`Spy`] behind a mutex. PHP closures that capture
 //! by reference capture an `Arc<Mutex<_>>`. The anonymous
 //! `DecoratorTrait` client of
@@ -21,7 +21,10 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::{env, fs, process, time};
 
 use guzzle::TransferStats;
+use guzzle::client::Client;
 use guzzle::exception::{CONNECT_EXCEPTION, REQUEST_EXCEPTION, as_transfer_exception};
+use guzzle::handler_stack::HandlerStack;
+use guzzle::php::{as_request, as_response};
 use guzzle_promises::exception::{REJECTION_EXCEPTION, instance_of};
 use guzzle_promises::promise_interface::{PromiseRef, State, callback};
 use guzzle_psr7::pump_stream::PumpStream;
@@ -31,9 +34,7 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_arr
 use php2rs_rustfony_http_client::callback::{self as http_callback, Callback};
 use php2rs_rustfony_http_client::chunk::DataChunk;
 use php2rs_rustfony_http_client::contracts::ResponseInterface;
-use php2rs_rustfony_http_client::guzzle_http_handler::{
-    GuzzleRequestObject, GuzzleResponseObject, StreamObject, TransferStatsObject,
-};
+use php2rs_rustfony_http_client::guzzle_http_handler::{StreamObject, TransferStatsObject};
 use php2rs_rustfony_http_client::uri_template_http_client::Expander;
 use php2rs_rustfony_http_client::{
     Chunk, Exception, GuzzleHttpHandler, HttpClientInterface, MockBody, MockHttpClient,
@@ -59,6 +60,12 @@ const CURLOPT_MAXREDIRS: i64 = 68;
 const CURLOPT_SSL_CIPHER_LIST: i64 = 10083;
 const CURLOPT_REFERER: i64 = 10016;
 const CURLOPT_CERTINFO: i64 = 172;
+const CURLOPT_PROTOCOLS: i64 = 181;
+const CURLOPT_REDIR_PROTOCOLS: i64 = 182;
+const CURLOPT_PROTOCOLS_STR: i64 = 10318;
+const CURLOPT_REDIR_PROTOCOLS_STR: i64 = 10319;
+const CURLPROTO_HTTP: i64 = 1;
+const CURLPROTO_HTTPS: i64 = 2;
 
 /// The spy `\stdClass`: the last request's method, URL and options.
 #[derive(Default)]
@@ -89,6 +96,13 @@ fn default_response() -> Arc<MockResponse> {
 
 /// `makeHandler($responseFactory)`: a handler on a spy `MockHttpClient`.
 fn make_handler(response_factory: Option<Factory>) -> (GuzzleHttpHandler, SharedSpy) {
+    make_url_handler(move |_| response_factory.map_or_else(default_response, |f| f()))
+}
+
+/// [`make_handler`] for a response factory that reads the URL.
+fn make_url_handler(
+    response_factory: impl Fn(&str) -> Arc<MockResponse> + Send + Sync + 'static,
+) -> (GuzzleHttpHandler, SharedSpy) {
     let spy: SharedSpy = Arc::default();
     let recorder = Arc::clone(&spy);
     let client =
@@ -97,9 +111,9 @@ fn make_handler(response_factory: Option<Factory>) -> (GuzzleHttpHandler, Shared
             spy.method = Some(method.to_owned());
             spy.url = Some(String::from_utf8_lossy(url).into_owned());
             spy.options = Some(options.clone());
-            Ok(Returned::from(
-                response_factory.map_or_else(default_response, |f| f()),
-            ))
+            Ok(Returned::from(response_factory(&String::from_utf8_lossy(
+                url,
+            ))))
         }));
     (handler(client), spy)
 }
@@ -134,7 +148,7 @@ fn request_with(
 /// `$promise->wait()` of a fulfilled promise: the response.
 fn wait(promise: &PromiseRef) -> GuzzleResponse {
     let value = promise.wait(true).unwrap();
-    GuzzleResponseObject::of(&value).unwrap().clone()
+    as_response(&value).unwrap().clone()
 }
 
 fn body(response: &GuzzleResponse) -> String {
@@ -255,7 +269,7 @@ fn testBasicGetRequest() {
         .unwrap();
 
     let response = promise.wait(true).unwrap();
-    let response = GuzzleResponseObject::of(&response).unwrap();
+    let response = as_response(&response).unwrap();
     assert_eq!(200, response.get_status_code());
 }
 
@@ -789,10 +803,10 @@ fn testDelayOptionPausesResponse() {
     let (handler, _) = make_handler(None);
 
     let start = time::Instant::now();
-    send(&handler, &php_array!["delay" => 50]);
+    send(&handler, &php_array!["delay" => 200]);
 
     let elapsed = start.elapsed().as_secs_f64() * 1000.0;
-    assert!(elapsed >= 40.0, "{elapsed}");
+    assert!(elapsed >= 160.0, "{elapsed}");
 }
 
 #[test]
@@ -836,12 +850,7 @@ fn testOnHeadersCallbackIsInvoked() {
 
     let calls = lock(&calls);
     assert_eq!(1, calls.len());
-    assert_eq!(
-        200,
-        GuzzleResponseObject::of(&calls[0])
-            .unwrap()
-            .get_status_code()
-    );
+    assert_eq!(200, as_response(&calls[0]).unwrap().get_status_code());
 }
 
 #[test]
@@ -859,7 +868,7 @@ fn testOnHeadersReceivesSameResponseInstanceAsResolvedPromise() {
         .unwrap();
 
     assert!(same_value(&lock(&calls)[0], &resolved));
-    assert_eq!("body", body(GuzzleResponseObject::of(&resolved).unwrap()));
+    assert_eq!("body", body(as_response(&resolved).unwrap()));
 }
 
 #[test]
@@ -990,7 +999,7 @@ fn testOnTrailersIsCalledWithTheTrailersTheResponseAndTheRequest() {
     assert!(Value::Array(trailers()).identical(&calls[0][0]));
     assert!(same_value(&response, &calls[0][1]));
     // The handler has its own copy of the request.
-    let request = GuzzleRequestObject::of(&calls[0][2]).unwrap();
+    let request = as_request(&calls[0][2]).unwrap();
     assert_eq!("POST", request.get_method().to_string_lossy());
     assert_eq!(
         "https://example.com/",
@@ -1258,7 +1267,7 @@ fn testPromiseThenChainIsExecutedAsynchronously() {
         .unwrap()
         .then(
             Some(callback(move |response| {
-                *lock(&capture) = Some(body(GuzzleResponseObject::of(&response).unwrap()));
+                *lock(&capture) = Some(body(as_response(&response).unwrap()));
                 Ok(response)
             })),
             None,
@@ -2036,7 +2045,7 @@ fn testDefaultCredentialsAreSentOnlyToTheOriginOfTheFirstRequestOfRedirects() {
         options.insert("__redirect_count", Value::Int(count));
     }
 
-    let last = GuzzleResponseObject::of(responses.last().unwrap()).unwrap();
+    let last = as_response(responses.last().unwrap()).unwrap();
     assert_eq!("ok", body(last));
     let bearer = || Some("Authorization: Bearer s3cr3t".to_owned());
     assert_eq!(
@@ -2140,4 +2149,284 @@ fn testCurlOptPinnedPublicKeyFileIsRejected() {
         message.contains("supports only \"sha256//\" hashes for CURLOPT_PINNEDPUBLICKEY"),
         "{message}"
     );
+}
+
+#[test]
+fn testDefaultAllowRedirectsLetTheClientFollowRedirects() {
+    let (handler, spy) = make_handler(None);
+
+    send(
+        &handler,
+        &php_array![
+            "allow_redirects" => php_array![
+                "max" => 5,
+                "protocols" => php_array!["http", "https"],
+                "strict" => false,
+                "referer" => false,
+                "track_redirects" => false,
+            ],
+            "protocols" => php_array!["http", "https"],
+        ],
+    );
+
+    assert_eq!(Value::Int(5), option(&spy, "max_redirects"));
+}
+
+/// `new MockResponse('', ['http_code' => 302, 'response_headers' =>
+/// ['Location: '.$location]])`.
+fn redirect(location: &str) -> Arc<MockResponse> {
+    mock_response(
+        "",
+        php_array![
+            "http_code" => 302,
+            "response_headers" => php_array![format!("Location: {location}")],
+        ],
+    )
+}
+
+/// `new Client(['handler' => $withStack ? HandlerStack::create($handler) :
+/// $handler])`.
+fn guzzle(handler: &GuzzleHttpHandler, with_stack: bool) -> Client {
+    let handler = handler.to_callable();
+    let handler = if with_stack {
+        Value::Object(HandlerStack::create(Some(handler)).unwrap())
+    } else {
+        handler
+    };
+    Client::new(php_array!["handler" => handler]).unwrap()
+}
+
+/// `provideHandlerStacks()`.
+#[rstest]
+#[case::handler(false)]
+#[case::handler_stack(true)]
+fn testAllowRedirectsSubOptionsAreHonored(#[case] with_stack: bool) {
+    type Row = (String, String, Option<Value>, Option<String>);
+
+    let requests: Log<Row> = Log::default();
+    let log = Arc::clone(&requests);
+    let handler = handler(MockHttpClient::with_factory(ResponseFactory::callback(
+        move |method, url, options| {
+            let url = String::from_utf8_lossy(url).into_owned();
+            let max_redirects = options.get(&Key::from("max_redirects")).cloned();
+            let referer = sent_header(options, "referer");
+            lock(&log).push((method.to_owned(), url.clone(), max_redirects, referer));
+
+            Ok(Returned::from(if url == "https://example.com/" {
+                redirect("/next")
+            } else {
+                mock_response("ok", PhpArray::new())
+            }))
+        },
+    )));
+    let guzzle = guzzle(&handler, with_stack);
+
+    let redirects = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&redirects);
+    let on_redirect = guzzle::php::callable(move |arguments| {
+        let uri = guzzle::php::as_uri(&arguments[2]).unwrap();
+        lock(&seen).push(uri.to_php_string().to_string());
+        Ok(Value::Null)
+    });
+    let options = php_array![
+        "body" => "data",
+        "allow_redirects" => php_array![
+            "strict" => true,
+            "referer" => true,
+            "track_redirects" => true,
+            "on_redirect" => on_redirect,
+        ],
+    ];
+    let response = guzzle
+        .post(&Value::from("https://example.com/"), options)
+        .unwrap();
+    let response = as_response(&response).unwrap();
+
+    assert_eq!("ok", body(response));
+    assert_eq!(vec!["https://example.com/next"], *lock(&redirects));
+    let history: Vec<String> = response
+        .get_header(b"X-Guzzle-Redirect-History")
+        .iter()
+        .map(ToString::to_string)
+        .collect();
+    assert_eq!(vec!["https://example.com/next"], history);
+    let row = |url: &str, referer: Option<&str>| {
+        (
+            "POST".to_owned(),
+            url.to_owned(),
+            Some(Value::Int(0)),
+            referer.map(str::to_owned),
+        )
+    };
+    assert_eq!(
+        vec![
+            row("https://example.com/", None),
+            row(
+                "https://example.com/next",
+                Some("Referer: https://example.com/")
+            ),
+        ],
+        *lock(&requests)
+    );
+}
+
+/// The handler whose first URL redirects to `http`.
+fn handler_that_redirects_to_http() -> (GuzzleHttpHandler, SharedSpy) {
+    make_url_handler(|url| match url {
+        "https://example.com/" => redirect("http://example.com/next"),
+        "https://example.com/secure" => redirect("https://example.com/next"),
+        _ => mock_response("ok", PhpArray::new()),
+    })
+}
+
+/// The message of the `RequestException` of `$guzzle->get($url, $options)`.
+#[track_caller]
+fn rejected(guzzle: &Client, url: &str, options: &PhpArray) -> String {
+    let e = guzzle
+        .get(&Value::from(url), options.clone())
+        .expect_err("the request should be rejected");
+    assert!(
+        guzzle::exception::instance_of(&e, REQUEST_EXCEPTION),
+        "{e:?}"
+    );
+    as_transfer_exception(&e).unwrap().get_message().to_string()
+}
+
+const NOT_ALLOWED: &str =
+    "The scheme \"http\" is not allowed by the \"protocols\" or \"curl\" request options.";
+
+#[rstest]
+#[case::handler(false)]
+#[case::handler_stack(true)]
+fn testRedirectToAProtocolThatIsNotAllowedIsRejected(#[case] with_stack: bool) {
+    let (handler, spy) = handler_that_redirects_to_http();
+    let guzzle = guzzle(&handler, with_stack);
+
+    let options = php_array!["allow_redirects" => php_array!["protocols" => php_array!["https"]]];
+    let message = rejected(&guzzle, "https://example.com/", &options);
+    assert!(
+        message.contains("does not use one of the allowed redirect protocols"),
+        "{message}"
+    );
+
+    assert_eq!(Some("https://example.com/"), lock(&spy).url.as_deref());
+    assert_eq!(Value::Int(0), option(&spy, "max_redirects"));
+}
+
+/// A request to `http`, and a redirect to it, are rejected with these
+/// options.
+#[track_caller]
+fn assert_http_is_rejected(options: &PhpArray) {
+    let (handler, spy) = handler_that_redirects_to_http();
+    let guzzle = guzzle(&handler, false);
+
+    assert_eq!(
+        NOT_ALLOWED,
+        rejected(&guzzle, "http://example.com/", options)
+    );
+    assert_eq!(None, lock(&spy).url);
+
+    assert_eq!(
+        NOT_ALLOWED,
+        rejected(&guzzle, "https://example.com/", options)
+    );
+    assert_eq!(Some("https://example.com/"), lock(&spy).url.as_deref());
+    assert_eq!(Value::Int(0), option(&spy, "max_redirects"));
+    assert!(extra_curl(&spy).is_empty());
+}
+
+#[test]
+fn testProtocolsOptionIsHonored() {
+    assert_http_is_rejected(&php_array!["protocols" => php_array!["https"]]);
+}
+
+/// `$options` after `'allow_redirects' => ['max' => 5]`.
+fn five_redirects(curl: &[(i64, Value)]) -> PhpArray {
+    let mut options = curl_options(curl);
+    options.insert("allow_redirects", Value::Array(php_array!["max" => 5]));
+    options
+}
+
+const HTTP_AND_HTTPS: i64 = CURLPROTO_HTTP | CURLPROTO_HTTPS;
+
+#[test]
+fn testCurlOptProtocolsAreHonored() {
+    assert_http_is_rejected(&curl_options(&[(
+        CURLOPT_PROTOCOLS,
+        Value::Int(CURLPROTO_HTTPS),
+    )]));
+    assert_http_is_rejected(&curl_options(&[(
+        CURLOPT_PROTOCOLS_STR,
+        Value::from("HTTPS"),
+    )]));
+
+    let (handler, spy) = make_handler(None);
+    let both = Value::Int(HTTP_AND_HTTPS);
+    send(&handler, &five_redirects(&[(CURLOPT_PROTOCOLS, both)]));
+    assert_eq!(Value::Int(5), option(&spy, "max_redirects"));
+}
+
+#[test]
+fn testCurlOptRedirProtocolsAreHonored() {
+    for curl in [
+        (CURLOPT_REDIR_PROTOCOLS, Value::Int(CURLPROTO_HTTPS)),
+        (CURLOPT_REDIR_PROTOCOLS_STR, Value::from("HTTPS")),
+    ] {
+        let options = curl_options(&[curl]);
+        let (handler, spy) = handler_that_redirects_to_http();
+        let guzzle = guzzle(&handler, false);
+
+        assert_eq!(
+            NOT_ALLOWED,
+            rejected(&guzzle, "https://example.com/", &options)
+        );
+        assert_eq!(Some("https://example.com/"), lock(&spy).url.as_deref());
+        assert_eq!(Value::Int(0), option(&spy, "max_redirects"));
+        assert!(extra_curl(&spy).is_empty());
+
+        for (url, last) in [
+            ("https://example.com/secure", "https://example.com/next"),
+            ("http://example.com/", "http://example.com/"),
+        ] {
+            let response = guzzle.get(&Value::from(url), options.clone()).unwrap();
+            assert_eq!("ok", body(as_response(&response).unwrap()));
+            assert_eq!(Some(last), lock(&spy).url.as_deref());
+        }
+    }
+
+    let (handler, spy) = make_handler(None);
+    let both = Value::Int(HTTP_AND_HTTPS);
+    send(
+        &handler,
+        &five_redirects(&[(CURLOPT_REDIR_PROTOCOLS, both)]),
+    );
+    assert_eq!(Value::Int(5), option(&spy, "max_redirects"));
+}
+
+#[rstest]
+#[case::protocols(php_array!["protocols" => php_array!["https"]])]
+#[case::curl_protocols(curl_options(&[(CURLOPT_PROTOCOLS, Value::Int(CURLPROTO_HTTPS))]))]
+#[case::curl_redirect_protocols(
+    curl_options(&[(CURLOPT_REDIR_PROTOCOLS, Value::Int(CURLPROTO_HTTPS))])
+)]
+fn testRestrictedProtocolsWithoutAllowRedirectsDisableRedirects(#[case] options: PhpArray) {
+    let (handler, spy) = make_handler(None);
+
+    send(&handler, &options);
+
+    assert_eq!(Value::Int(0), option(&spy, "max_redirects"));
+}
+
+#[test]
+fn testCurlOptMaxRedirsDoesNotTakeRedirectsAwayFromGuzzle() {
+    let (handler, spy) = make_handler(None);
+
+    let mut options = curl_options(&[(CURLOPT_MAXREDIRS, Value::Int(3))]);
+    options.insert(
+        "allow_redirects",
+        Value::Array(php_array!["referer" => true]),
+    );
+    send(&handler, &options);
+
+    assert_eq!(Value::Int(0), option(&spy, "max_redirects"));
 }

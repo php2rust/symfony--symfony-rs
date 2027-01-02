@@ -94,14 +94,32 @@ impl std::fmt::Debug for Inflate {
 }
 
 impl Inflate {
-    /// `inflate_add($inflate, $chunk)`: `None` on a decoding error.
+    /// `inflate($inflate, $data)`: decodes a part of a gzip body, which
+    /// can be made of several members (RFC 1952, section 2.2); `None` on a
+    /// decoding error.
     fn add(&mut self, chunk: &[u8]) -> Option<Vec<u8>> {
         use std::io::Write as _;
         match self {
             Self::Gzip(decoder) => {
-                decoder.write_all(chunk).ok()?;
+                let mut inflated = Vec::new();
+                let mut rest = chunk;
+                while let Some(&first) = rest.first() {
+                    let written = decoder.write(rest).ok()?;
+                    rest = rest.get(written..).unwrap_or_default();
+                    if 0 != written {
+                        continue;
+                    }
+                    // The member is complete. What follows the last member
+                    // is ignored.
+                    if 0x1f != first {
+                        break;
+                    }
+                    let next = Box::new(flate2::write::GzDecoder::new(Vec::new()));
+                    inflated.extend(std::mem::replace(decoder, next).finish().ok()?);
+                }
                 decoder.flush().ok()?;
-                Some(std::mem::take(decoder.get_mut()))
+                inflated.append(decoder.get_mut());
+                Some(inflated)
             }
             _ => Some(chunk.to_vec()),
         }
@@ -682,10 +700,7 @@ impl<R: TransportResponse> TransportStream<R> {
                             b"\".",
                         ]
                         .concat();
-                        multi.lock().handles_activity.insert(
-                            j,
-                            [Activity::End(Some(Exception::transport(message)))].into(),
-                        );
+                        fail(&multi, j, message);
                         continue;
                     };
                     let (offset, content) = {
@@ -701,10 +716,7 @@ impl<R: TransportResponse> TransportStream<R> {
                             "Failed writing {} bytes to the response buffer.",
                             data.len()
                         );
-                        multi.lock().handles_activity.insert(
-                            j,
-                            [Activity::End(Some(Exception::transport(message)))].into(),
-                        );
+                        fail(&multi, j, message);
                         continue;
                     }
                     response.lock().offset += i64::try_from(data.len()).unwrap_or(i64::MAX);
@@ -747,6 +759,13 @@ impl<R: TransportResponse> TransportStream<R> {
                         self.running[self.group]
                             .responses
                             .retain(|(id, _)| *id != j);
+                        let activity = &mut multi.lock().handles_activity;
+                        if activity
+                            .get(&j)
+                            .is_some_and(std::collections::VecDeque::is_empty)
+                        {
+                            activity.remove(&j);
+                        }
                     } else if chunk.is_first().unwrap_or(false) {
                         if let Err(e) = Self::on_headers(response) {
                             response.close();
@@ -772,7 +791,11 @@ impl<R: TransportResponse> TransportStream<R> {
             let gzip = matches!(
                 core.headers.get(&Key::from("content-encoding")),
                 Some(Value::Array(values))
-                    if values.values().next().and_then(Value::as_string).is_some_and(|v| v.as_bytes() == b"gzip")
+                    if values.values().next().and_then(Value::as_string).is_some_and(|v| {
+                        [b"gzip".as_slice(), b"x-gzip"]
+                            .iter()
+                            .any(|name| v.as_bytes().eq_ignore_ascii_case(name))
+                    })
             );
             core.inflate = if matches!(core.inflate, Inflate::Allowed) && gzip {
                 Inflate::Gzip(Box::new(flate2::write::GzDecoder::new(Vec::new())))
@@ -1189,4 +1212,10 @@ pub fn do_destruct<R: TransportResponse>(response: &Arc<R>) -> Result<()> {
         check_status_code(response)?;
     }
     Ok(())
+}
+
+/// The only activity of the handle is a `TransportException` from here on.
+fn fail(multi: &Multi, id: i64, message: impl Into<PhpString>) {
+    let error = Activity::End(Some(Exception::transport(message)));
+    multi.lock().handles_activity.insert(id, [error].into());
 }

@@ -3097,6 +3097,7 @@ crates/http-client/src/exception.rs	symfony/http-client	Exception/TransportExcep
 crates/http-client/src/exception.rs	symfony/http-client	Exception/TimeoutException.php	020afd9d29ab335de99ba997346a900f8f983d5f
 crates/http-client/src/exception.rs	symfony/http-client	Exception/JsonException.php	020afd9d29ab335de99ba997346a900f8f983d5f
 crates/http-client/src/exception.rs	symfony/http-client	Exception/EventSourceException.php	020afd9d29ab335de99ba997346a900f8f983d5f
+crates/http-client/src/exception.rs	symfony/http-client	Exception/BlockedHostException.php	020afd9d29ab335de99ba997346a900f8f983d5f
 crates/http-client/src/exception.rs	symfony/http-client	Exception/ChunkCacheItemNotFoundException.php	020afd9d29ab335de99ba997346a900f8f983d5f
 crates/http-client/src/exception.rs	symfony/http-client	Exception/HarEntryNotFoundException.php	020afd9d29ab335de99ba997346a900f8f983d5f
 crates/http-client/src/exception.rs	symfony/http-client	Exception/ClientException.php	020afd9d29ab335de99ba997346a900f8f983d5f
@@ -3179,6 +3180,7 @@ crates/http-client/tests/http_options_test.rs	symfony/http-client	Tests/HttpOpti
 crates/http-client/tests/httplug_client_test.rs	symfony/http-client	Tests/HttplugClientTest.php	020afd9d29ab335de99ba997346a900f8f983d5f
 crates/http-client/tests/httplug_promise_test.rs	symfony/http-client	Tests/Response/HttplugPromiseTest.php	020afd9d29ab335de99ba997346a900f8f983d5f
 crates/http-client/tests/json_mock_response_test.rs	symfony/http-client	Tests/Response/JsonMockResponseTest.php	020afd9d29ab335de99ba997346a900f8f983d5f
+crates/http-client/tests/keep_alive_server.rs	symfony/http-client	Tests/Fixtures/keep-alive-server.php	020afd9d29ab335de99ba997346a900f8f983d5f
 crates/http-client/tests/mock_http_client_test.rs	symfony/http-client	Tests/MockHttpClientTest.php	020afd9d29ab335de99ba997346a900f8f983d5f
 crates/http-client/tests/mock_response_test.rs	symfony/http-client	Tests/Response/MockResponseTest.php	020afd9d29ab335de99ba997346a900f8f983d5f
 crates/http-client/tests/native_http_client_test.rs	symfony/http-client	Tests/NativeHttpClientTest.php	020afd9d29ab335de99ba997346a900f8f983d5f

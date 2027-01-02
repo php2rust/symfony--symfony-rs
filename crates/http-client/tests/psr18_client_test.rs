@@ -1,5 +1,5 @@
 //! The tests of Psr18ClientTest.php at symfony/http-client
-//! 76286980ba2eb91cff4e7de054ddcae2de9bbf50.
+//! 020afd9d29ab335de99ba997346a900f8f983d5f.
 //!
 //! `new Psr18Client($client, $factory, $factory)` is
 //! [`Psr18Client::with_factories`] and `new Psr18Client($client)` is
@@ -494,4 +494,27 @@ fn testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly() {
             }
         }
     });
+}
+
+#[rstest]
+#[case::unknown_size(None)]
+#[case::known_size(Some(7))]
+fn testConsumedBodyWithFailedRewind(#[case] size: Option<i64>) {
+    let factory = Psr17Factory;
+    let body = UnknownSizeStream::with_failing_seek("payload", size);
+    body.get_contents().unwrap();
+    let client = MockHttpClient::with_factory(ResponseFactory::None);
+    let client = Psr18Client::with_factories(client, factory, factory);
+    let request = factory
+        .create_request(b"POST", "https://example.com".into())
+        .unwrap()
+        .with_body(body)
+        .unwrap();
+
+    let e = client.send_request(&request).err().unwrap();
+    assert!(matches!(e, Psr18Exception::Network(_)));
+    assert_eq!(
+        "Symfony\\Component\\HttpClient\\Psr18NetworkException: Cannot rewind the request body.",
+        e.to_string()
+    );
 }

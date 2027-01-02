@@ -23,6 +23,8 @@ pub struct ScopingHttpClient<C> {
     configured_options: PhpArray,
     default_options_by_regexp: Vec<(String, PhpArray)>,
     default_regexp: Option<String>,
+    /// The base URIs of `for_base_uris()`.
+    base_uris: Vec<String>,
     trait_: HttpClientTrait,
 }
 
@@ -52,6 +54,7 @@ impl<C: HttpClientInterface> ScopingHttpClient<C> {
             configured_options: PhpArray::new(),
             default_options_by_regexp,
             default_regexp,
+            base_uris: Vec::new(),
             trait_: HttpClientTrait::new(CLASS),
         })
     }
@@ -117,11 +120,14 @@ impl<C: HttpClientInterface> ScopingHttpClient<C> {
 
         default_options.insert("base_uri", Value::from(*base_uri));
 
-        Self::new(
+        let mut client = Self::new(
             client,
             vec![(regexp.clone(), default_options)],
             Some(regexp),
-        )
+        )?;
+        client.base_uris = base_uris.iter().map(|&uri| uri.to_owned()).collect();
+
+        Ok(client)
     }
 
     /// The wrapped client; `reset()` resets it when it has a `reset()`.
@@ -250,6 +256,18 @@ impl<C: HttpClientInterface> HttpClientInterface for ScopingHttpClient<C> {
         }
         let configured_query = query_of(&self.configured_options);
 
+        let scope_base_uri = get(&options, "base_uri")
+            .filter(|base| {
+                self.base_uris
+                    .iter()
+                    .any(|uri| base.identical(&Value::from(uri.as_str())))
+            })
+            .cloned();
+        if scope_base_uri.is_some() {
+            // like the default base URI, the other ones of the scope come with its query and its options
+            options.remove(&Key::from("base_uri"));
+        }
+
         let mut caught = false;
         let parsed_url = http_client_trait::parse_url(url, &query_of(&options), None)?;
 
@@ -272,7 +290,10 @@ impl<C: HttpClientInterface> HttpClientInterface for ScopingHttpClient<C> {
                 caught = true;
 
                 let request_options = options.clone();
-                let default_options = self.default_options(default_regexp);
+                let mut default_options = self.default_options(default_regexp);
+                if let Some(base_uri) = scope_base_uri {
+                    default_options.insert("base_uri", base_uri);
+                }
                 options = self
                     .trait_
                     .merge_default_options(options, &default_options, true)?;
@@ -354,6 +375,7 @@ impl<C: HttpClientInterface> HttpClientInterface for ScopingHttpClient<C> {
             configured_options,
             default_options_by_regexp: self.default_options_by_regexp.clone(),
             default_regexp: self.default_regexp.clone(),
+            base_uris: self.base_uris.clone(),
             trait_: self.trait_.clone(),
         })
     }

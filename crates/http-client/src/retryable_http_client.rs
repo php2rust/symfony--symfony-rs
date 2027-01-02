@@ -20,7 +20,7 @@ use psr_log::LoggerInterface;
 use crate::async_decorator_trait;
 use crate::callback::{self, Callback};
 use crate::contracts::{Chunk, HttpClientInterface, Response, ResponseStream};
-use crate::exception::{Exception, Result};
+use crate::exception::{Exception, Kind, Result};
 use crate::http_client_trait::BodyCallback;
 use crate::internal::array_body_caster;
 use crate::internal::generator::{Co, Generator};
@@ -37,6 +37,8 @@ pub struct RetryableHttpClient<C> {
     client: Arc<C>,
     strategy: Arc<dyn RetryStrategyInterface>,
     base_uris: PhpArray,
+    /// `$defaultBody`: the `body` option of `with_options()`.
+    default_body: Option<Value>,
     max_retries: i64,
     logger: Option<Arc<dyn LoggerInterface>>,
 }
@@ -55,6 +57,7 @@ impl<C: HttpClientInterface + 'static> RetryableHttpClient<C> {
             client: Arc::new(client),
             strategy: strategy.unwrap_or_else(|| Arc::new(GenericRetryStrategy::default())),
             base_uris: PhpArray::new(),
+            default_body: None,
             max_retries,
             logger,
         }
@@ -321,6 +324,15 @@ async fn on_chunk(
     }
 
     if let Some(exception) = &exception {
+        // a blocked host stays blocked
+        if std::iter::successors(Some(exception), |e| e.previous())
+            .any(|e| matches!(e.kind(), Kind::BlockedHost))
+        {
+            passthru(&co, &context, &retry, chunk).await;
+
+            return Ok(());
+        }
+
         // always retry request that fail to resolve DNS
         if !context
             .get_info(Some("primary_ip"))
@@ -474,6 +486,11 @@ impl<C: HttpClientInterface + 'static> HttpClientInterface for RetryableHttpClie
             return Ok(AsyncResponse::new(client, method, url, options, None)?);
         }
 
+        if let Some(body) = &self.default_body
+            && !options.contains_key(&Key::from("body"))
+        {
+            options.insert("body", body.clone());
+        }
         let body = BodyRewinder::new(&mut options)?;
         let retry = Arc::new(Retry {
             method: method.to_owned(),
@@ -523,11 +540,16 @@ impl<C: HttpClientInterface + 'static> HttpClientInterface for RetryableHttpClie
             value => int_cast(&value),
         };
         options.remove(&Key::from("max_retries"));
+        let default_body = options
+            .get(&Key::from("body"))
+            .cloned()
+            .or_else(|| self.default_body.clone());
 
         Ok(Self {
             client: Arc::new(self.client.with_options(options)?),
             strategy: Arc::clone(&self.strategy),
             base_uris,
+            default_body,
             max_retries,
             logger: self.logger.clone(),
         })

@@ -5967,6 +5967,7 @@ dependencies = [
  "getrandom 0.4.4",
  "idna",
  "md-5",
+ "php2rs-call-stack",
  "php2rs-compatibility-tools",
  "php2rs-guzzle-guzzle",
  "php2rs-guzzle-promises",

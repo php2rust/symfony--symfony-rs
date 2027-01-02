@@ -17,8 +17,9 @@ use php2rs_rustfony_http_client::{
     Chunk, EventSourceHttpClient, Exception, FactoryItem, HttpClientInterface, MockBody,
     MockHttpClient, MockResponse, Response, ResponseFactory, ResponseStream, Returned,
 };
+use rstest::rstest;
 
-use crate::php::{assoc, list, s};
+use crate::php::{assoc, at, list, s, strings};
 use crate::recorder::recorder;
 use crate::shutdown_clients::client_forwards_the_shutdown_flag;
 
@@ -538,4 +539,81 @@ fn testEventReceivedInManyChunks() {
 #[test]
 fn testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly() {
     client_forwards_the_shutdown_flag(|inner| EventSourceHttpClient::new(inner, 10.0));
+}
+
+#[rstest]
+#[case("data: first\n\n", &["Last-Event-ID: 41"])]
+#[case("id: 42\ndata: first\n\ndata: second\n\n", &["Last-Event-ID: 42"])]
+#[case("id: 42\ndata: first\n\nid:\ndata: second\n\n", &[])]
+#[case("id: 42\ndata: first\n\nid\ndata: second\n\n", &[])]
+fn testLastEventIdOnReconnect(#[case] body: &'static str, #[case] expected: &[&str]) {
+    let actual = Arc::new(Mutex::new(None));
+    let sent = Arc::clone(&actual);
+    let first = MockBody::iter(
+        [
+            Ok(body.as_bytes().to_vec()),
+            Err(Exception::transport("Connection dropped")),
+        ]
+        .into_iter(),
+    );
+    let client = EventSourceHttpClient::new(
+        MockHttpClient::with_factory(ResponseFactory::sequence([
+            FactoryItem::from(MockResponse::new(first, event_stream())),
+            FactoryItem::Callback(Arc::new(move |_: &str, _: &[u8], options: &PhpArray| {
+                let Value::Array(headers) = at(options, "normalized_headers") else {
+                    panic!("the normalized headers");
+                };
+                let lines = headers
+                    .get(&Key::from("last-event-id"))
+                    .map_or_else(Vec::new, strings);
+                *sent.lock().unwrap() = Some(lines);
+
+                Ok(Returned::from(MockResponse::new(
+                    "data: done\n\n",
+                    event_stream(),
+                )))
+            })),
+        ])),
+        0.0,
+    );
+
+    let options = php_array!["headers" => php_array!["Last-Event-ID" => "41"]];
+    let response = client
+        .connect(b"http://localhost/events", options, "GET")
+        .unwrap();
+    for item in client.stream(vec![response], None) {
+        item.unwrap().1.get_content().unwrap();
+    }
+    assert_eq!(
+        Some(expected.iter().map(|line| (*line).to_owned()).collect()),
+        *actual.lock().unwrap()
+    );
+}
+
+#[rstest]
+#[case("\n", "\r\n")]
+#[case("\r\n", "\r")]
+#[case("\n", "\r")]
+fn testMixedLineEndingsSeparateEvents(#[case] line_ending: &str, #[case] blank_line: &str) {
+    let pieces = [
+        format!("data: first{line_ending}"),
+        format!("{blank_line}data: second\n\n"),
+    ];
+    let client = EventSourceHttpClient::new(
+        MockHttpClient::with_factory(ResponseFactory::response(MockResponse::new(
+            MockBody::pieces(pieces),
+            event_stream(),
+        ))),
+        10.0,
+    );
+
+    let response = client
+        .connect(b"http://localhost/events", PhpArray::new(), "GET")
+        .unwrap();
+    let events: Vec<String> = client
+        .stream(vec![response], None)
+        .filter_map(|item| event_data(&item.unwrap().1))
+        .collect();
+
+    assert_eq!(vec!["first", "second"], events);
 }

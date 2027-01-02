@@ -43,6 +43,7 @@ http-kernel = ["dep:symfony-http-kernel"]
 curl = { version = "0.4.51", default-features = false, features = ["ssl", "static-curl", "http2", "ntlm"] }
 curl-sys = { version = "0.4.91", default-features = false }
 getrandom = "0.4.3"
+symfony-php-call-stack = { package = "php2rs-call-stack", version = "0.1.0", path = "../php-call-stack" }
 # GuzzleHttpHandler: the Guzzle request, response, stream, promise and
 # exception types it maps to and from.
 guzzle = { workspace = true }

@@ -1,5 +1,5 @@
 //! The tests of CurlHttpClientTest.php at symfony/http-client
-//! 76286980ba2eb91cff4e7de054ddcae2de9bbf50: the reference tests of
+//! 020afd9d29ab335de99ba997346a900f8f983d5f: the reference tests of
 //! symfony/http-client-contracts' `HttpClientTestCase` and of
 //! symfony/http-client's own `HttpClientTestCase` run for `CurlHttpClient`
 //! (see [`crate::http_client_test_case`] and
@@ -19,6 +19,7 @@
 //! Upstream: symfony/http-client Tests/CurlHttpClientTest.php
 
 use std::collections::HashSet;
+use std::io::Read as _;
 use std::net::{TcpListener, TcpStream};
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -31,18 +32,21 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array, stream}
 use php2rs_rustfony_http_client::http_client_trait::set_server_var;
 use php2rs_rustfony_http_client::internal::client_state::Multi;
 use php2rs_rustfony_http_client::internal::curl_client_state::{
-    CURL_VERSION_HTTP3, CURL_VERSION_HTTPS_PROXY, curl_version, set_curl_version,
+    CURL_VERSION_HTTP3, CURL_VERSION_HTTPS_PROXY, CurlVersion, curl_version, set_curl_version,
 };
 use php2rs_rustfony_http_client::response::curl_response::HandlerState;
 use php2rs_rustfony_http_client::response::transport;
 use php2rs_rustfony_http_client::{
-    CurlHttpClient, CurlResponse, Exception, HttpClientInterface, Response,
+    CurlHttpClient, CurlResponse, Exception, HttpClientInterface, NoPrivateNetworkHttpClient,
+    Response,
 };
+use rstest::rstest;
 use symfony_http_client_contracts::test::TestHttpServer;
 
 use crate::http_client_test_case::{
     self as case, Harness, expect_exception, options, request, set_up, text,
 };
+use crate::keep_alive_server::keep_alive_server;
 use crate::php::{at, php_temp};
 use crate::respond_and_close::respond_and_close;
 use crate::test_logger::TestLogger;
@@ -1164,7 +1168,7 @@ const PROXY_VARS: [&str; 8] = [
 /// [`testProxyFromProcessEnvIsNotUsed`].
 fn with_proxy_environment(server: &[(&str, &str)], https_proxy_support: bool, test: impl FnOnce()) {
     /// Restores what [`with_proxy_environment`] changes (PHP's `finally`).
-    struct Restore(php2rs_rustfony_http_client::internal::curl_client_state::CurlVersion);
+    struct Restore(CurlVersion);
 
     impl Drop for Restore {
         fn drop(&mut self) {
@@ -2147,4 +2151,314 @@ fn testNtlmChallengeThatCompletesWhileAnotherResponseIsAwaitedIsNotATransportErr
     awaited.cancel();
 
     assert_eq!(401, response.get_status_code().unwrap());
+}
+
+#[test]
+fn testNoPrivateNetworkLetsTheClientDropCredentialsOnRedirects() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkLetsTheClientDropCredentialsOnRedirects::<Curl>();
+}
+
+#[test]
+fn testNoPrivateNetworkSendsStreamBodiesAgainOnRedirects() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkSendsStreamBodiesAgainOnRedirects::<Curl>();
+}
+
+#[test]
+fn testNoPrivateNetworkBlocksRedirectsBeforeConnecting() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkBlocksRedirectsBeforeConnecting::<Curl>();
+}
+
+#[test]
+fn testNoPrivateNetworkChecksHostNamesBehindAProxy() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkChecksHostNamesBehindAProxy::<Curl>();
+}
+
+#[test]
+fn testBodyIsKeptWhenRedirectingNonPostRequests() {
+    let _guard = set_up();
+    own::testBodyIsKeptWhenRedirectingNonPostRequests::<Curl>();
+}
+
+#[test]
+fn testPreConnect() {
+    let _guard = set_up();
+    own::testPreConnect::<Curl>();
+}
+
+#[test]
+fn testPreConnectPreventsTheConnection() {
+    let _guard = set_up();
+    own::testPreConnectPreventsTheConnection::<Curl>();
+}
+
+#[test]
+fn testPreConnectWithProxy() {
+    let _guard = set_up();
+    own::testPreConnectWithProxy::<Curl>();
+}
+
+#[test]
+fn testPreConnectMaxRedirects() {
+    let _guard = set_up();
+    own::testPreConnectMaxRedirects::<Curl>();
+}
+
+#[test]
+fn testPreConnectIsNotCalledForRedirectsThatAreNotFollowed() {
+    let _guard = set_up();
+    own::testPreConnectIsNotCalledForRedirectsThatAreNotFollowed::<Curl>();
+}
+
+#[test]
+fn testTimeoutOnStreamCountsTowardTheTimeoutOfBlockingCalls() {
+    let _guard = set_up();
+    own::testTimeoutOnStreamCountsTowardTheTimeoutOfBlockingCalls::<Curl>();
+}
+
+#[test]
+fn testTimeoutOnStreamCountsTowardTheTimeoutOfBlockingCallsAfterBreak() {
+    let _guard = set_up();
+    own::testTimeoutOnStreamCountsTowardTheTimeoutOfBlockingCallsAfterBreak::<Curl>();
+}
+
+/// The server answers nothing, and sees what the client sent.
+#[test]
+fn testFailedBodyReadAbortsUpload() {
+    let _guard = set_up();
+    let server = TcpListener::bind("127.0.0.1:0").unwrap();
+    let client = get_http_client("testFailedBodyReadAbortsUpload");
+    let url = format!("http://{}", server.local_addr().unwrap());
+    let options = options([("body", native::unreadable_stream())]);
+    let response = request(&client, "POST", &url, options);
+
+    let error = expect_exception(response.get_status_code(), TRANSPORT_EXCEPTION);
+    assert_eq!(
+        "Failed to read the request body stream.",
+        error.message().to_string()
+    );
+    drop(response);
+    drop(client);
+
+    let mut sent = String::new();
+    let (mut connection, _) = server.accept().unwrap();
+    connection.read_to_string(&mut sent).unwrap();
+    // Recent versions of cURL send nothing when the first read of the body
+    // fails.
+    assert!(
+        sent.is_empty() || sent.contains("Transfer-Encoding: chunked"),
+        "{sent}"
+    );
+    assert!(!sent.ends_with("0\r\n\r\n"), "{sent}");
+}
+
+/// The values of `\CURLOPT_PROTOCOLS_STR` and
+/// `\CURLOPT_REDIR_PROTOCOLS_STR`.
+#[rstest]
+#[case("CURLOPT_PROTOCOLS_STR", 10318)]
+#[case("CURLOPT_REDIR_PROTOCOLS_STR", 10319)]
+fn testOverridingProtocolsUsingCurlOptions(#[case] name: &str, #[case] option: i64) {
+    let _guard = set_up();
+    let http_client = get_http_client("testOverridingProtocolsUsingCurlOptions");
+
+    assert_invalid_argument(
+        http_client.request(
+            "GET",
+            b"http://localhost:8057/",
+            extra_curl(option, Value::from("all")),
+        ),
+        &format!("Cannot set \"{name}\" with \"extra.curl\"."),
+    );
+}
+
+#[test]
+fn testHeadersThatEndWithLineFeedsOnly() {
+    let _guard = set_up();
+    let client = get_http_client("testHeadersThatEndWithLineFeedsOnly");
+    let address = respond_and_close(
+        "HTTP/1.1 103 Early Hints\nLink: </style.css>\n\nHTTP/1.1 302 Found\nLocation: /foo\nX-Foo: bar\nContent-Length: 3\n\nfoo",
+        Duration::ZERO,
+    );
+    let response = request(
+        &client,
+        "GET",
+        &format!("http://{address}/"),
+        options([("max_redirects", Value::Int(0))]),
+    );
+
+    assert_eq!(302, response.get_status_code().unwrap());
+    assert_eq!(
+        php_array![
+            "location" => php_array!["/foo"],
+            "x-foo" => php_array!["bar"],
+            "content-length" => php_array!["3"],
+        ],
+        response.get_headers(false).unwrap()
+    );
+    let redirect_url = text(&response.get_info(Some("redirect_url")));
+    assert!(redirect_url.ends_with("/foo"), "{redirect_url}");
+    assert_eq!("foo", response.get_content(false).unwrap().to_string());
+}
+
+/// `new NoPrivateNetworkHttpClient($this->getHttpClient(__FUNCTION__),
+/// $subnets)`.
+fn no_private_network(subnets: &str) -> NoPrivateNetworkHttpClient<CurlHttpClient> {
+    NoPrivateNetworkHttpClient::new(get_http_client(""), Some(&[subnets]), &[])
+}
+
+#[test]
+fn testNoPrivateNetworkLetsCurlDropNtlmCredentialsOnRedirects() {
+    let _guard = set_up();
+    let client = no_private_network("10.0.0.0/8");
+
+    let response = request(
+        &client,
+        "GET",
+        "http://127.0.0.1:8057/301/proxy",
+        options([("auth_ntlm", Value::from("foo:bar"))]),
+    );
+    let body = response.to_array(true).unwrap();
+
+    assert_eq!(
+        "http://localhost:8057/",
+        text(&response.get_info(Some("url")))
+    );
+    assert!(!body.contains_key(&Key::from("HTTP_AUTHORIZATION")));
+}
+
+/// `withoutConnectTo($test)`: runs the test with a curl that pretends to be
+/// older than 7.49, which added `CURLOPT_CONNECT_TO`.
+fn without_connect_to(test: impl FnOnce()) {
+    /// PHP's `finally`.
+    struct Restore(CurlVersion);
+
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            set_curl_version(self.0);
+        }
+    }
+
+    let mut version = curl_version();
+    let _restore = Restore(version);
+    version.version_number = 0x07_30_00;
+    set_curl_version(version);
+    test();
+}
+
+/// The exception of `$client->request('GET', $url,
+/// $options)->getStatusCode()`.
+#[track_caller]
+fn assert_blocked<C: HttpClientInterface>(client: &C, url: &str, options: PhpArray, message: &str) {
+    let result = client
+        .request("GET", url.as_bytes(), options)
+        .and_then(|response| response.get_status_code());
+    let error = expect_exception(result, TRANSPORT_EXCEPTION);
+    assert_eq!(message, error.message().to_string());
+}
+
+#[test]
+fn testNoPrivateNetworkChecksHostNamesWithoutConnectTo() {
+    let _guard = set_up();
+    without_connect_to(|| {
+        assert_blocked(
+            &no_private_network("127.0.0.1/32"),
+            "http://localhost:8057/",
+            PhpArray::new(),
+            "Host \"localhost\" is blocked for \"http://localhost:8057/\".",
+        );
+    });
+}
+
+#[test]
+fn testNoPrivateNetworkChecksRedirectsWithoutConnectTo() {
+    let _guard = set_up();
+    without_connect_to(|| {
+        assert_blocked(
+            &no_private_network("127.0.0.2/32"),
+            "http://127.0.0.1:8057/302?location=http://private.test:8057/",
+            php_array!["resolve" => php_array!["private.test" => "127.0.0.2"]],
+            "Host \"private.test\" is blocked for \"http://private.test:8057/\".",
+        );
+    });
+}
+
+#[test]
+fn testNoPrivateNetworkFollowsRedirectsWithoutConnectTo() {
+    let _guard = set_up();
+    without_connect_to(|| {
+        let client = no_private_network("10.0.0.0/8");
+        let url = "http://127.0.0.1:8057/302";
+        let response = request(&client, "GET", url, PhpArray::new());
+
+        assert_eq!(200, response.get_status_code().unwrap());
+        assert_eq!(
+            "http://localhost:8057/",
+            text(&response.get_info(Some("url")))
+        );
+        assert_eq!(Value::Int(1), response.get_info(Some("redirect_count")));
+    });
+}
+
+/// `['resolve' => [$host => $ip]]`.
+fn resolve(host: &str, ip: &str) -> PhpArray {
+    php_array!["resolve" => php_array![host => ip]]
+}
+
+#[test]
+fn testResolveDoesNotReuseAConnectionToAnotherIp() {
+    let _guard = set_up();
+    let port = keep_alive_server();
+    let client = get_http_client("testResolveDoesNotReuseAConnectionToAnotherIp");
+
+    let replies = ["127.0.0.1", "127.0.0.2", "127.0.0.2", "127.0.0.1"].map(|ip| {
+        let url = format!("http://symfony.test:{port}/");
+        let response = request(&client, "GET", &url, resolve("symfony.test", ip));
+        PhpArray::list(response.to_array(true).unwrap().values().take(2).cloned())
+    });
+
+    assert_eq!(
+        [
+            php_array!["127.0.0.1", 1],
+            php_array!["127.0.0.2", 2],
+            php_array!["127.0.0.2", 2],
+            php_array!["127.0.0.1", 1],
+        ],
+        replies
+    );
+}
+
+#[test]
+fn testResolveDoesNotReuseAConnectionToAnotherIpOnRedirect() {
+    let _guard = set_up();
+    let port = keep_alive_server();
+    let client = get_http_client("testResolveDoesNotReuseAConnectionToAnotherIpOnRedirect");
+    let url = format!("http://localhost:{port}/");
+    request(&client, "GET", &url, PhpArray::new())
+        .get_content(true)
+        .unwrap();
+
+    let url = format!("http://127.0.0.1:{port}/?location=http://localhost:{port}/");
+    let response = request(&client, "GET", &url, resolve("localhost", "127.0.0.2"));
+
+    let reply = response.to_array(true).unwrap();
+    assert_eq!(Some(&Value::from("127.0.0.2")), reply.values().next());
+}
+
+#[test]
+fn testResolveDoesNotTunnelRequestsThroughProxies() {
+    let _guard = set_up();
+    let port = keep_alive_server();
+    let client = get_http_client("testResolveDoesNotTunnelRequestsThroughProxies");
+
+    let mut options = resolve("symfony.test", "127.0.0.2");
+    options.insert("proxy", Value::from(format!("http://127.0.0.1:{port}")));
+    let response = request(&client, "GET", "http://symfony.test/", options);
+
+    assert_eq!(
+        php_array!["127.0.0.1", 1, "GET http://symfony.test/ HTTP/1.1"],
+        response.to_array(true).unwrap()
+    );
 }

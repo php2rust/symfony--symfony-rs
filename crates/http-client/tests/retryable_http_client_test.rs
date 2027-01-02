@@ -13,8 +13,10 @@ use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::time::{Duration, Instant};
 
 use php2rs_compatibility_tools::value::object::StdClass;
-use php2rs_compatibility_tools::value::stream::{CustomStream, Resource, stream_get_contents};
-use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::stream::{
+    CustomStream, Resource, feof, stream_get_contents,
+};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, clock, php_array};
 use php2rs_rustfony_http_client::http_client_trait::BodyCallback;
 use php2rs_rustfony_http_client::response::{AsyncContext, AsyncResponse};
 use php2rs_rustfony_http_client::retry::generic_retry_strategy::default_retry_status_codes;
@@ -22,9 +24,10 @@ use php2rs_rustfony_http_client::retry::{GenericRetryStrategy, RetryStrategyInte
 use php2rs_rustfony_http_client::shared::ResponseValue;
 use php2rs_rustfony_http_client::{
     CurlHttpClient, Exception, FactoryItem, HttpClient, HttpClientInterface, MockHttpClient,
-    MockResponse, NativeHttpClient, Response, ResponseFactory, ResponseStream, RetryableHttpClient,
-    async_decorator_trait,
+    MockResponse, NativeHttpClient, NoPrivateNetworkHttpClient, Response, ResponseFactory,
+    ResponseStream, RetryableHttpClient, async_decorator_trait,
 };
+use psr_log::LoggerInterface;
 use rstest::rstest;
 use symfony_http_client_contracts::test::test_http_server::TestHttpServer;
 
@@ -1141,4 +1144,130 @@ fn testRetryAfterLongerThanMaxDurationWithMockResponses() {
 #[test]
 fn testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly() {
     client_forwards_the_shutdown_flag(|inner| RetryableHttpClient::new(inner, None, 3, None));
+}
+
+/// Upstream records the calls of `time_nanosleep()`; the mocked clock moves
+/// by the pause here.
+#[test]
+fn testLongRetryAfterWithoutPauseHandler() {
+    let _clock = clock::mock_at(1_000_000.0);
+    let client = RetryableHttpClient::new(
+        mock(vec![
+            (
+                "",
+                php_array![
+                    "http_code" => 503,
+                    "response_headers" => php_array!["Retry-After: 4295"],
+                ],
+            ),
+            ("ok", PhpArray::new()),
+        ]),
+        None,
+        3,
+        None,
+    );
+
+    let response = request(&client, "GET", "https://example.com", PhpArray::new());
+    assert_eq!("ok", response.get_content(true).unwrap().to_string());
+    let pause = clock::microtime() - 1_000_000.0;
+    assert!((pause - 4295.0).abs() < 1.0, "{pause}");
+}
+
+#[test]
+fn testRetryRewindsTheDefaultBody() {
+    let (sent_bodies, client) = body_client();
+    let body = Value::Resource(php_temp("payload", 0));
+    let client = client.with_options(php_array!["body" => body]).unwrap();
+
+    let response = request(&client, "PUT", "http://example.com/", PhpArray::new());
+    assert_eq!(200, response.get_status_code().unwrap());
+    assert_eq!(vec!["payload", "payload"], *sent_bodies.lock().unwrap());
+}
+
+/// Upstream passes the stream by reference; a [`Value`] has none, and the
+/// caller keeps the stream.
+#[test]
+fn testRetryPreservesMultipartStreamsPassedByReference() {
+    let (sent_bodies, client) = body_client();
+    let file = Value::Resource(php_temp("payload", 0));
+    let form = php_array!["file" => file.clone()];
+
+    assert_eq!(200, send_body(&client, "POST", php_array!["form" => form]));
+    let Value::Resource(file) = &file else {
+        unreachable!("a stream")
+    };
+    assert!(feof(file).is_ok(), "the stream stays open");
+    let sent_bodies = sent_bodies.lock().unwrap();
+    assert_eq!(2, sent_bodies.len());
+    for body in sent_bodies.iter() {
+        assert!(body.contains("\r\n\r\npayload\r\n"), "{body}");
+    }
+}
+
+/// `new RetryableHttpClient($client, $strategy, 2, $logger)`.
+fn retry<C: HttpClientInterface + 'static>(
+    client: C,
+    logger: &Arc<TestLogger>,
+) -> RetryableHttpClient<C> {
+    let strategy = GenericRetryStrategy::with_codes(default_retry_status_codes(), 0).unwrap();
+    let logger = Arc::clone(logger) as Arc<dyn LoggerInterface>;
+    RetryableHttpClient::new(client, Some(Arc::new(strategy)), 2, Some(logger))
+}
+
+/// The blocked request is an error, and no retry is logged.
+#[track_caller]
+fn assert_blocked<C: HttpClientInterface>(
+    client: &C,
+    (method, url): (&str, &str),
+    options: PhpArray,
+    message: &str,
+    logger: &TestLogger,
+) {
+    let result = client
+        .request(method, url.as_bytes(), options)
+        .and_then(|response| response.get_headers(true));
+    let error = expect_exception(result, TRANSPORT_EXCEPTION);
+    assert_eq!(message, error.message().to_string());
+    assert!(logger.logs.lock().unwrap().is_empty());
+}
+
+#[test]
+fn testBlockedHostIsNotRetried() {
+    let logger = Arc::new(TestLogger::default());
+    let request = ("POST", "http://localhost:8057/post");
+    let message = "Host \"localhost\" is blocked for \"http://localhost:8057/post\".";
+    let body = || php_array!["body" => "foo"];
+    let native = NativeHttpClient::default_client;
+
+    let outside = retry(
+        NoPrivateNetworkHttpClient::new(native(), None, &[]),
+        &logger,
+    );
+    assert_blocked(&outside, request, body(), message, &logger);
+    let inside = NoPrivateNetworkHttpClient::new(retry(native(), &logger), None, &[]);
+    assert_blocked(&inside, request, body(), message, &logger);
+}
+
+#[test]
+fn testBlockedRedirectTargetIsNotRetried() {
+    fn check<C: HttpClientInterface + 'static>(transport: impl Fn() -> C) {
+        let logger = Arc::new(TestLogger::default());
+        let subnets: Option<&[&str]> = Some(&["127.0.0.2/32"]);
+        let request = (
+            "GET",
+            "http://127.0.0.1:8057/302?location=http://127.0.0.2:8057/",
+        );
+        let message = "Host \"127.0.0.2\" is blocked for \"http://127.0.0.2:8057/\".";
+
+        let outside = NoPrivateNetworkHttpClient::new(transport(), subnets, &[]);
+        let outside = retry(outside, &logger);
+        assert_blocked(&outside, request, PhpArray::new(), message, &logger);
+        let inside = retry(transport(), &logger);
+        let inside = NoPrivateNetworkHttpClient::new(inside, subnets, &[]);
+        assert_blocked(&inside, request, PhpArray::new(), message, &logger);
+    }
+
+    let _guard = set_up();
+    check(NativeHttpClient::default_client);
+    check(CurlHttpClient::default_client);
 }

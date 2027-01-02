@@ -1,13 +1,15 @@
 //! MockResponseTest.php at symfony/http-client
-//! 76286980ba2eb91cff4e7de054ddcae2de9bbf50.
+//! 020afd9d29ab335de99ba997346a900f8f983d5f.
 //!
 //! Upstream: symfony/http-client Tests/Response/MockResponseTest.php
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array, stream};
+use php2rs_rustfony_http_client::response::stream_wrapper::StreamWrapper;
 use php2rs_rustfony_http_client::{
-    HttpClientInterface, MockBody, MockHttpClient, MockResponse, ResponseFactory, ResponseInterface,
+    FactoryItem, HttpClientInterface, MockBody, MockHttpClient, MockResponse, ResponseFactory,
+    ResponseInterface,
 };
 
 use crate::php::{assoc, s, upstream_fixture};
@@ -263,4 +265,33 @@ fn testTrailersOfAFailedResponseAreNull() {
     );
 
     assert_eq!(Value::Null, response.get_info(Some("trailers")));
+}
+
+#[test]
+fn testStreamSizeIsReadFromContentLength() {
+    let headers = |headers: PhpArray| php_array!["response_headers" => headers];
+    let client = MockHttpClient::with_factory(ResponseFactory::sequence(
+        [
+            headers(php_array!["Content-Length" => "4"]),
+            PhpArray::new(),
+            headers(php_array!["Content-Length" => "4", "Content-Encoding" => "gzip"]),
+            headers(php_array!["Content-Length" => "4", "Transfer-Encoding" => "chunked"]),
+        ]
+        .map(|info| FactoryItem::from(MockResponse::new("body", info))),
+    ));
+
+    let size = || {
+        let response = client
+            .request("GET", b"http://example.com/", PhpArray::new())
+            .unwrap();
+        let stream = response.to_stream(true).unwrap().unwrap();
+        let resource = StreamWrapper::into_resource(stream);
+        stream::fstat(&resource)
+            .unwrap()
+            .and_then(|stat| stat.get(&Key::from("size")).cloned())
+    };
+    assert_eq!(Some(Value::Int(4)), size());
+    assert_eq!(None, size());
+    assert_eq!(None, size());
+    assert_eq!(None, size());
 }

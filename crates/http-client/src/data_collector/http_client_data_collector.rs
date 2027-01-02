@@ -302,6 +302,27 @@ impl HttpClientDataCollector {
     }
 }
 
+/// The `--resolve` arguments of the `resolve` option.
+fn resolve_arguments(resolve: &PhpArray, url: &[u8]) -> Vec<Vec<u8>> {
+    let port = php2rs_compatibility_tools::value::url::parse_url(url)
+        .and_then(|parts| parts.port)
+        .filter(|&port| port != 0)
+        .unwrap_or_else(|| if url.starts_with(b"http:") { 80 } else { 443 })
+        .to_string();
+    resolve
+        .iter()
+        .filter(|(_, ip)| !ip.is_null())
+        .map(|(host, ip)| {
+            let host = match host {
+                Key::Int(n) => n.to_string().into_bytes(),
+                Key::Str(s) => s.as_bytes().to_vec(),
+            };
+            let arg = [host, port.clone().into_bytes(), bytes(ip)].join(&b':');
+            [b"--resolve ".as_slice(), &escape_argument(&arg)].concat()
+        })
+        .collect()
+}
+
 /// `getCurlCommand()`: the request as a curl command, from the request
 /// head the `debug` info shows; `None` when it cannot be rebuilt.
 fn get_curl_command(trace: &PhpArray) -> Option<Vec<u8>> {
@@ -319,33 +340,8 @@ fn get_curl_command(trace: &PhpArray) -> Option<Vec<u8>> {
     let mut command: Vec<Vec<u8>> = vec![b"curl".to_vec(), b"--compressed".to_vec()];
     let options = array(get(trace, "options"));
 
-    let resolve = get(&options, "resolve");
-    if !resolve.is_null() {
-        let port = php2rs_compatibility_tools::value::url::parse_url(&url)
-            .and_then(|parts| parts.port)
-            .filter(|&port| port != 0)
-            // str_starts_with('http:', $url), as upstream writes it
-            .unwrap_or_else(|| if b"http:".starts_with(&url) { 80 } else { 443 });
-        if let Value::Array(resolve) = resolve {
-            for (host, ip) in resolve.iter() {
-                if ip.is_null() {
-                    continue;
-                }
-                let host = match host {
-                    Key::Int(n) => n.to_string().into_bytes(),
-                    Key::Str(s) => s.as_bytes().to_vec(),
-                };
-                let arg = [
-                    host.as_slice(),
-                    b":",
-                    port.to_string().as_bytes(),
-                    b":",
-                    &bytes(ip),
-                ]
-                .concat();
-                command.push([b"--resolve ".as_slice(), &escape_argument(&arg)].concat());
-            }
-        }
+    if let Value::Array(resolve) = get(&options, "resolve") {
+        command.extend(resolve_arguments(&resolve, &url));
     }
 
     let mut data_arg: Vec<Vec<u8>> = Vec::new();
@@ -376,8 +372,7 @@ fn get_curl_command(trace: &PhpArray) -> Option<Vec<u8>> {
                     return None;
                 };
                 for value in body.as_bytes().split(|&b| b == b'&') {
-                    let value = php2rs_compatibility_tools::value::url::urldecode(value);
-                    data_arg.push([b"--data-raw ".as_slice(), &escape_argument(&value)].concat());
+                    data_arg.push([b"--data-raw ".as_slice(), &escape_argument(value)].concat());
                 }
             }
             _ => return None,
@@ -388,33 +383,46 @@ fn get_curl_command(trace: &PhpArray) -> Option<Vec<u8>> {
 
     let skipped = pcre("/^[*<]|(Host: )/")?;
     let request_line = pcre("/^> ([A-Z]+)/")?;
+    let mut in_tunnel = false;
     for line in bytes(&debug).split(|&b| b == b'\n') {
         // substr($line, 0, -1)
         let line = &line[..line.len().saturating_sub(1)];
 
-        // str_starts_with('< ', $line), as upstream writes it
-        if b"< ".starts_with(line) {
+        if in_tunnel && !line.starts_with(b"> ") {
+            continue;
+        }
+
+        if line.is_empty() || line.starts_with(b"< ") {
             // End of the request, beginning of the response. Stop parsing.
             break;
         }
 
-        if b"Due to a bug in curl ".starts_with(line) {
+        if line.starts_with(b"Due to a bug in curl ") {
             // When the curl client disables debug info due to a curl bug, we cannot build the command.
             return None;
         }
 
-        if line.is_empty() || skipped.is_match(line).ok()? {
+        if skipped.is_match(line).ok()? {
             continue;
         }
 
         if let Some(groups) = request_line.captures_from(line, 0).ok()? {
             let (start, end) = groups.get(1).copied().flatten()?;
+            in_tunnel = b"CONNECT" == &line[start..end];
+            if in_tunnel {
+                continue;
+            }
+
             command.push([b"--request ".as_slice(), &line[start..end]].concat());
             command.push([b"--url ".as_slice(), &escape_argument(&url)].concat());
             continue;
         }
 
         command.push([b"--header ".as_slice(), &escape_argument(line)].concat());
+    }
+
+    if in_tunnel {
+        return None;
     }
 
     if let Some(data_arg) = data_arg {

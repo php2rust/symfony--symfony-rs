@@ -1,5 +1,5 @@
 //! The tests of NativeHttpClientTest.php at symfony/http-client
-//! 76286980ba2eb91cff4e7de054ddcae2de9bbf50: the reference tests of
+//! 020afd9d29ab335de99ba997346a900f8f983d5f: the reference tests of
 //! symfony/http-client-contracts' `HttpClientTestCase` run for
 //! `NativeHttpClient` (see [`crate::http_client_test_case`]), and the
 //! class's own `testIPv6Resolve`, which mocks the DNS.
@@ -15,21 +15,24 @@
 //! Upstream: symfony/http-client Tests/NativeHttpClientTest.php
 
 use std::collections::{HashMap, HashSet};
-use std::net::SocketAddr;
-use std::sync::Arc;
+use std::net::{SocketAddr, TcpListener};
+use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::stream::{CustomStream, Resource};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value, php_array};
 use php2rs_rustfony_http_client::internal::client_state::Multi;
 use php2rs_rustfony_http_client::native_http_client::with_mocked_hosts;
 use php2rs_rustfony_http_client::response::transport;
 use php2rs_rustfony_http_client::{
     Exception, HttpClientInterface, NativeHttpClient, NativeResponse, Response,
 };
+use rstest::rstest;
 use symfony_http_client_contracts::test::test_http_server::TestHttpServer;
 
 use crate::http_client_test_case::{self as case, Harness, expect_exception, set_up};
+use crate::php::at;
 use crate::respond_and_close::respond_and_close;
 use crate::test_logger::TestLogger;
 use crate::{component_http_client_test_case as own, test_proxy_server};
@@ -998,17 +1001,34 @@ fn assert_transport_error(response: &Response, message: &str) {
 }
 
 pub fn connection_closed_before_the_end_of_the_headers<H: Harness>() {
-    for (method, reply) in [
-        ("GET", "HTTP/1.1 200 OK\r\n"),
-        ("POST", "HTTP/1.1 200 OK\r\nContent-Ty"),
-        ("POST", "HTTP/1.1 201 Created\r\nContent-Length: 0\r\n"),
-        (
-            "GET",
-            "HTTP/1.1 400 Bad Request\r\nContent-Type: application/json\r\n",
-        ),
-        ("POST", "HTTP/1.1 100 Continue\r\n\r\nHTTP/1.1 200 OK\r\n"),
-    ] {
+    for (method, reply) in CLOSED_BEFORE_THE_END_OF_THE_HEADERS {
         let (response, _) = request_and_close::<H>(method, reply, 0, PhpArray::new());
+        assert_transport_error(
+            &response,
+            "Connection closed before the end of the response headers",
+        );
+    }
+}
+
+/// `[$method, $reply]` of `CurlHttpClientTest`.
+pub const CLOSED_BEFORE_THE_END_OF_THE_HEADERS: [(&str, &str); 5] = [
+    ("GET", "HTTP/1.1 200 OK\r\n"),
+    ("POST", "HTTP/1.1 200 OK\r\nContent-Ty"),
+    ("POST", "HTTP/1.1 201 Created\r\nContent-Length: 0\r\n"),
+    (
+        "GET",
+        "HTTP/1.1 400 Bad Request\r\nContent-Type: application/json\r\n",
+    ),
+    ("POST", "HTTP/1.1 100 Continue\r\n\r\nHTTP/1.1 200 OK\r\n"),
+];
+
+/// The cases that only `NativeHttpClientTest` has.
+pub fn connection_closed_after_early_hints<H: Harness>() {
+    for reply in [
+        "HTTP/1.1 103 Early Hints\r\n\r\nHTTP/1.1 103 Early Hints\r\n\r\n",
+        "HTTP/1.1 103 Early Hints\r\n\r\nHTTP/1.1 103 Early Hints\r\n\r\nHTTP/1.1 200 OK\r\n",
+    ] {
+        let (response, _) = request_and_close::<H>("GET", reply, 0, PhpArray::new());
         assert_transport_error(
             &response,
             "Connection closed before the end of the response headers",
@@ -1099,6 +1119,7 @@ pub fn proxy_authorization_is_not_sent_through_the_tunnel<H: Harness>() {
 fn testConnectionClosedBeforeTheEndOfTheHeadersIsATransportError() {
     let _guard = set_up();
     connection_closed_before_the_end_of_the_headers::<Native>();
+    connection_closed_after_early_hints::<Native>();
 }
 
 #[test]
@@ -1133,4 +1154,286 @@ fn to_array_error_has_the_address() {
         format!("Syntax error for \"{url}\"."),
         error.message().to_string_lossy()
     );
+}
+
+#[test]
+fn testNoPrivateNetworkLetsTheClientDropCredentialsOnRedirects() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkLetsTheClientDropCredentialsOnRedirects::<Native>();
+}
+
+#[test]
+fn testNoPrivateNetworkSendsStreamBodiesAgainOnRedirects() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkSendsStreamBodiesAgainOnRedirects::<Native>();
+}
+
+#[test]
+fn testNoPrivateNetworkBlocksRedirectsBeforeConnecting() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkBlocksRedirectsBeforeConnecting::<Native>();
+}
+
+#[test]
+fn testNoPrivateNetworkChecksHostNamesBehindAProxy() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkChecksHostNamesBehindAProxy::<Native>();
+}
+
+#[test]
+fn testBodyIsKeptWhenRedirectingNonPostRequests() {
+    let _guard = set_up();
+    own::testBodyIsKeptWhenRedirectingNonPostRequests::<Native>();
+}
+
+#[test]
+fn testPreConnect() {
+    let _guard = set_up();
+    own::testPreConnect::<Native>();
+}
+
+#[test]
+fn testPreConnectPreventsTheConnection() {
+    let _guard = set_up();
+    own::testPreConnectPreventsTheConnection::<Native>();
+}
+
+#[test]
+fn testPreConnectWithProxy() {
+    let _guard = set_up();
+    own::testPreConnectWithProxy::<Native>();
+}
+
+#[test]
+fn testPreConnectMaxRedirects() {
+    let _guard = set_up();
+    own::testPreConnectMaxRedirects::<Native>();
+}
+
+#[test]
+fn testPreConnectIsNotCalledForRedirectsThatAreNotFollowed() {
+    let _guard = set_up();
+    own::testPreConnectIsNotCalledForRedirectsThatAreNotFollowed::<Native>();
+}
+
+/// A stream whose reads give what `read` gives, and never its end.
+struct FailingStream {
+    data: Option<Vec<u8>>,
+    /// What the reads after the data give: `false`, or an empty string.
+    then: Option<Vec<u8>>,
+}
+
+impl CustomStream for FailingStream {
+    fn read(&mut self, _length: usize) -> Result<Option<Vec<u8>>, Thrown> {
+        Ok(self.data.take().or_else(|| self.then.clone()))
+    }
+
+    fn write(&mut self, _data: &[u8]) -> Result<Option<i64>, Thrown> {
+        Ok(None)
+    }
+
+    fn eof(&mut self) -> Result<bool, Thrown> {
+        Ok(false)
+    }
+
+    fn tell(&mut self) -> Option<i64> {
+        None
+    }
+
+    fn seek(&mut self, _offset: i64, _whence: i64) -> Result<i64, Thrown> {
+        Ok(-1)
+    }
+
+    fn contents(&mut self, _length: Option<usize>) -> Result<Option<Vec<u8>>, Thrown> {
+        self.read(0)
+    }
+
+    fn meta_data(&mut self) -> PhpArray {
+        php_array!["stream_type" => "generic_socket", "mode" => "r+", "seekable" => false]
+    }
+
+    fn stat(&mut self) -> Result<Option<PhpArray>, Thrown> {
+        Ok(None)
+    }
+}
+
+/// The end of a `stream_socket_pair()` that does not block, after
+/// `partial` is written to the other end.
+pub fn stalled_stream() -> Value {
+    Value::Resource(Resource::custom(FailingStream {
+        data: Some(b"partial".to_vec()),
+        then: Some(Vec::new()),
+    }))
+}
+
+/// A stream with a filter that returns `PSFS_ERR_FATAL`: `fread()` gives
+/// `false`.
+pub fn unreadable_stream() -> Value {
+    Value::Resource(Resource::custom(FailingStream {
+        data: None,
+        then: None,
+    }))
+}
+
+/// `testStalledStreamAbortsUpload()` and `testFailedBodyReadAbortsUpload()`.
+pub fn aborted_upload<H: Harness>(body: Value) {
+    let client = H::get_http_client("testFailedBodyReadAbortsUpload");
+    let result = client
+        .request(
+            "POST",
+            b"http://localhost:8057/post",
+            php_array!["body" => body],
+        )
+        .and_then(|response| response.get_status_code());
+
+    let error = expect_exception(result, TRANSPORT_EXCEPTION);
+    assert_eq!(
+        "Failed to read the request body stream.",
+        error.message().to_string()
+    );
+}
+
+pub fn several_informational_responses<H: Harness>() {
+    let reply = concat!(
+        "HTTP/1.1 100 Continue\r\n\r\n",
+        "HTTP/1.1 103 Early Hints\r\nLink: </style.css>; rel=preload\r\n\r\n",
+        "HTTP/1.1 103 Early Hints\r\nLink: </style.css>; rel=preload\r\n\r\n",
+        "HTTP/1.1 201 Created\r\nContent-Length: 3\r\n\r\nfoo",
+    );
+    let (response, _) = request_and_close::<H>("GET", reply, 0, PhpArray::new());
+
+    assert_eq!(201, response.get_status_code().unwrap());
+    assert_eq!(
+        php_array!["content-length" => php_array!["3"]],
+        response.get_headers(true).unwrap()
+    );
+    assert_eq!("foo", response.get_content(true).unwrap().to_string());
+}
+
+/// The replies of `testChunkedBody()`.
+pub const CHUNKED_BODIES: [&str; 2] = [
+    "HTTP/1.1 200 OK\r\nTransfer-Encoding: Chunked\r\n\r\n3\r\nfoo\r\n3\r\nbar\r\n0\r\n\r\n",
+    "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nContent-Length: 3\r\n\r\n3\r\nfoo\r\n3\r\nbar\r\n0\r\n\r\n",
+];
+
+pub fn chunked_body<H: Harness>(reply: &'static str) {
+    let (response, _) = request_and_close::<H>("GET", reply, 0, PhpArray::new());
+
+    assert_eq!("foobar", response.get_content(true).unwrap().to_string());
+}
+
+/// `[$method, $reply, $statusCode]` of
+/// `testOnProgressIsCalledOnCompletionWhenNoBodyIsExpected()`.
+pub const NO_BODY: [(&str, &str, i64); 3] = [
+    ("HEAD", "HTTP/1.1 200 OK\r\nContent-Length: 3\r\n\r\n", 200),
+    (
+        "GET",
+        "HTTP/1.1 204 No Content\r\nContent-Length: 3\r\n\r\n",
+        204,
+    ),
+    (
+        "GET",
+        "HTTP/1.1 304 Not Modified\r\nContent-Length: 3\r\n\r\n",
+        304,
+    ),
+];
+
+pub fn on_progress_without_a_body<H: Harness>(
+    (method, reply, status_code): (&str, &'static str, i64),
+) {
+    let last = Arc::new(Mutex::new(None));
+    let called = Arc::clone(&last);
+    let on_progress = case::closure(move |arguments| {
+        let Value::Array(info) = &arguments[2] else {
+            panic!("the info is an array");
+        };
+        *called.lock().unwrap() = Some((arguments[0].clone(), info.clone()));
+        Ok(Value::Null)
+    });
+    let options = php_array!["on_progress" => on_progress];
+    let (response, _) = request_and_close::<H>(method, reply, 0, options);
+
+    assert_eq!("", response.get_content(false).unwrap().to_string());
+    let (last_dl_now, last_info) = last.lock().unwrap().take().unwrap();
+    assert_eq!(Value::Int(0), last_dl_now);
+    assert_eq!(&Value::Int(status_code), at(&last_info, "http_code"));
+    assert_eq!(
+        &response.get_info(Some("response_headers")),
+        at(&last_info, "response_headers")
+    );
+}
+
+#[test]
+fn testNoticeWhileSendingTheRequestIsATransportError() {
+    let _guard = set_up();
+    notice_while_sending_the_request();
+}
+
+/// The server accepts the connection and closes it before the request is
+/// sent.
+pub fn notice_while_sending_the_request() {
+    let server = TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}/", server.local_addr().unwrap());
+    let on_progress = case::closure(move |arguments| {
+        let Value::Array(info) = &arguments[2] else {
+            panic!("the info is an array");
+        };
+        if at(info, "connect_time").is_truthy() {
+            drop(server.accept().unwrap());
+        }
+        Ok(Value::Null)
+    });
+    let client = NativeHttpClient::default_client();
+    let response = case::request(
+        &client,
+        "POST",
+        &url,
+        php_array!["body" => "a".repeat(8 << 20), "on_progress" => on_progress],
+    );
+
+    let error = expect_exception(response.get_status_code(), TRANSPORT_EXCEPTION);
+    let message = error.message().to_string();
+    let bytes = message
+        .strip_prefix("fopen(): Send of ")
+        .and_then(|rest| rest.split_once(" bytes failed with errno="))
+        .unwrap_or_else(|| panic!("{message}"))
+        .0;
+    assert!(bytes.bytes().all(|b| b.is_ascii_digit()), "{message}");
+}
+
+#[test]
+fn testStalledStreamAbortsUpload() {
+    let _guard = set_up();
+    aborted_upload::<Native>(stalled_stream());
+}
+
+#[test]
+fn testFailedBodyReadAbortsUpload() {
+    let _guard = set_up();
+    aborted_upload::<Native>(unreadable_stream());
+}
+
+#[test]
+fn testSeveralInformationalResponses() {
+    let _guard = set_up();
+    several_informational_responses::<Native>();
+}
+
+#[rstest]
+#[case(CHUNKED_BODIES[0])]
+#[case(CHUNKED_BODIES[1])]
+fn testChunkedBody(#[case] reply: &'static str) {
+    let _guard = set_up();
+    chunked_body::<Native>(reply);
+}
+
+#[rstest]
+#[case(NO_BODY[0])]
+#[case(NO_BODY[1])]
+#[case(NO_BODY[2])]
+fn testOnProgressIsCalledOnCompletionWhenNoBodyIsExpected(
+    #[case] reply: (&str, &'static str, i64),
+) {
+    let _guard = set_up();
+    on_progress_without_a_body::<Native>(reply);
 }

@@ -644,3 +644,17 @@ fn testAnExplicitRecorderConfigWinsOverFrameworkTest(
         assert_eq!(enabled, container.has_definition("http_client.recorder"));
     }
 }
+
+#[test]
+fn testTheTagAwareCacheIsReset() {
+    let configs = [Value::Array(PhpArray::new())];
+    let container = load(&HttpClientBundle::bundle(), &configs, create_container()).unwrap();
+
+    let definition = container.get_definition("cache.http_client").unwrap();
+    assert_eq!(
+        Some(&Value::Array(php_array![
+            php_array!["method" => "reset", "on_shutdown" => "flag"],
+        ])),
+        definition.tags().get(&Key::from("kernel.reset"))
+    );
+}

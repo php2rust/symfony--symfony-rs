@@ -16,7 +16,16 @@ use psr_http_message::{Stream as PsrStream, StreamInterface, Whence};
 pub struct UnknownSizeStream {
     inner: PsrStream,
     size: Option<i64>,
-    seekable: bool,
+    seek: Seek,
+}
+
+/// What `seek()` does.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Seek {
+    Works,
+    NotSeekable,
+    /// `seek()` throws, although the stream is seekable.
+    Fails,
 }
 
 impl UnknownSizeStream {
@@ -24,7 +33,20 @@ impl UnknownSizeStream {
         Arc::new(Self {
             inner: Stream::create(content),
             size: None,
-            seekable,
+            seek: if seekable {
+                Seek::Works
+            } else {
+                Seek::NotSeekable
+            },
+        })
+    }
+
+    /// The anonymous subclass of `testConsumedBodyWithFailedRewind()`.
+    pub fn with_failing_seek(content: &str, size: Option<i64>) -> Arc<Self> {
+        Arc::new(Self {
+            inner: Stream::create(content),
+            size,
+            seek: Seek::Fails,
         })
     }
 
@@ -34,7 +56,7 @@ impl UnknownSizeStream {
         Arc::new(Self {
             inner: Stream::create("-".repeat(length).as_str()),
             size: Some(size),
-            seekable: true,
+            seek: Seek::Works,
         })
     }
 }
@@ -65,18 +87,16 @@ impl StreamInterface for UnknownSizeStream {
     }
 
     fn is_seekable(&self) -> bool {
-        self.seekable
+        self.seek != Seek::NotSeekable
     }
 
     fn seek(&self, offset: i64, whence: Whence) -> Result<(), Thrown> {
-        if !self.seekable {
-            return Err(Thrown::new(
-                "RuntimeException",
-                "Stream is not seekable.",
-                0,
-            ));
-        }
-        self.inner.seek(offset, whence)
+        let message = match self.seek {
+            Seek::Works => return self.inner.seek(offset, whence),
+            Seek::NotSeekable => "Stream is not seekable.",
+            Seek::Fails => "Seek failed",
+        };
+        Err(Thrown::new("RuntimeException", message, 0))
     }
 
     fn rewind(&self) -> Result<(), Thrown> {

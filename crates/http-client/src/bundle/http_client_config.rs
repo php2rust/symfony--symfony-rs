@@ -53,6 +53,10 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
             php_array!["pool" => "cache.http_client.pool"],
         )?
         .tag(
+            "kernel.reset",
+            php_array!["method" => "reset", "on_shutdown" => "flag"],
+        )?
+        .tag(
             "container.remove_if_missing",
             php_array!["service" => "cache.http_client.pool"],
         )?;

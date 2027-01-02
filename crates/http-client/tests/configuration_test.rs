@@ -126,8 +126,14 @@ fn testScopedClientsInheritRateLimiterAndRetryFailedConfiguration() {
                 "rate_limiter" => "foo_limiter",
                 "retry_failed" => php_array!["max_retries" => 88, "delay" => 999],
             ],
+            "quux" => "http://example.com",
         ],
     ]);
+
+    assert_eq!(
+        at(&config, &["scoped_clients", "foo"]),
+        at(&config, &["scoped_clients", "quux"])
+    );
 
     for (name, rate_limiter, enabled, max_retries, delay) in [
         ("foo", Value::from("default_limiter"), true, 77, 1000),

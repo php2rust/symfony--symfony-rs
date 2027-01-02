@@ -206,15 +206,31 @@ pub(crate) fn request_body(
         return Ok(Value::from(""));
     }
     if less(&zero, &size) && less(&size, &Value::Int(1 << 21)) {
-        if body.is_seekable() {
-            // A \RuntimeException is ignored.
-            let _ = body.seek(0, Whence::Set);
-        }
+        rewind(&body)?;
         return Ok(Value::String(body.get_contents().map_err(Exception::from)?));
     }
 
     let length = less(&zero, &size).then(|| int_cast(&size));
     Ok(stream_body(body, length))
+}
+
+/// Seeks the start of a body that can seek. A `\RuntimeException` counts
+/// only when the body is not at its start.
+fn rewind(body: &PsrStream) -> Result<()> {
+    if !body.is_seekable() {
+        return Ok(());
+    }
+    let Err(e) = body.seek(0, Whence::Set) else {
+        return Ok(());
+    };
+    let e = Exception::from(e);
+    if e.is_a("RuntimeException") && 0 == body.tell().map_err(Exception::from)? {
+        return Ok(());
+    }
+    if !e.is_a("RuntimeException") {
+        return Err(e);
+    }
+    Err(Exception::transport("Cannot rewind the request body.").with_previous(e))
 }
 
 /// The generator that reads a body stream, created with `$CHUNK_SIZE` by
@@ -226,10 +242,7 @@ pub(crate) fn stream_body(body: PsrStream, mut length: Option<i64>) -> Value {
     BodyCallback::object(move |_| {
         if !started {
             started = true;
-            if body.is_seekable() {
-                // A \RuntimeException is ignored.
-                let _ = body.seek(0, Whence::Set);
-            }
+            rewind(&body)?;
         }
         while !body.eof() {
             let data = body.read(size).map_err(Exception::from)?;

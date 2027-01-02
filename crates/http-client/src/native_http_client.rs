@@ -25,7 +25,8 @@ use crate::callback::{self, Callback};
 use crate::contracts::{HttpClientInterface, Response, ResponseStream};
 use crate::exception::{Exception, Result};
 use crate::http_client_trait::{
-    self, BodyCallback, CHUNK_SIZE, HttpClientTrait, Proxy, UrlParts, get_proxy,
+    self, BodyCallback, CHUNK_SIZE, HttpClientTrait, Proxy, UrlParts, call_pre_connect, dns_lookup,
+    get_proxy, get_proxy_url, pre_connect_max_redirects, pre_connect_option,
 };
 use crate::internal::http_wrapper::{HttpContext, Notification, SslOptions};
 use crate::internal::native_client_state::NativeClientState;
@@ -125,6 +126,20 @@ impl NativeHttpClient {
             false,
         )?;
         let url = url.unwrap_or_default();
+
+        let pre_connect = pre_connect_option(&options);
+        let proxy = string_option(&options, "proxy");
+        let https = UrlParts {
+            scheme: Some(b"https:".to_vec()),
+            ..UrlParts::default()
+        };
+        if pre_connect.is_some()
+            && get_proxy_url(proxy.as_deref().map(str::as_bytes), &https).is_none()
+            && let Some(max_redirects) = pre_connect_max_redirects(&options)
+        {
+            // Without any proxy (the one for "https:" defaults to the one for "http:"), each connection is checked, so redirects can be followed up to the limit that comes with "pre_connect"
+            options.insert("max_redirects", Value::Int(max_redirects));
+        }
 
         let mut bindto = string_option(&options, "bindto");
         if let Some(b) = bindto.as_deref().filter(|b| is_truthy_str(b)) {
@@ -336,6 +351,7 @@ impl NativeHttpClient {
             options: options.clone(),
             url: url.clone(),
             on_progress: on_progress.clone(),
+            pre_connect,
         };
 
         Ok(NativeResponse::new(
@@ -440,8 +456,22 @@ fn min_version(version: Option<String>) -> String {
 /// `getBodyAsString($body)`.
 fn get_body_as_string(body: &Value) -> Result<Vec<u8>> {
     match body {
-        Value::Resource(resource) => Ok(stream::stream_get_contents(resource, None, -1)?
-            .map_or_default(|s| s.as_bytes().to_vec())),
+        Value::Resource(resource) => {
+            let failed = || Exception::transport("Failed to read the request body stream.");
+            let size = i64::try_from(CHUNK_SIZE).unwrap_or(i64::MAX);
+            let mut result = Vec::new();
+            loop {
+                let chunk = stream::fread(resource, size)?.ok_or_else(failed)?;
+                if chunk.as_bytes().is_empty() {
+                    break;
+                }
+                result.extend_from_slice(chunk.as_bytes());
+            }
+            if !stream::feof(resource)? {
+                return Err(failed());
+            }
+            Ok(result)
+        }
         Value::Object(object) if callback::is_callable(body) => {
             let mut result = Vec::new();
             loop {
@@ -615,6 +645,7 @@ pub struct Resolver {
     options: PhpArray,
     url: UrlParts,
     on_progress: Option<Arc<OnProgress>>,
+    pre_connect: Option<Value>,
 }
 
 impl Resolver {
@@ -634,6 +665,7 @@ impl Resolver {
             mut options,
             mut url,
             on_progress,
+            pre_connect,
         } = self;
         let authority = url.authority.clone().unwrap_or_default();
         let (host, port) = parse_host_port(&url, core);
@@ -661,20 +693,39 @@ impl Resolver {
 
         let is_ssl = url.scheme.as_deref() == Some(b"https:");
         if !configure_headers_and_proxy(context, &host, headers, proxy.as_ref(), is_ssl) {
-            let ip = dns_resolve(&host, multi, core, on_progress.as_deref())?;
+            let ip = dns_resolve(
+                &host,
+                multi,
+                core,
+                on_progress.as_deref(),
+                pre_connect.as_ref(),
+                None,
+            )?;
             url.authority = Some(replace_host(
                 url.authority.as_deref().unwrap_or_default(),
                 &host,
                 &port,
                 &ip,
             ));
+        } else if let Some(pre_connect) = &pre_connect
+            && let Some(proxy) = &proxy
+        {
+            check_proxied(
+                &host,
+                proxy,
+                multi,
+                core,
+                on_progress.as_deref(),
+                pre_connect,
+            )?;
         }
 
         // the fragment is for the client only, but the full URL is sent to proxies
         url.fragment = None;
 
         let scheme = url.scheme.clone().unwrap_or_default();
-        let redirect = RedirectResolver::new(&options, scheme, authority, proxy, on_progress);
+        let redirect =
+            RedirectResolver::new(&options, scheme, authority, proxy, on_progress, pre_connect);
         Ok((
             redirect,
             String::from_utf8_lossy(&url.implode()).into_owned(),
@@ -699,6 +750,7 @@ pub struct RedirectResolver {
     proxy: Option<Proxy>,
     max_redirects: i64,
     on_progress: Option<Arc<OnProgress>>,
+    pre_connect: Option<Value>,
 }
 
 /// `0 === stripos($h, $prefix)`.
@@ -721,6 +773,7 @@ impl RedirectResolver {
         authority: Vec<u8>,
         proxy: Option<Proxy>,
         on_progress: Option<Arc<OnProgress>>,
+        pre_connect: Option<Value>,
     ) -> Self {
         let max_redirects = int_option(options, "max_redirects");
         let redirect_headers = (0 < max_redirects).then(|| {
@@ -749,6 +802,7 @@ impl RedirectResolver {
             proxy,
             max_redirects,
             on_progress,
+            pre_connect,
         }
     }
 
@@ -869,13 +923,25 @@ impl RedirectResolver {
         };
 
         if dns {
-            let ip = dns_resolve(&host, multi, core, self.on_progress.as_deref())?;
+            let ip = dns_resolve(
+                &host,
+                multi,
+                core,
+                self.on_progress.as_deref(),
+                self.pre_connect.as_ref(),
+                None,
+            )?;
             url.authority = Some(replace_host(
                 url.authority.as_deref().unwrap_or_default(),
                 &host,
                 &port,
                 &ip,
             ));
+        } else if let Some(pre_connect) = &self.pre_connect
+            && let Some(proxy) = &self.proxy
+        {
+            let on_progress = self.on_progress.as_deref();
+            check_proxied(&host, proxy, multi, core, on_progress, pre_connect)?;
         }
 
         url.fragment = None;
@@ -945,13 +1011,42 @@ pub(crate) fn lookup(host: &str) -> Vec<IpAddr> {
         .map_or_default(|addresses| addresses.map(|a| a.ip()).collect())
 }
 
-/// `dnsResolve($host, $multi, $info, $onProgress)`: the IP of the host,
-/// from the client's DNS cache when possible, in brackets for IPv6.
+/// A proxy resolves the host itself, so the IP that is checked is the one
+/// that the host has from here; then the host of the proxy is checked.
+fn check_proxied(
+    host: &str,
+    proxy: &Proxy,
+    multi: &NativeClientState,
+    core: &Mutex<Core>,
+    on_progress: Option<&OnProgress>,
+    pre_connect: &Value,
+) -> Result<()> {
+    dns_resolve(host, multi, core, None, Some(pre_connect), None)?;
+    let proxy =
+        php2rs_compatibility_tools::value::url::parse_url(proxy.url.as_bytes()).unwrap_or_default();
+    let host = String::from_utf8_lossy(&proxy.host.unwrap_or_default()).into_owned();
+    dns_resolve(
+        &host,
+        multi,
+        core,
+        on_progress,
+        Some(pre_connect),
+        proxy.port,
+    )
+    .map(drop)
+}
+
+/// `dnsResolve($host, $multi, $info, $onProgress, $preConnect,
+/// $proxyPort)`: the IP of the host, from the client's DNS cache when
+/// possible, in brackets for IPv6. `pre_connect` can refuse an address;
+/// `proxy_port` is the port of the proxy, when `host` is the one of a proxy.
 fn dns_resolve(
     host: &str,
     multi: &NativeClientState,
     core: &Mutex<Core>,
     on_progress: Option<&OnProgress>,
+    pre_connect: Option<&Value>,
+    proxy_port: Option<i64>,
 ) -> Result<String> {
     let v6 = host.starts_with('[') && host.ends_with(']') && host.contains(':');
     let literal = if v6 { &host[1..host.len() - 1] } else { host };
@@ -962,28 +1057,31 @@ fn dns_resolve(
     } else {
         literal.parse::<std::net::Ipv4Addr>().is_ok()
     };
+    let (port, url) = {
+        let core = core.lock().unwrap_or_else(PoisonError::into_inner);
+        let port = proxy_port.unwrap_or_else(|| {
+            php2rs_compatibility_tools::value::numeric::int_cast(&core.info("primary_port"))
+        });
+        (port, implode_url(&core.info("url")))
+    };
+    let accept = |ip: &str| {
+        pre_connect.map_or(Ok(()), |pre_connect| {
+            call_pre_connect(pre_connect, ip, host, port, &url)
+        })
+    };
     let ip = if is_ip {
         // The host is already an IP address
+        accept(literal)?;
         literal.to_owned()
     } else {
         let cached = multi.lock().dns_cache.get(host).cloned();
         if let Some(ip) = cached {
             append_debug_core(core, b"* Hostname was found in DNS cache\n");
+            accept(&ip)?;
             ip
         } else {
             append_debug_core(core, b"* Hostname was NOT found in DNS cache\n");
-            let addresses = lookup(host);
-            let ip = if let Some(v4) = addresses.iter().find(|a| a.is_ipv4()) {
-                v4.to_string()
-            } else if let Some(v6) = addresses.iter().find(|a| a.is_ipv6()) {
-                v6.to_string()
-            } else if "localhost" == host || "localhost." == host {
-                "::1".to_owned()
-            } else {
-                return Err(Exception::transport(format!(
-                    "Could not resolve host \"{host}\"."
-                )));
-            };
+            let ip = dns_lookup(host, Some(&accept))?;
             multi.lock().dns_cache.insert(host.to_owned(), ip.clone());
             append_debug_core(
                 core,
