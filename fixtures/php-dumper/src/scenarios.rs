@@ -20,7 +20,8 @@ use crate::classes::{
     A_AND_I_INTERFACE_IMPLEMENTATION, A_INTERFACE, AUTOWIRE_CALLABLE_CONSUMER,
     AUTOWIRE_CALLABLE_TARGET, BAR_CIRCULAR, BAR_TAG_CLASS, CALLABLE_ADAPTER_CONSUMER,
     CIRCULAR_SETTER_A, CIRCULAR_SETTER_B, CIRCULAR_WITHER, COMPILER_F, COMPILER_FOO,
-    COMPILER_FOO_VOID, DEPENDENCY_CONTAINER, DEPENDENCY_CONTAINER_INTERFACE, E_INTERFACE,
+    COMPILER_FOO_VOID, CONSTRUCTOR_SELF_REFERENCE, DEPENDENCY_CONTAINER,
+    DEPENDENCY_CONTAINER_INTERFACE, E_INTERFACE, ENV_CLOSURE_PERCENT_SIGN_CONSUMER,
     EXPRESSION_SELF_REFERENCE, EXPRESSION_SELF_REFERENCE_LOCATOR,
     EXPRESSION_SELF_REFERENCE_STRATEGY, FACTORY_CHECKER, FACTORY_CIRCULAR, FAILING_SETUP,
     FAILS_ONCE_CONFIGURATOR, FINAL_LAZY_PROXY_IMPLEMENTATION, FIXTURES_BAR, FOO, FOO_CIRCULAR,
@@ -776,6 +777,60 @@ fn expression_self_reference() -> Result<ContainerBuilder> {
         .add_argument(Expression::object(
             "service(\"configuration\").getDirectory()",
         ));
+    compiled(container)
+}
+
+/// testLazyServicesReferencingThemselvesInTheirConstructor
+pub fn lazy_constructor_self_reference() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("ghost", Some(CONSTRUCTOR_SELF_REFERENCE))?
+        .set_public(true)
+        .set_lazy(true)
+        .add_argument(Reference::new("ghost"));
+    container
+        .register("non_shared_ghost", Some(CONSTRUCTOR_SELF_REFERENCE))?
+        .set_public(true)
+        .set_shared(false)
+        .set_lazy(true)
+        .add_argument(Reference::new("non_shared_ghost"));
+    container
+        .register("proxy", Some(CONSTRUCTOR_SELF_REFERENCE))?
+        .set_public(true)
+        .set_lazy(true)
+        .set_factory(Value::Array(php_array![
+            CONSTRUCTOR_SELF_REFERENCE,
+            "create"
+        ]))
+        .add_argument(Reference::new("proxy"));
+    compiled(container)
+}
+
+/// testInlinedServiceReferencingItsConsumerDirectlyAndLazily
+fn inlined_service_referencing_its_consumer() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container
+        .register("foo", Some("ArrayObject"))?
+        .set_public(true)
+        .add_argument(Value::Array(php_array![Reference::new("bar")]));
+    container
+        .register("bar", Some("stdClass"))?
+        .set_property("foo", Reference::new("foo"))
+        .set_property(
+            "lazyFoo",
+            ServiceClosureArgument::new(Reference::new("foo").into()),
+        );
+    compiled(container)
+}
+
+/// testEnvClosureUnescapesPercentSigns
+fn env_closure_percent_sign() -> Result<ContainerBuilder> {
+    let mut container = builder();
+    container.set_parameter("env(FOO)", "p%%ss")?;
+    container
+        .register("consumer", Some(ENV_CLOSURE_PERCENT_SIGN_CONSUMER))?
+        .set_public(true)
+        .set_autowired(true);
     compiled(container)
 }
 
@@ -1890,6 +1945,21 @@ pub const SCENARIOS: &[Scenario] = &[
         name: "expression_in_factory",
         class: "Symfony_DI_PhpDumper_Test_Expression_In_Factory",
         build: expression_in_factory,
+    },
+    Scenario {
+        name: "lazy_constructor_self_reference",
+        class: "Symfony_DI_PhpDumper_Test_Lazy_Constructor_Self_Reference",
+        build: lazy_constructor_self_reference,
+    },
+    Scenario {
+        name: "inlined_service_referencing_its_consumer",
+        class: "Symfony_DI_PhpDumper_Test_Inlined_Service_Referencing_Its_Consumer",
+        build: inlined_service_referencing_its_consumer,
+    },
+    Scenario {
+        name: "env_closure_percent_sign",
+        class: "Symfony_DI_PhpDumper_Test_Env_Closure_Percent_Sign",
+        build: env_closure_percent_sign,
     },
     Scenario {
         name: "expression_self_reference",

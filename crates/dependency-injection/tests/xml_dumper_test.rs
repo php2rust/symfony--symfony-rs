@@ -340,3 +340,19 @@ fn testDumpNonScalarTags() {
 fn edge_container_dumps_as_php_does() {
     assert_recorded("xml:edge", edge());
 }
+
+#[test]
+fn testDumpAliasOfAliasKeepsItsOwnFlags() {
+    let dumped = XmlDumper::new(&mut aliases_of_aliases())
+        .dump(&PhpArray::new())
+        .unwrap();
+
+    let expected = "    <service id=\"private_alias\" alias=\"foo\"/>
+    <service id=\"public_alias\" alias=\"foo\" public=\"true\"/>
+    <service id=\"deprecated_alias\" alias=\"foo\">
+      <deprecated package=\"vendor/package\" version=\"1.1\">The \"%alias_id%\" alias is deprecated.</deprecated>
+    </service>
+    <service id=\"alias_of_deprecated\" alias=\"foo\"/>
+";
+    assert!(dumped.to_string_lossy().contains(expected));
+}

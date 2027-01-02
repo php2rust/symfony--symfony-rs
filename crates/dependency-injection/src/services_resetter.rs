@@ -18,7 +18,10 @@ use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value};
 
 use crate::argument::RewindableGenerator;
 use crate::exception::{Error, Result};
-use crate::service_object::{call_method, is_uninitialized_lazy_object, method_exists};
+use crate::service_object::{
+    call_method, initialize_lazy_object, is_lazy_object, is_uninitialized_lazy_object,
+    method_exists,
+};
 
 /// `Symfony\Component\DependencyInjection\ServicesResetter`.
 pub const SERVICES_RESETTER_CLASS: &str =
@@ -365,6 +368,7 @@ fn reset_instance(
         return;
     }
 
+    let mut service = service.clone();
     for ResetMethod {
         method,
         optional,
@@ -374,7 +378,18 @@ fn reset_instance(
         if !shutdown && *on_shutdown == Some(OnShutdown::Only) {
             continue;
         }
-        if *optional && !method_exists(service, method) {
+        if is_lazy_object(&service) && !method_exists(&service, method) {
+            // proxies of interfaces only have the methods of these interfaces
+            match initialize_lazy_object(&service) {
+                Ok(real) => service = real,
+                Err(e) => {
+                    throwable.get_or_insert(e);
+                    return;
+                }
+            }
+        }
+
+        if *optional && !method_exists(&service, method) {
             continue;
         }
         let arguments: &[Value] = if shutdown && *on_shutdown == Some(OnShutdown::Flag) {
@@ -382,7 +397,7 @@ fn reset_instance(
         } else {
             &[]
         };
-        if let Err(e) = call_method(service, method, arguments) {
+        if let Err(e) = call_method(&service, method, arguments) {
             // failing to reset one service should not prevent resetting
             // the remaining ones
             throwable.get_or_insert(e);

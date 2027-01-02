@@ -14,6 +14,7 @@ use super::abstract_recursive_pass::{
 };
 use super::compiler_pass_interface::CompilerPassInterface;
 use crate::alias::Alias;
+use crate::argument::EnvClosureArgument;
 use crate::container_builder::ContainerBuilder;
 use crate::definition::{Definition, DefinitionError};
 use crate::exception::{ErrorKind, Result};
@@ -170,6 +171,15 @@ impl AbstractRecursivePass for ResolveParameterPlaceHoldersPass {
                     value
                 },
             );
+        }
+        if let Some(argument) = EnvClosureArgument::from_value(&value) {
+            let expression = self.process_value(container, Value::from(argument.value()), false)?;
+            return Ok(EnvClosureArgument::new(
+                string_of(&expression).unwrap_or_else(|| argument.value().to_owned()),
+                argument.default_value().clone(),
+                argument.is_stringable(),
+            )?
+            .into());
         }
         if let Some(definition) = Definition::from_value(&value) {
             let bindings =

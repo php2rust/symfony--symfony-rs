@@ -303,6 +303,10 @@ enum Variant {
     BundleTest(Vec<Arc<dyn BundleInterface>>),
     /// `RequiredBundleKernel`: its bundles definition.
     RequiredBundle(Vec<(String, PhpArray)>),
+    /// `CustomBundlesKernel`: what its `registerBundles()` returns.
+    CustomBundles(Vec<Arc<dyn BundleInterface>>),
+    /// `BundleReadingKernel`: its `$registeredBundles`, as names.
+    BundleReading(Arc<Mutex<Vec<Vec<String>>>>),
 }
 
 #[derive(Clone)]
@@ -341,6 +345,12 @@ impl KernelSubclass for TestKernel {
             Variant::RequiredBundle(_) => {
                 "Symfony\\Component\\DependencyInjection\\Tests\\RequiredBundleKernel"
             }
+            Variant::CustomBundles(_) => {
+                "Symfony\\Component\\DependencyInjection\\Tests\\CustomBundlesKernel"
+            }
+            Variant::BundleReading(_) => {
+                "Symfony\\Component\\DependencyInjection\\Tests\\BundleReadingKernel"
+            }
         }
     }
 
@@ -374,6 +384,21 @@ impl KernelSubclass for TestKernel {
         }
         kernel.set_bundles(bundles);
         Ok(())
+    }
+
+    fn register_bundles(
+        &self,
+        kernel: &AbstractKernel<Self>,
+    ) -> Result<Vec<Arc<dyn BundleInterface>>> {
+        match &self.variant {
+            Variant::CustomBundles(bundles) => Ok(bundles.clone()),
+            Variant::BundleReading(registered) => {
+                let names = kernel.bundles().into_iter().map(|(name, _)| name).collect();
+                registered.lock().unwrap().push(names);
+                Ok(vec![Fixture::TestAbstract.bundle()])
+            }
+            _ => kernel.do_register_bundles(),
+        }
     }
 
     fn build(
@@ -1337,4 +1362,51 @@ fn testRequiredBundleIgnoreOnInvalid() {
     kernel.parent_boot().unwrap();
 
     assert_eq!(vec!["IgnoreOnInvalidBundle"], bundle_names(&kernel));
+}
+
+#[test]
+fn testBundlesKeepTheirConstructorArgumentsOnWarmBoot() {
+    // one case for upstream's two: a bundle object has no constructor
+    // here, and the kernel keeps the objects it is given
+    let var_dir = VarDir::new("constructor_arguments");
+    let boot = || {
+        let bundle: Arc<dyn BundleInterface> = MockBundle::named("RequiredArgumentBundle");
+        let kernel = kernel_of(
+            Variant::CustomBundles(vec![bundle.clone()]),
+            "test",
+            false,
+            &var_dir.path(),
+        )
+        .unwrap();
+        php2rs_rustfony_dependency_injection::kernel::KernelInterface::boot(&*kernel).unwrap();
+        (kernel, bundle)
+    };
+    let (kernel, _) = boot();
+    php2rs_rustfony_dependency_injection::kernel::KernelInterface::shutdown(&*kernel).unwrap();
+
+    let (kernel, bundle) = boot();
+
+    assert!(Arc::ptr_eq(&bundle, &kernel.bundles()[0].1));
+}
+
+#[test]
+fn testRegisterBundlesCanCallGetBundlesOnReboot() {
+    let var_dir = VarDir::new("bundle_reading");
+    let registered = Arc::new(Mutex::new(Vec::new()));
+    let kernel = kernel_of(
+        Variant::BundleReading(Arc::clone(&registered)),
+        "test",
+        true,
+        &var_dir.path(),
+    )
+    .unwrap();
+    php2rs_rustfony_dependency_injection::kernel::KernelInterface::boot(&*kernel).unwrap();
+    php2rs_rustfony_dependency_injection::kernel::KernelInterface::shutdown(&*kernel).unwrap();
+    php2rs_rustfony_dependency_injection::kernel::KernelInterface::boot(&*kernel).unwrap();
+
+    assert_eq!(
+        [Vec::<String>::new(), Vec::new()],
+        **registered.lock().unwrap()
+    );
+    assert_eq!(["TestAbstractBundle"], *bundle_names(&kernel));
 }

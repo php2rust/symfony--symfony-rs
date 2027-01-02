@@ -145,6 +145,10 @@ fn fixtures() -> Arc<ClassRegistry> {
         ),
     );
     r.add_class(with_attributes(
+        ClassMetadata::class(&t("DecoratorOrderedByPriority")),
+        vec![as_tagged_item(None, Some(-1))],
+    ));
+    r.add_class(with_attributes(
         ClassMetadata::class(&t("BareAsTaggedItemDecorator")),
         vec![as_tagged_item(None, None)],
     ));
@@ -898,6 +902,35 @@ fn testDecoratedServiceAsTaggedItemIndex() {
 }
 
 #[test]
+fn testDecoratedServiceAsTaggedItemPriority() {
+    let mut container = container();
+    let class = t("DecoratedAsTaggedItemService");
+
+    container
+        .register("other", Some("stdClass"))
+        .unwrap()
+        .add_tag("my_custom_tag", PhpArray::new());
+    container
+        .register("inner.tagged_service", Some(&class))
+        .unwrap();
+    let decorator = container
+        .register("decorator.tagged_service", Some("stdClass"))
+        .unwrap();
+    decorator.add_tag("my_custom_tag", PhpArray::new());
+    decorator.add_tag(
+        "container.decorator",
+        php_array!["id" => class.as_str(), "inner" => "inner.tagged_service"],
+    );
+
+    let tag = IteratorArgument::tagged("my_custom_tag", Some("foo"), false, Vec::new(), true);
+    let services = test(&tag, &mut container);
+
+    // the decorator takes the priority of #[AsTaggedItem(priority: 1)] on the decorated service
+    let keys: Vec<&Key> = services.keys().collect();
+    assert_eq!([&Key::from("custom_key"), &Key::from("other")], *keys);
+}
+
+#[test]
 fn testMultiLevelDecoratedServiceAsTaggedItemIndex() {
     let mut container = container();
     let class = t("DecoratedAsTaggedItemService");
@@ -1117,6 +1150,75 @@ fn testAConstraintCanTargetADecoratedService() {
     DecoratorServicePass::new().process(&mut container).unwrap();
 
     assert_eq!(["b", "a.decorator"], *tagged_ids(&mut container));
+}
+
+/// `$container->register($id, $class)->setDecoratedService('...')`.
+fn decorate(
+    container: &mut ContainerBuilder,
+    id: &str,
+    class: &str,
+    decorated: &str,
+    priority: i64,
+) {
+    container
+        .register(id, Some(class))
+        .unwrap()
+        .set_autoconfigured(class != "stdClass")
+        .set_decorated_service(Some(decorated), None, priority, InvalidBehavior::Exception)
+        .unwrap();
+}
+
+#[test]
+fn testAConstraintCanTargetTheClassOfADecoratedService() {
+    let mut container = container();
+    let hello = t("HelloNamedService2");
+    container
+        .register("a", Some(&hello))
+        .unwrap()
+        .add_tag("my_tag", PhpArray::new());
+    decorate(&mut container, "a.decorator", "stdClass", "a", 0);
+    decorate(&mut container, "a.outer_decorator", "stdClass", "a", -1);
+    container
+        .register("b", None)
+        .unwrap()
+        .add_tag("my_tag", php_array!["before" => hello]);
+
+    DecoratorServicePass::new().process(&mut container).unwrap();
+
+    assert_eq!(["b", "a.outer_decorator"], *tagged_ids(&mut container));
+}
+
+/// `a`, and `b` that wants to be before the class of `a`, each with the
+/// tag; `b` has a decorator of `class`.
+fn ids_with_a_decorator_of(class: &str) -> Vec<String> {
+    let mut container = container();
+    container
+        .register("a", Some(&t("HelloNamedService2")))
+        .unwrap()
+        .add_tag("my_tag", PhpArray::new());
+    container
+        .register("b", Some(&t("OrderedAfterHelloService")))
+        .unwrap()
+        .set_autoconfigured(true)
+        .add_tag("my_tag", PhpArray::new());
+    decorate(&mut container, "b.decorator", class, "b", 0);
+
+    DecoratorServicePass::new().process(&mut container).unwrap();
+
+    tagged_ids(&mut container)
+}
+
+#[test]
+fn testADecoratorTakesTheConstraintsOfTheDecoratedService() {
+    assert_eq!(["b.decorator", "a"], *ids_with_a_decorator_of("stdClass"));
+}
+
+#[test]
+fn testADecoratorThatDeclaresItsPlaceIgnoresTheConstraintsOfTheDecoratedService() {
+    assert_eq!(
+        ["a", "b.decorator"],
+        *ids_with_a_decorator_of(&t("DecoratorOrderedByPriority"))
+    );
 }
 
 #[test]

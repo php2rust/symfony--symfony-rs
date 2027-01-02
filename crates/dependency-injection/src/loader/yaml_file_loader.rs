@@ -243,7 +243,7 @@ impl LoaderInterface for YamlFileLoader {
 
         self.file.state().importing += 1;
         let result = (|| {
-            self.content.load_content(&self.file, &content, &path)?;
+            self.content.load_content(&self.file, &content, &path, "")?;
 
             // per-env configuration
             if let Some(env) = self.file.env().filter(|e| !e.is_empty() && e != "0") {
@@ -258,7 +258,7 @@ impl LoaderInterface for YamlFileLoader {
                         ))));
                     };
 
-                    self.content.load_content(&self.file, value, &path)?;
+                    self.content.load_content(&self.file, value, &path, &when)?;
                 }
             }
             Ok(())

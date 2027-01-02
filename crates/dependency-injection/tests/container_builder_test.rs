@@ -5251,8 +5251,17 @@ impl EnvVarResolver for MutableEnv {
         prefix: &str,
         name: &str,
         parameters: &ParameterBag,
-        _get_env: &mut dyn FnMut(&str) -> Result<Value>,
+        get_env: &mut dyn FnMut(&str) -> Result<Value>,
     ) -> Result<Value> {
+        // `default::NAME`: null for a missing variable
+        if prefix == "default"
+            && let Some(name) = name.strip_prefix(':')
+        {
+            return match get_env(name) {
+                Err(e) if e.is(&ErrorKind::EnvNotFound) => Ok(Value::Null),
+                other => other,
+            };
+        }
         assert_eq!("", prefix, "the fixture reads plain names only");
         if let Some(value) = self.0.lock().unwrap().get(name) {
             return Ok(Value::from(value.as_str()));
@@ -5349,6 +5358,12 @@ fn testEnvClosureAutowire() {
                 Some(Value::from("fallback")),
             ),
             (
+                "getMissingWithNullDefault",
+                "?Stringable",
+                php2rs_compatibility_tools::value::php_array!["env" => "MISSING"],
+                Some(Value::Null),
+            ),
+            (
                 "getDsn",
                 "?Stringable",
                 php2rs_compatibility_tools::value::php_array!["redis://%env(HOST)%:%env(PORT)%"],
@@ -5406,6 +5421,12 @@ fn testEnvClosureAutowire() {
     assert_eq!(
         "fallback",
         env_closure_string(&property("getMissingWithDefault"))
+    );
+
+    assert!(is_env_closure(&property("getMissingWithNullDefault")));
+    assert_eq!(
+        "",
+        env_closure_string(&property("getMissingWithNullDefault"))
     );
 
     assert!(is_env_closure(&property("getDsn")));
@@ -5503,4 +5524,57 @@ fn testEnvClosureAutowireRefreshesAcrossEnvCacheReset() {
         "redis://host-2:6379",
         env_closure_string(&property("dsnFromParam"))
     );
+}
+
+#[test]
+fn testEnvClosureUnescapesPercentSigns() {
+    const CONSUMER: &str =
+        "Symfony\\Component\\DependencyInjection\\Tests\\EnvClosurePercentSignConsumer";
+    let mut registry = ClassRegistry::new();
+    registry.add_class(env_consumer(
+        CONSUMER,
+        &[
+            (
+                "getFoo",
+                "Closure",
+                php2rs_compatibility_tools::value::php_array!["env" => "FOO"],
+                None,
+            ),
+            (
+                "getTemplate",
+                "Stringable",
+                php2rs_compatibility_tools::value::php_array!["100%%-%env(FOO)%"],
+                None,
+            ),
+        ],
+    ));
+    let mut container = ContainerBuilder::with_parameter_bag(
+        ParameterBag::env_placeholder(&PhpArray::new()).unwrap(),
+    );
+    container.set_class_registry(Arc::new(registry));
+    container.set_env_var_resolver(Arc::new(MutableEnv::default()));
+    container.set_parameter("env(FOO)", "p%%ss").unwrap();
+    container
+        .register("consumer", Some(CONSUMER))
+        .unwrap()
+        .set_public(true)
+        .set_autowired(true);
+    let container = shared_builder(container);
+    container.lock().unwrap().compile(false).unwrap();
+
+    let consumer = container
+        .lock()
+        .unwrap()
+        .get("consumer", InvalidBehavior::Exception)
+        .unwrap()
+        .unwrap();
+    let property = |name: &str| {
+        php2rs_rustfony_dependency_injection::object::downcast::<ServiceObject>(&consumer)
+            .unwrap()
+            .property(name)
+            .unwrap_or_default()
+    };
+
+    assert!(Value::from("p%ss").identical(&call_closure(&property("getFoo"))));
+    assert_eq!("100%-p%ss", env_closure_string(&property("getTemplate")));
 }

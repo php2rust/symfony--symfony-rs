@@ -34,7 +34,7 @@ use php_dumper_fixture::classes::{
     reset_failing_setup_attempts, reset_fails_once_configurator, reset_reentrant_factory,
     reset_tagged_iterator_service, tagged_iterator_service_constructed,
 };
-use php_dumper_fixture::scenarios::{builder, percent_spans_with_whitespace, public_alias};
+use php_dumper_fixture::scenarios::{self, builder, percent_spans_with_whitespace, public_alias};
 use php_dumper_fixture::*;
 use php2rs_compatibility_tools::value::compare::loose_equals;
 use php2rs_compatibility_tools::value::object::StdClass;
@@ -46,7 +46,9 @@ use symfony_dependency_injection::class_metadata::{
 };
 use symfony_dependency_injection::closure::Closure;
 use symfony_dependency_injection::object::downcast;
-use symfony_dependency_injection::service_object::{ServiceObject, call_method, clone_object};
+use symfony_dependency_injection::service_object::{
+    ServiceObject, call_method, clone_object, initialize_lazy_object,
+};
 use symfony_dependency_injection::{
     Container, ContainerBuilder, Definition, EnvVarProcessor, Error, ErrorKind, InvalidBehavior,
     Reference, Result,
@@ -851,6 +853,58 @@ fn testDumpedContainerSharesBeforeSetupOnExpressionSelfReference() {
     assert_eq!(
         Some(EXPRESSION_SELF_REFERENCE_STRATEGY),
         strategy.as_object().map(|o| o.class())
+    );
+}
+
+#[rstest]
+#[case("ghost")]
+#[case("non_shared_ghost")]
+#[case("proxy")]
+fn testLazyServicesReferencingThemselvesInTheirConstructor(#[case] id: &str) {
+    let container = lazy_constructor_self_reference::container(registry()).unwrap();
+    let builder = Arc::new(Mutex::new(
+        scenarios::lazy_constructor_self_reference().unwrap(),
+    ));
+    builder.lock().unwrap().set_shared(Arc::downgrade(&builder));
+
+    let services = [
+        get(&container, id).unwrap(),
+        builder
+            .lock()
+            .unwrap()
+            .get(id, InvalidBehavior::Exception)
+            .unwrap()
+            .unwrap(),
+    ];
+
+    // reading a property initializes a lazy object
+    assert!(services.iter().all(|service| {
+        let object = initialize_lazy_object(service).unwrap();
+        service.identical(&property(&object, "self"))
+    }));
+}
+
+#[test]
+fn testInlinedServiceReferencingItsConsumerDirectlyAndLazily() {
+    let container = inlined_service_referencing_its_consumer::container(registry()).unwrap();
+
+    let foo = get(&container, "foo").unwrap();
+    assert!(object_is(&foo, "ArrayObject"));
+    let bar = call_method(&foo, "offsetGet", &[Value::Int(0)]).unwrap();
+    assert!(foo.identical(&property(&bar, "foo")));
+    assert!(foo.identical(&invoke(&property(&bar, "lazyFoo")).unwrap()));
+}
+
+#[test]
+fn testEnvClosureUnescapesPercentSigns() {
+    let container = env_closure_percent_sign::container(registry()).unwrap();
+
+    let consumer = get(&container, "consumer").unwrap();
+    assert!(Value::from("p%ss").identical(&invoke(&property(&consumer, "getFoo")).unwrap()));
+    assert!(
+        property(&consumer, "getTemplate")
+            .to_php_string_or_stringable()
+            .is_some_and(|s| s.as_bytes() == b"100%-p%ss")
     );
 }
 

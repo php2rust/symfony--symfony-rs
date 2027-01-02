@@ -738,10 +738,29 @@ pub fn tagged_arguments(legacy: bool) -> ContainerBuilder {
         .unwrap()
         .add_tag("foo_tag", PhpArray::new());
 
-    for (id, argument) in [
-        ("foo_tagged_iterator", Value::from(tagged.clone())),
-        ("foo2_tagged_iterator", Value::from(tagged2.clone())),
-        ("foo3_tagged_iterator", Value::from(tagged3.clone())),
+    let mut iterators = vec![
+        ("foo_tagged_iterator", tagged.clone()),
+        ("foo2_tagged_iterator", tagged2.clone()),
+        ("foo3_tagged_iterator", tagged3.clone()),
+    ];
+    if legacy {
+        iterators.push((
+            "foo4_tagged_iterator",
+            IteratorArgument::tagged_legacy(
+                "foo_tag",
+                None,
+                Some("foobar"),
+                false,
+                Some("getPriority"),
+                Vec::new(),
+                true,
+            ),
+        ));
+    }
+    let iterators = iterators
+        .into_iter()
+        .map(|(id, argument)| (id, Value::from(argument)));
+    let locators = [
         (
             "foo_tagged_locator",
             Value::from(ServiceLocatorArgument::from_tagged(tagged)),
@@ -754,7 +773,8 @@ pub fn tagged_arguments(legacy: bool) -> ContainerBuilder {
             "foo3_tagged_locator",
             Value::from(ServiceLocatorArgument::from_tagged(tagged3)),
         ),
-    ] {
+    ];
+    for (id, argument) in iterators.chain(locators) {
         container
             .register(id, Some("Bar"))
             .unwrap()
@@ -902,6 +922,18 @@ pub fn yaml_tagged_arguments(legacy: bool) -> ContainerBuilder {
             .unwrap()
             .add_argument(tagged.clone());
         container
+            .register("foo2_service_tagged_iterator", Some("Bar"))
+            .unwrap()
+            .add_argument(IteratorArgument::tagged_legacy(
+                "foo",
+                None,
+                Some("foobar"),
+                false,
+                Some("getPriority"),
+                Vec::new(),
+                true,
+            ));
+        container
             .register("foo_service_tagged_locator", Some("Bar"))
             .unwrap()
             .add_argument(ServiceLocatorArgument::from_tagged(tagged));
@@ -923,6 +955,16 @@ pub fn yaml_tagged_arguments(legacy: bool) -> ContainerBuilder {
         .register("foo2_service_tagged_iterator", Some("Bar"))
         .unwrap()
         .add_argument(tagged2.clone());
+    container
+        .register("foo3_service_tagged_iterator", Some("Bar"))
+        .unwrap()
+        .add_argument(IteratorArgument::tagged(
+            "foo",
+            None,
+            false,
+            Vec::new(),
+            false,
+        ));
     container
         .register("foo_service_tagged_locator", Some("Bar"))
         .unwrap()
@@ -1236,5 +1278,30 @@ pub fn edge() -> ContainerBuilder {
         .set_alias("chained_private", "public_alias")
         .unwrap();
     container.set_alias("private_alias", "invokable").unwrap();
+    container
+}
+
+/// `testDumpAliasOfAliasKeepsItsOwnFlags` of `XmlDumperTest` and
+/// `YamlDumperTest`.
+pub fn aliases_of_aliases() -> ContainerBuilder {
+    let mut container = ContainerBuilder::new();
+    container.register("foo", Some("stdClass")).unwrap();
+    container.set_alias("private_alias", "foo").unwrap();
+    container
+        .set_alias("public_alias", "private_alias")
+        .unwrap()
+        .set_public(true);
+    container
+        .set_alias("deprecated_alias", "public_alias")
+        .unwrap()
+        .set_deprecated(
+            "vendor/package",
+            "1.1",
+            "The \"%alias_id%\" alias is deprecated.",
+        )
+        .unwrap();
+    container
+        .set_alias("alias_of_deprecated", "deprecated_alias")
+        .unwrap();
     container
 }

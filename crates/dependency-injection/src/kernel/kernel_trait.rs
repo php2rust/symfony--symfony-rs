@@ -154,6 +154,11 @@ impl<K: KernelSubclass> AbstractKernel<K> {
 
     /// `initializeBundles()`: the bundle list is not cached.
     pub fn do_initialize_bundles(&self) -> Result<()> {
+        {
+            let mut state = self.state();
+            state.bundles = Vec::new();
+            state.bundle_classes = Vec::new();
+        }
         let mut bundles = Vec::new();
         let mut registered = HashSet::new();
         for bundle in self.subclass().register_bundles(self)? {

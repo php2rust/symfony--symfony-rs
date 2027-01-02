@@ -345,11 +345,11 @@ impl<'a> XmlDumper<'a> {
         }
     }
 
-    fn add_service_alias(alias: &str, id: &Alias) -> Vec<String> {
+    fn add_service_alias(alias: &str, target: &str, id: &Alias) -> Vec<String> {
         let xml_attr = format!(
             " id=\"{}\" alias=\"{}\"{}",
             encode(alias.as_bytes(), true),
-            encode(id.id().as_bytes(), true),
+            encode(target.as_bytes(), true),
             if id.is_public() {
                 " public=\"true\""
             } else {
@@ -394,16 +394,16 @@ impl<'a> XmlDumper<'a> {
 
         let aliases = self.base.container().get_aliases();
         for (alias, id) in aliases.iter() {
-            let mut id = id;
+            let mut target = id.id();
             let mut steps = 0;
-            while let Some(next) = aliases.get(&id.id()) {
+            while let Some(next) = aliases.get(&target) {
                 if steps > aliases.len() {
                     break;
                 }
                 steps += 1;
-                id = next;
+                target = next.id();
             }
-            for line in Self::add_service_alias(alias, id) {
+            for line in Self::add_service_alias(alias, &target, id) {
                 lines.push(format!("  {line}"));
             }
         }
@@ -503,30 +503,32 @@ impl<'a> XmlDumper<'a> {
                     encode(tag.tag().unwrap_or_default().as_bytes(), true)
                 );
 
+                let default_prefix = tag.index_attribute().map(|a| default_prefix(&a));
                 if let Some(index_attribute) = tag.index_attribute() {
                     let _ = write!(
                         xml_attr,
                         " index-by=\"{}\"",
                         encode(index_attribute.as_bytes(), true)
                     );
-
-                    let default_prefix = default_prefix(&index_attribute);
-                    let index_method = tag.default_index_method(false);
-                    if index_method.as_deref() != Some(&format!("{default_prefix}Name")) {
-                        let _ = write!(
-                            xml_attr,
-                            " default-index-method=\"{}\"",
-                            encode(index_method.unwrap_or_default().as_bytes(), true)
-                        );
-                    }
-                    let priority_method = tag.default_priority_method(false);
-                    if priority_method.as_deref() != Some(&format!("{default_prefix}Priority")) {
-                        let _ = write!(
-                            xml_attr,
-                            " default-priority-method=\"{}\"",
-                            encode(priority_method.unwrap_or_default().as_bytes(), true)
-                        );
-                    }
+                }
+                let default_prefix = default_prefix.unwrap_or_default();
+                if let Some(method) = tag.default_index_method(false)
+                    && method != format!("{default_prefix}Name")
+                {
+                    let _ = write!(
+                        xml_attr,
+                        " default-index-method=\"{}\"",
+                        encode(method.as_bytes(), true)
+                    );
+                }
+                if let Some(method) = tag.default_priority_method(false)
+                    && method != format!("{default_prefix}Priority")
+                {
+                    let _ = write!(
+                        xml_attr,
+                        " default-priority-method=\"{}\"",
+                        encode(method.as_bytes(), true)
+                    );
                 }
                 let excludes = tag.exclude();
                 if excludes.len() == 1 {

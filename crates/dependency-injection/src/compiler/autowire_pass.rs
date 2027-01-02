@@ -364,21 +364,48 @@ fn get_combined_alias(
     let mut alias: Option<String> = None;
     for t in members {
         let id = format!("{prefix}{t}{suffix}");
-        if !container.has_alias(&id) {
-            return fallback(t);
-        }
-        match &alias {
-            None => alias = Some(alias_target(container, &id)),
-            Some(a) => {
-                if alias_target(container, &id) != *a
-                    && resolve_alias(container, &id) != resolve_alias(container, a)
-                {
-                    return fallback(t);
-                }
+        if container.has_alias(&id) {
+            let target = alias_target(container, &id);
+            let alias = alias.get_or_insert_with(|| target.clone());
+            if target == *alias || resolve_alias(container, &id) == resolve_alias(container, alias)
+            {
+                continue;
             }
         }
+
+        // the alias of only one of the types is fine when its service matches the whole type
+        if let Some(alias) = fallback(t)?
+            && matches_combined_type(container, &alias, type_)?
+        {
+            return Ok(Some(alias));
+        }
+
+        return fallback(type_);
     }
     Ok(alias)
+}
+
+/// `matchesCombinedType($id, $type)`: whether the class of the service
+/// is of the whole type, a union of intersections; a class that is not
+/// known is taken to be.
+fn matches_combined_type(container: &ContainerBuilder, id: &str, type_: &str) -> Result<bool> {
+    let class = container
+        .find_definition(id)?
+        .class()
+        .map_or(Value::Null, |c| Value::from(c.as_str()));
+    let class = container.get_parameter_bag().resolve_value(&class, &[])?;
+    let registry = container.class_registry();
+    let Some(class) = string_of(&class).filter(|c| truthy(Some(c)) && registry.class(c).is_some())
+    else {
+        return Ok(true);
+    };
+
+    Ok(type_.split('|').any(|types| {
+        types
+            .trim_matches(['(', ')'])
+            .split('&')
+            .all(|t| registry.is_a(&class, t))
+    }))
 }
 
 /// The `Target` attribute at index 0 of a reference's attributes
