@@ -18,6 +18,7 @@ use symfony_security_core::authentication::token::TokenRef;
 use symfony_security_core::user::UserRef;
 
 /// `final class CheckRefreshedUserEvent extends Event`.
+#[derive(Clone)]
 pub struct CheckRefreshedUserEvent {
     parent: Event,
     token: TokenRef,

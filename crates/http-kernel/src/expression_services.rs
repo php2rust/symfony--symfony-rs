@@ -32,7 +32,7 @@ use symfony_expression_language::syntax_error::Error as ExpressionError;
 
 use crate::cache_warmer::CACHE_WARMER_INTERFACE;
 use crate::cache_warmer::expression_collector::{CollectedExpression, ExpressionCollector};
-use crate::expression_functions::{self, ObjectProvider};
+use crate::expression_functions::{self, ObjectProvider, function_of, registered};
 use crate::expression_lint_command::{self, ExpressionLintCommand};
 use crate::services::{add, arc_of, argument, iterable_entries, type_error};
 
@@ -151,8 +151,7 @@ impl ExpressionLanguageObject {
         Arc::clone(&self.language.lock().unwrap_or_else(PoisonError::into_inner))
     }
 
-    /// `registerProvider($provider)`: a container calls it before anything
-    /// else has the language.
+    /// `registerProvider($provider)`.
     fn register_provider(&self, provider: &Value) -> std::result::Result<(), Thrown> {
         let given = FunctionProviderObject::of(provider).ok_or_else(|| {
             Thrown::new(
@@ -164,17 +163,23 @@ impl ExpressionLanguageObject {
                 0,
             )
         })?;
+        self.change(|language| language.register_provider(&*given))
+    }
+
+    /// Changes the functions of the language.
+    fn change(
+        &self,
+        change: impl FnOnce(&mut ExpressionLanguage) -> std::result::Result<(), ExpressionError>,
+    ) -> std::result::Result<(), Thrown> {
         let mut language = self.language.lock().unwrap_or_else(PoisonError::into_inner);
-        Arc::get_mut(&mut language)
-            .ok_or_else(|| {
-                Thrown::new(
-                    "LogicException",
-                    "Registering functions after calling evaluate(), compile() or parse() is not supported.",
-                    0,
-                )
-            })?
-            .register_provider(&*given)
-            .map_err(|e| e.to_thrown())
+        change(Arc::make_mut(&mut language)).map_err(|e| e.to_thrown())
+    }
+
+    /// `clone $language`; `None` for another value.
+    pub fn cloned(value: &Value) -> Option<Value> {
+        let object = value.as_object()?.downcast_ref::<Self>()?;
+        let copy = ExpressionLanguage::clone(&object.language());
+        Some(Self::value(object.class, Arc::new(copy)))
     }
 }
 
@@ -194,9 +199,16 @@ impl PhpObject for ExpressionLanguageObject {
     }
 
     fn methods(&self) -> Vec<String> {
-        ["compile", "evaluate", "lint", "registerProvider"]
-            .map(str::to_owned)
-            .to_vec()
+        [
+            "compile",
+            "evaluate",
+            "lint",
+            "register",
+            "addFunction",
+            "registerProvider",
+        ]
+        .map(str::to_owned)
+        .to_vec()
     }
 
     fn call_method(
@@ -225,6 +237,16 @@ impl PhpObject for ExpressionLanguageObject {
                 self.language()
                     .lint(expression(), &array, u32::try_from(flags).unwrap_or(0))
                     .map(|()| Value::Null)
+            }
+            "register" | "addfunction" => {
+                let function = if name.eq_ignore_ascii_case("register") {
+                    registered(arguments)
+                } else {
+                    function_of(arguments.first().unwrap_or(&Value::Null))
+                };
+                let added = function
+                    .and_then(|function| self.change(|language| language.add_function(function)));
+                return Some(added.map(|()| Value::Null));
             }
             "registerprovider" => {
                 let provider = arguments.first().unwrap_or(&Value::Null);

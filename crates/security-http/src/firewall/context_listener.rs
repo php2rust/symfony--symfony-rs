@@ -426,7 +426,7 @@ impl ContextListener {
         let Value::String(data) = serialized_token else {
             return serialized_token.clone();
         };
-        match symfony_security_core::php::unserialize(data.as_bytes(), &self.classes) {
+        match symfony_security_core::php::unserialize_session(data.as_bytes(), &self.classes) {
             Ok(Some(token)) => token,
             Ok(None) => Value::Bool(false),
             Err(e) => {

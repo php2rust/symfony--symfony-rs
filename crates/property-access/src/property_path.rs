@@ -8,7 +8,7 @@
 
 use std::fmt;
 
-use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value, ops};
 
 use crate::exception::{Class, Error};
 
@@ -250,6 +250,18 @@ impl PropertyPath {
     }
 }
 
+/// The methods that PHP code can call by name.
+const METHODS: [&str; 8] = [
+    "__toString",
+    "getLength",
+    "getParent",
+    "getElements",
+    "getElement",
+    "isProperty",
+    "isIndex",
+    "isNullSafe",
+];
+
 /// A `PropertyPath` is a PHP object, so option arrays can hold one.
 impl PhpObject for PropertyPath {
     fn class(&self) -> &'static str {
@@ -308,6 +320,43 @@ impl PhpObject for PropertyPath {
     /// `__toString()`.
     fn to_php_string(&self) -> Option<PhpString> {
         Some(PhpString::from(self.path_as_string.as_str()))
+    }
+
+    fn is_stringable(&self) -> bool {
+        true
+    }
+
+    fn methods(&self) -> Vec<String> {
+        METHODS.map(str::to_owned).to_vec()
+    }
+
+    fn methods_are_of_class(&self) -> bool {
+        true
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        let index = || arguments.first().map_or(0, ops::to_int);
+        let result = match name.to_ascii_lowercase().as_str() {
+            "__tostring" => Ok(self.path_as_string.as_str().into()),
+            "getlength" => Ok(Value::Int(i64::try_from(self.length).unwrap_or(i64::MAX))),
+            "getparent" => Ok(self.parent().map_or(Value::Null, Self::object)),
+            "getelements" => {
+                let elements = self.elements.iter().map(|element| element.as_str().into());
+                Ok(PhpArray::list(elements).into())
+            }
+            "getelement" => self.get_element(index()).map(Value::from),
+            "isproperty" => self.is_property(index()).map(Value::Bool),
+            "isindex" => self.is_index(index()).map(Value::Bool),
+            "isnullsafe" => self.is_null_safe(index()).map(Value::Bool),
+            _ => return None,
+        };
+        Some(result.map_err(|error| error.to_thrown()))
+    }
+
+    /// `foreach ($path as $element)`.
+    fn traverse(&self) -> Option<Result<Vec<(Value, Value)>, Thrown>> {
+        let elements = self.elements.iter().map(|element| element.as_str().into());
+        Some(Ok((0_i64..).map(Value::Int).zip(elements).collect()))
     }
 }
 

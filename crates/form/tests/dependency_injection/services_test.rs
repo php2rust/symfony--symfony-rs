@@ -20,6 +20,7 @@ use php2rs_rustfony_form::flow::types::form_flow_type;
 use php2rs_rustfony_form::form_factory_builder::FormFactoryBuilder;
 use php2rs_rustfony_form::form_factory_interface::FormFactoryInterface;
 use php2rs_rustfony_form::preloaded_extension::PreloadedExtension;
+use rstest::rstest;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::Result as DiResult;
 use symfony_translation_contracts::TranslatorInterface;
@@ -147,4 +148,24 @@ fn the_extensions_know_their_types() {
     );
     let guesser = construct(ENUM_GUESSER, &PhpArray::new()).unwrap();
     assert!(form_type_guesser_of(&guesser).is_some());
+}
+
+#[rstest]
+#[case::post_max_size_is_not_exceeded("hasPostMaxSizeBeenExceeded", Value::Bool(false))]
+#[case::post_max_size("getPostMaxSize", Value::Int(8 * 1024 * 1024))]
+#[case::normalized_ini_post_max_size("getNormalizedIniPostMaxSize", Value::from("8M"))]
+fn the_server_parameters_answer_by_name(#[case] method: &str, #[case] expected: Value) {
+    let params = construct(
+        "Symfony\\Component\\Form\\Util\\ServerParams",
+        &PhpArray::new(),
+    )
+    .expect("the service is made");
+    let object = params.as_object().expect("an object");
+
+    let value = object
+        .call_method(method, &[])
+        .expect("the method is there")
+        .expect("no exception");
+
+    assert!(value.identical(&expected), "{value:?}");
 }

@@ -307,6 +307,22 @@ impl symfony_error_handler::Throwable for ErrorView<'_> {
             .map(|p| Box::new(ErrorView(p)) as Box<dyn symfony_error_handler::Throwable + '_>)
     }
 
+    /// The object of a copy, as the view only borrows the throwable.
+    fn object(&self) -> Option<Value> {
+        fn copy<T: Error + Clone + Send + Sync + 'static>(
+            error: &(dyn Error + 'static),
+        ) -> Option<Throwable> {
+            let error = error.downcast_ref::<T>()?;
+            Some(Arc::new(error.clone()))
+        }
+        let copy = copy::<Thrown>(self.0)
+            .or_else(|| copy::<HttpException>(self.0))
+            .or_else(|| copy::<PhpException>(self.0))
+            .or_else(|| copy::<UserException>(self.0))
+            .unwrap_or_else(|| Arc::new(crate::exception::to_thrown(self.0)));
+        Some(throwable_value(&copy))
+    }
+
     fn previous_object(&self) -> Option<Value> {
         previous_of(self.0).map(|previous| throwable_value(&previous))
     }

@@ -19,6 +19,7 @@ use std::any::Any;
 use std::fmt;
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::value::numeric::Number;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 use symfony_cache::adapter::SharedAdapter;
 use symfony_dependency_injection::argument::RewindableGenerator;
@@ -198,6 +199,26 @@ const CHOICE_LIST_FACTORY_INTERFACE: &[&str] =
 const CACHING_FACTORY_DECORATOR_INTERFACES: &[&str] = &[
     "Symfony\\Component\\Form\\ChoiceList\\Factory\\ChoiceListFactoryInterface",
     "Symfony\\Contracts\\Service\\ResetInterface",
+];
+
+/// The methods of `ServerParams`, for an application's own request handler.
+const SERVER_PARAMS_METHODS: &[Method<ServerParams>] = &[
+    ("hasPostMaxSizeBeenExceeded", |params, _| {
+        Ok(Value::Bool(params.has_post_max_size_been_exceeded()))
+    }),
+    ("getPostMaxSize", |params, _| {
+        Ok(match params.get_post_max_size() {
+            Some(Number::Int(size)) => Value::Int(size),
+            Some(Number::Float(size)) => Value::Float(size),
+            None => Value::Null,
+        })
+    }),
+    ("getNormalizedIniPostMaxSize", |params, _| {
+        Ok(Value::String(params.get_normalized_ini_post_max_size()))
+    }),
+    ("getContentLength", |params, _| {
+        Ok(params.get_content_length())
+    }),
 ];
 
 /// A form type as a PHP value.
@@ -1233,11 +1254,12 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             ),
             RequestStackObject::stack,
         )?;
-        Ok(ServiceObject::value(
-            SERVER_PARAMS,
-            &[],
-            Arc::new(ServerParams::new(stack)),
-        ))
+        Ok(Value::Object(Arc::new(ServiceObject {
+            class: SERVER_PARAMS.to_owned(),
+            interfaces: &[],
+            inner: Arc::new(ServerParams::new(stack)),
+            methods: SERVER_PARAMS_METHODS,
+        })))
     });
 
     add(

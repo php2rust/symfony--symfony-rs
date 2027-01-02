@@ -4273,7 +4273,7 @@ dependencies = [
 [[package]]
 name = "php2rs-compatibility-tools"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#e84c00efe7fb43aedd3f90fb62c5a01657be88b0"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#c3d7b7a8ac267d768515d60ae2cf0a570e2d7c5c"
 dependencies = [
  "ahash",
  "crc32fast",
@@ -4391,7 +4391,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-orm"
 version = "0.1.0+3.8.0"
-source = "git+https://github.com/php2rust/doctrine--orm-rs?branch=main#3aba082fbb267930e15901ac6ff0c0efb471e557"
+source = "git+https://github.com/php2rust/doctrine--orm-rs?branch=main#05a1320a8bd25f80e0c3ec816756c0f2d5f66e47"
 dependencies = [
  "md-5",
  "php2rs-compatibility-tools",
@@ -7163,6 +7163,7 @@ dependencies = [
  "php2rs-rustfony-property-info",
  "php2rs-rustfony-type-info",
  "rstest",
+ "serde_json",
 ]
 
 [[package]]
@@ -7379,7 +7380,9 @@ dependencies = [
  "axum",
  "http-body",
  "php2rs-compatibility-tools",
+ "php2rs-rustfony-config",
  "php2rs-rustfony-console",
+ "php2rs-rustfony-dependency-injection",
  "php2rs-rustfony-dotenv",
  "php2rs-rustfony-error-handler",
  "php2rs-rustfony-event-dispatcher",
@@ -8138,6 +8141,7 @@ dependencies = [
  "php2rs-rustfony-deprecation-contracts",
  "php2rs-rustfony-error-handler",
  "php2rs-rustfony-event-dispatcher",
+ "php2rs-rustfony-expression-language",
  "php2rs-rustfony-finder",
  "php2rs-rustfony-form",
  "php2rs-rustfony-framework-bundle",

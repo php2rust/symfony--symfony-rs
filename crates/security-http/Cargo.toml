@@ -71,8 +71,8 @@ symfony-mime = { package = "php2rs-rustfony-mime", version = "0.1.0", path = "..
 getrandom = { version = "0.4.3", features = ["sys_rng"] }
 # Debug logs of the context listener.
 psr-log = { workspace = true }
-# Listeners and the firewall's subscriptions.
-symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", version = "0.1.0", path = "../event-dispatcher" }
+# Listeners and the firewall's subscriptions, and the events as PHP values.
+symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", version = "0.1.0", path = "../event-dispatcher", features = ["dependency-injection"] }
 # The deprecation of AuthenticatorManager's $eraseCredentials argument.
 symfony-deprecation-contracts = { workspace = true }
 # CheckCredentialsListener and PasswordMigratingListener.

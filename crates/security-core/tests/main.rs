@@ -11,6 +11,7 @@
 )]
 
 mod access_decision_manager_test;
+mod application_user_test;
 mod authenticated_voter_test;
 mod authentication_trust_resolver_test;
 mod authorization_checker_test;
