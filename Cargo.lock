@@ -4367,7 +4367,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-event-manager"
 version = "0.1.0+2.1.1"
-source = "git+https://github.com/php2rust/doctrine--event-manager-rs?branch=main#992ea4021911a501292686c5cafd945ad8ff4f5d"
+source = "git+https://github.com/php2rust/doctrine--event-manager-rs?branch=main#c465929d145b45cc8022fde8adfe7f2696e442e2"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4391,7 +4391,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-orm"
 version = "0.1.0+3.8.0"
-source = "git+https://github.com/php2rust/doctrine--orm-rs?branch=main#1facbf0fd6afcce58350dbbed25d2fbc6a6c2306"
+source = "git+https://github.com/php2rust/doctrine--orm-rs?branch=main#ad18563c6a08c3e3b8ced7ce8b47361fef3e7e59"
 dependencies = [
  "md-5",
  "php2rs-compatibility-tools",
