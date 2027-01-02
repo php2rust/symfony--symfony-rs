@@ -1474,6 +1474,7 @@ final class ShopLoader extends \Symfony\Component\Config\Loader\Loader
             'refused.shop' => throw new \DomainException('No such shop.', 7, new \LogicException('The cause.')),
             'routes.shop' => $this->routes(),
             'own.shop' => $this->ownRoutes(),
+            'post.shop' => $this->postRoutes(),
             'imports.shop' => ['imported', $this->getResolver()->resolve('other.shop', 'shop')->load('other.shop')],
             default => [$resource, $type],
         };
@@ -1494,6 +1495,14 @@ final class ShopLoader extends \Symfony\Component\Config\Loader\Loader
         $routes->add('first', new Route('/first'));
         $routes->add('own', new Route('/own', ['x' => 1]), 3);
         $routes->addAlias('other', 'own')->setDeprecated('shop', '1.0', 'Not %alias_id%.');
+
+        return $routes;
+    }
+
+    private function postRoutes(): \Symfony\Component\Routing\RouteCollection
+    {
+        $routes = $this->routes();
+        $routes->get('shop')->setMethods(['POST']);
 
         return $routes;
     }
@@ -1529,6 +1538,12 @@ function loaders(): array
     };
     $config = \Symfony\Component\Config\Loader\DelegatingLoader::class;
     $routing = \Symfony\Component\Routing\Loader\DelegatingLoader::class;
+    $router = static function () use ($make, $routing) {
+        $container = new \Symfony\Component\DependencyInjection\Container();
+        $container->set('routing.loader', $make($routing));
+
+        return new \Symfony\Component\Routing\DependencyInjection\Router($container, 'post.shop');
+    };
     $load = static fn (string $class, mixed $resource, ?string $type = null) => static fn () => $make($class)->load($resource, $type);
     $thrown = static fn (string $class, mixed $resource) => static function () use ($make, $class, $resource) {
         try {
@@ -1552,6 +1567,14 @@ function loaders(): array
             $route = $routes->get('shop');
 
             return [$route->getPath(), $route->getOption('a'), $route->getRequirements()];
+        },
+        'match_a_request' => static fn () => $router()->matchRequest(Request::create('/shop', 'POST')),
+        'match_a_request_with_another_method' => static function () use ($router) {
+            try {
+                $router()->matchRequest(Request::create('/shop'));
+            } catch (\Symfony\Component\Routing\Exception\MethodNotAllowedException $e) {
+                return $e->getAllowedMethods();
+            }
         },
         'supports' => static fn () => [$make($config)->supports('a.shop'), $make($config)->supports('a.other'), $make($config)->supports(null)],
         'the_same_object' => static function () {

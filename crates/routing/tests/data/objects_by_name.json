@@ -392,6 +392,42 @@
         ]
     },
     {
+        "name": "match_a_request",
+        "outcome": [
+            "array",
+            [
+                [
+                    [
+                        "string",
+                        "X3JvdXRl"
+                    ],
+                    [
+                        "string",
+                        "c2hvcA=="
+                    ]
+                ]
+            ]
+        ]
+    },
+    {
+        "name": "match_a_request_with_another_method",
+        "outcome": [
+            "array",
+            [
+                [
+                    [
+                        "int",
+                        0
+                    ],
+                    [
+                        "string",
+                        "UE9TVA=="
+                    ]
+                ]
+            ]
+        ]
+    },
+    {
         "name": "supports",
         "outcome": [
             "array",
@@ -1511,7 +1547,7 @@
         "outcome": [
             "throws",
             "TypeError",
-            "Symfony\\Component\\Routing\\Route::__construct(): Argument #2 ($defaults) must be of type array, string given, called in /work/oracle/recorders/objects_by_name.php on line 1584"
+            "Symfony\\Component\\Routing\\Route::__construct(): Argument #2 ($defaults) must be of type array, string given, called in /work/oracle/recorders/objects_by_name.php on line 1607"
         ]
     },
     {
@@ -2677,7 +2713,7 @@
         "outcome": [
             "throws",
             "TypeError",
-            "Symfony\\Component\\Routing\\RouteCollection::add(): Argument #2 ($route) must be of type Symfony\\Component\\Routing\\Route, stdClass given, called in /work/oracle/recorders/objects_by_name.php on line 1662"
+            "Symfony\\Component\\Routing\\RouteCollection::add(): Argument #2 ($route) must be of type Symfony\\Component\\Routing\\Route, stdClass given, called in /work/oracle/recorders/objects_by_name.php on line 1685"
         ]
     },
     {
@@ -3098,7 +3134,7 @@
         "outcome": [
             "throws",
             "TypeError",
-            "Symfony\\Component\\Config\\Loader\\LoaderResolver::addLoader(): Argument #1 ($loader) must be of type Symfony\\Component\\Config\\Loader\\LoaderInterface, stdClass given, called in /work/oracle/recorders/objects_by_name.php on line 1676"
+            "Symfony\\Component\\Config\\Loader\\LoaderResolver::addLoader(): Argument #1 ($loader) must be of type Symfony\\Component\\Config\\Loader\\LoaderInterface, stdClass given, called in /work/oracle/recorders/objects_by_name.php on line 1699"
         ]
     },
     {
@@ -3106,7 +3142,7 @@
         "outcome": [
             "throws",
             "TypeError",
-            "Symfony\\Component\\Config\\Loader\\DelegatingLoader::__construct(): Argument #1 ($resolver) must be of type Symfony\\Component\\Config\\Loader\\LoaderResolverInterface, stdClass given, called in /work/oracle/recorders/objects_by_name.php on line 1677"
+            "Symfony\\Component\\Config\\Loader\\DelegatingLoader::__construct(): Argument #1 ($resolver) must be of type Symfony\\Component\\Config\\Loader\\LoaderResolverInterface, stdClass given, called in /work/oracle/recorders/objects_by_name.php on line 1700"
         ]
     }
 ]

@@ -12,18 +12,23 @@ use std::sync::{Arc, Mutex};
 
 use php2rs_compatibility_tools::value::object::StdClass;
 use php2rs_compatibility_tools::value::vectors::{Outcome, outcome};
-use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpObject, Thrown, Value, php_array};
 use php2rs_rustfony_routing::dependency_injection::services::register_classes;
 use php2rs_rustfony_routing::route::{Arguments, Route};
 use php2rs_rustfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
 use rstest::rstest;
+use symfony_dependency_injection::Container;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_object::RequestObject;
 
 use crate::route_objects_by_name::own_routes;
 
 const RESOLVER: &str = "Symfony\\Component\\Config\\Loader\\LoaderResolver";
 const CONFIG: &str = "Symfony\\Component\\Config\\Loader\\DelegatingLoader";
 pub(crate) const ROUTING: &str = "Symfony\\Component\\Routing\\Loader\\DelegatingLoader";
+
+const ROUTER: &str = "Symfony\\Component\\Routing\\DependencyInjection\\Router";
 
 pub(crate) type Case = Result<Value, Thrown>;
 
@@ -58,9 +63,12 @@ impl ShopLoader {
                 thrown.previous = Some(Box::new(cause));
                 return Err(thrown);
             }
-            "routes.shop" => {
+            name @ ("routes.shop" | "post.shop") => {
                 let mut routes = RouteCollection::new();
-                let route = Route::with("/shop", Arguments::default()).unwrap();
+                let mut route = Route::with("/shop", Arguments::default()).unwrap();
+                if name == "post.shop" {
+                    route.set_methods(["POST"]);
+                }
                 routes.add("shop", route, 0);
                 RouteCollectionObject::new(routes).to_value()
             }
@@ -166,6 +174,26 @@ fn routes() -> Case {
     .into())
 }
 
+/// `(new Router($container, 'post.shop'))->matchRequest($request)`.
+fn match_request(method: &str) -> Case {
+    let loader = make(ROUTING, Default::default());
+    let container = Container::new(None);
+    container.set("routing.loader", Some(loader)).unwrap();
+    let router = construct(ROUTER, &php_array![Value::Object(container), "post.shop"])?;
+    let mut request = Request::create("/shop").unwrap();
+    request.set_method(method);
+    call(
+        &router,
+        "matchRequest",
+        &[RequestObject::value(Handle::new(request))],
+    )
+}
+
+fn allowed_methods() -> Case {
+    let thrown = match_request("GET").unwrap_err();
+    Ok(thrown.property("allowedMethods").cloned().unwrap())
+}
+
 fn supports() -> Case {
     let loader = make(CONFIG, Default::default());
     let ask = |resource: Value| call(&loader, "supports", slice::from_ref(&resource));
@@ -228,6 +256,11 @@ pub(crate) fn actual(case: Case) -> Outcome {
 #[case::routing_load_throws("routing_load_throws", Ok(thrown(ROUTING, "refused.shop")))]
 #[case::routing_supports_throws("routing_supports_throws", Ok(thrown(ROUTING, "broken")))]
 #[case::routes("routes", routes())]
+#[case::match_a_request("match_a_request", match_request("POST"))]
+#[case::match_a_request_with_another_method(
+    "match_a_request_with_another_method",
+    allowed_methods()
+)]
 #[case::supports("supports", supports())]
 #[case::the_same_object("the_same_object", the_same_object())]
 #[case::not_a_loader("not_a_loader", not_a_loader())]

@@ -14,6 +14,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 
 use php2rs_compatibility_tools::value::reflection::{ClassInfo, MethodInfo};
+use php2rs_compatibility_tools::value::{Thrown, Value};
 
 use crate::TypeIdentifier;
 
@@ -514,16 +515,12 @@ thread_local! {
     /// The values assigned to static properties, by declaring class and
     /// property name. A thread is one PHP program run: each test thread
     /// has its own statics, as each PHP process has.
-    static STATIC_VALUES: std::cell::RefCell<HashMap<(String, String), php2rs_compatibility_tools::value::Value>> =
+    static STATIC_VALUES: std::cell::RefCell<HashMap<(String, String), Value>> =
         std::cell::RefCell::new(HashMap::new());
 }
 
 /// `$class::$name = $value` for a static property that `class` declares.
-pub fn set_static_property(
-    class: &str,
-    name: &str,
-    value: php2rs_compatibility_tools::value::Value,
-) {
+pub fn set_static_property(class: &str, name: &str, value: Value) {
     STATIC_VALUES.with(|values| {
         values
             .borrow_mut()
@@ -534,9 +531,44 @@ pub fn set_static_property(
 /// The value assigned to the static property `name` of `class` (its
 /// declaring class), if one was; its default otherwise lives in the
 /// declaration.
-pub fn static_property(
-    class: &str,
-    name: &str,
-) -> Option<php2rs_compatibility_tools::value::Value> {
+pub fn static_property(class: &str, name: &str) -> Option<Value> {
     STATIC_VALUES.with(|values| values.borrow().get(&(key(class), name.to_owned())).cloned())
+}
+
+/// The Rust code of a static PHP method.
+pub type StaticCode = Arc<dyn Fn(&[Value]) -> Result<Value, Thrown> + Send + Sync>;
+
+static STATIC_METHODS: LazyLock<RwLock<HashMap<(String, String), StaticCode>>> =
+    LazyLock::new(RwLock::default);
+
+/// Gives the code of `$class::$method()`, for a program that has the method
+/// only by its name, such as a Twig function with the callable
+/// `[Names::class, 'upper']`.
+pub fn declare_static_method(
+    class: &str,
+    method: &str,
+    code: impl Fn(&[Value]) -> Result<Value, Thrown> + Send + Sync + 'static,
+) {
+    let name = (key(class), method.to_ascii_lowercase());
+    STATIC_METHODS
+        .write()
+        .unwrap_or_else(PoisonError::into_inner)
+        .insert(name, Arc::new(code));
+}
+
+/// The code of `$class::$method()`, which a parent can have; `None` when no
+/// code was given for it.
+pub fn static_method(class: &str, method: &str) -> Option<StaticCode> {
+    let methods = STATIC_METHODS
+        .read()
+        .unwrap_or_else(PoisonError::into_inner);
+    let name = method.to_ascii_lowercase();
+    let mut class = Some(class.to_owned());
+    while let Some(current) = class {
+        if let Some(code) = methods.get(&(key(&current), name.clone())) {
+            return Some(Arc::clone(code));
+        }
+        class = get_parent_class(&current);
+    }
+    None
 }
