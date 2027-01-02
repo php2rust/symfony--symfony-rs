@@ -8,6 +8,7 @@ pub mod container_bag_object;
 mod parameter_bag;
 
 mod env_placeholder_parameter_bag;
+mod resolver;
 
 pub use container_bag::{ContainerBag, ContainerBagInterface};
 pub use env_placeholder_parameter_bag::{EnvPlaceholderMap, EnvPlaceholders};

@@ -48,6 +48,11 @@ impl Schema {
         std::fs::create_dir_all(&dir).unwrap();
         let file = format!("{}/schema.json", dir.to_string_lossy().replace('\\', "/"));
 
+        // The deprecations of the configuration read the versions.
+        symfony_config::composer::set_installed_versions(
+            ["symfony/framework-bundle", "symfony/security-bundle"]
+                .map(|package| (package, Some("8.2.2.0"))),
+        );
         let mut registry = ClassRegistry::new();
         registry.add_class(ClassMetadata::class("Symfony\\Component\\Yaml\\Yaml"));
         let mut container = ContainerBuilder::new();
