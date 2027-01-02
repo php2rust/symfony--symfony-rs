@@ -49,6 +49,9 @@ use crate::loader::{
 };
 use crate::request_context::RequestContext;
 use crate::request_context_object::{self, RequestContextObject};
+use crate::route;
+use crate::route_collection::{ROUTE_COLLECTION_CLASS, RouteCollection, RouteCollectionObject};
+use crate::route_object::RouteObject;
 use crate::router_cache_warmer::{self, RouterCacheWarmer};
 
 /// The argument at `position` or named `name`.
@@ -423,6 +426,31 @@ fn call(processor: &Value, arguments: &[Value]) -> symfony_dependency_injection:
 /// Registers the constructors of the routing services' classes.
 pub fn register_classes(registry: &mut ClassRegistry) {
     register_request_context(registry);
+    add(registry, route::CLASS, &[], |arguments| {
+        let list = || Value::Array(PhpArray::new());
+        let given = [
+            ("path", Value::Null),
+            ("defaults", list()),
+            ("requirements", list()),
+            ("options", list()),
+            ("host", Value::Null),
+            ("schemes", list()),
+            ("methods", list()),
+            ("condition", Value::Null),
+        ];
+        let given: Vec<Value> = given
+            .into_iter()
+            .zip(0..)
+            .map(|((name, default), i)| argument(arguments, i, name).unwrap_or(default))
+            .collect();
+        RouteObject::construct(&given).map_err(|thrown| Error::from_thrown(&thrown))
+    });
+    add(
+        registry,
+        ROUTE_COLLECTION_CLASS,
+        &["IteratorAggregate", "Countable"],
+        |_| Ok(RouteCollectionObject::new(RouteCollection::new()).to_value()),
+    );
     add(registry, request_context_resetter::CLASS, &[], |_| {
         Ok(Value::new_object(RequestContextResetter::default()))
     });

@@ -55,6 +55,7 @@ mod request_context_test;
 mod requirement_test;
 mod route_collection_test;
 mod route_compiler_test;
+mod route_objects_by_name;
 mod route_recorded;
 mod route_test;
 mod router_bundle_test;
