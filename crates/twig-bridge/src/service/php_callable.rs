@@ -93,6 +93,11 @@ impl Target {
     fn call(&self, call: &Call<'_>, extension: &Value, arguments: &[Value]) -> R {
         let (object, method) = match self {
             Self::Static(StaticMethod(code)) => return code(arguments).map_err(Error::from),
+            Self::Class(class, method)
+                if let Some(code) = class_table::static_method(class, method) =>
+            {
+                return code(arguments).map_err(Error::from);
+            }
             Self::Method(object, method) => (object.clone(), method),
             Self::Class(class, method) => (
                 owner(call, extension, class.trim_start_matches('\\'), method)?,

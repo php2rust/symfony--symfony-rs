@@ -26,6 +26,19 @@ final class ShopRuntime
     }
 }
 
+class Names
+{
+    public static function initials(string $name, string $end = '.'): string
+    {
+        return implode($end, array_map(static fn (string $part) => $part[0], explode(' ', $name))).$end;
+    }
+}
+
+/** It has the static method of its parent. */
+final class MoreNames extends Names
+{
+}
+
 /** No runtime loader has it. */
 final class LostRuntime
 {
@@ -55,6 +68,8 @@ final class ShopExtension extends AbstractExtension
             new TwigFilter('money', [ShopRuntime::class, 'money']),
             new TwigFilter('loud', [self::class, 'loud']),
             new TwigFilter('louder', self::class.'::loud'),
+            new TwigFilter('initials', [Names::class, 'initials']),
+            new TwigFilter('more_initials', MoreNames::class.'::initials'),
         ];
     }
 
@@ -108,6 +123,7 @@ $templates = [
     'a_php_variadic' => '{{ sum(1, 2, 3) }}{{ sum() }}',
     'a_runtime' => '{{ 5|money }} {{ 5|money(short=true) }} {{ 5|money("USD", true) }}',
     'a_static_method' => '{{ "a"|loud }}{{ "b"|loud("?") }}{{ "c"|louder(end=".") }}',
+    'a_static_method_of_another_class' => '{{ "Ada Byron"|initials }}{{ "Ada Byron"|more_initials(end="-") }}',
     'a_test' => '{{ 5 is cheap ? "y" : "n" }}{{ 15 is cheap ? "y" : "n" }}{{ 15 is cheap(20) ? "y" : "n" }}{{ 1 is not cheap ? "y" : "n" }}',
     'in_an_arrow_function' => '{{ [1, 12]|filter(v => v is cheap)|map(v => v|money)|join }}',
     'an_exception' => "a\n{{ broken() }}",

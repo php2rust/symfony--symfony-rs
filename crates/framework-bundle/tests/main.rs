@@ -91,6 +91,7 @@ mod mime_type_guesser_boot_test;
 mod moved_classes_test;
 mod notification_test;
 mod object_mapper_test;
+mod own_router_recorded;
 mod passes_vectors;
 mod profiler_pass;
 mod profiler_test;

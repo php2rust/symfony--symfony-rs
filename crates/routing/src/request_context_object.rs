@@ -10,8 +10,10 @@ use std::sync::{Arc, Weak};
 
 use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
 use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpString, Value};
+use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::url_helper::{UrlContext, UrlContextProvider};
 
+use crate::object_arguments::{Parameter, thrown};
 use crate::request_context::RequestContext;
 
 /// `Symfony\Component\Routing\RequestContext`.
@@ -94,7 +96,8 @@ impl RequestContextObject {
     }
 }
 
-const METHODS: [&str; 21] = [
+const METHODS: [&str; 22] = [
+    "fromRequest",
     "getBaseUrl",
     "setBaseUrl",
     "getPathInfo",
@@ -173,6 +176,28 @@ impl RequestContextObject {
             "issecure" => Value::Bool(context.is_secure()),
             setter => {
                 match setter {
+                    "fromrequest" => {
+                        let given = arguments.first().cloned().unwrap_or_default();
+                        let Some(request) = RequestObject::handle(&given) else {
+                            let parameter = Parameter {
+                                class: CLASS,
+                                method: "fromRequest",
+                                position: 0,
+                                name: "request",
+                            };
+                            let wanted = "Symfony\\Component\\HttpFoundation\\Request";
+                            return Some(Err(parameter.wrong_type(wanted, &given)));
+                        };
+                        let read = request.with_mut(|request| {
+                            context
+                                .from_request(request)
+                                .map(|_| ())
+                                .map_err(|error| thrown(&error))
+                        });
+                        if let Err(thrown) = read {
+                            return Some(Err(thrown));
+                        }
+                    }
                     "setbaseurl" => {
                         context.set_base_url(bytes(arguments, 0));
                     }

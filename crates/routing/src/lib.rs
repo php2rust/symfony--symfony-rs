@@ -36,6 +36,7 @@ pub mod exception;
 pub mod expression_language_provider;
 pub mod generator;
 pub mod loader;
+mod object_arguments;
 mod ordered;
 mod php;
 pub mod php_tokens;
@@ -47,7 +48,9 @@ pub mod request_context_object;
 pub mod requirement;
 pub mod route;
 pub mod route_collection;
+pub mod route_collection_object;
 pub mod route_compiler;
+pub mod route_object;
 #[cfg(feature = "config")]
 pub mod router;
 #[cfg(feature = "dependency-injection")]

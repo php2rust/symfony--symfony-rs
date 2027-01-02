@@ -16,7 +16,7 @@ use php2rs_compatibility_tools::value::url::parse_url;
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value, url};
 use symfony_http_foundation::redirect_response::RedirectResponse;
 use symfony_http_foundation::request::{Content, Create, Request};
-use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable};
+use symfony_http_kernel::exception::{PhpClass, PhpException, Throwable, instance_of};
 use symfony_routing::exception::{Class as RoutingClass, Error as RoutingError};
 use symfony_routing::route::Route;
 use symfony_routing::route_collection::RouteCollection;
@@ -386,19 +386,18 @@ impl HttpUtils {
             };
             let parameters = match result {
                 Ok(parameters) => parameters,
-                Err(e) => {
-                    return match e.downcast_ref::<RoutingError>() {
-                        Some(error)
-                            if matches!(
-                                error.class(),
-                                RoutingClass::MethodNotAllowed | RoutingClass::ResourceNotFound
-                            ) =>
-                        {
-                            Ok(false)
-                        }
-                        _ => Err(e),
-                    };
+                // the router of an application throws its own objects
+                Err(e)
+                    if [
+                        RoutingClass::MethodNotAllowed,
+                        RoutingClass::ResourceNotFound,
+                    ]
+                    .iter()
+                    .any(|class| instance_of(e.as_ref(), class.name())) =>
+                {
+                    return Ok(false);
                 }
+                Err(e) => return Err(e),
             };
 
             let Some(route) = parameters.get(&"_route".into()) else {
