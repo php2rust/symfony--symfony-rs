@@ -1,4 +1,4 @@
-//! The methods of the authorization checker, the `Security` helper, the
+//! The methods of the trust resolver, the authorization checker, the `Security` helper, the
 //! firewall map and a firewall's configuration, which an application's
 //! PHP-style code calls by name.
 //!
@@ -10,15 +10,77 @@ use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_kernel::exception::{Throwable, to_thrown};
-use symfony_security_core::authentication::token::token_interface::token_value;
+use symfony_security_core::authentication::AuthenticationTrustResolverInterface;
+use symfony_security_core::authentication::token::TokenRef;
+use symfony_security_core::authentication::token::token_interface::{
+    TOKEN_INTERFACE, token_of, token_value,
+};
 use symfony_security_core::authorization::AuthorizationChecker;
 use symfony_security_core::authorization::authorization_checker::call_checker;
+use symfony_security_core::authorization::voter::VoterInterface;
+use symfony_security_core::authorization::voter::voter_object::call_voter;
 use symfony_security_core::user::user_interface::user_value;
 
 use super::object::{Method, ServiceObject};
-use super::{AUTHORIZATION_CHECKER, FIREWALL_CONFIG, FIREWALL_MAP, SECURITY_HELPER};
+use super::{
+    AUTHORIZATION_CHECKER, FIREWALL_CONFIG, FIREWALL_MAP, SECURITY_HELPER, TRUST_RESOLVER,
+};
 use crate::Security;
 use crate::security::{FirewallConfig, FirewallMap};
+
+/// `AuthenticationTrustResolver`.
+pub(super) const TRUST_RESOLVER_METHODS: &[Method<dyn AuthenticationTrustResolverInterface>] = &[
+    ("isAuthenticated", |resolver, arguments| {
+        let token = token("isAuthenticated", arguments)?;
+        Ok(resolver.is_authenticated(token.as_ref()).into())
+    }),
+    ("isRememberMe", |resolver, arguments| {
+        let token = token("isRememberMe", arguments)?;
+        Ok(resolver.is_remember_me(token.as_ref()).into())
+    }),
+    ("isFullFledged", |resolver, arguments| {
+        let token = token("isFullFledged", arguments)?;
+        Ok(resolver.is_full_fledged(token.as_ref()).into())
+    }),
+    ("isAuthenticatedRecently", |resolver, arguments| {
+        let token = token("isAuthenticatedRecently", arguments)?;
+        let recently = resolver.is_authenticated_recently(token.as_ref());
+        Ok(recently.unwrap_or_default().into())
+    }),
+    ("isAuthenticatedVeryRecently", |resolver, arguments| {
+        let token = token("isAuthenticatedVeryRecently", arguments)?;
+        let recently = resolver.is_authenticated_very_recently(token.as_ref());
+        Ok(recently.unwrap_or_default().into())
+    }),
+];
+
+/// The token that a method of the trust resolver gets.
+fn token(method: &str, arguments: &[Value]) -> Result<Option<TokenRef>, Thrown> {
+    let given = match arguments.first() {
+        None | Some(Value::Null) => return Ok(None),
+        Some(given) => given,
+    };
+    token_of(given).map(Some).ok_or_else(|| {
+        let message = format!(
+            "{TRUST_RESOLVER}::{method}(): Argument #1 ($token) must be of type ?{TOKEN_INTERFACE}, {} given",
+            given.debug_type()
+        );
+        Thrown::new("TypeError", message, 0)
+    })
+}
+
+/// A voter of Symfony.
+pub(super) const VOTER_METHODS: &[Method<dyn VoterInterface>] = &[
+    ("vote", |voter, arguments| {
+        call_voter(&voter.name(), voter, "vote", arguments)
+    }),
+    ("supportsAttribute", |voter, arguments| {
+        call_voter(&voter.name(), voter, "supportsAttribute", arguments)
+    }),
+    ("supportsType", |voter, arguments| {
+        call_voter(&voter.name(), voter, "supportsType", arguments)
+    }),
+];
 
 /// `AuthorizationChecker`.
 pub(super) const CHECKER_METHODS: &[Method<AuthorizationChecker>] = &[

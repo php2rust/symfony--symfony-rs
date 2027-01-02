@@ -174,7 +174,7 @@ impl ContextListener {
             .map_err(|e| Arc::new(e) as Throwable)?;
 
         let stored = (|| {
-            if self.trust_resolver.is_authenticated(token.as_deref()) {
+            if self.trust_resolver.is_authenticated(token.as_ref()) {
                 let token_value = token.as_ref().map_or(Value::Null, token_value);
                 session.set(&self.session_key, Value::String(serialize(&token_value)))?;
 

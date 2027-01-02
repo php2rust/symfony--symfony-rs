@@ -38,8 +38,8 @@ use symfony_security_http::attribute::is_granted::IS_GRANTED;
 use super::lazy::Iterable;
 use super::object::ServiceObject;
 use super::{
-    VOTER_INTERFACES, add, authorization_checker_of, iterable, lazy_handlers, optional, required,
-    token_checks, token_storage_of, type_error,
+    add, authorization_checker_of, iterable, lazy_handlers, optional, required, token_checks,
+    token_storage_of, type_error, voter_value,
 };
 use crate::cache_warmer::{ExpressionCacheWarmer, ParseExpression};
 use crate::debug::debug_role_hierarchy::{DEBUG_ROLE_HIERARCHY, DebugRoleHierarchy};
@@ -401,9 +401,8 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         if let Some((manager, storage)) = token_checks(arguments, EXPRESSION_VOTER, 4)? {
             voter = voter.deciding_for_the_token(manager, storage);
         }
-        Ok(ServiceObject::value(
+        Ok(voter_value(
             EXPRESSION_VOTER,
-            VOTER_INTERFACES,
             Arc::new(voter) as Arc<dyn VoterInterface>,
         ))
     });

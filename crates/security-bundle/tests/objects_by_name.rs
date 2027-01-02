@@ -202,7 +202,7 @@ fn token_storage(signed_in: bool) -> Value {
     )
 }
 
-fn checker(voter: Value) -> Value {
+pub fn checker(voter: Value) -> Value {
     checker_with(voter, token_storage(true))
 }
 

@@ -14,18 +14,21 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, OnceLock};
 
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_rustfony_dependency_injection::argument::ServiceClosureArgument;
 use php2rs_rustfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, MethodMetadata,
 };
+use php2rs_rustfony_dependency_injection::compiler::{CompilerPassInterface, Pass, PassType};
 use php2rs_rustfony_dependency_injection::kernel::{
     AbstractKernel, BundleClasses, KernelSubclass, SERVICES_BUNDLE, ServicesBundle,
 };
 use php2rs_rustfony_dependency_injection::object::downcast;
+use php2rs_rustfony_dependency_injection::service_locator::SERVICE_LOCATOR_CLASS;
 use php2rs_rustfony_dependency_injection::service_object::{
     call_method, is_uninitialized_lazy_object,
 };
 use php2rs_rustfony_dependency_injection::{
-    ContainerBuilder, Error, ErrorKind, InvalidBehavior, Result, ServiceObject,
+    ContainerBuilder, Error, ErrorKind, InvalidBehavior, Reference, Result, ServiceObject,
 };
 use symfony_dotenv::Globals;
 
@@ -62,6 +65,7 @@ enum Variant {
     Test,
     Broken,
     ShutdownFlag,
+    CompilerPass,
 }
 
 struct TestKernel {
@@ -130,6 +134,7 @@ impl KernelSubclass for TestKernel {
             Variant::ShutdownFlag => {
                 "Symfony\\Component\\DependencyInjection\\Tests\\Kernel\\ShutdownFlagKernel"
             }
+            Variant::CompilerPass => "CompilerPassKernel",
         }
     }
 
@@ -160,6 +165,7 @@ impl KernelSubclass for TestKernel {
         let mut r = ClassRegistry::new();
         php2rs_rustfony_dependency_injection::container::register_classes(&mut r);
         php2rs_rustfony_dependency_injection::services_resetter::register_classes(&mut r);
+        php2rs_rustfony_dependency_injection::service_locator::register_classes(&mut r);
         r.add_class(ClassMetadata::interface(RESET_INTERFACE));
         r.add_class(
             ClassMetadata::interface(SHUTDOWN_INTERFACE).with_interfaces(&[RESET_INTERFACE]),
@@ -196,8 +202,38 @@ impl KernelSubclass for TestKernel {
                 "Broken build.",
             )),
             Variant::ShutdownFlag => build_shutdown_flag(container),
+            Variant::CompilerPass => build_compiler_pass(container),
         }
     }
+}
+
+/// Keeps what the lazy services of `service` have, as a parameter.
+struct LazyServicesPass;
+
+impl CompilerPassInterface for LazyServicesPass {
+    fn class(&self) -> &'static str {
+        "LazyServicesPass"
+    }
+
+    fn process(&mut self, container: &mut ContainerBuilder) -> Result<()> {
+        let locator = container.get("locator", InvalidBehavior::Exception)?;
+        let locator = locator.unwrap();
+        let service = container.parked(|| call_method(&locator, "get", &["lazy".into()]))?;
+        let name = service.as_object().unwrap().class();
+        container.set_parameter("found", name)
+    }
+}
+
+/// A compiler pass gets a service that gets other services later.
+fn build_compiler_pass(container: &mut ContainerBuilder) -> Result<()> {
+    container.register("lazy", Some("stdClass"))?;
+    let lazy = ServiceClosureArgument::new(Value::from(Reference::new("lazy")));
+    container
+        .register("locator", Some(SERVICE_LOCATOR_CLASS))?
+        .set_public(true)
+        .set_arguments(php_array![0 => php_array!["lazy" => lazy]]);
+    container.add_compiler_pass(Pass::new(LazyServicesPass), PassType::BeforeOptimization, 0)?;
+    Ok(())
 }
 
 /// `ShutdownFlagKernel::build()`.
@@ -366,4 +402,17 @@ fn testBuildContainerDoesNotWriteCompilerLogWhenBuildingFails() {
         })
         .count();
     assert_eq!(0, logs);
+}
+
+/// No test of PHPUnit: `$container->get()` in a compiler pass.
+#[test]
+fn a_compiler_pass_uses_a_service_with_lazy_services() {
+    let project_dir = ProjectDir::new("compiler_pass");
+    let kernel = kernel(Variant::CompilerPass, &project_dir);
+    kernel.parent_boot().unwrap();
+
+    let container = kernel.container().unwrap();
+    let found = container.get_parameter("found").unwrap();
+    assert!(Value::from("stdClass").identical(&found), "{found:?}");
+    assert!(!container.initialized("locator"));
 }

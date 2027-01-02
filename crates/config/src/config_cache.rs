@@ -460,7 +460,7 @@ impl crate::resource::SelfCheckingResourceInterface for Uninitialized {
 }
 
 /// How PHP names a value's type in an argument `TypeError`.
-fn argument_type(value: &Value) -> String {
+pub(crate) fn argument_type(value: &Value) -> String {
     match value {
         Value::Bool(true) => "true".into(),
         Value::Bool(false) => "false".into(),

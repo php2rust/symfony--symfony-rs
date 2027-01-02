@@ -164,7 +164,7 @@ fn call_workflow(
     result.map_err(crate::exception::Error::into_thrown)
 }
 
-fn definition_value(definition: &Arc<Definition>) -> Value {
+pub(super) fn definition_value(definition: &Arc<Definition>) -> Value {
     ServiceObject::with_methods(
         Definition::CLASS,
         &[],

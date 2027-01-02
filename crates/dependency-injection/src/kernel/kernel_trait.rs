@@ -244,6 +244,9 @@ impl<K: KernelSubclass> AbstractKernel<K> {
         lock(&container).set_env_var_resolver(Arc::new(
             crate::container_builder::GlobalsEnvVarResolver(self.globals_handle()),
         ));
+        // A compiler pass can create a service, and a service can have
+        // closures that call the builder.
+        lock(&container).set_shared(Arc::downgrade(&container));
         let compiled = lock(&container).compile(false);
         let log = lock(&container).get_compiler().get_log().join("\n");
         // file_put_contents() with "@": a failure is ignored

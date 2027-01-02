@@ -26,6 +26,7 @@ use Symfony\Component\Cache\Adapter\ProxyAdapter;
 use Symfony\Component\Cache\Adapter\TagAwareAdapter;
 use Symfony\Component\Cache\Adapter\TraceableAdapter;
 use Symfony\Component\Cache\CacheItem;
+use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\DependencyInjection\Argument\RewindableGenerator;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\EventDispatcher\EventDispatcher;
@@ -52,13 +53,18 @@ use Symfony\Component\Mime\Email;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherAwareInterface;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactory;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasher;
+use Symfony\Component\Security\Core\Authentication\AuthenticationTrustResolver;
+use Symfony\Component\Security\Core\Authentication\AuthenticationTrustResolverInterface;
+use Symfony\Component\Security\Core\Authentication\Token\RememberMeToken;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\Authorization\AccessDecision;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManager;
 use Symfony\Component\Security\Core\Authorization\AuthorizationChecker;
+use Symfony\Component\Security\Core\Authorization\Voter\AuthenticatedVoter;
 use Symfony\Component\Security\Core\Authorization\Voter\CacheableVoterInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\RoleVoter;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
 use Symfony\Component\Security\Core\Exception\AccountStatusException;
@@ -88,12 +94,16 @@ use Symfony\Component\Validator\Exception\UnexpectedTypeException;
 use Symfony\Component\Validator\Exception\UnexpectedValueException;
 use Symfony\Component\Validator\Validation;
 use Symfony\Component\Workflow\Definition;
+use Symfony\Component\Workflow\DefinitionBuilder;
+use Symfony\Component\Workflow\Exception\NotEnabledTransitionException;
+use Symfony\Component\Workflow\Exception\TransitionException;
 use Symfony\Component\Workflow\MarkingStore\MethodMarkingStore;
 use Symfony\Component\Workflow\Metadata\InMemoryMetadataStore;
 use Symfony\Component\Workflow\Registry;
 use Symfony\Component\Workflow\SupportStrategy\InstanceOfSupportStrategy;
 use Symfony\Component\Workflow\Tests\Subject;
 use Symfony\Component\Workflow\Transition;
+use Symfony\Component\Workflow\TransitionBlocker;
 use Symfony\Component\Workflow\Workflow;
 
 final class OrderPlaced
@@ -185,6 +195,19 @@ final class OwnMiddleware implements MiddlewareInterface
         self::$log[] = [$this->mode, 'end', $envelope->last(HandledStamp::class)?->getResult()];
 
         return $envelope;
+    }
+}
+
+/** Refuses a transition with its own exception. */
+final class RefusingListener
+{
+    public function __construct(private Throwable $refusal)
+    {
+    }
+
+    public function __invoke(object $event): void
+    {
+        $event->addTransitionBlocker(new TransitionBlocker('Refused.', 'own-code', ['exception' => $this->refusal]));
     }
 }
 
@@ -361,7 +384,47 @@ function workflows(): array
         return new Workflow(new Definition($places, $transitions, [], $metadata), new MethodMarkingStore(true), $dispatcher, 'article');
     };
 
+    $own = static function (?Throwable $refusal = null): Workflow {
+        $builder = (new DefinitionBuilder())->addPlaces(['draft', 'published', 'review'])->setInitialPlaces(['review']);
+        $definition = $builder->addTransition(new Transition('publish', 'review', 'published'))
+            ->addTransitions([new Transition('publish', 'draft', 'published')])
+            ->addPlace('archive')
+            ->build();
+        $dispatcher = new EventDispatcher();
+        if ($refusal) {
+            $dispatcher->addListener('workflow.guard', new RefusingListener($refusal));
+        }
+
+        return new Workflow($definition, new MethodMarkingStore(true, 'marking'), $dispatcher, 'own');
+    };
+    $caught = static function (Workflow $workflow, string $transition): array {
+        try {
+            $workflow->apply(new Subject(), $transition, ['by' => 'editor']);
+        } catch (TransitionException $e) {
+            return [$e::class, $e instanceof LogicException, $e->getMessage(), $e->getCode(), $e->getPrevious(),
+                $e->getSubject()::class, $e->getTransitionName(), $e->getWorkflow()->getName(), $e->getContext(),
+                $e instanceof NotEnabledTransitionException
+                    ? array_map(static fn ($blocker) => [$blocker->getMessage(), $blocker->getCode(),
+                        array_keys($blocker->getParameters())], iterator_to_array($e->getTransitionBlockerList()))
+                    : null];
+        }
+    };
+
     return [
+        'an_own_definition' => static function () use ($own) {
+            $workflow = $own();
+            $subject = new Subject();
+
+            return [$workflow->getDefinition()->getPlaces(), $workflow->getDefinition()->getInitialPlaces(),
+                count($workflow->getDefinition()->getTransitions()), $workflow->apply($subject, 'publish')->getPlaces(),
+                $workflow->getName()];
+        },
+        'a_cleared_builder' => static fn () => (new DefinitionBuilder(['draft'], []))->clear()->addPlace('a')->build()->getPlaces(),
+        'the_exception_of_a_blocker' => static fn () => $caught($own(new DomainException('Not now.')), 'publish'),
+        'the_exception_of_another_place' => static function () use ($make, $caught) {
+            return $caught($make(['workflow.guard' => 'guard']), 'refuse');
+        },
+        'the_exception_of_an_unknown_transition' => static fn () => $caught($own(), 'none'),
         'the_questions_of_a_page' => static function () use ($make) {
             $workflow = $make();
             $subject = new Subject();
@@ -1134,6 +1197,37 @@ final class AppMatcher implements RequestMatcherInterface
     }
 }
 
+/** A trust resolver of an application: a second factor is necessary. */
+final class AppTrustResolver implements AuthenticationTrustResolverInterface
+{
+    public array $log = [];
+
+    public function __construct(private readonly AuthenticationTrustResolverInterface $resolver, private readonly bool $complete)
+    {
+    }
+
+    public function isAuthenticated(?TokenInterface $token = null): bool
+    {
+        $this->log[] = ['isAuthenticated', $token?->getUserIdentifier()];
+
+        return $this->resolver->isAuthenticated($token);
+    }
+
+    public function isRememberMe(?TokenInterface $token = null): bool
+    {
+        $this->log[] = ['isRememberMe', $token?->getUserIdentifier()];
+
+        return $this->resolver->isRememberMe($token);
+    }
+
+    public function isFullFledged(?TokenInterface $token = null): bool
+    {
+        $this->log[] = ['isFullFledged', $token?->getUserIdentifier()];
+
+        return $this->complete && $this->resolver->isFullFledged($token);
+    }
+}
+
 function security(): array
 {
     $user = new InMemoryUser('anna', 'pass', ['ROLE_USER']);
@@ -1199,6 +1293,47 @@ function security(): array
             } catch (\Exception $e) {
                 return [$e::class, $e->getMessage(), $e->getUserIdentifier(), $e->getMessageKey(), $e->getMessageData(), $e instanceof AuthenticationException, $e instanceof AccountStatusException];
             }
+        },
+        'the_trust_resolver' => static function () use ($user) {
+            $resolver = new AuthenticationTrustResolver();
+            $tokens = [null, new UsernamePasswordToken($user, 'main'), new RememberMeToken($user, 'main')];
+            $recent = new UsernamePasswordToken($user, 'main');
+            $recent->setAuthenticationProofs(['pwd' => time()]);
+
+            return array_map(static fn ($token) => [$resolver->isAuthenticated($token), $resolver->isRememberMe($token), $resolver->isFullFledged($token), $resolver->isAuthenticatedRecently($token), $resolver->isAuthenticatedVeryRecently($token)], [...$tokens, $recent]);
+        },
+        'the_trust_resolver_with_another_object' => static fn () => (static function () {
+            try {
+                return (new AuthenticationTrustResolver())->isFullFledged(new \stdClass());
+            } catch (\TypeError $e) {
+                return strstr($e->getMessage(), ', called in', true);
+            }
+        })(),
+        'an_own_trust_resolver' => static function () use ($checker) {
+            $answers = [];
+            foreach ([true, false] as $complete) {
+                $resolver = new AppTrustResolver(new AuthenticationTrustResolver(), $complete);
+                $voters = $checker(new AuthenticatedVoter($resolver));
+                foreach (['IS_AUTHENTICATED', 'IS_AUTHENTICATED_FULLY', 'IS_AUTHENTICATED_REMEMBERED', 'IS_REMEMBERED'] as $attribute) {
+                    $answers[] = $voters->isGranted($attribute);
+                }
+                $answers[] = $resolver->log;
+            }
+
+            return $answers;
+        },
+        'a_decorated_voter' => static function () use ($user) {
+            $token = new UsernamePasswordToken($user, 'main', ['ROLE_USER']);
+            $answers = [];
+            foreach ([new AuthenticatedVoter(new AuthenticationTrustResolver()), new RoleVoter()] as $voter) {
+                $answers[] = [$voter->supportsAttribute('ROLE_USER'), $voter->supportsAttribute('IS_AUTHENTICATED'), $voter->supportsType('int')];
+                foreach (['IS_AUTHENTICATED', 'ROLE_USER', 'ROLE_ADMIN'] as $attribute) {
+                    $vote = new Vote();
+                    $answers[] = [$voter->vote($token, null, [$attribute], $vote), $voter->vote($token, null, [$attribute]), $vote->reasons];
+                }
+            }
+
+            return $answers;
         },
         'an_own_user_checker' => static function () use ($user) {
             $checker = new AppChecker();
@@ -1405,7 +1540,57 @@ function loaders(): array
     ];
 }
 
-$cases = ['filesystem' => files(...), 'password-hasher' => passwords(...), 'routing' => loaders(...), 'cache' => caches(...), 'translation' => translations(...), 'event-dispatcher' => events(...), 'mailer' => mails(...), 'mime' => emails(...), 'twig-bridge' => twig_extensions(...), 'messenger' => messages(...), 'security-bundle' => security(...), 'string' => strings(...), 'validator' => constraints(...), 'workflow' => workflows(...)][$argv[1]]();
+/** A cache file and its resources, made with `new`. */
+function config_caches(): array
+{
+    $file = static function (string $name, string $content = ''): string {
+        $file = sys_get_temp_dir().'/objects_by_name_'.$name;
+        array_map(static fn (string $suffix) => @unlink($file.$suffix), ['', '.meta', '.meta.json']);
+        if ('' !== $content) {
+            file_put_contents($file, $content);
+        }
+
+        return $file;
+    };
+
+    return [
+        'a_cache_with_a_resource' => static function () use ($file) {
+            $resource = $file('with_a_resource.txt', 'text');
+            touch($resource, time() - 100);
+            $path = $file('with_a_resource.cache');
+            $cache = new \Symfony\Component\Config\ConfigCache($path, true);
+            $steps = [$path === $cache->getPath(), $cache->isFresh(), $cache->write('<content>', [new FileResource($resource)]), $cache->isFresh(), file_get_contents($path)];
+            touch($resource, time() + 100);
+
+            return [...$steps, $cache->isFresh(), $cache instanceof \Symfony\Component\Config\ConfigCacheInterface];
+        },
+        'a_cache_without_debug' => static function () use ($file) {
+            $path = $file('without_debug.cache');
+            $cache = new \Symfony\Component\Config\ConfigCache($path, false);
+
+            return [$cache->isFresh(), $cache->write('<content>'), $cache->isFresh(), file_exists($path.'.meta')];
+        },
+        'a_file_resource' => static function () use ($file) {
+            $path = $file('resource.txt', 'text');
+            touch($path, time() - 100);
+            $resource = new FileResource($path);
+            $restored = unserialize(serialize($resource));
+
+            return [
+                $resource::class,
+                realpath($path) === (string) $resource,
+                $resource->getResource() === $restored->getResource(),
+                $restored::class,
+                $resource->isFresh(time()),
+                $resource->isFresh(0),
+                $resource instanceof \Symfony\Component\Config\Resource\SelfCheckingResourceInterface,
+            ];
+        },
+        'a_file_that_is_not_there' => static fn () => new FileResource('/objects_by_name/not_there'),
+    ];
+}
+
+$cases = ['config' => config_caches(...), 'filesystem' => files(...), 'password-hasher' => passwords(...), 'routing' => loaders(...), 'cache' => caches(...), 'translation' => translations(...), 'event-dispatcher' => events(...), 'mailer' => mails(...), 'mime' => emails(...), 'twig-bridge' => twig_extensions(...), 'messenger' => messages(...), 'security-bundle' => security(...), 'string' => strings(...), 'validator' => constraints(...), 'workflow' => workflows(...)][$argv[1]]();
 $recorded = [];
 foreach ($cases as $name => $case) {
     $recorded[] = ['name' => $name, 'outcome' => typed_call($case)];

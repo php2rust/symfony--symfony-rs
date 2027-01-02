@@ -76,7 +76,9 @@ impl PriceNormalizer {
             return Ok(format!("inner {}", string(&inner)).into());
         }
         let context = arguments[2].as_array().unwrap();
-        let currency = context.get(&"currency".into()).map_or_else(|| "EUR".to_owned(), string);
+        let currency = context
+            .get(&"currency".into())
+            .map_or_else(|| "EUR".to_owned(), string);
         Ok(format!("{} {currency} {}", string(amount), string(&arguments[1])).into())
     }
 }
