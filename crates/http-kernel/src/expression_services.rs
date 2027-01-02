@@ -18,6 +18,9 @@ use std::sync::{Arc, Mutex, PoisonError};
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 use symfony_console::application::SharedCommand;
 use symfony_dependency_injection::class_metadata::{ClassRegistry, current_class_registry};
+use symfony_dependency_injection::expression_language::{
+    Provider, with_constants as container_language,
+};
 use symfony_dependency_injection::service_object::{ServiceObject, initialize_lazy_object};
 use symfony_dependency_injection::{Error, ErrorKind, Result};
 use symfony_expression_language::application_constants;
@@ -29,11 +32,15 @@ use symfony_expression_language::syntax_error::Error as ExpressionError;
 
 use crate::cache_warmer::CACHE_WARMER_INTERFACE;
 use crate::cache_warmer::expression_collector::{CollectedExpression, ExpressionCollector};
+use crate::expression_functions::{self, ObjectProvider};
 use crate::expression_lint_command::{self, ExpressionLintCommand};
 use crate::services::{add, arc_of, argument, iterable_entries, type_error};
 
 /// `ExpressionLanguage::class`.
 pub const EXPRESSION_LANGUAGE: &str = "Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage";
+/// The `ExpressionLanguage` of the component `DependencyInjection`.
+pub const CONTAINER_EXPRESSION_LANGUAGE: &str =
+    "Symfony\\Component\\DependencyInjection\\ExpressionLanguage";
 /// `CompiledExpressionLanguage::class`.
 pub const COMPILED_EXPRESSION_LANGUAGE: &str =
     "Symfony\\Component\\ExpressionLanguage\\CompiledExpressionLanguage";
@@ -46,15 +53,7 @@ const PROVIDER_INTERFACE: &str =
 
 /// An expression error as the container's exception.
 fn expression_error(e: &ExpressionError) -> Error {
-    Error::new(
-        ErrorKind::Other(e.class().name().to_owned()),
-        e.message().to_string_lossy(),
-    )
-}
-
-/// An expression error as the exception PHP throws.
-fn expression_thrown(e: &ExpressionError) -> Thrown {
-    Thrown::new(e.class().name(), e.message().clone(), 0)
+    Error::from_thrown(&e.to_thrown())
 }
 
 /// A provider of expression functions as a PHP value.
@@ -79,12 +78,16 @@ impl FunctionProviderObject {
         Value::new_object(Self { class, provider })
     }
 
-    /// The provider that `value` holds.
+    /// The provider that `value` holds, or the object of an application's
+    /// own provider class.
     pub fn of(value: &Value) -> Option<Arc<dyn ExpressionFunctionProvider + Send + Sync>> {
-        value
-            .as_object()?
-            .downcast_ref::<Self>()
-            .map(|object| Arc::clone(&object.provider))
+        let object = value.as_object()?;
+        if let Some(object) = object.downcast_ref::<Self>() {
+            return Some(Arc::clone(&object.provider));
+        }
+        object
+            .instance_of(PROVIDER_INTERFACE)
+            .then(|| Arc::new(ObjectProvider::new(object.clone())) as Arc<_>)
     }
 }
 
@@ -171,7 +174,7 @@ impl ExpressionLanguageObject {
                 )
             })?
             .register_provider(&*given)
-            .map_err(|e| expression_thrown(&e))
+            .map_err(|e| e.to_thrown())
     }
 }
 
@@ -229,7 +232,7 @@ impl PhpObject for ExpressionLanguageObject {
             }
             _ => return None,
         };
-        Some(result.map_err(|e| expression_thrown(&e)))
+        Some(result.map_err(|e| e.to_thrown()))
     }
 }
 
@@ -253,14 +256,19 @@ fn constant_function_provider(arguments: &PhpArray) -> Result<Value> {
     ))
 }
 
-/// `new ExpressionLanguage($cache, $providers)`.
-fn expression_language(arguments: &PhpArray) -> Result<Value> {
+/// `new ExpressionLanguage($cache, $providers)`: the object of `class`
+/// that `make` gives for the providers.
+fn language(
+    arguments: &PhpArray,
+    class: &'static str,
+    make: impl FnOnce(&[Provider]) -> Result<ExpressionLanguage>,
+) -> Result<Value> {
     let providers = iterable_entries(&argument(arguments, 1, "providers"))?
         .into_iter()
         .map(|(_, provider)| {
             FunctionProviderObject::of(&provider).ok_or_else(|| {
                 type_error(
-                    EXPRESSION_LANGUAGE,
+                    class,
                     1,
                     "providers",
                     &format!("iterable<{PROVIDER_INTERFACE}>"),
@@ -269,14 +277,9 @@ fn expression_language(arguments: &PhpArray) -> Result<Value> {
             })
         })
         .collect::<Result<Vec<_>>>()?;
-    let providers: Vec<&dyn ExpressionFunctionProvider> = providers
-        .iter()
-        .map(|provider| &**provider as &dyn ExpressionFunctionProvider)
-        .collect();
-    let language = ExpressionLanguage::with(None, &providers).map_err(|e| expression_error(&e))?;
     Ok(ExpressionLanguageObject::value(
-        EXPRESSION_LANGUAGE,
-        Arc::new(language),
+        class,
+        Arc::new(make(&providers)?),
     ))
 }
 
@@ -366,7 +369,7 @@ impl ExpressionLanguageCacheWarmer {
                     continue;
                 }
                 for collected in self.collector.get_listed_expressions(&id) {
-                    lint(&language, &collected).map_err(|e| expression_thrown(&e))?;
+                    lint(&language, &collected).map_err(|e| e.to_thrown())?;
                 }
             }
         }
@@ -428,7 +431,35 @@ pub fn register_classes(registry: &mut ClassRegistry) {
         constant_function_provider::CLASS,
         constant_function_provider,
     );
-    add(registry, EXPRESSION_LANGUAGE, expression_language);
+    add(registry, EXPRESSION_LANGUAGE, |arguments| {
+        language(arguments, EXPRESSION_LANGUAGE, |providers| {
+            let providers: Vec<&dyn ExpressionFunctionProvider> = providers
+                .iter()
+                .map(|provider| &**provider as &dyn ExpressionFunctionProvider)
+                .collect();
+            ExpressionLanguage::with(None, &providers).map_err(|e| expression_error(&e))
+        })
+    });
+    add(registry, CONTAINER_EXPRESSION_LANGUAGE, |arguments| {
+        for (position, name) in [(2, "serviceCompiler"), (3, "getEnv")] {
+            let value = argument(arguments, position, name);
+            if !value.is_null() {
+                // only the container itself gives them
+                return Err(type_error(
+                    CONTAINER_EXPRESSION_LANGUAGE,
+                    position,
+                    name,
+                    "null",
+                    &value,
+                ));
+            }
+        }
+        language(arguments, CONTAINER_EXPRESSION_LANGUAGE, |providers| {
+            let constants = Arc::new(application_constants::current());
+            container_language(None, providers, None, None, constants)
+        })
+    });
+    expression_functions::register_classes(registry);
     add(registry, COMPILED_EXPRESSION_LANGUAGE, |arguments| {
         let value = argument(arguments, 0, "expressionLanguage");
         // the subclass of a component is the language as it is

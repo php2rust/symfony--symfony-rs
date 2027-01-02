@@ -13,6 +13,7 @@
 //! Upstream: symfony/expression-language SyntaxError.php
 
 use std::fmt;
+use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::string::levenshtein;
 use php2rs_compatibility_tools::value::{PhpString, Thrown};
@@ -132,18 +133,40 @@ impl Class {
 }
 
 /// An exception or engine error.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone)]
 pub struct Error {
     class: Class,
     message: PhpString,
+    /// The exception that a function of an application threw, with its
+    /// object, code and previous exception.
+    thrown: Option<Arc<Thrown>>,
 }
+
+/// Two errors are equal when they have the same class and message.
+impl PartialEq for Error {
+    fn eq(&self, other: &Self) -> bool {
+        self.class == other.class && self.message == other.message
+    }
+}
+
+impl Eq for Error {}
 
 impl Error {
     pub fn new(class: Class, message: impl Into<PhpString>) -> Self {
         Self {
             class,
             message: message.into(),
+            thrown: None,
         }
+    }
+
+    /// The error as the exception PHP throws: the same object, if a
+    /// function threw it.
+    pub fn to_thrown(&self) -> Thrown {
+        self.thrown.as_ref().map_or_else(
+            || Thrown::new(self.class.name(), self.message.clone(), 0),
+            |thrown| Thrown::clone(thrown),
+        )
     }
 
     /// `new SyntaxError($message, $cursor, $expression)`: the message gets
@@ -244,6 +267,10 @@ impl std::error::Error for Error {}
 /// An exception a function written with php-value's [`Thrown`] threw.
 impl From<Thrown> for Error {
     fn from(thrown: Thrown) -> Self {
-        Self::new(Class::from_name(&thrown.class), thrown.message)
+        Self {
+            class: Class::from_name(&thrown.class),
+            message: thrown.message.clone(),
+            thrown: Some(Arc::new(thrown)),
+        }
     }
 }

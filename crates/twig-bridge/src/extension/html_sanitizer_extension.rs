@@ -77,7 +77,7 @@ impl HtmlSanitizerExtension {
             .get(sanitizer.unwrap_or(&self.default_sanitizer))
             .map_err(|e| {
                 let thrown = e.to_thrown();
-                Error::exception(thrown.class, thrown.message.as_bytes().to_vec())
+                Error::from(thrown)
             })?;
         Ok(sanitizer.sanitize(html))
     }

@@ -389,7 +389,8 @@ pub struct CallableObject {
     subscriber: Option<Arc<dyn EventSubscriber>>,
     interfaces: &'static [&'static str],
     /// The object's other methods, by name, for callers that call them
-    /// through `PhpObject` (a services resetter's `reset()`).
+    /// through `PhpObject` (a services resetter's `reset()`). The listener
+    /// methods need no entry: a call with an event goes to `object`.
     methods: Option<(Vec<String>, Arc<Methods>)>,
     /// `clone $object`.
     clone: Option<Arc<dyn Fn() -> Value + Send + Sync>>,
@@ -506,11 +507,12 @@ impl PhpObject for CallableObject {
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        let (names, call) = self.methods.as_ref()?;
-        if !names.iter().any(|n| n.eq_ignore_ascii_case(name)) {
-            return None;
+        if let Some((names, call)) = &self.methods
+            && names.iter().any(|n| n.eq_ignore_ascii_case(name))
+        {
+            return call(name, arguments);
         }
-        call(name, arguments)
+        value_events::call_listener(&self.object, name, arguments)
     }
 }
 

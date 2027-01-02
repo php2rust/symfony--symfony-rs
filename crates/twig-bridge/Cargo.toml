@@ -86,6 +86,8 @@ symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", version = "0.1.0"
 symfony-web-link = { package = "php2rs-rustfony-web-link", version = "0.1.0", path = "../web-link" }
 # The WorkflowExtension's registry.
 symfony-workflow = { package = "php2rs-rustfony-workflow", version = "0.1.0", path = "../workflow" }
+# The parameters of the functions of an application's own extension.
+symfony-type-info = { package = "php2rs-rustfony-type-info", version = "0.1.0", path = "../type-info" }
 # The TranslationExtension.
 symfony-translation = { package = "php2rs-rustfony-translation", version = "0.1.0", path = "../translation" }
 symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", version = "0.1.0", path = "../translation-contracts" }

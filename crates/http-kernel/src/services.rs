@@ -48,7 +48,7 @@ use symfony_error_handler::error_renderer::html_error_renderer::{
 use symfony_error_handler::{ErrorRendererInterface, FileLinkFormatter};
 use symfony_event_dispatcher::EventSubscriber;
 use symfony_event_dispatcher::dependency_injection::{
-    CallableObject, dispatcher_of, register_event_converter,
+    CallableObject, dispatcher_of, register_event_converter, register_event_reader,
 };
 use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
 use symfony_http_foundation::request_stack_object::RequestStackObject;
@@ -1586,6 +1586,7 @@ fn attributes_by_event(value: &Value) -> controller_attributes_listener::Attribu
 #[expect(clippy::too_many_lines, reason = "one registration per class")]
 pub fn register_classes(registry: &mut ClassRegistry) {
     register_event_converter(event_object::with_value);
+    register_event_reader(event_object::with_event);
     register_fragment_classes(registry);
     fragments::register_classes(registry);
     register_uri_signer_classes(registry);

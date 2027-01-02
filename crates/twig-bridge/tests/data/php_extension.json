@@ -1,0 +1,80 @@
+[
+    {
+        "name": "a_method_with_the_context",
+        "template": "{{ price(5) }}{{ price(amount=6, currency=\"USD\") }}",
+        "output": "<b>5 EUR</b><i><b>6 USD</b><i>"
+    },
+    {
+        "name": "a_closure_with_the_environment",
+        "template": "{{ total(\"a\") }}|{{ total(\"b\", 1, 2) }}|{{ total(\"c\", 1, more=5) }}",
+        "output": "UTF-8 a0|UTF-8 b30,1|UTF-8 c60,more"
+    },
+    {
+        "name": "a_closure_with_a_named_argument",
+        "template": "{{ total(label=\"<d>\") }}",
+        "output": "UTF-8 &lt;d&gt;0"
+    },
+    {
+        "name": "a_dynamic_name",
+        "template": "{{ tax_de() }} {{ tax_fr(amount=3) }}",
+        "output": "de:1 fr:3"
+    },
+    {
+        "name": "the_charset_and_the_sandbox",
+        "template": "{{ state() }}{{ state(\"x\") }}",
+        "output": "UTF-8falseUTF-8falsex"
+    },
+    {
+        "name": "a_php_variadic",
+        "template": "{{ sum(1, 2, 3) }}{{ sum() }}",
+        "output": "60"
+    },
+    {
+        "name": "a_runtime",
+        "template": "{{ 5|money }} {{ 5|money(short=true) }} {{ 5|money(\"USD\", true) }}",
+        "output": "5 EUR#1 5EUR#2 5USD#3"
+    },
+    {
+        "name": "a_static_method",
+        "template": "{{ \"a\"|loud }}{{ \"b\"|loud(\"?\") }}{{ \"c\"|louder(end=\".\") }}",
+        "output": "A!B?C."
+    },
+    {
+        "name": "a_test",
+        "template": "{{ 5 is cheap ? \"y\" : \"n\" }}{{ 15 is cheap ? \"y\" : \"n\" }}{{ 15 is cheap(20) ? \"y\" : \"n\" }}{{ 1 is not cheap ? \"y\" : \"n\" }}",
+        "output": "ynyn"
+    },
+    {
+        "name": "in_an_arrow_function",
+        "template": "{{ [1, 12]|filter(v => v is cheap)|map(v => v|money)|join }}",
+        "output": "1 EUR#1"
+    },
+    {
+        "name": "an_exception",
+        "template": "a\n{{ broken() }}",
+        "class": "Twig\\Error\\RuntimeError",
+        "message": "An exception has been thrown during the rendering of a template (\"No price\") in \"page\" at line 2.",
+        "previous": "RangeException"
+    },
+    {
+        "name": "no_runtime",
+        "template": "{{ lost() }}",
+        "class": "Twig\\Error\\RuntimeError",
+        "message": "Unable to load the \"LostRuntime\" runtime in \"page\" at line 1.",
+        "previous": null
+    },
+    {
+        "name": "an_unknown_argument",
+        "template": "{{ price(5, colour=\"red\") }}",
+        "class": "Twig\\Error\\SyntaxError",
+        "message": "Unknown argument \"colour\" for function \"price(amount, currency)\" in \"page\" at line 1.",
+        "previous": null
+    },
+    {
+        "name": "a_missing_argument",
+        "template": "{{ price() }}",
+        "class": "Twig\\Error\\SyntaxError",
+        "message": "Value for argument \"amount\" is required for function \"price\" in \"page\" at line 1.",
+        "previous": null
+    }
+]

@@ -3,8 +3,10 @@
 //! extension of an environment.
 //!
 //! Tags, node visitors and operators are code of the compiler, so an
-//! extension that has some is refused. A template can only call a function
-//! or a filter of the extension when the template's build knows it too.
+//! extension that has some is refused. A template that is read at run time
+//! calls the functions, filters and tests of the extension. A template that
+//! a build compiles needs the same declarations there
+//! (`TwigCallable::by_name()`).
 //!
 //! Upstream: none
 
@@ -69,7 +71,7 @@ fn callables(
                 kind.class()
             ))
         })?;
-        callable.twig_callable()
+        callable.twig_callable(extension)
     };
     given.values().map(callable).collect()
 }

@@ -67,6 +67,7 @@ assert_eq!(json.to_string_lossy(), "\"a\"");
 | Names and paths per group; `DiscriminatorMapType`, `LoaderChainAwareInterface` and the types that several discriminator values share | `Attribute/*.php`, `Mapping/**/*.php` | the mapping tests, MetadataAwareNameConverterTest, SerializerTest |
 | `Serializer::shutdown()` and the shared cache keys of `Serializer` and `MetadataAwareNameConverter` | `Serializer.php`, `NameConverter/MetadataAwareNameConverter.php` | SerializerTest, MetadataAwareNameConverterTest |
 | `SerializerBundle` with its `Resources/config/*.php` (feature `dependency-injection`, module `bundle`): the normalizers and encoders, the mapping files, named serializers, the cache pool; `SerializerCacheWarmer`, which writes the class metadata to a PHP file | `SerializerBundle.php`, `CacheWarmer/SerializerCacheWarmer.php` | SerializerBundleTest, SerializerCacheWarmerTest (one test n/a: Rust has no autoloader) |
+| Feature `dependency-injection`: an application's own normalizers, encoders and name converters in the services, and the methods of a serializer and of its components called by name | `Normalizer/*Interface.php`, `Encoder/*Interface.php`, `NameConverter/NameConverterInterface.php` | 12 recorded calls (`scripts/record.sh serializer-objects`) |
 
 How the Rust form differs from PHP's:
 

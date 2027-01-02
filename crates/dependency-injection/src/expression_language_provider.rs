@@ -34,7 +34,7 @@ pub(crate) fn expression_error(error: Error) -> ExpressionError {
 /// An expression error as a component error: the component error it
 /// carries, else an error of its class.
 pub(crate) fn from_expression_error(error: &ExpressionError) -> Error {
-    crate::exception::from_thrown(error.class().name(), &error.message().to_string_lossy())
+    Error::from_thrown(&error.to_thrown())
 }
 
 fn argument(arguments: &[PhpString], i: usize) -> PhpString {

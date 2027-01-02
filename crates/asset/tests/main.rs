@@ -17,6 +17,7 @@ mod common;
 mod empty_version_strategy_test;
 mod json_manifest_version_strategy_test;
 mod null_context_test;
+mod objects_recorded;
 mod package_test;
 mod packages_test;
 mod path_package_test;

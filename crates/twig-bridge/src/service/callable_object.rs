@@ -11,6 +11,8 @@
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value, ops};
 use twig::TwigCallable;
 
+use super::php_callable::with_callable;
+
 /// `DeprecatedCallableInfo::class`.
 const DEPRECATION: &str = "Twig\\DeprecatedCallableInfo";
 
@@ -157,12 +159,13 @@ impl CallableObject {
         }
     }
 
-    /// The callable as an environment has it.
+    /// The callable as an environment has it. `extension` is the object
+    /// that made it.
     ///
     /// # Errors
     ///
     /// A `LogicException` for an option that only a compiler can use.
-    pub fn twig_callable(&self) -> Result<TwigCallable, twig::Error> {
+    pub(super) fn twig_callable(&self, extension: &Value) -> Result<TwigCallable, twig::Error> {
         if let Some(option) = COMPILER_OPTIONS
             .iter()
             .find(|option| self.option(option).is_some())
@@ -206,7 +209,7 @@ impl CallableObject {
         if let Some(strategy) = self.option("pre_escape").and_then(Value::to_php_string) {
             twig = twig.pre_escape(&strategy.to_string_lossy());
         }
-        Ok(twig)
+        Ok(with_callable(twig, &self.callable, extension))
     }
 }
 

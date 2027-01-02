@@ -1,0 +1,40 @@
+[
+    {
+        "method": "getUrl",
+        "path": "app.css",
+        "package": null,
+        "gives": "/shop/assets/app.css?v-app.css"
+    },
+    {
+        "method": "getVersion",
+        "path": "app.css",
+        "package": null,
+        "gives": "v-app.css"
+    },
+    {
+        "method": "getUrl",
+        "path": "missing.css",
+        "package": null,
+        "throws": "DomainException",
+        "message": "No missing.css",
+        "code": 7
+    },
+    {
+        "method": "getUrl",
+        "path": "app.css",
+        "package": "own",
+        "gives": "/own/app.css"
+    },
+    {
+        "method": "getVersion",
+        "path": "app.css",
+        "package": "own",
+        "gives": "own"
+    },
+    {
+        "method": "getUrl",
+        "path": "app.css",
+        "package": "url",
+        "gives": "https://b.example/app.css?v-app.css"
+    }
+]

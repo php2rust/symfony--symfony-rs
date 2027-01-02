@@ -27,8 +27,12 @@ pub struct AssetExtension {
     packages: Arc<Packages>,
 }
 
-/// An asset exception, thrown on through the template.
+/// An asset exception, thrown on through the template: the same object, if an
+/// application's own package or version strategy threw it.
 fn asset_error(error: &AssetError) -> Error {
+    if let Some(thrown) = error.thrown() {
+        return Error::from(thrown.clone());
+    }
     Error::exception(error.class().name(), error.get_message())
 }
 

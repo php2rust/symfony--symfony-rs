@@ -18,7 +18,7 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_http_kernel::controller_reference::ControllerReference;
-use symfony_http_kernel::exception::{Throwable, class_of, message_of};
+use symfony_http_kernel::exception::{Throwable, to_thrown};
 use symfony_http_kernel::fragment::{FragmentHandler, FragmentUri, FragmentUriGeneratorInterface};
 use twig::TwigCallable;
 use twig::callable::DeprecatedCallableInfo;
@@ -141,7 +141,7 @@ impl fmt::Debug for HttpKernelRuntime {
 
 /// What PHP throws, as the template's exception.
 fn thrown(e: &Throwable) -> Error {
-    Error::exception(class_of(e.as_ref()), message_of(e.as_ref()).as_bytes())
+    Error::from(to_thrown(e.as_ref()))
 }
 
 /// `string|ControllerReference $uri`.

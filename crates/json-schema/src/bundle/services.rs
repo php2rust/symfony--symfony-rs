@@ -183,7 +183,9 @@ mod serializer {
     use symfony_serializer::dependency_injection::service_objects::Shared;
     use symfony_serializer::mapping::ClassDiscriminatorResolverInterface;
     use symfony_serializer::mapping::factory::ClassMetadataFactoryInterface;
-    use symfony_serializer::name_converter::NameConverterInterface;
+    use symfony_serializer::name_converter_object::{
+        NAME_CONVERTER_INTERFACE, NameConverterObject,
+    };
 
     use super::{SCHEMA_GENERATOR, optional};
     use crate::GeneratorOptions;
@@ -211,8 +213,8 @@ mod serializer {
         options.name_converter = optional(
             arguments,
             (SCHEMA_GENERATOR, 6, "nameConverter"),
-            "Symfony\\Component\\Serializer\\NameConverter\\NameConverterInterface",
-            shared::<dyn NameConverterInterface>,
+            NAME_CONVERTER_INTERFACE,
+            NameConverterObject::of,
         )?;
         options.class_metadata_factory = class_metadata_factory(arguments, SCHEMA_GENERATOR, 7)?;
         options.class_discriminator_resolver = optional(

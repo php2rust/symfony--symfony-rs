@@ -88,6 +88,7 @@ symfony-http-client = { package = "php2rs-rustfony-http-client", version = "0.1.
 # The LDAP services (feature `ldap`).
 symfony-ldap = { package = "php2rs-rustfony-ldap", version = "0.1.0", path = "../ldap", optional = true, features = ["security"] }
 # The clock of the run-time OidcTokenHandler (feature `oidc`).
+symfony-translation-contracts = { package = "php2rs-rustfony-translation-contracts", version = "0.1.0", path = "../translation-contracts" }
 symfony-clock = { package = "php2rs-rustfony-clock", version = "0.1.0", path = "../clock" }
 
 [build-dependencies]

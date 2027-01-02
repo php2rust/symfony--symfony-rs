@@ -520,5 +520,11 @@
             "Symfony\\Component\\HttpKernel\\Event\\RequestEvent": false,
             "Symfony\\Component\\HttpKernel\\Event\\ResponseEvent": false
         }
+    },
+    {
+        "name": "a_decorated_listener",
+        "gives": null,
+        "header": "noindex",
+        "has_other_method": false
     }
 ]

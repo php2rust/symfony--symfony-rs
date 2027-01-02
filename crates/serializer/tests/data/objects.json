@@ -1,0 +1,45 @@
+{
+    "serialize": {
+        "gives": "5 EUR lines\ninner 7 EUR lines"
+    },
+    "serialize_with_context": {
+        "gives": "5 JPY lines\ninner 7 JPY lines"
+    },
+    "normalize": {
+        "gives": "5 EUR "
+    },
+    "normalize_throws": {
+        "throws": "DomainException",
+        "message": "A price without an amount",
+        "code": 3
+    },
+    "deserialize": {
+        "gives": [
+            3,
+            4
+        ]
+    },
+    "supports_normalization": {
+        "gives": true
+    },
+    "supports_denormalization": {
+        "gives": true
+    },
+    "supports_encoding": {
+        "gives": true
+    },
+    "supports_decoding": {
+        "gives": false
+    },
+    "normalize_name": {
+        "gives": "n:amount::json:p"
+    },
+    "denormalize_name": {
+        "gives": "d:amount:::"
+    },
+    "unknown_format": {
+        "throws": "Symfony\\Component\\Serializer\\Exception\\UnsupportedFormatException",
+        "message": "Serialization for the format \"json\" is not supported.",
+        "code": 0
+    }
+}

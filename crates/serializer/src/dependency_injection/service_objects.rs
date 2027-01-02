@@ -40,6 +40,7 @@ use crate::name_converter::{
     CamelCaseToSnakeCaseNameConverter, MetadataAwareNameConverter, NameConverterInterface,
     SnakeCaseToCamelCaseNameConverter,
 };
+use crate::name_converter_object::{NAME_CONVERTER_INTERFACE, NameConverterObject};
 use crate::normalizer::object_normalizer::ObjectInfoExtractor;
 use crate::normalizer::{
     ArrayDenormalizer, BackedEnumNormalizer, DateTimeNormalizer, DateTimeZoneNormalizer,
@@ -142,7 +143,7 @@ fn is_one_of(types: &[&str], class: &str) -> bool {
 }
 
 /// A shared object of the component that is not a normalizer or an
-/// encoder (a metadata factory, a loader, a name converter, a
+/// encoder (a metadata factory, a loader, a
 /// discriminator resolver) as a PHP object of `class`.
 pub struct Shared<T: ?Sized + Send + Sync + 'static> {
     types: &'static [&'static str],
@@ -226,8 +227,6 @@ const CLASS_DISCRIMINATOR_TYPES: &[&str] = &[
     CLASS_DISCRIMINATOR_FROM_CLASS_METADATA,
     "Symfony\\Component\\Serializer\\Mapping\\ClassDiscriminatorResolverInterface",
 ];
-const NAME_CONVERTER_INTERFACE: &str =
-    "Symfony\\Component\\Serializer\\NameConverter\\NameConverterInterface";
 const CAMEL_CASE_TO_SNAKE_CASE_TYPES: &[&str] =
     &[CAMEL_CASE_TO_SNAKE_CASE, NAME_CONVERTER_INTERFACE];
 const SNAKE_CASE_TO_CAMEL_CASE_TYPES: &[&str] =
@@ -295,7 +294,7 @@ fn class_metadata_factory(value: &Value) -> Option<Arc<dyn ClassMetadataFactoryI
 }
 
 fn name_converter(value: &Value) -> Option<NameConverterValue> {
-    Shared::<dyn NameConverterInterface>::of(value)
+    NameConverterObject::of(value)
 }
 
 /// `new Serializer($normalizers, $encoders, $defaultContext,
@@ -861,7 +860,10 @@ fn construct_camel_case_to_snake_case(arguments: &PhpArray) -> Result<Value> {
         attributes,
         lower_camel_case,
     ));
-    Ok(Shared::value(CAMEL_CASE_TO_SNAKE_CASE_TYPES, converter))
+    Ok(NameConverterObject::value(
+        CAMEL_CASE_TO_SNAKE_CASE_TYPES,
+        converter,
+    ))
 }
 
 /// `new SnakeCaseToCamelCaseNameConverter($attributes, $lowerCamelCase)`.
@@ -872,7 +874,10 @@ fn construct_snake_case_to_camel_case(arguments: &PhpArray) -> Result<Value> {
         attributes,
         lower_camel_case,
     ));
-    Ok(Shared::value(SNAKE_CASE_TO_CAMEL_CASE_TYPES, converter))
+    Ok(NameConverterObject::value(
+        SNAKE_CASE_TO_CAMEL_CASE_TYPES,
+        converter,
+    ))
 }
 
 /// `new MetadataAwareNameConverter($metadataFactory,
@@ -896,7 +901,7 @@ fn construct_metadata_aware_name_converter(arguments: &PhpArray) -> Result<Value
     let converter: NameConverterValue = Arc::new(
         MetadataAwareNameConverter::new(factory, fallback).with_shared_cache_key(shared_cache_key),
     );
-    Ok(Shared::value(METADATA_AWARE_TYPES, converter))
+    Ok(NameConverterObject::value(METADATA_AWARE_TYPES, converter))
 }
 
 /// `new SerializerCacheWarmer($loaders, $phpArrayFile, $classProviders,
