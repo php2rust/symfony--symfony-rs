@@ -6,9 +6,11 @@
 //! Differences from PHP:
 //! - PHP registers a shutdown function that cleans up the store; here the
 //!   store's lock files are closed when it is dropped.
-//! - The protected methods (`pass()`, `lookup()`, `fetch()`, ...) are not
-//!   hooks a subclass can change; a subclass that runs code before
-//!   `forward()` (the `HttpCache` of `FrameworkBundle`) sets a forward hook
+//! - A subclass overrides `handle()`, `terminate()` and the protected
+//!   methods (`pass()`, `lookup()`, `fetch()`, ...) with an
+//!   [`HttpCacheMethods`]; `HttpCache::parent_*()` are the methods of the
+//!   class itself. The `HttpCache` of `FrameworkBundle`, which only runs
+//!   code before `forward()`, sets a forward hook
 //!   ([`HttpCache::set_forward_hook`]).
 //! - The kernel is `TerminableInterface` when its
 //!   [`HttpKernelInterface::as_terminable_kernel`] says so.
@@ -24,7 +26,7 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError, Weak};
 
 use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone};
 use php2rs_compatibility_tools::value::numeric::int_cast;
-use php2rs_compatibility_tools::value::{Handle, PhpString, Value, clock};
+use php2rs_compatibility_tools::value::{Handle, PhpString, Thrown, Value, clock};
 use symfony_http_foundation::exception::Class as FoundationClass;
 use symfony_http_foundation::header_bag::HeaderValues;
 use symfony_http_foundation::request::{ContentValue, Create, Request};
@@ -32,6 +34,7 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 
 use super::abstract_surrogate::server_with_headers;
+use super::http_cache_methods::HttpCacheMethods;
 use super::response_cache_strategy_interface::ResponseCacheStrategyInterface;
 use super::store_interface::{Lock, StoreInterface};
 use super::sub_request_handler;
@@ -162,6 +165,7 @@ pub type ForwardHook = Box<dyn Fn(&Arc<HttpCache>) -> Result<(), Throwable> + Se
 pub struct HttpCache {
     this: Weak<Self>,
     forward_hook: OnceLock<ForwardHook>,
+    methods: OnceLock<Arc<dyn HttpCacheMethods>>,
     kernel: Arc<dyn HttpKernelInterface>,
     store: Arc<dyn StoreInterface>,
     surrogate: Option<Arc<dyn SurrogateInterface>>,
@@ -188,6 +192,7 @@ impl HttpCache {
         Arc::new_cyclic(|this| Self {
             this: this.clone(),
             forward_hook: OnceLock::new(),
+            methods: OnceLock::new(),
             kernel,
             store,
             surrogate,
@@ -205,6 +210,12 @@ impl HttpCache {
     /// and then calls `parent::forward()`. Only the first hook is kept.
     pub fn set_forward_hook(&self, hook: ForwardHook) {
         let _ = self.forward_hook.set(hook);
+    }
+
+    /// Sets the methods that the subclass of this cache overrides; only the
+    /// first call has an effect.
+    pub fn set_methods(&self, methods: Arc<dyn HttpCacheMethods>) {
+        let _ = self.methods.set(methods);
     }
 
     /// `$this->options`, with `trace_level` as the constructor set it.
@@ -339,7 +350,7 @@ impl HttpCache {
             loop {
                 match self.lookup(request, catch) {
                     Ok(response) => break response,
-                    Err(e) if e.downcast_ref::<CacheWasLockedException>().is_some() => {}
+                    Err(e) if is_cache_was_locked(e.as_ref()) => {}
                     Err(e) => return Err(e),
                 }
             }
@@ -418,17 +429,27 @@ impl HttpCache {
         Ok(())
     }
 
-    /// `pass($request, $catch)`: forwards the Request to the backend
-    /// without storing the Response in the cache.
-    fn pass(&self, request: &RequestHandle, catch: bool) -> Result<ResponseHandle, Throwable> {
+    /// `HttpCache::pass()` itself, for an override that calls its parent.
+    ///
+    /// # Errors
+    ///
+    /// Those of the store, the surrogate and the kernel.
+    pub fn parent_pass(
+        &self,
+        request: &RequestHandle,
+        catch: bool,
+    ) -> Result<ResponseHandle, Throwable> {
         self.record(request, "pass");
 
         self.forward(request, catch, None)
     }
 
-    /// `invalidate($request, $catch)`: invalidates non-safe methods (like
-    /// POST, PUT, and DELETE); RFC2616 13.10.
-    fn invalidate(
+    /// `HttpCache::invalidate()` itself, for an override that calls its parent.
+    ///
+    /// # Errors
+    ///
+    /// Those of the store, the surrogate and the kernel.
+    pub fn parent_invalidate(
         &self,
         request: &RequestHandle,
         catch: bool,
@@ -481,9 +502,16 @@ impl HttpCache {
         Ok(response)
     }
 
-    /// `lookup($request, $catch)`: a fresh cache entry, a validated stale
-    /// one, or a response fetched on a miss.
-    fn lookup(&self, request: &RequestHandle, catch: bool) -> Result<ResponseHandle, Throwable> {
+    /// `HttpCache::lookup()` itself, for an override that calls its parent.
+    ///
+    /// # Errors
+    ///
+    /// Those of the store, the surrogate and the kernel.
+    pub fn parent_lookup(
+        &self,
+        request: &RequestHandle,
+        catch: bool,
+    ) -> Result<ResponseHandle, Throwable> {
         let entry = match self.store.lookup(request) {
             Ok(entry) => entry,
             Err(e) if instance_of(e.as_ref(), "Exception") => {
@@ -532,9 +560,12 @@ impl HttpCache {
         Ok(entry)
     }
 
-    /// `validate($request, $entry, $catch)`: the original request is used
-    /// as a template for a conditional GET request with the backend.
-    fn validate(
+    /// `HttpCache::validate()` itself, for an override that calls its parent.
+    ///
+    /// # Errors
+    ///
+    /// Those of the store, the surrogate and the kernel.
+    pub fn parent_validate(
         &self,
         request: &RequestHandle,
         entry: &ResponseHandle,
@@ -623,9 +654,16 @@ impl HttpCache {
         Ok(response)
     }
 
-    /// `fetch($request, $catch)`: unconditionally fetches a fresh response
-    /// from the backend and stores it in the cache if is cacheable.
-    fn fetch(&self, request: &RequestHandle, catch: bool) -> Result<ResponseHandle, Throwable> {
+    /// `HttpCache::fetch()` itself, for an override that calls its parent.
+    ///
+    /// # Errors
+    ///
+    /// Those of the store, the surrogate and the kernel.
+    pub fn parent_fetch(
+        &self,
+        request: &RequestHandle,
+        catch: bool,
+    ) -> Result<ResponseHandle, Throwable> {
         let sub_request = request.deep_clone();
 
         // send no head requests because we want content
@@ -653,9 +691,12 @@ impl HttpCache {
         Ok(response)
     }
 
-    /// `forward($request, $catch, $entry)`: all backend requests (cache
-    /// passes, fetches, cache validations) run through this method.
-    fn forward(
+    /// `HttpCache::forward()` itself, for an override that calls its parent.
+    ///
+    /// # Errors
+    ///
+    /// Those of the store, the surrogate and the kernel.
+    pub fn parent_forward(
         &self,
         request: &RequestHandle,
         catch: bool,
@@ -775,9 +816,12 @@ impl HttpCache {
         Ok(response)
     }
 
-    /// `isFreshEnough($request, $entry)`: whether the cache entry is
-    /// "fresh enough" to satisfy the Request.
-    fn is_fresh_enough(
+    /// `HttpCache::isFreshEnough()` itself, for an override that calls its parent.
+    ///
+    /// # Errors
+    ///
+    /// Those of the store, the surrogate and the kernel.
+    pub fn parent_is_fresh_enough(
         &self,
         request: &RequestHandle,
         entry: &ResponseHandle,
@@ -804,10 +848,16 @@ impl HttpCache {
         Ok(true)
     }
 
-    /// `lock($request, $entry)`: locks a Request during the call to the
-    /// backend; whether the cache entry can be returned even if it is
-    /// stale.
-    fn lock(&self, request: &RequestHandle, entry: &ResponseHandle) -> Result<bool, Throwable> {
+    /// `HttpCache::lock()` itself, for an override that calls its parent.
+    ///
+    /// # Errors
+    ///
+    /// Those of the store, the surrogate and the kernel.
+    pub fn parent_lock(
+        &self,
+        request: &RequestHandle,
+        entry: &ResponseHandle,
+    ) -> Result<bool, Throwable> {
         // try to acquire a lock to call the backend
         let lock = self.store.lock(request)?;
 
@@ -851,8 +901,16 @@ impl HttpCache {
         Ok(true)
     }
 
-    /// `store($request, $response)`: writes the Response to the cache.
-    fn store(&self, request: &RequestHandle, response: &ResponseHandle) -> Result<(), Throwable> {
+    /// `HttpCache::store()` itself, for an override that calls its parent.
+    ///
+    /// # Errors
+    ///
+    /// Those of the store, the surrogate and the kernel.
+    pub fn parent_store(
+        &self,
+        request: &RequestHandle,
+        response: &ResponseHandle,
+    ) -> Result<(), Throwable> {
         let mut restore_headers: Vec<(Vec<u8>, Vec<Option<PhpString>>)> = Vec::new();
         for header in &self.options.skip_response_headers {
             let name = header.to_string_lossy().into_owned();
@@ -1016,8 +1074,12 @@ impl HttpCache {
         Ok(())
     }
 
-    /// `processResponseBody($request, $response)`.
-    fn process_response_body(
+    /// `HttpCache::processResponseBody()` itself, for an override that calls its parent.
+    ///
+    /// # Errors
+    ///
+    /// Those of the store, the surrogate and the kernel.
+    pub fn parent_process_response_body(
         &self,
         request: &RequestHandle,
         response: &ResponseHandle,
@@ -1236,6 +1298,13 @@ impl HttpCache {
     }
 }
 
+/// `$e instanceof CacheWasLockedException`, also after a method of PHP code.
+fn is_cache_was_locked(e: &(dyn std::error::Error + Send + Sync + 'static)) -> bool {
+    e.downcast_ref::<CacheWasLockedException>().is_some()
+        || e.downcast_ref::<Thrown>()
+            .is_some_and(|thrown| thrown.class == CacheWasLockedException::CLASS)
+}
+
 /// Whether the request is a `QUERY` one with parsed fields or files, but
 /// no raw content.
 fn has_only_parsed_body(request: &RequestHandle) -> Result<bool, Throwable> {
@@ -1266,7 +1335,7 @@ impl HttpKernelInterface for HttpCache {
         request_type: i64,
         catch: bool,
     ) -> Result<ResponseHandle, Throwable> {
-        self.handle_request(request, request_type, catch)
+        self.dispatch_handle(request, request_type, catch)
     }
 
     fn as_terminable_kernel(&self) -> Option<&dyn TerminableInterface> {
@@ -1284,7 +1353,10 @@ impl TerminableInterface for HttpCache {
         request: &RequestHandle,
         response: &ResponseHandle,
     ) -> Result<(), Throwable> {
-        self.terminate_request(request, response)
+        match self.methods.get() {
+            Some(methods) => methods.terminate(self, request, response),
+            None => self.terminate_request(request, response),
+        }
     }
 }
 
@@ -1299,7 +1371,133 @@ impl SurrogateCache for HttpCache {
         request_type: i64,
         catch: bool,
     ) -> Result<ResponseHandle, Throwable> {
-        self.handle_request(request, request_type, catch)
+        self.dispatch_handle(request, request_type, catch)
+    }
+}
+
+/// The methods that a subclass can override.
+impl HttpCache {
+    fn dispatch_handle(
+        &self,
+        request: &RequestHandle,
+        request_type: i64,
+        catch: bool,
+    ) -> Result<ResponseHandle, Throwable> {
+        match self.methods.get() {
+            Some(methods) => methods.handle(self, request, request_type, catch),
+            None => self.handle_request(request, request_type, catch),
+        }
+    }
+
+    /// `pass($request, $catch)`: forwards the Request to the backend
+    /// without storing the Response in the cache.
+    fn pass(&self, request: &RequestHandle, catch: bool) -> Result<ResponseHandle, Throwable> {
+        match self.methods.get() {
+            Some(methods) => methods.pass(self, request, catch),
+            None => self.parent_pass(request, catch),
+        }
+    }
+
+    /// `invalidate($request, $catch)`: invalidates non-safe methods (like
+    /// POST, PUT, and DELETE); RFC2616 13.10.
+    fn invalidate(
+        &self,
+        request: &RequestHandle,
+        catch: bool,
+    ) -> Result<ResponseHandle, Throwable> {
+        match self.methods.get() {
+            Some(methods) => methods.invalidate(self, request, catch),
+            None => self.parent_invalidate(request, catch),
+        }
+    }
+
+    /// `lookup($request, $catch)`: a fresh cache entry, a validated stale
+    /// one, or a response fetched on a miss.
+    fn lookup(&self, request: &RequestHandle, catch: bool) -> Result<ResponseHandle, Throwable> {
+        match self.methods.get() {
+            Some(methods) => methods.lookup(self, request, catch),
+            None => self.parent_lookup(request, catch),
+        }
+    }
+
+    /// `validate($request, $entry, $catch)`: the original request is used
+    /// as a template for a conditional GET request with the backend.
+    fn validate(
+        &self,
+        request: &RequestHandle,
+        entry: &ResponseHandle,
+        catch: bool,
+    ) -> Result<ResponseHandle, Throwable> {
+        match self.methods.get() {
+            Some(methods) => methods.validate(self, request, entry, catch),
+            None => self.parent_validate(request, entry, catch),
+        }
+    }
+
+    /// `fetch($request, $catch)`: unconditionally fetches a fresh response
+    /// from the backend and stores it in the cache if is cacheable.
+    fn fetch(&self, request: &RequestHandle, catch: bool) -> Result<ResponseHandle, Throwable> {
+        match self.methods.get() {
+            Some(methods) => methods.fetch(self, request, catch),
+            None => self.parent_fetch(request, catch),
+        }
+    }
+
+    /// `forward($request, $catch, $entry)`: all backend requests (cache
+    /// passes, fetches, cache validations) run through this method.
+    fn forward(
+        &self,
+        request: &RequestHandle,
+        catch: bool,
+        entry: Option<&ResponseHandle>,
+    ) -> Result<ResponseHandle, Throwable> {
+        match self.methods.get() {
+            Some(methods) => methods.forward(self, request, catch, entry),
+            None => self.parent_forward(request, catch, entry),
+        }
+    }
+
+    /// `store($request, $response)`: writes the Response to the cache.
+    fn store(&self, request: &RequestHandle, response: &ResponseHandle) -> Result<(), Throwable> {
+        match self.methods.get() {
+            Some(methods) => methods.store(self, request, response),
+            None => self.parent_store(request, response),
+        }
+    }
+
+    /// `isFreshEnough($request, $entry)`: whether the cache entry is
+    /// "fresh enough" to satisfy the Request.
+    fn is_fresh_enough(
+        &self,
+        request: &RequestHandle,
+        entry: &ResponseHandle,
+    ) -> Result<bool, Throwable> {
+        match self.methods.get() {
+            Some(methods) => methods.is_fresh_enough(self, request, entry),
+            None => self.parent_is_fresh_enough(request, entry),
+        }
+    }
+
+    /// `lock($request, $entry)`: locks a Request during the call to the
+    /// backend; whether the cache entry can be returned even if it is
+    /// stale.
+    fn lock(&self, request: &RequestHandle, entry: &ResponseHandle) -> Result<bool, Throwable> {
+        match self.methods.get() {
+            Some(methods) => methods.lock(self, request, entry),
+            None => self.parent_lock(request, entry),
+        }
+    }
+
+    /// `processResponseBody($request, $response)`.
+    fn process_response_body(
+        &self,
+        request: &RequestHandle,
+        response: &ResponseHandle,
+    ) -> Result<(), Throwable> {
+        match self.methods.get() {
+            Some(methods) => methods.process_response_body(self, request, response),
+            None => self.parent_process_response_body(request, response),
+        }
     }
 }
 

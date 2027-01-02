@@ -206,6 +206,12 @@ impl EventDispatcherObject {
         arguments: &[Value],
     ) -> Result<Value, Thrown> {
         let value = arguments.first().unwrap_or(&Value::Null);
+        if let Some(object) = value.as_object()
+            && object.instance_of(EVENT_SUBSCRIBER_INTERFACE)
+            && let Some(events) = object.call_method("getSubscribedEvents", &[])
+        {
+            return self.subscribe(dispatcher, value, &events?);
+        }
         let Some(subscriber) = subscriber_of(value) else {
             return Err(self.type_error(
                 "addSubscriber",
@@ -218,6 +224,56 @@ impl EventDispatcherObject {
         dispatcher
             .add_subscriber(subscriber)
             .map_err(|e| Thrown::new(e.class, e.to_string(), 0))?;
+        Ok(Value::Null)
+    }
+
+    /// Adds the listeners that `getSubscribedEvents()` of an application's
+    /// object gives.
+    fn subscribe(
+        &self,
+        dispatcher: &dyn EventDispatcherInterface,
+        subscriber: &Value,
+        events: &Value,
+    ) -> Result<Value, Thrown> {
+        let Some(events) = events.as_array() else {
+            return Ok(Value::Null);
+        };
+        for (event_name, params) in events.iter() {
+            let event_name = event_name.to_value();
+            let add = |method: Value, priority: Value| {
+                let listener = PhpArray::list([subscriber.clone(), method]);
+                let arguments = [event_name.clone(), listener.into(), priority];
+                self.add_listener(dispatcher, &arguments)
+            };
+            let Value::Array(params) = params else {
+                add(params.clone(), Value::Int(0))?;
+                continue;
+            };
+            let is_one = is_set(params, &"method".into())
+                || matches!(params.get(&Key::Int(0)), Some(Value::String(_)));
+            let given = Value::Array(params.clone());
+            for listener in if is_one {
+                vec![&given]
+            } else {
+                params.values().collect()
+            } {
+                let Value::Array(listener) = listener else {
+                    continue;
+                };
+                let item = |name: &str, position: i64| {
+                    [name.into(), Key::Int(position)]
+                        .iter()
+                        .find(|key| is_set(listener, key))
+                        .and_then(|key| listener.get(key))
+                        .cloned()
+                };
+                let priority = match item("priority", 1) {
+                    Some(priority) => priority,
+                    None => default_priority(subscriber, &event_name, listener)?,
+                };
+                add(item("method", 0).unwrap_or_default(), priority)?;
+            }
+        }
         Ok(Value::Null)
     }
 
@@ -540,9 +596,50 @@ pub(super) fn intern(name: &str) -> &'static str {
     interned
 }
 
-/// The listener `addListener()` takes from a container: `[$closure,
-/// 'method']`, `[$closure]` or `[$object, 'method']`.
+/// `isset($array[$key])`.
+fn is_set(array: &PhpArray, key: &Key) -> bool {
+    array.get(key).is_some_and(|value| !value.is_null())
+}
+
+/// `getDefaultPriority($subscriber, $eventName, $params)`.
+fn default_priority(
+    subscriber: &Value,
+    event_name: &Value,
+    params: &PhpArray,
+) -> Result<Value, Thrown> {
+    let has_order = ["before", "after"]
+        .iter()
+        .filter_map(|name| params.get(&Key::from(*name)))
+        .any(|order| match order {
+            Value::Null => false,
+            Value::Array(order) => !order.is_empty(),
+            _ => true,
+        });
+    if !has_order {
+        return Ok(Value::Int(0));
+    }
+    let message = crate::event_dispatcher::order_without_priority(
+        &subscriber.debug_type(),
+        &event_name
+            .to_php_string()
+            .unwrap_or_default()
+            .to_string_lossy(),
+    );
+    Err(Thrown::new("LogicException", message, 0))
+}
+
+/// The listener `addListener()` takes: an object that can be called, or
+/// what a container gives: `[$closure, 'method']`, `[$closure]` or
+/// `[$object, 'method']`.
 fn listener_of(value: &Value) -> Option<Listener> {
+    if let Value::Object(object) = value {
+        let can_be_called = Closure::from_value(value).is_some()
+            || object
+                .methods()
+                .iter()
+                .any(|name| name.eq_ignore_ascii_case("__invoke"));
+        return can_be_called.then(|| Listener::Method(object_of(value), "__invoke"));
+    }
     let array = value.as_array()?;
     let target = array.get(&Key::Int(0))?.clone();
     let method = match array.get(&Key::Int(1)) {

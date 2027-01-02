@@ -364,6 +364,13 @@ impl EventDispatcher {
     }
 }
 
+/// The message of `getDefaultPriority()`.
+pub(crate) fn order_without_priority(class: &str, event_name: &str) -> String {
+    format!(
+        "The \"before\"/\"after\" keys of \"{class}::getSubscribedEvents()\" for event \"{event_name}\" need a \"priority\" when the subscriber is added with \"addSubscriber()\": they only apply to subscribers registered as services."
+    )
+}
+
 /// `$params['priority'] ?? self::getDefaultPriority($subscriber,
 /// $eventName, $params)`.
 fn priority(
@@ -376,11 +383,7 @@ fn priority(
         None if params.before.is_empty() && params.after.is_empty() => Ok(0),
         None => Err(LogicException {
             class: "LogicException",
-            message: format!(
-                "The \"before\"/\"after\" keys of \"{}::getSubscribedEvents()\" for event \"{event_name}\" need a \"priority\" when the subscriber is added with \"addSubscriber()\": they only apply to subscribers registered as services.",
-                subscriber.class()
-            )
-            .into(),
+            message: order_without_priority(subscriber.class(), event_name).into(),
         }),
     }
 }

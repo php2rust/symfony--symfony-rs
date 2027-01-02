@@ -243,8 +243,50 @@ final class WorkflowListener
     }
 }
 
+final class Subscriber implements Symfony\Component\EventDispatcher\EventSubscriberInterface
+{
+    private static array $events = [];
+
+    public static function of(array $events): self
+    {
+        self::$events = $events;
+
+        return new self();
+    }
+
+    public static function getSubscribedEvents(): array
+    {
+        return self::$events;
+    }
+
+    public function first(object $event, string $name): void
+    {
+        $event->log[] = ['first', $name];
+    }
+
+    public function second(object $event, string $name): void
+    {
+        $event->log[] = ['second', $name];
+    }
+
+    public function __invoke(object $event, string $name): void
+    {
+        $event->log[] = ['__invoke', $name];
+    }
+}
+
 function events(): array
 {
+    $subscribed = static function (array $events): array {
+        $dispatcher = new EventDispatcher();
+        $dispatcher->addListener('order.placed', [new Listener(), 'first'], 1);
+        $dispatcher->addSubscriber(Subscriber::of($events));
+        $event = new OrderPlaced();
+        $dispatcher->dispatch($event, 'order.placed');
+        $dispatcher->dispatch($event, 'order.sent');
+
+        return $event->log;
+    };
     $dispatcher = static function (array $listeners): EventDispatcher {
         $dispatcher = new EventDispatcher();
         $listener = new Listener();
@@ -289,6 +331,20 @@ function events(): array
             (new EventDispatcher())->hasListeners(),
         ],
         'a_listener_that_throws' => static fn () => $dispatcher([['fail', 0]])->dispatch(new OrderPlaced(), 'order.placed'),
+        'an_object_as_a_listener' => static function () {
+            $dispatcher = new EventDispatcher();
+            $dispatcher->addListener('order.placed', Subscriber::of([]));
+            $event = new OrderPlaced();
+            $dispatcher->dispatch($event, 'order.placed');
+
+            return $event->log;
+        },
+        'a_subscriber_with_names' => static fn () => $subscribed(['order.placed' => 'second', 'order.sent' => 'first']),
+        'a_subscriber_with_priorities' => static fn () => $subscribed(['order.placed' => ['second', 5], 'order.sent' => ['first']]),
+        'a_subscriber_with_lists' => static fn () => $subscribed(['order.placed' => [['first', -5], ['second', 5], ['second']]]),
+        'a_subscriber_with_keys' => static fn () => $subscribed(['order.placed' => ['method' => 'second', 'priority' => 5], 'order.sent' => [['method' => 'second', 'before' => []], ['method' => 'first', 'priority' => 1]]]),
+        'a_subscriber_with_an_order' => static fn () => $subscribed(['order.placed' => ['method' => 'second', 'before' => 'other']]),
+        'a_subscriber_that_is_none' => static fn () => (new EventDispatcher())->addSubscriber(new Listener()),
         'an_event_that_is_no_object' => static fn () => $dispatcher([])->dispatch('text'),
     ];
 }

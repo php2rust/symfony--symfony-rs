@@ -23,6 +23,7 @@ use symfony_http_kernel::http_cache::esi::Esi;
 use symfony_http_kernel::http_cache::http_cache::{
     HttpCache as BaseHttpCache, Options, TraceLevel,
 };
+use symfony_http_kernel::http_cache::http_cache_methods::HttpCacheMethods;
 use symfony_http_kernel::http_cache::store::Store;
 use symfony_http_kernel::http_cache::store_interface::StoreInterface;
 use symfony_http_kernel::http_cache::surrogate_interface::SurrogateInterface;
@@ -75,6 +76,18 @@ pub trait HttpCacheSubclass: Send + Sync {
         };
         Ok(Arc::new(Store::new(format!("{dir}/http_cache"), None)?))
     }
+
+    /// The other methods that the subclass overrides (`handle()`, `fetch()`,
+    /// `store()`, ...). Their `parent_forward()` tells the container of the
+    /// kernel about the cache, as `forward()` of this class.
+    fn methods(&self) -> Option<Arc<dyn HttpCacheMethods>> {
+        None
+    }
+
+    /// The cache as the service `cache` of the kernel's container.
+    fn service(&self, cache: &Arc<BaseHttpCache>) -> Value {
+        HttpKernelObject::terminable(CLASS, Arc::clone(cache)).into_value()
+    }
 }
 
 /// `HttpCache` itself, with no method overridden.
@@ -107,7 +120,7 @@ impl HttpCache {
         surrogate: Option<Arc<dyn SurrogateInterface>>,
         options: Option<PhpArray>,
     ) -> Result<Arc<BaseHttpCache>, Throwable> {
-        Self::create_with_subclass(kernel, cache, surrogate, options, &Plain)
+        Self::create_with_subclass(kernel, cache, surrogate, options, Arc::new(Plain))
     }
 
     /// The constructor of a subclass that overrides `getOptions()`,
@@ -121,7 +134,7 @@ impl HttpCache {
         cache: Cache,
         surrogate: Option<Arc<dyn SurrogateInterface>>,
         options: Option<PhpArray>,
-        subclass: &dyn HttpCacheSubclass,
+        subclass: Arc<dyn HttpCacheSubclass>,
     ) -> Result<Arc<BaseHttpCache>, Throwable> {
         let debug_default = options.is_none() && kernel.is_debug();
         let mut this = Self {
@@ -165,16 +178,16 @@ impl HttpCache {
 
         let http_kernel: Arc<dyn HttpKernelInterface> = this.kernel.clone();
         let cache = BaseHttpCache::new(http_kernel, store, Some(surrogate), base_options(&options));
+        if let Some(methods) = subclass.methods() {
+            cache.set_methods(methods);
+        }
         let kernel = this.kernel;
         cache.set_forward_hook(Box::new(move |cache: &Arc<BaseHttpCache>| {
             kernel.boot().map_err(throwable)?;
             kernel
                 .get_container()
                 .map_err(throwable)?
-                .set(
-                    "cache",
-                    Some(HttpKernelObject::terminable(CLASS, Arc::clone(cache)).into_value()),
-                )
+                .set("cache", Some(subclass.service(cache)))
                 .map_err(throwable)
         }));
         Ok(cache)
