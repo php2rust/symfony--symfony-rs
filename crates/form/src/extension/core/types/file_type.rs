@@ -199,8 +199,8 @@ impl FileType {
             };
 
             for file in files {
-                if request_handler.is_file_upload(&file) {
-                    if let Some(error_code) = request_handler.get_upload_file_error(&file) {
+                if request_handler.is_file_upload(&file)? {
+                    if let Some(error_code) = request_handler.get_upload_file_error(&file)? {
                         form.add_error(self.get_file_upload_error(error_code)?)?;
                     }
                     data.push(file);
@@ -224,8 +224,8 @@ impl FileType {
             event.set_data(data)
         } else {
             let data = event.get_data().clone();
-            if request_handler.is_file_upload(&data) {
-                if let Some(error_code) = request_handler.get_upload_file_error(&data) {
+            if request_handler.is_file_upload(&data)? {
+                if let Some(error_code) = request_handler.get_upload_file_error(&data)? {
                     form.add_error(self.get_file_upload_error(error_code)?)?;
                 }
                 Ok(())

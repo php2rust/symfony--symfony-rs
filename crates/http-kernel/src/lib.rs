@@ -30,6 +30,7 @@ pub mod controller_attribute_event;
 pub mod controller_attributes_listener;
 pub mod controller_metadata;
 pub mod controller_reference;
+mod controller_object;
 pub mod controller_resolver;
 pub mod controller_services;
 pub mod data_collector;

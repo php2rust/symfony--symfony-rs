@@ -23,6 +23,10 @@
 //! together with the [`Controller`] the kernel calls; the
 //! [`ControllerResolverInterface`] gives the latter.
 //!
+//! An object of a class that the registry does not declare, such as a
+//! service that is PHP-style code, has the methods that it lists itself
+//! (see `controller_object.rs`).
+//!
 //! Class and function names are looked up as PHP does: ASCII
 //! case-insensitively, one leading backslash ignored. `stdClass` is
 //! declared in every registry; `Closure`'s own methods are known, and
@@ -52,6 +56,7 @@ use symfony_http_foundation::request_stack::RequestHandle;
 
 use crate::container_controller_resolver::{ControllerContainer, instantiate_controller};
 use crate::controller::{Controller, ControllerResolverInterface, ControllerResult};
+use crate::controller_object::class_of;
 use crate::exception::{PhpClass, PhpException, Throwable, instance_of, message_of};
 
 /// `Symfony\Component\HttpKernel\Attribute\AsController`.
@@ -581,7 +586,7 @@ enum Target {
 enum ObjectClass<'a> {
     Declared(Arc<Class>),
     Closure(Closure<'a>),
-    /// A class the registry does not declare: no methods.
+    /// A class the registry does not declare, and an object without methods.
     Other(&'a str),
 }
 
@@ -804,7 +809,10 @@ impl ClassRegistry {
         }
         match self.class(object.class().as_bytes()) {
             Some(class) => ObjectClass::Declared(class.clone()),
-            None => ObjectClass::Other(object.class()),
+            None => class_of(object).map_or_else(
+                || ObjectClass::Other(object.class()),
+                |class| ObjectClass::Declared(Arc::new(class)),
+            ),
         }
     }
 

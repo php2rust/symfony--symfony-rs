@@ -15,6 +15,98 @@ use twig::callable::{SafeCallback, TwigCallable};
 use twig::extension::attribute::{
     AsTwigFilter, AsTwigFunction, ClassMetadata, MethodMetadata, MethodParameter, TwigAttribute,
 };
+use twig::interpreter::functions::NamedFunction;
+
+use super::{
+    AssetExtension, EmojiExtension, ExpressionExtension, HtmlSanitizerExtension,
+    HttpFoundationExtension, LogoutUrlExtension, RoutingExtension, SecurityExtension,
+    WebLinkExtension, WorkflowExtension, YamlExtension,
+};
+
+/// What the attributes of an extension of the bridge declare, and its Rust
+/// functions.
+type Declared = (ClassMetadata, &'static [NamedFunction]);
+
+/// The class of an extension and what it declares.
+type Extension = (&'static str, fn() -> Declared);
+
+/// Each extension with attributes.
+const EXTENSIONS: [Extension; 11] = [
+    (AssetExtension::CLASS, || {
+        (
+            AssetExtension::attributes(),
+            AssetExtension::rust_functions(),
+        )
+    }),
+    (EmojiExtension::CLASS, || {
+        (
+            EmojiExtension::attributes(),
+            EmojiExtension::rust_functions(),
+        )
+    }),
+    (ExpressionExtension::CLASS, || {
+        (
+            ExpressionExtension::attributes(),
+            ExpressionExtension::rust_functions(),
+        )
+    }),
+    (HtmlSanitizerExtension::CLASS, || {
+        (
+            HtmlSanitizerExtension::attributes(),
+            HtmlSanitizerExtension::rust_functions(),
+        )
+    }),
+    (HttpFoundationExtension::CLASS, || {
+        (
+            HttpFoundationExtension::attributes(),
+            HttpFoundationExtension::rust_functions(),
+        )
+    }),
+    (LogoutUrlExtension::CLASS, || {
+        (
+            LogoutUrlExtension::attributes(),
+            LogoutUrlExtension::rust_functions(),
+        )
+    }),
+    (RoutingExtension::CLASS, || {
+        (
+            RoutingExtension::attributes(),
+            RoutingExtension::rust_functions(),
+        )
+    }),
+    (SecurityExtension::CLASS, || {
+        (
+            SecurityExtension::attributes(),
+            SecurityExtension::rust_functions(),
+        )
+    }),
+    (WebLinkExtension::CLASS, || {
+        (
+            WebLinkExtension::attributes(),
+            WebLinkExtension::rust_functions(),
+        )
+    }),
+    (WorkflowExtension::CLASS, || {
+        (
+            WorkflowExtension::attributes(),
+            WorkflowExtension::rust_functions(),
+        )
+    }),
+    (YamlExtension::CLASS, || {
+        (YamlExtension::attributes(), YamlExtension::rust_functions())
+    }),
+];
+
+/// What `new AttributeExtension($class)` reads of an extension of the
+/// bridge, and the Rust functions that it names; `None` for another class.
+#[must_use]
+pub fn declared_by(class: &str) -> Option<Declared> {
+    let class = class.trim_start_matches('\\');
+    EXTENSIONS
+        .iter()
+        .find(|(name, _)| name.eq_ignore_ascii_case(class))
+        .map(|(_, declared)| declared())
+}
 
 /// The attribute of a method, by the name of its function or filter.
 #[derive(Clone, Copy)]

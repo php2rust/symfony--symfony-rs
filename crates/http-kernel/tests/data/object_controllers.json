@@ -1,0 +1,105 @@
+{
+    "switchAction": {
+        "arguments": [
+            [
+                "request",
+                "Symfony\\Component\\HttpFoundation\\Request",
+                false,
+                false,
+                null,
+                false,
+                "Pages::switchAction"
+            ],
+            [
+                "code",
+                "string",
+                false,
+                true,
+                null,
+                true,
+                "Pages::switchAction"
+            ],
+            [
+                "page",
+                "string|int",
+                false,
+                true,
+                1,
+                false,
+                "Pages::switchAction"
+            ],
+            [
+                "rest",
+                "mixed",
+                true,
+                false,
+                null,
+                true,
+                "Pages::switchAction"
+            ]
+        ],
+        "content": "code: de"
+    },
+    "SWITCHACTION": {
+        "arguments": [
+            [
+                "request",
+                "Symfony\\Component\\HttpFoundation\\Request",
+                false,
+                false,
+                null,
+                false,
+                "Pages::switchAction"
+            ],
+            [
+                "code",
+                "string",
+                false,
+                true,
+                null,
+                true,
+                "Pages::switchAction"
+            ],
+            [
+                "page",
+                "string|int",
+                false,
+                true,
+                1,
+                false,
+                "Pages::switchAction"
+            ],
+            [
+                "rest",
+                "mixed",
+                true,
+                false,
+                null,
+                true,
+                "Pages::switchAction"
+            ]
+        ],
+        "content": "code: de"
+    },
+    "__invoke": {
+        "arguments": [],
+        "content": "invoked"
+    },
+    "fail": {
+        "arguments": [],
+        "error": "It failed."
+    },
+    "hidden": {
+        "error": "The controller for URI \"\/\" is not callable: Method \"hidden\" on class \"Pages\" should be public and non-abstract."
+    },
+    "switchActoin": {
+        "error": "The controller for URI \"\/\" is not callable: Expected method \"switchActoin\" on class \"Pages\", did you mean \"switchAction\"?"
+    },
+    "unknown": {
+        "error": "The controller for URI \"\/\" is not callable: Expected method \"unknown\" on class \"Pages\". Available methods: \"switchAction\", \"fail\"."
+    },
+    "object": {
+        "arguments": [],
+        "content": "invoked"
+    }
+}

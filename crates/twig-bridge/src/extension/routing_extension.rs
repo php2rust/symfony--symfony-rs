@@ -40,6 +40,17 @@ impl RoutingExtension {
     /// `Symfony\Bridge\Twig\Extension\RoutingExtension`.
     pub const CLASS: &str = "Symfony\\Bridge\\Twig\\Extension\\RoutingExtension";
 
+    /// The Rust functions of the callables
+    /// ([`Extension::named_functions`]).
+    #[must_use]
+    pub fn rust_functions() -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::routing_extension",
+            crate::extension::routing_extension,
+            [path, url]
+        )
+    }
+
     /// What the attributes of the class declare: `new
     /// AttributeExtension(RoutingExtension::class)`.
     #[must_use]
@@ -184,11 +195,7 @@ impl Extension for RoutingExtension {
     }
 
     fn named_functions(&self) -> &'static [NamedFunction] {
-        named_functions!(
-            "::symfony_twig_bridge::extension::routing_extension",
-            crate::extension::routing_extension,
-            [path, url]
-        )
+        Self::rust_functions()
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

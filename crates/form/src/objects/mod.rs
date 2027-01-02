@@ -16,6 +16,7 @@ pub mod factory;
 pub mod failure;
 pub mod form;
 pub mod mapper;
+pub mod request_handler;
 pub mod transformer;
 pub mod types;
 

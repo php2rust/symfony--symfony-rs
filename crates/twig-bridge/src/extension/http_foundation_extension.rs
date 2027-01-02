@@ -59,6 +59,17 @@ impl HttpFoundationExtension {
     /// `Symfony\Bridge\Twig\Extension\HttpFoundationExtension`.
     pub const CLASS: &str = definition::CLASS;
 
+    /// The Rust functions of the callables
+    /// ([`Extension::named_functions`]).
+    #[must_use]
+    pub fn rust_functions() -> &'static [NamedFunction] {
+        named_functions!(
+            "::symfony_twig_bridge::extension::http_foundation_extension",
+            crate::extension::http_foundation_extension,
+            [sign_url, absolute_url, relative_path]
+        )
+    }
+
     /// What the attributes of the class declare: `new
     /// AttributeExtension(HttpFoundationExtension::class)`.
     #[must_use]
@@ -160,11 +171,7 @@ impl Extension for HttpFoundationExtension {
     }
 
     fn named_functions(&self) -> &'static [NamedFunction] {
-        named_functions!(
-            "::symfony_twig_bridge::extension::http_foundation_extension",
-            crate::extension::http_foundation_extension,
-            [sign_url, absolute_url, relative_path]
-        )
+        Self::rust_functions()
     }
 
     fn functions(&self) -> Vec<TwigCallable> {

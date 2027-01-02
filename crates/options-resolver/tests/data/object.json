@@ -53,6 +53,94 @@
         ]
     },
     {
+        "name": "a_declared_closure_is_lazy",
+        "outcome": [
+            "array",
+            [
+                [
+                    [
+                        "string",
+                        "YQ=="
+                    ],
+                    [
+                        "int",
+                        4
+                    ]
+                ],
+                [
+                    [
+                        "string",
+                        "Yg=="
+                    ],
+                    [
+                        "int",
+                        40
+                    ]
+                ]
+            ]
+        ]
+    },
+    {
+        "name": "a_declared_closure_with_a_nullable_type_is_lazy",
+        "outcome": [
+            "array",
+            [
+                [
+                    [
+                        "string",
+                        "YQ=="
+                    ],
+                    [
+                        "int",
+                        2
+                    ]
+                ],
+                [
+                    [
+                        "string",
+                        "Yg=="
+                    ],
+                    [
+                        "int",
+                        20
+                    ]
+                ]
+            ]
+        ]
+    },
+    {
+        "name": "a_declared_closure_gets_the_previous_value",
+        "outcome": [
+            "array",
+            [
+                [
+                    [
+                        "string",
+                        "YQ=="
+                    ],
+                    [
+                        "string",
+                        "eHk="
+                    ]
+                ]
+            ]
+        ]
+    },
+    {
+        "name": "a_declared_closure_of_a_union_is_a_value",
+        "outcome": [
+            "bool",
+            true
+        ]
+    },
+    {
+        "name": "a_declared_closure_without_a_type_is_a_value",
+        "outcome": [
+            "bool",
+            true
+        ]
+    },
+    {
         "name": "a_closure_checks_the_value",
         "outcome": [
             "throws",

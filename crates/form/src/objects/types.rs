@@ -7,6 +7,7 @@ use std::any::Any;
 use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Value};
 use symfony_options_resolver::OptionsResolver;
 use symfony_options_resolver::object::resolver_value;
+use symfony_type_info::class_table;
 
 use super::{Called, call_own, intern, is_one_of};
 use crate::exception::Error;
@@ -20,6 +21,8 @@ use crate::util::StringUtil;
 
 /// `FormTypeInterface::class`.
 pub const TYPE_INTERFACE: &str = "Symfony\\Component\\Form\\FormTypeInterface";
+/// `AbstractType::class`.
+const ABSTRACT_TYPE: &str = "Symfony\\Component\\Form\\AbstractType";
 /// `FormTypeExtensionInterface::class`.
 pub const EXTENSION_INTERFACE: &str = "Symfony\\Component\\Form\\FormTypeExtensionInterface";
 
@@ -77,6 +80,23 @@ impl OwnFormType {
         object
             .instance_of(TYPE_INTERFACE)
             .then(|| Self(Own::new(object.clone())))
+    }
+
+    /// `new $class()`, if the class implements `FormTypeInterface`.
+    ///
+    /// # Errors
+    ///
+    /// What the constructor throws.
+    pub fn create(class: &str) -> Result<Option<Self>, Error> {
+        let is_declared = class_table::exists(class) || symfony_php_classes::class_exists(class);
+        let is_type = [TYPE_INTERFACE, ABSTRACT_TYPE].iter().any(|parent| {
+            class_table::is_a(class, parent) || symfony_php_classes::is_a(class, parent)
+        });
+        if is_declared && !is_type {
+            return Ok(None);
+        }
+        let object = crate::php::new_instance(class)?;
+        Ok(object.as_object().and_then(Self::of))
     }
 
     /// The object of the application.

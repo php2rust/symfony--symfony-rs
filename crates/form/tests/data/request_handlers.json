@@ -1,0 +1,90 @@
+{
+    "requests": {
+        "submitted": {
+            "gives": {
+                "data": {
+                    "note": "Hello",
+                    "picture": "file:a"
+                },
+                "submitted": true,
+                "errors": []
+            }
+        },
+        "partial": {
+            "gives": {
+                "data": {
+                    "note": "Hello",
+                    "picture": "file:partial"
+                },
+                "submitted": true,
+                "errors": [
+                    "The file could not be uploaded."
+                ]
+            }
+        },
+        "not_a_file": {
+            "gives": {
+                "data": {
+                    "picture": null
+                },
+                "submitted": true,
+                "errors": []
+            }
+        },
+        "own_exception": {
+            "class": "DomainException",
+            "message": "No uploads today.",
+            "code": 7
+        },
+        "other_form": {
+            "gives": {
+                "data": null,
+                "submitted": false,
+                "errors": []
+            }
+        },
+        "not_a_list": {
+            "class": "DomainException",
+            "message": "Not a list for order.",
+            "code": 6
+        }
+    },
+    "types": {
+        "PlainType": {
+            "gives": [
+                "form",
+                "text",
+                "shop_plain",
+                "_plain"
+            ]
+        },
+        "NotAType": {
+            "class": "Symfony\\Component\\Form\\Exception\\InvalidArgumentException",
+            "message": "Could not load type \"NotAType\": class does not implement \"Symfony\\Component\\Form\\FormTypeInterface\".",
+            "code": 0
+        },
+        "Missing": {
+            "class": "Symfony\\Component\\Form\\Exception\\InvalidArgumentException",
+            "message": "Could not load type \"Missing\": class does not exist.",
+            "code": 0
+        }
+    },
+    "errors": {
+        "own": {
+            "gives": true
+        },
+        "set": {
+            "gives": "Symfony\\Component\\Form\\Extension\\HttpFoundation\\HttpFoundationRequestHandler"
+        },
+        "wrong": {
+            "class": "TypeError",
+            "message": "Symfony\\Component\\Form\\FormConfigBuilder::setRequestHandler(): Argument #1 ($requestHandler) must be of type Symfony\\Component\\Form\\RequestHandlerInterface, NotAType given",
+            "code": 0
+        },
+        "extension": {
+            "class": "TypeError",
+            "message": "Symfony\\Component\\Form\\Extension\\HttpFoundation\\Type\\FormTypeHttpFoundationExtension::__construct(): Argument #1 ($requestHandler) must be of type ?Symfony\\Component\\Form\\RequestHandlerInterface, NotAType given",
+            "code": 0
+        }
+    }
+}
