@@ -72,9 +72,7 @@ static SEQUENCE_MAPPING: LazyLock<Regex> = LazyLock::new(|| {
         r#"(?-u)^(?:"[^"\\]*(?:\\.[^"\\]*)*"|'[^']*(?:''[^']*)*'|[^ '"\{\[].*?) *:(?:[\t-\r ]+.+?)?[\t-\r ]*\z"#,
     )
 });
-/// `/^TAG_PATTERN[ \t]+BLOCK_SCALAR_HEADER_PATTERN$/`
-static TAGGED_BLOCK_SCALAR: LazyLock<Regex> =
-    LazyLock::new(|| regex(&format!(r"(?-u)^{TAG}[ \t]+{HEADER}\n?\z")));
+
 /// `/^(?:TAG_PATTERN[ \t]+)?BLOCK_SCALAR_HEADER_PATTERN$/`
 static BLOCK_SCALAR: LazyLock<Regex> =
     LazyLock::new(|| regex(&format!(r"(?-u)^(?:{TAG}[ \t]+)?{HEADER}\n?\z")));
@@ -91,6 +89,12 @@ static TAG_THEN_ANCHOR: LazyLock<Regex> =
 /// `REFERENCE_PATTERN`: `[^ ]++ *+` keeps the same split when greedy.
 static REFERENCE: LazyLock<Regex> =
     LazyLock::new(|| regex(r"(?-u)^&(?P<ref>[^ ]+) *(?P<value>.*)"));
+/// `#^(?P<tag>(?:![^! \t][^ \t]*+[ \t]++)?+)&(?P<ref>[^ \t]++)(?<!:)(?:[ \t]++(?P<value>.*+))?+$#`
+static BLOCK_ANCHOR: LazyLock<Regex> = LazyLock::new(|| {
+    regex(
+        r"(?-u)^(?P<tag>(?:![^! \t][^ \t]*[ \t]+)?)&(?P<ref>[^ \t]*[^ \t:])(?:[ \t]+(?P<value>.*))?\z",
+    )
+});
 /// `#^&(?P<ref>[^ ]+)#`
 static MERGE_REFERENCE: LazyLock<Regex> = LazyLock::new(|| regex(r"(?-u)^&(?P<ref>[^ ]+)"));
 /// `/(?<![ \t])[ \t]++#/`
@@ -439,6 +443,111 @@ fn plain_key_end(s: &[u8], mut e: usize) -> usize {
     e
 }
 
+/// `startsBlockCollection()`: whether a line starts with a sequence item or
+/// a mapping key:
+/// `#^(?:-(?:[ \t]|$)|(?:REGEX_QUOTED_STRING$keyCharacters|[\[\{](?:.*[\]\}])?+(?!.*,)$keyCharacters|(?!['"\[\{\#])$keyCharacters)[ \t]*+:(?:[ \t]|$))#`,
+/// with `$keyCharacters` = `(?:[^ \t:]++|[ \t]++(?!\#|:(?:[ \t]|$))|:(?![ \t]|$))*+`.
+fn starts_block_collection(line: &[u8]) -> bool {
+    let ends_key = |colon: usize| {
+        line.get(colon) == Some(&b':') && matches!(line.get(colon + 1), None | Some(b' ' | b'\t'))
+    };
+    let mut i = match line.first() {
+        Some(b'-') if matches!(line.get(1), None | Some(b' ' | b'\t')) => return true,
+        Some(b'"' | b'\'') => match QUOTED.find(line) {
+            Some(quoted) => quoted.end(),
+            None => return false,
+        },
+        Some(b'[' | b'{') => {
+            let end = line
+                .iter()
+                .rposition(|b| matches!(b, b']' | b'}'))
+                .map_or(1, |p| p + 1);
+            if line[end..].contains(&b',') {
+                return false;
+            }
+            end
+        }
+        Some(b'#') => return false,
+        _ => 0,
+    };
+    while i < line.len() {
+        let blanks = strspn(line, b" \t", i);
+        if ends_key(i + blanks) {
+            return true;
+        }
+        if blanks > 0 && line.get(i + blanks) == Some(&b'#') {
+            return false;
+        }
+        i += blanks.max(1);
+    }
+    false
+}
+
+/// `unindentScalar()`: the line that follows the anchor of a nested block
+/// without its indentation, unless it starts a collection.
+fn unindent_scalar(line: &[u8]) -> &[u8] {
+    let content = ltrim_chars(line, b" ");
+    if matches!(content.first(), None | Some(b'!')) || starts_block_collection(content) {
+        line
+    } else {
+        content
+    }
+}
+
+/// The blanks and the `&anchor` at the start of a line:
+/// `[ \t]*+(?:&[^ \t]++(?<!:)[ \t]*+)?+`.
+fn skip_anchor(line: &[u8]) -> &[u8] {
+    let line = ltrim_chars(line, b" \t");
+    let Some(anchor) = line.strip_prefix(b"&") else {
+        return line;
+    };
+    let end = anchor
+        .iter()
+        .position(|b| matches!(b, b' ' | b'\t'))
+        .unwrap_or(anchor.len());
+    if end == 0 || anchor[end - 1] == b':' {
+        return line;
+    }
+    ltrim_chars(&anchor[end..], b" \t")
+}
+
+/// `/^![^ \t]*+[ \t]++(?=["'])(?!REGEX_QUOTED_STRING *+:(?:[ \t]|$))/`: a
+/// tagged quoted string that is not a mapping key.
+fn is_tagged_quoted_string(value: &[u8]) -> bool {
+    let quoted = &value[tag_length(value)..];
+    if !matches!(quoted.first(), Some(b'"' | b'\'')) || quoted.len() == value.len() {
+        return false;
+    }
+    QUOTED.find(quoted).is_none_or(|m| {
+        let rest = ltrim_chars(&quoted[m.end()..], b" ");
+        !(rest.first() == Some(&b':') && matches!(rest.get(1), None | Some(b' ' | b'\t')))
+    })
+}
+
+/// The length of the tag that starts the value, with the blanks after it.
+fn tag_length(value: &[u8]) -> usize {
+    if value.first() != Some(&b'!') {
+        return 0;
+    }
+    let tag = value
+        .iter()
+        .take_while(|b| !matches!(b, b' ' | b'\t'))
+        .count();
+    tag + strspn(value, b" \t", tag)
+}
+
+/// `containsMappingIndicator()`: whether a line of a multi-line unquoted
+/// scalar contains a colon followed by a space, outside of its comment.
+fn contains_mapping_indicator(line: &[u8]) -> bool {
+    line.windows(2)
+        .position(|w| w == b": ")
+        .is_some_and(|colon| {
+            !line[..colon]
+                .windows(2)
+                .any(|w| matches!(w, [b' ' | b'\t', b'#']))
+        })
+}
+
 /// The context of the block being parsed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Context {
@@ -702,14 +811,20 @@ impl BlockLines {
         self.count
     }
 
-    /// Whether the first line that is neither blank nor a comment starts a
-    /// sequence: `/^(?:[ \t]*+(?:#.*+)?\n)*+[ \t]*+(?:\[|-(?:\s|$))/`.
+    /// Whether the first line that is neither blank, nor a comment, nor an
+    /// anchor starts a sequence:
+    /// `/^(?:[ \t]*+(?:&[^ \t\n]++(?<!:)[ \t]*+)?+(?:#.*+)?\n)*+[ \t]*+(?:(?:&[^ \t\n]++(?<!:)[ \t]++)?+\[|-(?:\s|$))/`.
     fn is_sequence(&self, text: &Text<'_>) -> bool {
         let last = self.count - 1;
         let mut number = 0;
         while number < last {
             number = self.next_content_line_number(text, number).min(last);
-            if number == last || !is_blank_or_comment(&self.line(text, number)) {
+            if number == last
+                || !matches!(
+                    skip_anchor(&self.line(text, number)).first(),
+                    None | Some(b'#')
+                )
+            {
                 break;
             }
             number += 1;
@@ -718,6 +833,7 @@ impl BlockLines {
         match ltrim_chars(&line, b" \t") {
             [b'[', ..] | [b'-'] => true,
             [b'-', c, ..] => is_space(*c),
+            [b'&', ..] => skip_anchor(&line).first() == Some(&b'['),
             _ => false,
         }
     }
@@ -759,6 +875,8 @@ struct Block<'a> {
     skipped_line_numbers: Vec<i64>,
     locally_skipped_line_numbers: Vec<i64>,
     refs_being_parsed: Vec<Vec<u8>>,
+    /// The anchor of the block, when it is on its first line.
+    block_anchor: Option<Vec<u8>>,
 }
 
 /// doParse's `$value`: the text of the block or of another one, then the
@@ -817,6 +935,7 @@ impl<'a> Block<'a> {
             skipped_line_numbers: Vec::new(),
             locally_skipped_line_numbers: Vec::new(),
             refs_being_parsed: Vec::new(),
+            block_anchor: None,
         }
     }
 
@@ -847,12 +966,8 @@ impl<'a> Block<'a> {
         self.lines.offset + self.current_line_nb as usize
     }
 
-    /// `readBlock()`: removes the YAML header, and the comments and empty
-    /// lines before the content, as `cleanup()` does.
-    #[expect(
-        clippy::cast_possible_wrap,
-        reason = "PHP's int and float conversions, offsets and lengths, as upstream"
-    )]
+    /// `readBlock()`: removes the YAML header, the comments and empty lines
+    /// before the content, and the anchor of the block, as `cleanup()` does.
     fn read_block(&mut self) {
         let last = self.lines.count - 1;
         let mut has_yaml_header = false;
@@ -876,7 +991,67 @@ impl<'a> Block<'a> {
             number += 1;
         }
 
-        // `skipLines()`
+        self.skip_lines(number);
+
+        let first = self.lines.line(self.text, 0);
+        let Some(line) = self.extract_block_anchor(&first) else {
+            return;
+        };
+        self.lines.replaced.insert(0, line);
+
+        // remove the lines left without content
+        let last = self.lines.count - 1;
+        let mut number = 0;
+        while number < last && is_blank_or_comment(&self.lines.line(self.text, number)) {
+            number = self
+                .lines
+                .next_content_line_number(self.text, number)
+                .min(last)
+                .max(number + 1);
+        }
+
+        self.skip_lines(number);
+        let first = self.lines.line(self.text, 0);
+        self.lines
+            .replaced
+            .insert(0, unindent_scalar(&first).to_vec());
+    }
+
+    /// `extractBlockAnchor()`: the first line of a nested block without the
+    /// block's anchor, which is remembered.
+    ///
+    /// `None` when there is none, or when it belongs to the first key of a
+    /// mapping.
+    fn extract_block_anchor(&mut self, line: &[u8]) -> Option<Vec<u8>> {
+        if !line.contains(&b'&') {
+            return None;
+        }
+        let captures = BLOCK_ANCHOR.captures(line)?;
+        let value = captures.name("value").map_or(&b""[..], |m| m.as_bytes());
+
+        // block scalars are only supported on the line of the key or of the dash
+        if starts_block_collection(value) || BLOCK_SCALAR.is_match(value) {
+            return None;
+        }
+
+        let name = captures["ref"].to_vec();
+        self.refs_being_parsed.push(name.clone());
+        self.block_anchor = Some(name);
+
+        let tag = &captures["tag"];
+        Some(if value.is_empty() {
+            rtrim(tag).to_vec()
+        } else {
+            [tag, value].concat()
+        })
+    }
+
+    /// `skipLines()`.
+    #[expect(
+        clippy::cast_possible_wrap,
+        reason = "PHP's int and float conversions, offsets and lengths, as upstream"
+    )]
+    fn skip_lines(&mut self, number: usize) {
         self.offset += number as i64;
         self.lines.offset += number;
         self.lines.count -= number;
@@ -949,6 +1124,27 @@ impl<'a> Block<'a> {
                 }))
         {
             return self.parse_root_block_scalar(sh, flags);
+        }
+
+        // the root collection can be indented, and a collection can be more indented than the anchor on the line before it
+        if self.current_line.first() == Some(&b' ')
+            && (self.block_anchor.is_some()
+                || self.is_root && starts_block_collection(ltrim_chars(&self.current_line, b" ")))
+        {
+            self.current_line_nb = -1;
+            self.current_line = Cow::Borrowed(b"");
+
+            let offset = self.get_real_current_line_nb() + 1;
+            let block = self.get_next_embed_block(None, false)?;
+            let data = self.parse_block(sh, offset, block, flags)?;
+
+            while self.move_to_next_line() {
+                if !self.is_current_line_empty() {
+                    return Err(self.here("Unable to parse."));
+                }
+            }
+
+            return Ok(data);
         }
 
         // Resolves the tag and returns if end of the document
@@ -1042,9 +1238,18 @@ impl<'a> Block<'a> {
                     return Err(self.here("Unable to parse."));
                 }
                 let result = (|| {
-                    let lexed = self.lex_inline_quoted_string(&mut 0)?;
-                    sh.inline
-                        .parse(&lexed, flags, sh.refs, Some(&mut *sh.state))
+                    let mut cursor = 0;
+                    let lexed = self.lex_inline_quoted_string(&mut cursor)?;
+                    let value = sh
+                        .inline
+                        .parse(&lexed, flags, sh.refs, Some(&mut *sh.state))?;
+                    loop {
+                        self.expect_no_more_characters(cursor)?;
+                        cursor = 0;
+                        if !self.move_to_next_line() {
+                            return Ok(value);
+                        }
+                    }
                 })();
                 result
                     .map(|value| Some(doc.tagged(value)))
@@ -1153,10 +1358,12 @@ impl<'a> Block<'a> {
                     let offset = self.get_real_current_line_nb() + 1;
                     let block = self.get_next_embed_block(None, true)?;
                     tagged(&sub_tag, self.parse_block(sh, offset, block, flags)?)
-                } else if TAGGED_BLOCK_SCALAR.is_match(v) {
+                } else if BLOCK_SCALAR.is_match(v) {
                     self.parse_value(sh, v, flags, Context::Sequence)?
                 } else if leadspaces.is_some()
-                    && (v[0] == b'!' || SEQUENCE_MAPPING.is_match(trim_tag(v)))
+                    // a tagged quoted string that is not a mapping key can span several lines, like an untagged one
+                    && ((v[0] == b'!' && !is_tagged_quoted_string(v))
+                        || SEQUENCE_MAPPING.is_match(trim_tag(v)))
                 {
                     let current_line_number = self.get_real_current_line_nb();
                     let block =
@@ -1518,12 +1725,15 @@ impl<'a> Block<'a> {
                 if trimmed_line.first() == Some(&b'#') {
                     continue;
                 }
-                // If the indentation is not consistent at offset 0, it is to be considered as a ParseError
-                if self.offset == 0 && line.first() == Some(&b' ') {
+                // at offset 0, an indented line can continue the string, but neither start it nor be a mapping key
+                if self.offset == 0
+                    && line.first() == Some(&b' ')
+                    && (value.is_empty() || trimmed_line.ends_with(b":"))
+                {
                     return Err(self.here("Unable to parse."));
                 }
 
-                if contains(&line, b": ") {
+                if contains_mapping_indicator(&line) {
                     return Err(self.here("Mapping values are not allowed in multi-line blocks."));
                 }
 
@@ -1590,6 +1800,7 @@ impl<'a> Block<'a> {
             skipped_line_numbers,
             locally_skipped_line_numbers: Vec::new(),
             refs_being_parsed: self.refs_being_parsed.clone(),
+            block_anchor: None,
         };
 
         sh.state.enter_nesting_level(
@@ -1597,10 +1808,19 @@ impl<'a> Block<'a> {
             Some(&self.current_line),
             self.filename.as_deref(),
         )?;
+        let node_count = sh.state.node_count;
         parser.read_block();
         let result = parser.do_parse(sh, flags, false);
         sh.state.leave_nesting_level();
-        result
+        let data = result?;
+
+        if let Some(name) = parser.block_anchor {
+            let name = Key::from_bytes(&name);
+            sh.refs.insert(name.clone(), data.clone());
+            sh.state.set_anchor_node_count(name, node_count);
+        }
+
+        Ok(data)
     }
 
     /// `getRealCurrentLineNb()`: the current line number, with the offset.
@@ -1912,32 +2132,30 @@ impl<'a> Block<'a> {
                 .len()
                 .saturating_sub(rtrim(value).len())
         };
-        match value.first() {
-            Some(b'{' | b'[') => {
-                let closing = if value[0] == b'{' { b'}' } else { b']' };
-                let mut cursor = start(self);
-                let lexed = self.lex_inline_structure(sh, &mut cursor, closing, true)?;
-                sh.inline
-                    .parse(&lexed, flags, sh.refs, Some(&mut *sh.state))
-            }
+        if matches!(value.first(), Some(b'{' | b'[')) {
+            let closing = if value[0] == b'{' { b'}' } else { b']' };
+            let mut cursor = start(self);
+            let lexed = self.lex_inline_structure(sh, &mut cursor, closing, true)?;
+            return sh
+                .inline
+                .parse(&lexed, flags, sh.refs, Some(&mut *sh.state));
+        }
+
+        // a tagged quoted string can span several lines, like an untagged one
+        let mut tag = &value[..tag_length(value)];
+        if !matches!(value.get(tag.len()), Some(b'"' | b'\'')) {
+            tag = b"";
+        }
+
+        match value.get(tag.len()) {
             Some(b'"' | b'\'') => {
-                let mut cursor = start(self);
-                let lexed = self.lex_inline_quoted_string(&mut cursor)?;
+                let mut cursor = start(self) + tag.len();
+                let quoted = self.lex_inline_quoted_string(&mut cursor)?;
+                let lexed = [tag, &quoted].concat();
                 let parsed_value = sh
                     .inline
                     .parse(&lexed, flags, sh.refs, Some(&mut *sh.state))?;
-
-                if cursor < self.current_line.len()
-                    && truthy(&strip_trailing_blanks_and_comment(substr(
-                        &self.current_line,
-                        cursor,
-                    )))
-                {
-                    return Err(ParseException::message_only(format!(
-                        "Unexpected characters near \"{}\".",
-                        lossy(substr(&self.current_line, cursor))
-                    )));
-                }
+                self.expect_no_more_characters(cursor)?;
 
                 Ok(parsed_value)
             }
@@ -1965,9 +2183,7 @@ impl<'a> Block<'a> {
                         break;
                     }
 
-                    if context == Context::Mapping
-                        && contains(&self.current_line, b": ")
-                        && !self.is_current_line_comment()
+                    if context == Context::Mapping && contains_mapping_indicator(&self.current_line)
                     {
                         return Err(
                             self.here("A colon cannot be used in an unquoted mapping value.")
@@ -2022,6 +2238,18 @@ impl<'a> Block<'a> {
                 Ok(parsed_value)
             }
         }
+    }
+
+    /// Only blanks and a comment can follow a quoted string.
+    fn expect_no_more_characters(&self, cursor: usize) -> Result<(), ParseException> {
+        let rest = substr(&self.current_line, cursor);
+        if strip_trailing_blanks_and_comment(rest).is_empty() {
+            return Ok(());
+        }
+        Err(ParseException::message_only(format!(
+            "Unexpected characters near \"{}\".",
+            lossy(rest)
+        )))
     }
 
     /// `parseBlockScalar()`: the lines of a `|` or `>` block scalar.
@@ -2367,7 +2595,15 @@ impl<'a> Block<'a> {
                             return Ok(value);
                         }
                     }
-                    c => line.push(c),
+                    _ => {
+                        let text = substr(&self.current_line, *cursor);
+                        let length = text
+                            .iter()
+                            .position(|&c| c == b'\\' || c == quotation)
+                            .unwrap_or(text.len());
+                        line.extend_from_slice(&text[..length]);
+                        *cursor += length - 1;
+                    }
                 }
                 *cursor += 1;
             }
@@ -2489,13 +2725,13 @@ impl<'a> Block<'a> {
                     }
                     b'{' => value.extend(self.lex_inline_structure(sh, cursor, b'}', false)?),
                     b'[' => value.extend(self.lex_inline_structure(sh, cursor, b']', false)?),
-                    b'&' | b'*' => value.extend(self.lex_inline_anchor_or_alias(cursor)),
+                    b'&' | b'*' | b'!' => value.extend(self.lex_inline_anchor_or_alias(cursor)),
                     c if c == closing_tag => {
                         value.push(c);
                         *cursor += 1;
 
                         if consume_until_eol && *cursor < self.current_line.len() {
-                            let whitespaces = strspn(&self.current_line, b" ", *cursor) + *cursor;
+                            let whitespaces = strspn(&self.current_line, b" \t", *cursor) + *cursor;
                             if whitespaces < self.current_line.len()
                                 && self.current_line[whitespaces] != b'#'
                             {

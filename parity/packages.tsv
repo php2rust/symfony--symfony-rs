@@ -3,8 +3,8 @@
 # moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/http-client-contracts symfony/service-contracts symfony/translation-contracts (v3.8.1)
 # moved: symfony/clock symfony/debug-bundle symfony/options-resolver symfony/password-hasher symfony/security-csrf symfony/stopwatch (v8.2.0)
 # moved: symfony/asset-mapper symfony/css-selector symfony/doctrine-bridge symfony/event-dispatcher symfony/runtime symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper (v8.2.1)
-# moved: symfony/asset symfony/browser-kit symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/form symfony/framework-bundle symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/intl symfony/mailer symfony/mime symfony/monolog-bridge symfony/process symfony/property-access symfony/property-info symfony/routing symfony/security-bundle symfony/security-core symfony/security-http symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle symfony/yaml (v8.2.2)
-# moved: symfony/string (v8.2.3)
+# moved: symfony/asset symfony/browser-kit symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/form symfony/framework-bundle symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/intl symfony/mailer symfony/mime symfony/monolog-bridge symfony/process symfony/property-access symfony/property-info symfony/routing symfony/security-bundle symfony/security-core symfony/security-http symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle (v8.2.2)
+# moved: symfony/string symfony/yaml (v8.2.3)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -212,7 +212,7 @@ symfony/web-profiler-bundle	v8.2.2	a1262cba6b5b9e3e3bb2662d8b318258cd0a181b	http
 symfony/webhook	v8.2.2	172eedc0d3fae8b209a0777a354139bc074e65ec	https://github.com/symfony/webhook.git
 symfony/whats-app-notifier	v8.2.0	ba8db3e3c44dc013cc321c6df5fcdbc5e6a1c8e5	https://github.com/symfony/whats-app-notifier.git
 symfony/workflow	v8.2.2	265efe2ee0d0d03e1b155dd483603c7a618163b5	https://github.com/symfony/workflow.git
-symfony/yaml	v8.2.2	0125834befd5ec35e087c7b4df9d4181a4837149	https://github.com/symfony/yaml.git
+symfony/yaml	v8.2.3	3ea6ccdf20fb24765487c6e2dfc80c4b29121466	https://github.com/symfony/yaml.git
 symfony/yunpian-notifier	v8.2.0	db15bfe52f75a2812d93c6eee22ae1c54218f973	https://github.com/symfony/yunpian-notifier.git
 symfony/zendesk-notifier	v8.2.0	9d23799775307446228a223e489e03096bf64312	https://github.com/symfony/zendesk-notifier.git
 symfony/zoho-cpaas-mailer	v8.2.0	a05003676741eec1294522af6ab96fb743b55809	https://github.com/symfony/zoho-cpaas-mailer.git

@@ -2553,7 +2553,7 @@
         ],
         [
             "XHVEODAw",
-            "7aCA",
+            "!Found invalid Unicode escape \"\\uD800\".",
             "XHVEODAw"
         ],
         [
@@ -2563,12 +2563,12 @@
         ],
         [
             "XFUwMDExMDAwMA==",
-            "9JCAgA==",
+            "!Found invalid Unicode escape \"\\U00110000\".",
             "XFUwMDExMDAwMA=="
         ],
         [
             "XFVGRkZGRkZGRg==",
-            "97+/vw==",
+            "!Found invalid Unicode escape \"\\UFFFFFFFF\".",
             "XFVGRkZGRkZGRg=="
         ],
         [
