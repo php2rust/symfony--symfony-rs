@@ -206,6 +206,25 @@ fn an_environment_has_the_globals(shop: Arc<EnvironmentObject>) {
     assert_eq!(told(Ok(currency.unwrap())), recorded("global"));
 }
 
+/// `$context + $this->getGlobals()`.
+#[rstest]
+#[case::a_global("name", "EUR")]
+#[case::a_value_of_the_context("currency", "USD")]
+fn the_globals_go_into_a_context(
+    shop: Arc<EnvironmentObject>,
+    #[case] name: &str,
+    #[case] expected: &str,
+) {
+    let context = php_array![name => "USD"];
+    let merged = shop
+        .call_method("mergeGlobals", &[context.into()])
+        .unwrap()
+        .unwrap();
+
+    let currency = merged.as_array().unwrap().get(&"currency".into()).cloned();
+    assert_eq!(currency, Some(expected.into()));
+}
+
 #[rstest]
 #[case::function(
     "own_function",

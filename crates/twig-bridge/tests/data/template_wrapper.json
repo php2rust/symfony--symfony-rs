@@ -1,524 +1,959 @@
-[
-    {
-        "template": "mail.twig",
-        "method": "render",
-        "arguments": [
-            {
-                "number": "<1>"
-            }
-        ],
-        "gives": "[Order &lt;1&gt; R&amp;D|]"
-    },
-    {
-        "template": "mail.twig",
-        "method": "hasBlock",
-        "arguments": [
-            "title"
-        ],
-        "gives": true
-    },
-    {
-        "template": "mail.twig",
-        "method": "hasBlock",
-        "arguments": [
-            "body",
-            {
-                "number": "<1>"
-            }
-        ],
-        "gives": true
-    },
-    {
-        "template": "mail.twig",
-        "method": "hasBlock",
-        "arguments": [
-            "nope"
-        ],
-        "gives": false
-    },
-    {
-        "template": "mail.twig",
-        "method": "getBlockNames",
-        "arguments": [],
-        "gives": [
-            "title",
-            "extra",
-            "body"
-        ]
-    },
-    {
-        "template": "mail.twig",
-        "method": "renderBlock",
-        "arguments": [
-            "title",
-            {
-                "number": "<1>"
-            }
-        ],
-        "gives": "Order &lt;1&gt; R&amp;D"
-    },
-    {
-        "template": "mail.twig",
-        "method": "renderBlock",
-        "arguments": [
-            "title",
-            {
-                "number": 2,
-                "shop": "other"
-            }
-        ],
-        "gives": "Order 2 other"
-    },
-    {
-        "template": "mail.twig",
-        "method": "renderBlock",
-        "arguments": [
-            "title"
-        ],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Variable \"number\" does not exist in \"mail.twig\" at line 1."
-    },
-    {
-        "template": "mail.twig",
-        "method": "renderBlock",
-        "arguments": [
-            "body"
-        ],
-        "gives": ""
-    },
-    {
-        "template": "mail.twig",
-        "method": "renderBlock",
-        "arguments": [
-            "extra"
-        ],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Block \"extra\" should not call parent() in \"mail.twig\" as the block does not exist in the parent template \"base.twig\" in \"mail.twig\" at line 1."
-    },
-    {
-        "template": "mail.twig",
-        "method": "renderBlock",
-        "arguments": [
-            "nope",
-            {
-                "number": "<1>"
-            }
-        ],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Block \"nope\" on template \"base.twig\" does not exist in \"mail.twig\"."
-    },
-    {
-        "template": "mail.twig",
-        "method": "getSourceContext",
-        "arguments": [],
-        "gives": [
-            "",
-            "mail.twig",
-            ""
-        ]
-    },
-    {
-        "template": "mail.twig",
-        "method": "getTemplateName",
-        "arguments": [],
-        "gives": "mail.twig"
-    },
-    {
-        "template": "mail.twig",
-        "method": "getDefaultEscapeStrategy",
-        "arguments": [],
-        "gives": "html"
-    },
-    {
-        "template": "plain.twig",
-        "method": "render",
-        "arguments": [
-            {
-                "number": "<1>"
-            }
-        ],
-        "gives": "no blocks &lt;1&gt;"
-    },
-    {
-        "template": "plain.twig",
-        "method": "hasBlock",
-        "arguments": [
-            "title"
-        ],
-        "gives": false
-    },
-    {
-        "template": "plain.twig",
-        "method": "hasBlock",
-        "arguments": [
-            "body",
-            {
-                "number": "<1>"
-            }
-        ],
-        "gives": false
-    },
-    {
-        "template": "plain.twig",
-        "method": "hasBlock",
-        "arguments": [
-            "nope"
-        ],
-        "gives": false
-    },
-    {
-        "template": "plain.twig",
-        "method": "getBlockNames",
-        "arguments": [],
-        "gives": []
-    },
-    {
-        "template": "plain.twig",
-        "method": "renderBlock",
-        "arguments": [
-            "title",
-            {
-                "number": "<1>"
-            }
-        ],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Block \"title\" on template \"plain.twig\" does not exist in \"plain.twig\"."
-    },
-    {
-        "template": "plain.twig",
-        "method": "renderBlock",
-        "arguments": [
-            "title",
-            {
-                "number": 2,
-                "shop": "other"
-            }
-        ],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Block \"title\" on template \"plain.twig\" does not exist in \"plain.twig\"."
-    },
-    {
-        "template": "plain.twig",
-        "method": "renderBlock",
-        "arguments": [
-            "title"
-        ],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Block \"title\" on template \"plain.twig\" does not exist in \"plain.twig\"."
-    },
-    {
-        "template": "plain.twig",
-        "method": "renderBlock",
-        "arguments": [
-            "body"
-        ],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Block \"body\" on template \"plain.twig\" does not exist in \"plain.twig\"."
-    },
-    {
-        "template": "plain.twig",
-        "method": "renderBlock",
-        "arguments": [
-            "extra"
-        ],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Block \"extra\" on template \"plain.twig\" does not exist in \"plain.twig\"."
-    },
-    {
-        "template": "plain.twig",
-        "method": "renderBlock",
-        "arguments": [
-            "nope",
-            {
-                "number": "<1>"
-            }
-        ],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Block \"nope\" on template \"plain.twig\" does not exist in \"plain.twig\"."
-    },
-    {
-        "template": "plain.twig",
-        "method": "getSourceContext",
-        "arguments": [],
-        "gives": [
-            "",
-            "plain.twig",
-            ""
-        ]
-    },
-    {
-        "template": "plain.twig",
-        "method": "getTemplateName",
-        "arguments": [],
-        "gives": "plain.twig"
-    },
-    {
-        "template": "plain.twig",
-        "method": "getDefaultEscapeStrategy",
-        "arguments": [],
-        "gives": "html"
-    },
-    {
-        "template": "dynamic.twig",
-        "method": "render",
-        "arguments": [
-            {
-                "number": "<1>"
-            }
-        ],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
-    },
-    {
-        "template": "dynamic.twig",
-        "method": "hasBlock",
-        "arguments": [
-            "title"
-        ],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
-    },
-    {
-        "template": "dynamic.twig",
-        "method": "hasBlock",
-        "arguments": [
-            "body",
-            {
-                "number": "<1>"
-            }
-        ],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
-    },
-    {
-        "template": "dynamic.twig",
-        "method": "hasBlock",
-        "arguments": [
-            "nope"
-        ],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
-    },
-    {
-        "template": "dynamic.twig",
-        "method": "getBlockNames",
-        "arguments": [],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
-    },
-    {
-        "template": "dynamic.twig",
-        "method": "renderBlock",
-        "arguments": [
-            "title",
-            {
-                "number": "<1>"
-            }
-        ],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
-    },
-    {
-        "template": "dynamic.twig",
-        "method": "renderBlock",
-        "arguments": [
-            "title",
-            {
-                "number": 2,
-                "shop": "other"
-            }
-        ],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
-    },
-    {
-        "template": "dynamic.twig",
-        "method": "renderBlock",
-        "arguments": [
-            "title"
-        ],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
-    },
-    {
-        "template": "dynamic.twig",
-        "method": "renderBlock",
-        "arguments": [
-            "body"
-        ],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
-    },
-    {
-        "template": "dynamic.twig",
-        "method": "renderBlock",
-        "arguments": [
-            "extra"
-        ],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
-    },
-    {
-        "template": "dynamic.twig",
-        "method": "renderBlock",
-        "arguments": [
-            "nope",
-            {
-                "number": "<1>"
-            }
-        ],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
-    },
-    {
-        "template": "dynamic.twig",
-        "method": "getSourceContext",
-        "arguments": [],
-        "gives": [
-            "",
-            "dynamic.twig",
-            ""
-        ]
-    },
-    {
-        "template": "dynamic.twig",
-        "method": "getTemplateName",
-        "arguments": [],
-        "gives": "dynamic.twig"
-    },
-    {
-        "template": "dynamic.twig",
-        "method": "getDefaultEscapeStrategy",
-        "arguments": [],
-        "gives": "html"
-    },
-    {
-        "template": "{% block title %}string {{ number }}{% endblock %}",
-        "method": "render",
-        "arguments": [
-            {
-                "number": "<1>"
-            }
-        ],
-        "gives": "string &lt;1&gt;"
-    },
-    {
-        "template": "{% block title %}string {{ number }}{% endblock %}",
-        "method": "hasBlock",
-        "arguments": [
-            "title"
-        ],
-        "gives": true
-    },
-    {
-        "template": "{% block title %}string {{ number }}{% endblock %}",
-        "method": "hasBlock",
-        "arguments": [
-            "body",
-            {
-                "number": "<1>"
-            }
-        ],
-        "gives": false
-    },
-    {
-        "template": "{% block title %}string {{ number }}{% endblock %}",
-        "method": "hasBlock",
-        "arguments": [
-            "nope"
-        ],
-        "gives": false
-    },
-    {
-        "template": "{% block title %}string {{ number }}{% endblock %}",
-        "method": "getBlockNames",
-        "arguments": [],
-        "gives": [
-            "title"
-        ]
-    },
-    {
-        "template": "{% block title %}string {{ number }}{% endblock %}",
-        "method": "renderBlock",
-        "arguments": [
-            "title",
-            {
-                "number": "<1>"
-            }
-        ],
-        "gives": "string &lt;1&gt;"
-    },
-    {
-        "template": "{% block title %}string {{ number }}{% endblock %}",
-        "method": "renderBlock",
-        "arguments": [
-            "title",
-            {
-                "number": 2,
-                "shop": "other"
-            }
-        ],
-        "gives": "string 2"
-    },
-    {
-        "template": "{% block title %}string {{ number }}{% endblock %}",
-        "method": "renderBlock",
-        "arguments": [
-            "title"
-        ],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Variable \"number\" does not exist in \"of a string (string template 4cddba357820c0cd203ca1d17e74ca34)\" at line 1."
-    },
-    {
-        "template": "{% block title %}string {{ number }}{% endblock %}",
-        "method": "renderBlock",
-        "arguments": [
-            "body"
-        ],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Block \"body\" on template \"of a string (string template 4cddba357820c0cd203ca1d17e74ca34)\" does not exist in \"of a string (string template 4cddba357820c0cd203ca1d17e74ca34)\"."
-    },
-    {
-        "template": "{% block title %}string {{ number }}{% endblock %}",
-        "method": "renderBlock",
-        "arguments": [
-            "extra"
-        ],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Block \"extra\" on template \"of a string (string template 4cddba357820c0cd203ca1d17e74ca34)\" does not exist in \"of a string (string template 4cddba357820c0cd203ca1d17e74ca34)\"."
-    },
-    {
-        "template": "{% block title %}string {{ number }}{% endblock %}",
-        "method": "renderBlock",
-        "arguments": [
-            "nope",
-            {
-                "number": "<1>"
-            }
-        ],
-        "class": "Twig\\Error\\RuntimeError",
-        "message": "Block \"nope\" on template \"of a string (string template 4cddba357820c0cd203ca1d17e74ca34)\" does not exist in \"of a string (string template 4cddba357820c0cd203ca1d17e74ca34)\"."
-    },
-    {
-        "template": "{% block title %}string {{ number }}{% endblock %}",
-        "method": "getSourceContext",
-        "arguments": [],
-        "gives": [
-            "",
-            "of a string (string template 4cddba357820c0cd203ca1d17e74ca34)",
-            ""
-        ]
-    },
-    {
-        "template": "{% block title %}string {{ number }}{% endblock %}",
-        "method": "getTemplateName",
-        "arguments": [],
-        "gives": "of a string (string template 4cddba357820c0cd203ca1d17e74ca34)"
-    },
-    {
-        "template": "{% block title %}string {{ number }}{% endblock %}",
-        "method": "getDefaultEscapeStrategy",
-        "arguments": [],
-        "gives": "html"
-    }
-]
+{
+    "wrapper": [
+        {
+            "template": "mail.twig",
+            "method": "render",
+            "arguments": [
+                {
+                    "number": "<1>"
+                }
+            ],
+            "gives": "[Order &lt;1&gt; R&amp;D|]"
+        },
+        {
+            "template": "mail.twig",
+            "method": "hasBlock",
+            "arguments": [
+                "title"
+            ],
+            "gives": true
+        },
+        {
+            "template": "mail.twig",
+            "method": "hasBlock",
+            "arguments": [
+                "body",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "gives": true
+        },
+        {
+            "template": "mail.twig",
+            "method": "hasBlock",
+            "arguments": [
+                "nope"
+            ],
+            "gives": false
+        },
+        {
+            "template": "mail.twig",
+            "method": "getBlockNames",
+            "arguments": [],
+            "gives": [
+                "title",
+                "extra",
+                "body"
+            ]
+        },
+        {
+            "template": "mail.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "title",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "gives": "Order &lt;1&gt; R&amp;D"
+        },
+        {
+            "template": "mail.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "title",
+                {
+                    "number": 2,
+                    "shop": "other"
+                }
+            ],
+            "gives": "Order 2 other"
+        },
+        {
+            "template": "mail.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "title"
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Variable \"number\" does not exist in \"mail.twig\" at line 1."
+        },
+        {
+            "template": "mail.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "body"
+            ],
+            "gives": ""
+        },
+        {
+            "template": "mail.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "extra"
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Block \"extra\" should not call parent() in \"mail.twig\" as the block does not exist in the parent template \"base.twig\" in \"mail.twig\" at line 1."
+        },
+        {
+            "template": "mail.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "nope",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Block \"nope\" on template \"base.twig\" does not exist in \"mail.twig\"."
+        },
+        {
+            "template": "mail.twig",
+            "method": "getSourceContext",
+            "arguments": [],
+            "gives": [
+                "",
+                "mail.twig",
+                ""
+            ]
+        },
+        {
+            "template": "mail.twig",
+            "method": "getTemplateName",
+            "arguments": [],
+            "gives": "mail.twig"
+        },
+        {
+            "template": "mail.twig",
+            "method": "getDefaultEscapeStrategy",
+            "arguments": [],
+            "gives": "html"
+        },
+        {
+            "template": "plain.twig",
+            "method": "render",
+            "arguments": [
+                {
+                    "number": "<1>"
+                }
+            ],
+            "gives": "no blocks &lt;1&gt;"
+        },
+        {
+            "template": "plain.twig",
+            "method": "hasBlock",
+            "arguments": [
+                "title"
+            ],
+            "gives": false
+        },
+        {
+            "template": "plain.twig",
+            "method": "hasBlock",
+            "arguments": [
+                "body",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "gives": false
+        },
+        {
+            "template": "plain.twig",
+            "method": "hasBlock",
+            "arguments": [
+                "nope"
+            ],
+            "gives": false
+        },
+        {
+            "template": "plain.twig",
+            "method": "getBlockNames",
+            "arguments": [],
+            "gives": []
+        },
+        {
+            "template": "plain.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "title",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Block \"title\" on template \"plain.twig\" does not exist in \"plain.twig\"."
+        },
+        {
+            "template": "plain.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "title",
+                {
+                    "number": 2,
+                    "shop": "other"
+                }
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Block \"title\" on template \"plain.twig\" does not exist in \"plain.twig\"."
+        },
+        {
+            "template": "plain.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "title"
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Block \"title\" on template \"plain.twig\" does not exist in \"plain.twig\"."
+        },
+        {
+            "template": "plain.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "body"
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Block \"body\" on template \"plain.twig\" does not exist in \"plain.twig\"."
+        },
+        {
+            "template": "plain.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "extra"
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Block \"extra\" on template \"plain.twig\" does not exist in \"plain.twig\"."
+        },
+        {
+            "template": "plain.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "nope",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Block \"nope\" on template \"plain.twig\" does not exist in \"plain.twig\"."
+        },
+        {
+            "template": "plain.twig",
+            "method": "getSourceContext",
+            "arguments": [],
+            "gives": [
+                "",
+                "plain.twig",
+                ""
+            ]
+        },
+        {
+            "template": "plain.twig",
+            "method": "getTemplateName",
+            "arguments": [],
+            "gives": "plain.twig"
+        },
+        {
+            "template": "plain.twig",
+            "method": "getDefaultEscapeStrategy",
+            "arguments": [],
+            "gives": "html"
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "render",
+            "arguments": [
+                {
+                    "number": "<1>"
+                }
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "hasBlock",
+            "arguments": [
+                "title"
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "hasBlock",
+            "arguments": [
+                "body",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "hasBlock",
+            "arguments": [
+                "nope"
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "getBlockNames",
+            "arguments": [],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "title",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "title",
+                {
+                    "number": 2,
+                    "shop": "other"
+                }
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "title"
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "body"
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "extra"
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "nope",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "getSourceContext",
+            "arguments": [],
+            "gives": [
+                "",
+                "dynamic.twig",
+                ""
+            ]
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "getTemplateName",
+            "arguments": [],
+            "gives": "dynamic.twig"
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "getDefaultEscapeStrategy",
+            "arguments": [],
+            "gives": "html"
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "render",
+            "arguments": [
+                {
+                    "number": "<1>"
+                }
+            ],
+            "gives": "string &lt;1&gt;"
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "hasBlock",
+            "arguments": [
+                "title"
+            ],
+            "gives": true
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "hasBlock",
+            "arguments": [
+                "body",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "gives": false
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "hasBlock",
+            "arguments": [
+                "nope"
+            ],
+            "gives": false
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "getBlockNames",
+            "arguments": [],
+            "gives": [
+                "title"
+            ]
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "renderBlock",
+            "arguments": [
+                "title",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "gives": "string &lt;1&gt;"
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "renderBlock",
+            "arguments": [
+                "title",
+                {
+                    "number": 2,
+                    "shop": "other"
+                }
+            ],
+            "gives": "string 2"
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "renderBlock",
+            "arguments": [
+                "title"
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Variable \"number\" does not exist in \"of a string (string template 4cddba357820c0cd203ca1d17e74ca34)\" at line 1."
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "renderBlock",
+            "arguments": [
+                "body"
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Block \"body\" on template \"of a string (string template 4cddba357820c0cd203ca1d17e74ca34)\" does not exist in \"of a string (string template 4cddba357820c0cd203ca1d17e74ca34)\"."
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "renderBlock",
+            "arguments": [
+                "extra"
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Block \"extra\" on template \"of a string (string template 4cddba357820c0cd203ca1d17e74ca34)\" does not exist in \"of a string (string template 4cddba357820c0cd203ca1d17e74ca34)\"."
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "renderBlock",
+            "arguments": [
+                "nope",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Block \"nope\" on template \"of a string (string template 4cddba357820c0cd203ca1d17e74ca34)\" does not exist in \"of a string (string template 4cddba357820c0cd203ca1d17e74ca34)\"."
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "getSourceContext",
+            "arguments": [],
+            "gives": [
+                "",
+                "of a string (string template 4cddba357820c0cd203ca1d17e74ca34)",
+                ""
+            ]
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "getTemplateName",
+            "arguments": [],
+            "gives": "of a string (string template 4cddba357820c0cd203ca1d17e74ca34)"
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "getDefaultEscapeStrategy",
+            "arguments": [],
+            "gives": "html"
+        }
+    ],
+    "template": [
+        {
+            "template": "mail.twig",
+            "method": "render",
+            "arguments": [
+                {
+                    "number": "<1>"
+                }
+            ],
+            "gives": "[Order &lt;1&gt; R&amp;D|]"
+        },
+        {
+            "template": "mail.twig",
+            "method": "hasBlock",
+            "arguments": [
+                "title",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "gives": true
+        },
+        {
+            "template": "mail.twig",
+            "method": "hasBlock",
+            "arguments": [
+                "nope",
+                []
+            ],
+            "gives": false
+        },
+        {
+            "template": "mail.twig",
+            "method": "getBlockNames",
+            "arguments": [
+                []
+            ],
+            "gives": [
+                "title",
+                "extra",
+                "body"
+            ]
+        },
+        {
+            "template": "mail.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "title",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Variable \"shop\" does not exist in \"mail.twig\" at line 1."
+        },
+        {
+            "template": "mail.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "title",
+                {
+                    "number": 2,
+                    "shop": "other"
+                }
+            ],
+            "gives": "Order 2 other"
+        },
+        {
+            "template": "mail.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "nope",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Block \"nope\" on template \"base.twig\" does not exist in \"mail.twig\"."
+        },
+        {
+            "template": "mail.twig",
+            "method": "getSourceContext",
+            "arguments": [],
+            "gives": [
+                "",
+                "mail.twig",
+                ""
+            ]
+        },
+        {
+            "template": "mail.twig",
+            "method": "getTemplateName",
+            "arguments": [],
+            "gives": "mail.twig"
+        },
+        {
+            "template": "mail.twig",
+            "method": "getDefaultEscapeStrategy",
+            "arguments": [],
+            "gives": "html"
+        },
+        {
+            "template": "mail.twig",
+            "method": "isTraitable",
+            "arguments": [],
+            "gives": false
+        },
+        {
+            "template": "plain.twig",
+            "method": "render",
+            "arguments": [
+                {
+                    "number": "<1>"
+                }
+            ],
+            "gives": "no blocks &lt;1&gt;"
+        },
+        {
+            "template": "plain.twig",
+            "method": "hasBlock",
+            "arguments": [
+                "title",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "gives": false
+        },
+        {
+            "template": "plain.twig",
+            "method": "hasBlock",
+            "arguments": [
+                "nope",
+                []
+            ],
+            "gives": false
+        },
+        {
+            "template": "plain.twig",
+            "method": "getBlockNames",
+            "arguments": [
+                []
+            ],
+            "gives": []
+        },
+        {
+            "template": "plain.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "title",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Block \"title\" on template \"plain.twig\" does not exist in \"plain.twig\"."
+        },
+        {
+            "template": "plain.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "title",
+                {
+                    "number": 2,
+                    "shop": "other"
+                }
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Block \"title\" on template \"plain.twig\" does not exist in \"plain.twig\"."
+        },
+        {
+            "template": "plain.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "nope",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Block \"nope\" on template \"plain.twig\" does not exist in \"plain.twig\"."
+        },
+        {
+            "template": "plain.twig",
+            "method": "getSourceContext",
+            "arguments": [],
+            "gives": [
+                "",
+                "plain.twig",
+                ""
+            ]
+        },
+        {
+            "template": "plain.twig",
+            "method": "getTemplateName",
+            "arguments": [],
+            "gives": "plain.twig"
+        },
+        {
+            "template": "plain.twig",
+            "method": "getDefaultEscapeStrategy",
+            "arguments": [],
+            "gives": "html"
+        },
+        {
+            "template": "plain.twig",
+            "method": "isTraitable",
+            "arguments": [],
+            "gives": false
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "render",
+            "arguments": [
+                {
+                    "number": "<1>"
+                }
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "hasBlock",
+            "arguments": [
+                "title",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "hasBlock",
+            "arguments": [
+                "nope",
+                []
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "getBlockNames",
+            "arguments": [
+                []
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "title",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "title",
+                {
+                    "number": 2,
+                    "shop": "other"
+                }
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "renderBlock",
+            "arguments": [
+                "nope",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Variable \"layout\" does not exist in \"dynamic.twig\" at line 1."
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "getSourceContext",
+            "arguments": [],
+            "gives": [
+                "",
+                "dynamic.twig",
+                ""
+            ]
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "getTemplateName",
+            "arguments": [],
+            "gives": "dynamic.twig"
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "getDefaultEscapeStrategy",
+            "arguments": [],
+            "gives": "html"
+        },
+        {
+            "template": "dynamic.twig",
+            "method": "isTraitable",
+            "arguments": [],
+            "gives": false
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "render",
+            "arguments": [
+                {
+                    "number": "<1>"
+                }
+            ],
+            "gives": "string &lt;1&gt;"
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "hasBlock",
+            "arguments": [
+                "title",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "gives": true
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "hasBlock",
+            "arguments": [
+                "nope",
+                []
+            ],
+            "gives": false
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "getBlockNames",
+            "arguments": [
+                []
+            ],
+            "gives": [
+                "title"
+            ]
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "renderBlock",
+            "arguments": [
+                "title",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "gives": "string &lt;1&gt;"
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "renderBlock",
+            "arguments": [
+                "title",
+                {
+                    "number": 2,
+                    "shop": "other"
+                }
+            ],
+            "gives": "string 2"
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "renderBlock",
+            "arguments": [
+                "nope",
+                {
+                    "number": "<1>"
+                }
+            ],
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Block \"nope\" on template \"of a string (string template 4cddba357820c0cd203ca1d17e74ca34)\" does not exist in \"of a string (string template 4cddba357820c0cd203ca1d17e74ca34)\"."
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "getSourceContext",
+            "arguments": [],
+            "gives": [
+                "",
+                "of a string (string template 4cddba357820c0cd203ca1d17e74ca34)",
+                ""
+            ]
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "getTemplateName",
+            "arguments": [],
+            "gives": "of a string (string template 4cddba357820c0cd203ca1d17e74ca34)"
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "getDefaultEscapeStrategy",
+            "arguments": [],
+            "gives": "html"
+        },
+        {
+            "template": "{% block title %}string {{ number }}{% endblock %}",
+            "method": "isTraitable",
+            "arguments": [],
+            "gives": true
+        }
+    ],
+    "owned": [
+        {
+            "gives": true
+        },
+        {
+            "gives": false
+        },
+        {
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "A \"Twig\\TemplateWrapper\" can only be used with the \"Twig\\Environment\" that created it."
+        }
+    ]
+}

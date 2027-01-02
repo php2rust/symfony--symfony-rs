@@ -71,6 +71,7 @@ mod rate_limiter_abstract_request_rate_limiter_test;
 mod redirect_response_test;
 mod request_attribute_value_same_test;
 mod request_matchers_recorded;
+mod request_settings_test;
 mod request_object_recorded;
 mod request_object_test;
 mod request_recorded;
