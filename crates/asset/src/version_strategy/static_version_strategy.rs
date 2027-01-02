@@ -38,15 +38,24 @@ impl VersionStrategyInterface for StaticVersionStrategy {
     }
 
     fn apply_version(&self, path: &[u8]) -> Result<Vec<u8>> {
+        let (path, fragment) =
+            path.split_at(path.iter().position(|&b| b == b'#').unwrap_or(path.len()));
+        let format = if path.contains(&b'?') {
+            let format = crate::php::str_replace(b"%s?", b"%s&", &self.format);
+            crate::php::str_replace(b"%1$s?", b"%1$s&", &format)
+        } else {
+            self.format.clone()
+        };
         let trimmed = crate::php::ltrim(path, b'/');
-        let versionized = symfony_config::php::sprintf(
-            &self.format,
+        let mut versionized = symfony_config::php::sprintf(
+            &format,
             &[
                 Value::from(PhpString::from(trimmed.to_vec())),
                 Value::from(PhpString::from(self.get_version(path)?)),
             ],
         )
         .map_err(|e| Error::new(Class::PhpError, e.get_message().to_vec()))?;
+        versionized.extend_from_slice(fragment);
         if path.first() == Some(&b'/') {
             return Ok([b"/".as_slice(), &versionized].concat());
         }

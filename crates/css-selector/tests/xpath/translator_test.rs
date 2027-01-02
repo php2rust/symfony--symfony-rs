@@ -2,8 +2,10 @@
 //! provider rows (tests/data/php.json).
 //!
 //! testXmlLang, testHtmlIds, testHtmlShakespear,
-//! testOnlyOfTypeFindsSingleChildrenOfGivenType and
-//! testDisabledAndEnabledInsideFieldsets evaluate the XPath on a document
+//! testOnlyOfTypeFindsSingleChildrenOfGivenType,
+//! testDisabledAndEnabledInsideFieldsets, testOptionsInDisabledOptgroups,
+//! testDisabledAndEnabledMatchInputsWithoutType and
+//! testCheckedMatchesInputTypesCaseInsensitively evaluate the XPath on a document
 //! (`DOMDocument`, `SimpleXMLElement`), which needs an XPath engine; they are
 //! `n/a` in the manifest (PLAN.md decision 9). What this crate produces
 //! for them, the XPath string, is checked against the one PHP generated
@@ -141,7 +143,7 @@ fn dom_rows_translate_as_php_did() {
             rows += 1;
         }
     }
-    assert_eq!(9 + 201 + 50 + 1 + 2, rows);
+    assert_eq!(9 + 207 + 50 + 1 + 2 + 2 + 1, rows);
 }
 
 #[test]

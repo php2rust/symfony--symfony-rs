@@ -812,3 +812,38 @@ fn testTimeOrderedUids() {
     assert!(v1.instance_of("Symfony\\Component\\Uid\\TimeBasedUidInterface"));
     assert!(!v1.instance_of(ordered));
 }
+
+#[test]
+fn testGenerateAtTheLargestTimestamp() {
+    let node = of(UuidClass::V1, "00000000-0000-1000-a456-426655440000");
+    let time = date("U.u", "103072857660.684697");
+
+    assert_eq!(
+        Some("fffffffa-ffff-1fff-a456-426655440000".to_owned()),
+        Uuid::generate_v1(Some(&time), Some(&node)).ok()
+    );
+    assert_eq!(
+        Some("ffffffff-ffff-6ffa-a456-426655440000".to_owned()),
+        Uuid::generate_v6(Some(&time), Some(&node)).ok()
+    );
+}
+
+#[rstest]
+#[case::one_microsecond_later("103072857660.684698")]
+#[case::year_6000("127174492800.000000")]
+#[case::past_the_integers("922337203686.000000")]
+fn testGenerateAfterTheLargestTimestamp(#[case] time: &str) {
+    let node = of(UuidClass::V1, "00000000-0000-1000-a456-426655440000");
+    let time = date("U.u", time);
+
+    for generated in [
+        Uuid::generate_v1(Some(&time), Some(&node)),
+        Uuid::generate_v6(Some(&time), Some(&node)),
+    ] {
+        let error = generated.expect_err("accepted a date after the largest timestamp");
+        assert_eq!(
+            "The given UUID date cannot be later than 5236-03-31 21:21:00.684697 UTC.",
+            error.message()
+        );
+    }
+}

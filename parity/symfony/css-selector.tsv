@@ -1,9 +1,10 @@
-# symfony/css-selector at 8eac8b05530c233c73fd63e939dcab1e60a028fc: upstream test	method	status	rust test
+# symfony/css-selector at 1e9328bee5948ed2b04ceda6cc405b11a575c8ba: upstream test	method	status	rust test
 Tests/CssSelectorConverterTest.php	CssSelectorConverterTest::testCssToXPath	ported	crates/css-selector/tests/css_selector_converter_test.rs::testCssToXPath
 Tests/CssSelectorConverterTest.php	CssSelectorConverterTest::testCssToXPathWithoutPrefix	ported	crates/css-selector/tests/css_selector_converter_test.rs::testCssToXPathWithoutPrefix
 Tests/CssSelectorConverterTest.php	CssSelectorConverterTest::testCssToXPathXml	ported	crates/css-selector/tests/css_selector_converter_test.rs::testCssToXPathXml
 Tests/CssSelectorConverterTest.php	CssSelectorConverterTest::testLruCacheMovesRecentlyUsedToEnd	ported	crates/css-selector/tests/css_selector_converter_test.rs::testLruCacheMovesRecentlyUsedToEnd
 Tests/CssSelectorConverterTest.php	CssSelectorConverterTest::testParseExceptions	ported	crates/css-selector/tests/css_selector_converter_test.rs::testParseExceptions
+Tests/CssSelectorConverterTest.php	CssSelectorConverterTest::testRejectsExtraFunctionArguments	ported	crates/css-selector/tests/css_selector_converter_test.rs::testRejectsExtraFunctionArguments
 Tests/Node/AttributeNodeTest.php	AttributeNodeTest::testSpecificityValue	ported	crates/css-selector/tests/node/attribute_node_test.rs::testSpecificityValue
 Tests/Node/AttributeNodeTest.php	AttributeNodeTest::testToStringConversion	ported	crates/css-selector/tests/node/attribute_node_test.rs::testToStringConversion
 Tests/Node/ClassNodeTest.php	ClassNodeTest::testSpecificityValue	ported	crates/css-selector/tests/node/class_node_test.rs::testSpecificityValue
@@ -79,10 +80,12 @@ Tests/XPath/TranslatorTest.php	TranslatorTest::testAddAttributeMatchingClassNotE
 Tests/XPath/TranslatorTest.php	TranslatorTest::testAddCombinationNotExistsExtension	ported	crates/css-selector/tests/xpath/translator_test.rs::testAddCombinationNotExistsExtension
 Tests/XPath/TranslatorTest.php	TranslatorTest::testAddFunctionNotExistsFunction	ported	crates/css-selector/tests/xpath/translator_test.rs::testAddFunctionNotExistsFunction
 Tests/XPath/TranslatorTest.php	TranslatorTest::testAddPseudoClassNotExistsClass	ported	crates/css-selector/tests/xpath/translator_test.rs::testAddPseudoClassNotExistsClass
+Tests/XPath/TranslatorTest.php	TranslatorTest::testCheckedMatchesInputTypesCaseInsensitively	n/a: evaluates the XPath on a DOMDocument; no XPath engine exists in this crate. The XPath strings are pinned against those of PHP by dom_rows_translate_as_php_did	
 Tests/XPath/TranslatorTest.php	TranslatorTest::testCheckedMatchesSelectedOptions	n/a: evaluates the XPath on a DOMDocument/SimpleXMLElement; no XPath engine exists here (php-dom, decision 9, covers XmlUtils parsing and XSD only). The XPath string is pinned against PHP's by dom_rows_translate_as_php_did	
 Tests/XPath/TranslatorTest.php	TranslatorTest::testCssToXPath	ported	crates/css-selector/tests/xpath/translator_test.rs::testCssToXPath
 Tests/XPath/TranslatorTest.php	TranslatorTest::testCssToXPathPseudoElement	ported	crates/css-selector/tests/xpath/translator_test.rs::testCssToXPathPseudoElement
 Tests/XPath/TranslatorTest.php	TranslatorTest::testDisabledAndEnabledInsideFieldsets	n/a: evaluates the XPath on a DOMDocument/SimpleXMLElement; no XPath engine exists here (php-dom, decision 9, covers XmlUtils parsing and XSD only). Each row's XPath string is pinned against PHP's by dom_rows_translate_as_php_did; revisit at M1-C when php-dom is scoped, or with DomCrawler	
+Tests/XPath/TranslatorTest.php	TranslatorTest::testDisabledAndEnabledMatchInputsWithoutType	n/a: evaluates the XPath on a DOMDocument; no XPath engine exists in this crate. The XPath strings are pinned against those of PHP by dom_rows_translate_as_php_did	
 Tests/XPath/TranslatorTest.php	TranslatorTest::testGetExtensionNotExistsExtension	ported	crates/css-selector/tests/xpath/translator_test.rs::testGetExtensionNotExistsExtension
 Tests/XPath/TranslatorTest.php	TranslatorTest::testHasUnsupportedSelector	ported	crates/css-selector/tests/xpath/translator_test.rs::testHasUnsupportedSelector
 Tests/XPath/TranslatorTest.php	TranslatorTest::testHtmlIds	n/a: evaluates the XPath on a DOMDocument/SimpleXMLElement; no XPath engine exists here (php-dom, decision 9, covers XmlUtils parsing and XSD only). Each row's XPath string is pinned against PHP's by dom_rows_translate_as_php_did; revisit at M1-C when php-dom is scoped, or with DomCrawler	
@@ -90,6 +93,7 @@ Tests/XPath/TranslatorTest.php	TranslatorTest::testHtmlShakespear	n/a: evaluates
 Tests/XPath/TranslatorTest.php	TranslatorTest::testNamespacedElementWithStructuralPseudoClass	n/a: evaluates the XPath on a DOMDocument/SimpleXMLElement; no XPath engine exists here (php-dom, decision 9, covers XmlUtils parsing and XSD only). testCssToXPath pins the XPath strings of the same selector kinds	
 Tests/XPath/TranslatorTest.php	TranslatorTest::testOfTypeWithoutType	ported	crates/css-selector/tests/xpath/translator_test.rs::testOfTypeWithoutType
 Tests/XPath/TranslatorTest.php	TranslatorTest::testOnlyOfTypeFindsSingleChildrenOfGivenType	n/a: evaluates the XPath on a DOMDocument/SimpleXMLElement; no XPath engine exists here (php-dom, decision 9, covers XmlUtils parsing and XSD only). Each row's XPath string is pinned against PHP's by dom_rows_translate_as_php_did; revisit at M1-C when php-dom is scoped, or with DomCrawler	
+Tests/XPath/TranslatorTest.php	TranslatorTest::testOptionsInDisabledOptgroups	n/a: evaluates the XPath on a DOMDocument; no XPath engine exists in this crate. The XPath strings are pinned against those of PHP by dom_rows_translate_as_php_did	
 Tests/XPath/TranslatorTest.php	TranslatorTest::testTranslateLongChain	ported	crates/css-selector/tests/xpath/translator_test.rs::testTranslateLongChain
 Tests/XPath/TranslatorTest.php	TranslatorTest::testXmlLang	n/a: evaluates the XPath on a DOMDocument/SimpleXMLElement; no XPath engine exists here (php-dom, decision 9, covers XmlUtils parsing and XSD only). Each row's XPath string is pinned against PHP's by dom_rows_translate_as_php_did; revisit at M1-C when php-dom is scoped, or with DomCrawler	
 Tests/XPath/TranslatorTest.php	TranslatorTest::testXpathLiteral	ported	crates/css-selector/tests/xpath/translator_test.rs::testXpathLiteral

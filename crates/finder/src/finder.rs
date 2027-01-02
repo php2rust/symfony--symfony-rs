@@ -521,14 +521,14 @@ impl Finder {
         };
         let iterator = RecursiveDirectoryIterator::new(dir, flags, self.ignore_unreadable_dirs)?;
         let mut iterator: FinderIterator = if exclude.is_empty() {
-            Self::depth_filtered(iterator, min_depth, max_depth, excluded_depths)?
+            Self::depth_filtered(iterator, min_depth, max_depth, excluded_depths)
         } else {
             Self::depth_filtered(
                 ExcludeDirectoryFilterIterator::new(iterator, exclude)?,
                 min_depth,
                 max_depth,
                 excluded_depths,
-            )?
+            )
         };
 
         if let Some(mode) = self.mode {
@@ -571,16 +571,16 @@ impl Finder {
         min: i64,
         max: i64,
         excluded: Vec<NumberComparator>,
-    ) -> Result<FinderIterator, Error>
+    ) -> FinderIterator
     where
         R: RecursiveFileIterator + Send + 'static,
     {
         let iterator = RecursiveIteratorIterator::new(iterator);
-        Ok(if min > 0 || max < i64::MAX || !excluded.is_empty() {
+        if min > 0 || max < i64::MAX || !excluded.is_empty() {
             Box::new(DepthRangeFilterIterator::new(iterator, min, max).excluding(excluded))
         } else {
             Box::new(files(iterator))
-        })
+        }
     }
 
     /// Normalizes given directory names by removing trailing slashes,

@@ -130,7 +130,7 @@ impl<R: BundleReader> BundleEntryReader<R> {
             // Then determine fallback locale
             current_locale = if let Some(parent) = string_at(&self.locale_parents, &current) {
                 Some(parent)
-            } else if current.contains('_') {
+            } else if current.contains(['_', '-']) {
                 self.fallback_locales
                     .entry(current)
                     .or_insert_with_key(|locale| Locale::get_fallback(locale))

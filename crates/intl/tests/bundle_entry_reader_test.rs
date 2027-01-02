@@ -438,3 +438,14 @@ fn testFollowLocaleParentsIfDefaultFallbackDisabled() {
     assert_eq!(json!("Lah"), to_json(&entry.expect("entry")));
     series.verify();
 }
+
+#[test]
+fn testFollowParentOfHyphenatedLocaleIfDefaultFallbackDisabled() {
+    let expected = reads(vec![
+        ((RES_DIR, "pt-BR"), Err(not_found())),
+        ((RES_DIR, "pt"), Ok(data())),
+    ]);
+    let mut reader = reader(Series::stub(&expected));
+    let entry = reader.read_entry(RES_DIR, "pt-BR", &keys(&["Entries", "Bar"]), true, false);
+    assert_eq!(json!("Baz"), to_json(&entry.expect("entry")));
+}

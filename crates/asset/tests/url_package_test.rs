@@ -292,6 +292,32 @@ fn testVersionStrategyGivesAbsoluteURL() -> TestResult {
 }
 
 #[test]
+fn testFragmentDoesNotChangeTheBaseUrl() -> TestResult {
+    let package = UrlPackage::new(
+        &urls(&[
+            "https://a.example",
+            "https://b.example",
+            "https://c.example",
+        ]),
+        Arc::new(StaticVersionStrategy::new("v1", None)),
+        None,
+    )?;
+
+    for (path, expected) in [
+        ("icons.svg", "https://a.example/icons.svg?v1"),
+        ("icons.svg#a", "https://a.example/icons.svg?v1#a"),
+        ("icons.svg#c", "https://a.example/icons.svg?v1#c"),
+    ] {
+        assert_eq!(s(&package.get_url(path.as_bytes())?), expected);
+    }
+    assert_eq!(
+        s(&package.get_base_url(b"icons.svg#c")),
+        "https://a.example"
+    );
+    Ok(())
+}
+
+#[test]
 fn testNoBaseUrls() {
     let error = UrlPackage::new(&[], Arc::new(EmptyVersionStrategy), None).err();
     assert!(error.is_some_and(|e| e.class() == Class::Logic));

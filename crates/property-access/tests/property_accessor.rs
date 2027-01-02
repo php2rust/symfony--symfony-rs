@@ -51,7 +51,8 @@ use crate::fixtures::{
     test_public_property_dynamically_created, test_public_property_getter_on_object,
     test_public_property_getter_on_object_magic_get, test_singular_and_plural_props,
     ticket5775_object, traversable_array_object, type_hinted, uninitialized_object_property,
-    uninitialized_private_property, uninitialized_property, untyped_virtual_property,
+    uninitialized_private_property, uninitialized_property, unreferenceable_arrays,
+    untyped_virtual_property,
 };
 
 fn set_up() -> PropertyAccessor {
@@ -2673,6 +2674,40 @@ fn testGetValueReadsUntypedVirtualPropertyThatReturnsNull() {
         &property_accessor
             .get_value(&object, p("virtualNull"))
             .unwrap(),
+    );
+}
+
+/// Without the two assertions on `withReferenceHook` (see the fixture).
+#[test]
+fn testSetNestedValueOfArraysThatCannotBeReferenced() {
+    let mut object = unreferenceable_arrays().value(&[]);
+    let property_accessor = set_up();
+    let expected = array(&[
+        ("foo", array(&[("bar", Value::Int(2))])),
+        ("baz", Value::Int(3)),
+    ]);
+
+    for (path, value) in [
+        ("withSetter[foo][bar]", 2),
+        ("withSetter[baz]", 3),
+        ("withSetHook[foo][bar]", 2),
+        ("withSetHook[BAZ]", 3),
+    ] {
+        property_accessor
+            .set_value(&mut object, p(path), Value::Int(value))
+            .unwrap();
+    }
+    assert_same(&expected, &property_of(&object, "withSetter"));
+    assert_same(&expected, &property_of(&object, "withSetHook"));
+
+    assert!(
+        !property_accessor
+            .is_writable(&object, p("notWritable[foo][bar]"))
+            .unwrap()
+    );
+    expect_error(
+        property_accessor.set_value(&mut object, p("notWritable[foo][bar]"), Value::Int(2)),
+        &no_such_property(),
     );
 }
 

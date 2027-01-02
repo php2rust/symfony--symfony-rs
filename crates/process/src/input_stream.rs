@@ -20,6 +20,10 @@ use crate::process_utils::{Input, validate_input};
 /// `null`, which `write()` ignores).
 pub type OnEmpty = Box<dyn FnMut(&InputStream) -> Result<Option<Input>> + Send>;
 
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "two states of the stream that change independently"
+)]
 struct State {
     on_empty: Option<OnEmpty>,
     input: VecDeque<Input>,

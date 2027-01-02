@@ -295,3 +295,25 @@ fn testIsReadableThroughAWildcard() {
     let people = non_traversable_array_object().value(&[people()]);
     assert!(!set_up().is_readable(&people, p("[*][name]")).unwrap());
 }
+
+fn ada_and_null() -> Value {
+    list(&[crate::fixtures::object(&[("name", s("Ada"))]), Value::Null])
+}
+
+#[test]
+fn testGetValueThroughANullElementUnderANullSafeWildcard() {
+    let people = ada_and_null();
+    let names = list(&[s("Ada"), Value::Null]);
+
+    assert_value(&names, &set_up(), &people, "[*?].name");
+    assert!(set_up().is_readable(&people, p("[*?].name")).unwrap());
+    assert_value(&list(&[names]), &set_up(), &list(&[people]), "[*][*?].name");
+}
+
+#[test]
+fn testGetValueThroughANullElementUnderTheWildcardThrows() {
+    assert_error(
+        set_up().get_value(&ada_and_null(), p("[*].name")),
+        &Class::UnexpectedType,
+    );
+}

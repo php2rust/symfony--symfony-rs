@@ -67,7 +67,11 @@ fn patterns() -> &'static Patterns {
             string_unescape: compile(&format!(
                 "(?i-u){UNICODE_ESCAPE}|{NEW_LINE_ESCAPE}|{SIMPLE_ESCAPE}"
             )),
-            identifier: compile(&format!("(?i-u)^-?(?:{})(?:{})*", nm_start(), nm_char())),
+            identifier: compile(&format!(
+                "(?i-u)^(?:--|-?(?:{}))(?:{})*",
+                nm_start(),
+                nm_char()
+            )),
             hash: compile(&format!("(?i-u)^#((?:{})+)", nm_char())),
             number: compile(&format!("(?-u)^{NUMBER}")),
             quoted_single: quoted('\''),

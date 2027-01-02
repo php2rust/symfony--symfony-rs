@@ -1,10 +1,10 @@
 # Upstream packages, as installed by symfony/demo f42980c (composer.lock),
 # except the rows moved past that lock (PLAN.md decision 16, November 22):
 # moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/http-client-contracts symfony/service-contracts symfony/translation-contracts (v3.8.1)
-# moved: symfony/clock symfony/debug-bundle symfony/options-resolver symfony/password-hasher symfony/security-csrf symfony/stopwatch (v8.2.0)
-# moved: symfony/asset-mapper symfony/css-selector symfony/doctrine-bridge symfony/event-dispatcher symfony/runtime symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper (v8.2.1)
-# moved: symfony/asset symfony/browser-kit symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/error-handler symfony/expression-language symfony/form symfony/framework-bundle symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/intl symfony/mailer symfony/mime symfony/monolog-bridge symfony/property-access symfony/property-info symfony/routing symfony/security-bundle symfony/security-core symfony/security-http symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle (v8.2.2)
-# moved: symfony/dotenv symfony/filesystem symfony/finder symfony/process symfony/string symfony/yaml (v8.2.3)
+# moved: symfony/debug-bundle symfony/options-resolver symfony/password-hasher symfony/security-csrf symfony/stopwatch (v8.2.0)
+# moved: symfony/asset-mapper symfony/doctrine-bridge symfony/event-dispatcher symfony/runtime symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper (v8.2.1)
+# moved: symfony/browser-kit symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/error-handler symfony/expression-language symfony/form symfony/framework-bundle symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/mailer symfony/mime symfony/monolog-bridge symfony/property-info symfony/routing symfony/security-bundle symfony/security-core symfony/security-http symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle (v8.2.2)
+# moved: symfony/asset symfony/clock symfony/css-selector symfony/dotenv symfony/filesystem symfony/finder symfony/intl symfony/process symfony/property-access symfony/string symfony/yaml (v8.2.3)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -17,7 +17,7 @@ symfony/amazon-sns-notifier	v8.2.0	7d3b28587c8c37eaee13ec82308b2265c741ae5d	http
 symfony/amazon-sqs-messenger	v8.2.0	ed11ecfd10948ceb7e0b1828cb3fddd6b018b687	https://github.com/symfony/amazon-sqs-messenger.git
 symfony/amp-sql-messenger	v8.2.2	caf13cd76668067f4fcd9055fc77a3904baa8f4c	https://github.com/symfony/amp-sql-messenger.git
 symfony/amqp-messenger	v8.2.2	0660bf660ac6a6e186d94177c6d2774588db890b	https://github.com/symfony/amqp-messenger.git
-symfony/asset	v8.2.2	14a8a3f6df1704b6f2449941f2e22ef628d55249	https://github.com/symfony/asset.git
+symfony/asset	v8.2.3	2ae757f4b25d9d5425404220b4b1e441a147b286	https://github.com/symfony/asset.git
 symfony/asset-mapper	v8.2.1	8ecfe7cc8bb0de3c4cab46a56e046a395974aa54	https://github.com/symfony/asset-mapper.git
 symfony/aws-key-management	v8.2.0	c3ae7a14094dec3ba8129f54cf3b3fae9a117c29	https://github.com/symfony/aws-key-management.git
 symfony/azure-keyvault-key-management	v8.2.0	6c98993ee3525f022331eb216c4d49b05a3fde44	https://github.com/symfony/azure-keyvault-key-management.git
@@ -33,12 +33,12 @@ symfony/cache-contracts	v3.8.1	af26a91232085b7edd4e04be62f75e7c25159ece	https://
 symfony/chatwork-notifier	v8.2.0	1b2ba947d57ccf5ae0211e163ab1a833631a9dca	https://github.com/symfony/chatwork-notifier.git
 symfony/click-send-notifier	v8.2.0	d4ad87a7ebef24280b3ea10eecf650253e848328	https://github.com/symfony/click-send-notifier.git
 symfony/clickatell-notifier	v8.2.0	e61ca5d9de20319792f0aacc51398d8afbdb0333	https://github.com/symfony/clickatell-notifier.git
-symfony/clock	v8.2.0	7e6b34563da2870b8041066a12f21e2f69101458	https://github.com/symfony/clock.git
+symfony/clock	v8.2.3	edbe94a5a8e5002cb0e8f627c664ed438151c98a	https://github.com/symfony/clock.git
 symfony/cloudflare-mailer	v8.2.0	88192be1c0c075f098db6eede9711ebd14353f37	https://github.com/symfony/cloudflare-mailer.git
 symfony/config	v8.2.2	cb973a5d1cd5d64f38694d019d73a1b18765ff1e	https://github.com/symfony/config.git
 symfony/contact-everyone-notifier	v8.2.1	7f8882d89a796f28dcef2a0b77f1ec231e8d494e	https://github.com/symfony/contact-everyone-notifier.git
 symfony/crowdin-translation-provider	v8.2.0	d1c8e514d45565f5fb1766ba9a7619661e1a376f	https://github.com/symfony/crowdin-translation-provider.git
-symfony/css-selector	v8.2.1	8eac8b05530c233c73fd63e939dcab1e60a028fc	https://github.com/symfony/css-selector.git
+symfony/css-selector	v8.2.3	1e9328bee5948ed2b04ceda6cc405b11a575c8ba	https://github.com/symfony/css-selector.git
 symfony/debug-bundle	v8.2.0	87a86ad560d11c6489923e772bd3ee69a5a56291	https://github.com/symfony/debug-bundle.git
 symfony/dependency-injection	v8.2.2	7e8d8611ef07fc983ed096952b90365adf95703b	https://github.com/symfony/dependency-injection.git
 symfony/deprecation-contracts	v3.7.1	f3202fa1b5097b0af062dc978b32ecf63404e31d	https://github.com/symfony/deprecation-contracts.git
@@ -82,7 +82,7 @@ symfony/http-kernel	v8.2.2	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164	https://gith
 symfony/infobip-mailer	v8.2.2	cb3f587071c7ff933cb3c133b7cbb5b66b16c750	https://github.com/symfony/infobip-mailer.git
 symfony/infobip-notifier	v8.2.0	c6a031602c6669a162c29cb1b8b64325740ad772	https://github.com/symfony/infobip-notifier.git
 symfony/instagram-notifier	v8.2.0	8f1193a40346eb92dae3f61cc8b53eecfe79ad4d	https://github.com/symfony/instagram-notifier.git
-symfony/intl	v8.2.2	5e80f100e89892c34a0234efd6020ade6b89cad2	https://github.com/symfony/intl.git
+symfony/intl	v8.2.3	1d0a62ecfef4e7cbc7ec6b8fb45a0220e70effff	https://github.com/symfony/intl.git
 symfony/iqsms-notifier	v8.2.0	4a8627269f8d16c82f9384a5914c7e186dbe8478	https://github.com/symfony/iqsms-notifier.git
 symfony/isendpro-notifier	v8.2.0	ea7f05b9e55e680ff5b9790a07e4f2ef1b2a6335	https://github.com/symfony/isendpro-notifier.git
 symfony/json-path	v8.2.2	d75bd12f5240c75060849085c57209fcfc56c7e2	https://github.com/symfony/json-path.git
@@ -141,7 +141,7 @@ symfony/postmark-mailer	v8.2.0	a39d815f48e87ee122e27ad5dc8a28b82f3eeaf7	https://
 symfony/prelude-notifier	v8.2.0	3dba205deba0a2f9abb7b66c5e988057e98bd0d6	https://github.com/symfony/prelude-notifier.git
 symfony/primotexto-notifier	v8.2.0	3783a130eb1854a641eadee9cbc626bee1154805	https://github.com/symfony/primotexto-notifier.git
 symfony/process	v8.2.3	3c4db0b39b5a401d2093e164e33983e550791201	https://github.com/symfony/process.git
-symfony/property-access	v8.2.2	8b2bd9611f11c60cab80607f159e7ca80e4efa54	https://github.com/symfony/property-access.git
+symfony/property-access	v8.2.3	a4e6d1800d5ec59f726698e48e7b1cbfce7a6d7d	https://github.com/symfony/property-access.git
 symfony/property-info	v8.2.2	6d9c343088d6f58e9f63c32adc2885165b521990	https://github.com/symfony/property-info.git
 symfony/psr-http-message-bridge	v8.2.2	dc389b90bf40d300bfea0298e36cb851f38ee5e5	https://github.com/symfony/psr-http-message-bridge.git
 symfony/puffer-post-mailer	v8.2.1	0d0b7a289c191ccbe18858687e7720f9087086d4	https://github.com/symfony/puffer-post-mailer.git
@@ -201,7 +201,7 @@ symfony/twig-bundle	v8.2.1	4300e642c55ad3b05f45e128c6896087b998634b	https://gith
 symfony/twilio-notifier	v8.2.0	76744546714d1f62865da55044090842fc75df98	https://github.com/symfony/twilio-notifier.git
 symfony/twitter-notifier	v8.2.0	438c8beb9f2013a9781d0f5bbe6f54a9335dfc94	https://github.com/symfony/twitter-notifier.git
 symfony/type-info	v8.2.1	4fa285725e6920c2e86600018b34f78770759839	https://github.com/symfony/type-info.git
-symfony/uid	v8.2.1	980a866e9a9c5259235525251f1a427d102e4359	https://github.com/symfony/uid.git
+symfony/uid	v8.2.3	038d04a73270d2c6bffcb2e0c976ca47c3c68358	https://github.com/symfony/uid.git
 symfony/unifonic-notifier	v8.2.0	749fc33101fee345bccee9d43a1198fbd5b010fb	https://github.com/symfony/unifonic-notifier.git
 symfony/validator	v8.2.2	e0271cb307ba3914c1019ddc09352027ab47db5b	https://github.com/symfony/validator.git
 symfony/var-dumper	v8.2.1	83dab7c8b27fd78a4394c5ae91411003bf9a5252	https://github.com/symfony/var-dumper.git
