@@ -1,7 +1,7 @@
 //! The handlers and the entry point of an application that are PHP objects:
 //! classes that implement `AuthenticationSuccessHandlerInterface`,
-//! `AuthenticationFailureHandlerInterface`, `AccessDeniedHandlerInterface`
-//! and `AuthenticationEntryPointInterface`, whose methods the firewall calls
+//! `AuthenticationFailureHandlerInterface`, `AccessDeniedHandlerInterface`,
+//! `AuthenticationEntryPointInterface` and `AuthenticatorInterface`, whose methods the firewall calls
 //! by name.
 //!
 //! Upstream: none
@@ -17,12 +17,17 @@ use symfony_http_kernel::controller::ResponseHandle;
 use symfony_http_kernel::exception::Throwable;
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::TokenRef;
-use symfony_security_core::authentication::token::token_interface::token_value;
+use symfony_security_core::authentication::token::token_interface::{
+    TOKEN_INTERFACE, token_of, token_value,
+};
 use symfony_security_core::exception_object::ExceptionObject;
 
+use crate::authentication::authenticator_manager::AuthenticatorInterface;
 use crate::authentication::{
     AuthenticationFailureHandlerInterface, AuthenticationSuccessHandlerInterface,
 };
+use crate::authenticator::passport::Passport;
+use crate::authenticator::passport::passport_object::{PASSPORT, PassportObject};
 use crate::authorization::AccessDeniedHandlerInterface;
 use crate::entry_point::{
     AuthenticationEntryPointInterface, ENTRY_POINT_INTERFACE,
@@ -38,6 +43,10 @@ pub const FAILURE_HANDLER_INTERFACE: &str =
 /// `AccessDeniedHandlerInterface::class`.
 pub const ACCESS_DENIED_HANDLER_INTERFACE: &str =
     "Symfony\\Component\\Security\\Http\\Authorization\\AccessDeniedHandlerInterface";
+
+/// `InteractiveAuthenticatorInterface::class`.
+pub const INTERACTIVE_AUTHENTICATOR_INTERFACE: &str =
+    "Symfony\\Component\\Security\\Http\\Authenticator\\InteractiveAuthenticatorInterface";
 
 /// An object of an application that has one of the interfaces.
 #[derive(Debug)]
@@ -61,6 +70,16 @@ impl ApplicationObject {
         result.map_err(|thrown| Arc::new(thrown) as Throwable)
     }
 
+    /// PHP's error for a method that gave a value of another type.
+    fn wrong_return(&self, method: &str, given: &Value, expected: &str) -> Throwable {
+        let message = format!(
+            "{}::{method}(): Return value must be of type {expected}, {} returned",
+            self.0.class(),
+            given.debug_type()
+        );
+        Arc::new(Thrown::new("TypeError", message, 0))
+    }
+
     /// The response that a method with the return type `expected` gave.
     fn response_of(
         &self,
@@ -68,14 +87,7 @@ impl ApplicationObject {
         given: &Value,
         expected: &str,
     ) -> Result<ResponseHandle, Throwable> {
-        ResponseObject::handle(given).ok_or_else(|| {
-            let message = format!(
-                "{}::{method}(): Return value must be of type {expected}, {} returned",
-                self.0.class(),
-                given.debug_type()
-            );
-            Arc::new(Thrown::new("TypeError", message, 0)) as Throwable
-        })
+        ResponseObject::handle(given).ok_or_else(|| self.wrong_return(method, given, expected))
     }
 
     /// A method that returns `Response`.
@@ -178,6 +190,85 @@ impl AuthenticationEntryPointInterface for ApplicationObject {
     fn is_fallback(&self) -> bool {
         self.0
             .instance_of(FALLBACK_AUTHENTICATION_ENTRY_POINT_INTERFACE)
+    }
+}
+
+impl AuthenticatorInterface for ApplicationObject {
+    fn class(&self) -> &str {
+        self.0.class()
+    }
+
+    fn supports(&self, request: &RequestHandle) -> Result<Option<bool>, Throwable> {
+        let supports = self.call("supports", &[request_value(request)])?;
+        match supports {
+            Value::Null => Ok(None),
+            Value::Bool(supports) => Ok(Some(supports)),
+            given => Err(self.wrong_return("supports", &given, "?bool")),
+        }
+    }
+
+    fn authenticate(&self, request: &RequestHandle) -> Result<Passport, Throwable> {
+        let given = self.call("authenticate", &[request_value(request)])?;
+        let passport = given
+            .as_object()
+            .and_then(|object| object.downcast_ref::<PassportObject>());
+        passport
+            .map(|passport| passport.passport().clone())
+            .ok_or_else(|| self.wrong_return("authenticate", &given, PASSPORT))
+    }
+
+    fn create_token(
+        &self,
+        passport: &mut Passport,
+        firewall_name: &str,
+    ) -> Result<TokenRef, Throwable> {
+        let shared = PassportObject::new(passport.clone());
+        let arguments = [Value::new_object(shared.clone()), firewall_name.into()];
+        let given = self.call("createToken", &arguments)?;
+        // The user that the method loaded, and the changes that it made.
+        passport.clone_from(&shared.passport());
+        token_of(&given).ok_or_else(|| self.wrong_return("createToken", &given, TOKEN_INTERFACE))
+    }
+
+    fn on_authentication_success(
+        &self,
+        request: &RequestHandle,
+        token: &TokenRef,
+        firewall_name: &str,
+    ) -> Result<Option<ResponseHandle>, Throwable> {
+        let arguments = [
+            request_value(request),
+            token_value(token),
+            firewall_name.into(),
+        ];
+        self.nullable_response("onAuthenticationSuccess", &arguments)
+    }
+
+    fn on_authentication_failure(
+        &self,
+        request: &RequestHandle,
+        exception: &Error,
+    ) -> Result<Option<ResponseHandle>, Throwable> {
+        let arguments = [
+            request_value(request),
+            ExceptionObject::value(exception.clone()),
+        ];
+        self.nullable_response("onAuthenticationFailure", &arguments)
+    }
+
+    fn as_entry_point(&self) -> Option<&dyn AuthenticationEntryPointInterface> {
+        self.0.instance_of(ENTRY_POINT_INTERFACE).then_some(self)
+    }
+
+    fn is_interactive(&self) -> bool {
+        self.0.instance_of(INTERACTIVE_AUTHENTICATOR_INTERFACE)
+            && self
+                .call("isInteractive", &[])
+                .is_ok_and(|interactive| interactive.is_truthy())
+    }
+
+    fn php_object(&self) -> Option<&Object> {
+        Some(&self.0)
     }
 }
 
