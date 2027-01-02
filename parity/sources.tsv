@@ -2349,6 +2349,7 @@ crates/form/src/guess/mod.rs	symfony/form	Guess/Guess.php	8e0f74297704b33a2821f3
 crates/form/src/guess/type_guess.rs	symfony/form	Guess/TypeGuess.php	8e0f74297704b33a2821f33ac42d54170a81b2ec
 crates/form/src/guess/value_guess.rs	symfony/form	Guess/ValueGuess.php	8e0f74297704b33a2821f33ac42d54170a81b2ec
 crates/form/src/native_request_handler.rs	symfony/form	NativeRequestHandler.php	8e0f74297704b33a2821f33ac42d54170a81b2ec
+crates/form/src/objects/failure.rs	symfony/form	Exception/TransformationFailedException.php	8e0f74297704b33a2821f33ac42d54170a81b2ec
 crates/form/src/preloaded_extension.rs	symfony/form	PreloadedExtension.php	8e0f74297704b33a2821f33ac42d54170a81b2ec
 crates/form/src/request_handler_interface.rs	symfony/form	RequestHandlerInterface.php	8e0f74297704b33a2821f33ac42d54170a81b2ec
 crates/form/src/resolved_form_type.rs	symfony/form	ResolvedFormType.php	8e0f74297704b33a2821f33ac42d54170a81b2ec

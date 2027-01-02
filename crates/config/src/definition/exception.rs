@@ -18,6 +18,7 @@
 use std::fmt;
 
 use php2rs_compatibility_tools::value::PhpString;
+use php2rs_compatibility_tools::value::value::Thrown;
 
 /// The class of an [`Error`].
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -67,6 +68,37 @@ pub enum Class {
 }
 
 impl Class {
+    /// The class of this name.
+    fn of(name: &str) -> Self {
+        const KNOWN: [Class; 18] = [
+            Class::Exception,
+            Class::InvalidConfiguration,
+            Class::InvalidType,
+            Class::DuplicateKey,
+            Class::ForbiddenOverwrite,
+            Class::UnsetKey,
+            Class::InvalidDefinition,
+            Class::Logic,
+            Class::LoaderLoad,
+            Class::FileLoaderImportCircularReference,
+            Class::FileLocatorFileNotFound,
+            Class::InvalidArgument,
+            Class::XmlParsing,
+            Class::InvalidXml,
+            Class::Runtime,
+            Class::UnexpectedValue,
+            Class::TypeError,
+            Class::Error,
+        ];
+        KNOWN
+            .into_iter()
+            .find(|class| class.name() == name)
+            .unwrap_or_else(|| Self::Other {
+                class: name.to_owned(),
+                exception: !name.ends_with("Error"),
+            })
+    }
+
     /// The class name, as `$e::class` gives it.
     pub fn name(&self) -> &str {
         match self {
@@ -197,8 +229,10 @@ pub struct Error {
     /// `InvalidConfigurationException`'s path.
     path: Option<PhpString>,
     /// `FileLocatorFileNotFoundException`'s `getPaths()`.
-    paths: Vec<Vec<u8>>,
+    paths: Box<[Vec<u8>]>,
     contains_hints: bool,
+    /// The exception that PHP code threw ([`Error::from_thrown`]).
+    thrown: Option<Box<Thrown>>,
 }
 
 impl Error {
@@ -209,8 +243,9 @@ impl Error {
             code: 0,
             previous: None,
             path: None,
-            paths: Vec::new(),
+            paths: Box::default(),
             contains_hints: false,
+            thrown: None,
         }
     }
 
@@ -226,6 +261,36 @@ impl Error {
             previous: Some(Box::new(previous)),
             ..Self::new(class, message)
         }
+    }
+
+    /// An exception that PHP code threw. [`Error::to_thrown`] gives the same
+    /// one back.
+    pub fn from_thrown(thrown: &Thrown) -> Self {
+        let error =
+            Self::new(Class::of(&thrown.class), thrown.message.as_bytes()).with_code(thrown.code);
+        Self {
+            previous: thrown
+                .previous
+                .as_deref()
+                .map(|previous| Box::new(Self::from_thrown(previous))),
+            thrown: Some(Box::new(thrown.clone())),
+            ..error
+        }
+    }
+
+    /// The exception as PHP code catches it, with its previous exceptions.
+    pub fn to_thrown(&self) -> Thrown {
+        if let Some(thrown) = &self.thrown
+            && thrown.message.as_bytes() == self.message
+        {
+            return (**thrown).clone();
+        }
+        let message = PhpString::from(self.message.clone());
+        let mut thrown = Thrown::new(self.class.name(), message, self.code);
+        thrown.previous = self
+            .get_previous()
+            .map(|previous| Box::new(previous.to_thrown()));
+        thrown
     }
 
     pub fn class(&self) -> &Class {
@@ -265,7 +330,7 @@ impl Error {
         reason = "a PHP fluent call: it changes the shared builder and returns $this"
     )]
     pub fn with_paths(mut self, paths: Vec<Vec<u8>>) -> Self {
-        self.paths = paths;
+        self.paths = paths.into();
         self
     }
 

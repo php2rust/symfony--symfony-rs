@@ -179,15 +179,7 @@ impl LoaderInterface for RoutingLoader {
                     0,
                 ))
             })
-            .map_err(|e| {
-                ConfigError::new(
-                    ConfigClass::Other {
-                        class: e.class.clone(),
-                        exception: true,
-                    },
-                    e.message.as_bytes().to_vec(),
-                )
-            })
+            .map_err(|e| ConfigError::from_thrown(&e))
     }
 
     fn supports(&self, _resource: &Value, _type: Option<&[u8]>) -> bool {

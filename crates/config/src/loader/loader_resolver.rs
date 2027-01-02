@@ -85,7 +85,9 @@ impl LoaderResolverInterface for LoaderResolver {
         };
         let in_cycle: Vec<_> = loaders.iter().filter(holds_this).collect();
         let garbage = Arc::strong_count(&self) == in_cycle.len() + 1
-            && in_cycle.iter().all(|loader| Arc::strong_count(loader) == 1);
+            && in_cycle
+                .iter()
+                .all(|loader| Arc::strong_count(loader) == 1 && loader.other_holders() == 0);
         let collected = if garbage {
             std::mem::take(&mut *loaders)
         } else {

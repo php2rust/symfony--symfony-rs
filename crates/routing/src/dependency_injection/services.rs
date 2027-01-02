@@ -19,7 +19,10 @@ use php2rs_compatibility_tools::value::object::GenericObject;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use symfony_config::file_locator::FileLocatorInterface;
 use symfony_config::file_locator_object::FileLocatorObject;
-use symfony_config::loader::{LoaderInterface, LoaderObject, LoaderResolver, LoaderResolverObject};
+use symfony_config::loader::loader_resolver_object::LOADER_RESOLVER_INTERFACE;
+use symfony_config::loader::{
+    LoaderInterface, LoaderObject, LoaderResolver, LoaderResolverInterface, LoaderResolverObject,
+};
 use symfony_dependency_injection::argument::RewindableGenerator;
 use symfony_dependency_injection::class_metadata::{
     ClassMetadata, ClassRegistry, MethodMetadata, current_class_registry,
@@ -95,6 +98,16 @@ fn locator(
             &value,
         )
     })
+}
+
+/// A `LoaderResolverInterface $resolver` argument.
+fn resolver(
+    arguments: &PhpArray,
+    class: &str,
+) -> symfony_dependency_injection::Result<Arc<dyn LoaderResolverInterface>> {
+    let value = argument(arguments, 0, "resolver").unwrap_or_default();
+    LoaderResolverObject::of(&value)
+        .ok_or_else(|| type_error(class, 0, "resolver", LOADER_RESOLVER_INTERFACE, &value))
 }
 
 /// Registers `constructor` for `class`, keeping the metadata the
@@ -443,13 +456,23 @@ fn register_loaders(registry: &mut ClassRegistry) {
         symfony_config::loader::loader_resolver_object::LOADER_RESOLVER,
         &[symfony_config::loader::loader_resolver_object::LOADER_RESOLVER_INTERFACE],
         |arguments| {
-            let loaders = match argument(arguments, 0, "loaders") {
-                Some(Value::Array(loaders)) => {
-                    loaders.values().filter_map(LoaderObject::of).collect()
+            let resolver = LoaderResolverObject::value(LoaderResolver::new(Vec::new()));
+            if let Some(Value::Array(loaders)) = argument(arguments, 0, "loaders") {
+                for loader in loaders.values() {
+                    call_method(&resolver, "addLoader", std::slice::from_ref(loader))?;
                 }
-                _ => Vec::new(),
-            };
-            Ok(LoaderResolverObject::value(LoaderResolver::new(loaders)))
+            }
+            Ok(resolver)
+        },
+    );
+    add(
+        registry,
+        symfony_config::loader::delegating_loader::CLASS,
+        &[LOADER_INTERFACE],
+        |arguments| {
+            let resolver = resolver(arguments, symfony_config::loader::delegating_loader::CLASS)?;
+            let loader = symfony_config::loader::DelegatingLoader::new(resolver);
+            Ok(LoaderObject::value(loader))
         },
     );
     add_file_loader(
@@ -500,16 +523,7 @@ fn register_loaders(registry: &mut ClassRegistry) {
         delegating_loader::CLASS,
         &[LOADER_INTERFACE],
         |arguments| {
-            let value = argument(arguments, 0, "resolver").unwrap_or_default();
-            let Some(resolver) = LoaderResolverObject::of(&value) else {
-                return Err(type_error(
-                    delegating_loader::CLASS,
-                    0,
-                    "resolver",
-                    "Symfony\\Component\\Config\\Loader\\LoaderResolverInterface",
-                    &value,
-                ));
-            };
+            let resolver = resolver(arguments, delegating_loader::CLASS)?;
             let array = |position, name| match argument(arguments, position, name) {
                 Some(Value::Array(a)) => a,
                 _ => PhpArray::new(),

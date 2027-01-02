@@ -31,6 +31,7 @@ pub mod loader;
 pub mod loader_object;
 pub mod loader_resolver;
 pub mod loader_resolver_object;
+mod own_loader;
 
 pub use delegating_loader::DelegatingLoader;
 pub use file_loader::{FileLoader, GlobResult};
@@ -65,6 +66,12 @@ pub trait LoaderInterface: Send + Sync {
     /// `$loader instanceof DirectoryAwareLoaderInterface`.
     fn as_directory_aware(&self) -> Option<&dyn DirectoryAwareLoaderInterface> {
         None
+    }
+
+    /// How many others hold what this loader wraps: none for a loader that
+    /// wraps nothing. A resolver does not free a loader that is still held.
+    fn other_holders(&self) -> usize {
+        0
     }
 
     /// `$loader instanceof SomeLoader`, for the loaders whose concrete

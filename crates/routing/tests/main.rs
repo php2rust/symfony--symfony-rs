@@ -41,6 +41,7 @@ mod find_class_recorded;
 mod from_request_recorded;
 mod glob_file_loader_test;
 mod object_loader_test;
+mod objects_by_name;
 mod php_file_loader_test;
 mod prefix_trait_test;
 mod psr4_directory_loader_test;
