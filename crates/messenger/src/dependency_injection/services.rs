@@ -62,6 +62,7 @@ mod commands;
 mod components;
 mod listeners;
 mod middleware;
+mod own_middleware;
 mod stamps;
 mod transport;
 
@@ -69,6 +70,7 @@ pub use components::{
     cooldown_strategy_of, cooldown_strategy_value, declare_handler, inbox_of, inbox_value,
     retry_strategy_of, retry_strategy_value, stamp_header_mapper_of, stamp_header_mapper_value,
 };
+use own_middleware::OwnMiddleware;
 pub use transport::{
     IN_MEMORY_TRANSPORT_FACTORY, ROUTABLE_MESSAGE_BUS, SERIALIZER, SYNC_TRANSPORT_FACTORY,
     TRANSPORT_FACTORY, TRANSPORT_FACTORY_INTERFACE, TRANSPORT_INTERFACE, TransportFactoryObject,
@@ -364,14 +366,17 @@ impl PhpObject for MiddlewareObject {
     }
 
     fn methods(&self) -> Vec<String> {
+        let mut methods = vec!["handle".to_owned()];
         if self.logger_aware {
-            vec!["setLogger".to_owned()]
-        } else {
-            Vec::new()
+            methods.push("setLogger".to_owned());
         }
+        methods
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
+        if name.eq_ignore_ascii_case("handle") {
+            return Some(self.handle(arguments));
+        }
         if !self.logger_aware || !name.eq_ignore_ascii_case("setLogger") {
             return None;
         }
@@ -435,9 +440,16 @@ impl MiddlewareInterface for NotCreated {
 }
 
 /// The middleware of a container value: a middleware service, or one
-/// that throws PHP's error for another value.
+/// that throws PHP's error for another value. An object of another class is
+/// a middleware of the application.
 fn middleware_or_error(value: &Value) -> Middleware {
-    middleware_of(value).unwrap_or_else(|| Arc::new(NotAMiddleware(value.debug_type())))
+    if let Some(middleware) = middleware_of(value) {
+        return middleware;
+    }
+    match value.as_object() {
+        Some(object) => Arc::new(OwnMiddleware(Arc::clone(object))),
+        None => Arc::new(NotAMiddleware(value.debug_type())),
+    }
 }
 
 /// The values of an iterable argument: an array's, or a

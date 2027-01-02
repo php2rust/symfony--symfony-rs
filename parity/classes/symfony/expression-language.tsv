@@ -10,8 +10,8 @@ Exception/LogicException.php	LogicException	4	ported	crates/expression-language/
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/expression-language/src/exception.rs
 Exception/TypeError.php	TypeError	4	ported	crates/expression-language/src/exception.rs
 Expression.php	Expression	12	ported	crates/expression-language/src/expression.rs
-ExpressionFunction.php	ExpressionFunction	41	ported	crates/expression-language/src/expression_function.rs
-ExpressionFunctionProviderInterface.php	ExpressionFunctionProviderInterface	5	ported	crates/expression-language/src/expression_function.rs
+ExpressionFunction.php	ExpressionFunction	41	ported	crates/expression-language/src/expression_function.rs crates/http-kernel/src/expression_functions.rs
+ExpressionFunctionProviderInterface.php	ExpressionFunctionProviderInterface	5	ported	crates/expression-language/src/expression_function.rs crates/http-kernel/src/expression_functions.rs
 ExpressionLanguage.php	ExpressionLanguage	117	ported	crates/expression-language/src/expression_language.rs
 Lexer.php	Lexer	72	ported	crates/expression-language/src/lexer.rs
 Node/ArgumentsNode.php	ArgumentsNode	19	ported	crates/expression-language/src/node/arguments_node.rs

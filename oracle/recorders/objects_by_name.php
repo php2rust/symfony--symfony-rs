@@ -1,11 +1,11 @@
 <?php
 // The event dispatcher, a message bus, a workflow, the cache pools, the
-// translator, the password hashers, the mailer with its emails, Twig's extensions and the validator as an application's PHP code uses them, as typed JSON (scripts/record.sh
+// translator, the password hashers, the mailer with its emails, the loaders of Config and Routing, Twig's extensions and the validator as an application's PHP code uses them, as typed JSON (scripts/record.sh
 // objects-by-name).
-// crates/{cache,event-dispatcher,filesystem,mailer,messenger,mime,password-hasher,security-bundle,string,translation,twig-bridge,validator,workflow}/tests/objects_by_name.rs build
+// crates/{cache,event-dispatcher,filesystem,mailer,messenger,mime,password-hasher,routing,security-bundle,string,translation,twig-bridge,validator,workflow}/tests/objects_by_name.rs build
 // the same cases by name and call the methods by name on PHP values.
 //
-//   php objects_by_name.php cache|event-dispatcher|filesystem|mailer|messenger|mime|password-hasher|security-bundle|string|translation|twig-bridge|validator|workflow
+//   php objects_by_name.php cache|event-dispatcher|filesystem|mailer|messenger|mime|password-hasher|routing|security-bundle|string|translation|twig-bridge|validator|workflow
 
 require '/demo/vendor/autoload.php';
 require __DIR__.'/lib/typed.php';
@@ -39,7 +39,10 @@ use Symfony\Component\Mailer\Transport\AbstractTransport;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Handler\HandlersLocator;
 use Symfony\Component\Messenger\MessageBus;
+use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Messenger\Middleware\HandleMessageMiddleware;
+use Symfony\Component\Messenger\Middleware\MiddlewareInterface;
+use Symfony\Component\Messenger\Middleware\StackInterface;
 use Symfony\Component\Messenger\Stamp\BusNameStamp;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
 use Symfony\Component\Messenger\Stamp\HandledStamp;
@@ -153,6 +156,38 @@ final class OwnStamp implements StampInterface
     }
 }
 
+/** A middleware of an application, which does what its mode says. */
+final class OwnMiddleware implements MiddlewareInterface
+{
+    public static array $log = [];
+
+    public function __construct(private string $mode)
+    {
+    }
+
+    public function handle(Envelope $envelope, StackInterface $stack): Envelope
+    {
+        self::$log[] = [$this->mode, $envelope->getMessage()->text, count($envelope->all())];
+        if ('stop' === $this->mode) {
+            return $envelope;
+        }
+        if ('twice' === $this->mode) {
+            $stack->next();
+        }
+        if ('fail' === $this->mode) {
+            throw new DomainException('Not this one.', 3);
+        }
+        try {
+            $envelope = $stack->next()->handle($envelope->with(new BusNameStamp($this->mode)), $stack);
+        } catch (HandlerFailedException $e) {
+            throw 'unpack' === $this->mode ? $e->getPrevious() : $e;
+        }
+        self::$log[] = [$this->mode, 'end', $envelope->last(HandledStamp::class)?->getResult()];
+
+        return $envelope;
+    }
+}
+
 final class WorkflowListener
 {
     public array $log = [];
@@ -240,7 +275,30 @@ function messages(): array
             : strtoupper($message->text)],
     ]))]);
 
+    $own = static function (string $text, string ...$modes): array {
+        $handler = static fn (Message $message) => 'fail' === $message->text
+            ? throw new DomainException('The message is refused.', 7)
+            : strtoupper($message->text);
+        $middleware = array_map(static fn (string $mode) => new OwnMiddleware($mode), $modes);
+        $middleware[] = new HandleMessageMiddleware(new HandlersLocator([Message::class => [$handler]]));
+        OwnMiddleware::$log = [];
+        try {
+            $envelope = (new MessageBus($middleware))->dispatch(new Message($text));
+            $end = [count($envelope->all(BusNameStamp::class)), $envelope->last(HandledStamp::class)?->getResult()];
+        } catch (Throwable $e) {
+            $end = [$e::class, $e->getMessage(), $e->getCode(), $e->getPrevious() ? $e->getPrevious()::class : null];
+        }
+
+        return [OwnMiddleware::$log, $end];
+    };
+
     return [
+        'own_middleware' => static fn () => $own('ship', 'first', 'second'),
+        'own_middleware_that_stops' => static fn () => $own('ship', 'first', 'stop'),
+        'own_middleware_that_skips_the_next' => static fn () => $own('ship', 'twice', 'second'),
+        'own_middleware_that_throws' => static fn () => $own('ship', 'first', 'fail'),
+        'own_middleware_lets_an_exception_through' => static fn () => $own('fail', 'first'),
+        'own_middleware_throws_the_cause' => static fn () => $own('fail', 'unpack', 'second'),
         'the_result_of_a_handler' => static function () use ($bus) {
             $message = new Message('ship');
             $envelope = $bus->dispatch($message);
@@ -1269,7 +1327,85 @@ function strings(): array
     return array_map(static fn (array $calls) => static fn () => $run(...$calls), $calls);
 }
 
-$cases = ['filesystem' => files(...), 'password-hasher' => passwords(...), 'cache' => caches(...), 'translation' => translations(...), 'event-dispatcher' => events(...), 'mailer' => mails(...), 'mime' => emails(...), 'twig-bridge' => twig_extensions(...), 'messenger' => messages(...), 'security-bundle' => security(...), 'string' => strings(...), 'validator' => constraints(...), 'workflow' => workflows(...)][$argv[1]]();
+/** A loader of an application for the resources `NAME.shop`. */
+final class ShopLoader extends \Symfony\Component\Config\Loader\Loader
+{
+    public function load(mixed $resource, ?string $type = null): mixed
+    {
+        return match ($resource) {
+            'refused.shop' => throw new \DomainException('No such shop.', 7, new \LogicException('The cause.')),
+            'routes.shop' => $this->routes(),
+            'imports.shop' => ['imported', $this->getResolver()->resolve('other.shop', 'shop')->load('other.shop')],
+            default => [$resource, $type],
+        };
+    }
+
+    public function supports(mixed $resource, ?string $type = null): bool
+    {
+        if ('broken' === $resource) {
+            throw new \DomainException('The file is broken.', 8);
+        }
+
+        return \is_string($resource) && str_ends_with($resource, '.shop');
+    }
+
+    private function routes(): \Symfony\Component\Routing\RouteCollection
+    {
+        $routes = new \Symfony\Component\Routing\RouteCollection();
+        $routes->add('shop', new \Symfony\Component\Routing\Route('/shop'));
+
+        return $routes;
+    }
+}
+
+/** The loaders of Config and Routing with a loader that an application wrote. */
+function loaders(): array
+{
+    $make = static function (string $class, mixed ...$arguments): object {
+        $loader = new ShopLoader();
+
+        return new $class(new \Symfony\Component\Config\Loader\LoaderResolver([$loader]), ...$arguments);
+    };
+    $config = \Symfony\Component\Config\Loader\DelegatingLoader::class;
+    $routing = \Symfony\Component\Routing\Loader\DelegatingLoader::class;
+    $load = static fn (string $class, mixed $resource, ?string $type = null) => static fn () => $make($class)->load($resource, $type);
+    $thrown = static fn (string $class, mixed $resource) => static function () use ($make, $class, $resource) {
+        try {
+            $make($class)->load($resource);
+        } catch (\Exception $e) {
+            return [$e::class, $e->getMessage(), $e->getCode(), $e->getPrevious() ? [$e->getPrevious()::class, $e->getPrevious()->getMessage()] : null];
+        }
+    };
+
+    return [
+        'load' => $load($config, 'a.shop', 'some'),
+        'load_without_a_type' => $load($config, 'a.shop'),
+        'load_an_unknown_resource' => $load($config, 'a.other', 'some'),
+        'import_with_the_resolver' => $load($config, 'imports.shop'),
+        'load_throws' => $thrown($config, 'refused.shop'),
+        'supports_throws' => $thrown($config, 'broken'),
+        'routing_load_throws' => $thrown($routing, 'refused.shop'),
+        'routing_supports_throws' => $thrown($routing, 'broken'),
+        'routes' => static function () use ($make, $routing) {
+            $routes = $make($routing, ['a' => 1], ['b' => '2'])->load('routes.shop');
+            $route = $routes->get('shop');
+
+            return [$route->getPath(), $route->getOption('a'), $route->getRequirements()];
+        },
+        'supports' => static fn () => [$make($config)->supports('a.shop'), $make($config)->supports('a.other'), $make($config)->supports(null)],
+        'the_same_object' => static function () {
+            $loader = new ShopLoader();
+            $resolver = new \Symfony\Component\Config\Loader\LoaderResolver();
+            $resolver->addLoader($loader);
+
+            return [$loader === $resolver->resolve('a.shop'), $loader === $resolver->getLoaders()[0], $resolver->resolve('a.other')];
+        },
+        'not_a_loader' => static fn () => (new \Symfony\Component\Config\Loader\LoaderResolver())->addLoader(new \stdClass()),
+        'not_a_resolver' => static fn () => new $config(new \stdClass()),
+    ];
+}
+
+$cases = ['filesystem' => files(...), 'password-hasher' => passwords(...), 'routing' => loaders(...), 'cache' => caches(...), 'translation' => translations(...), 'event-dispatcher' => events(...), 'mailer' => mails(...), 'mime' => emails(...), 'twig-bridge' => twig_extensions(...), 'messenger' => messages(...), 'security-bundle' => security(...), 'string' => strings(...), 'validator' => constraints(...), 'workflow' => workflows(...)][$argv[1]]();
 $recorded = [];
 foreach ($cases as $name => $case) {
     $recorded[] = ['name' => $name, 'outcome' => typed_call($case)];

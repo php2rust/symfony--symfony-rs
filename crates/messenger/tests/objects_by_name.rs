@@ -6,17 +6,21 @@
 //!
 //! Upstream: none
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use php2rs_compatibility_tools::value::object::{GenericObject, StdClass};
 use php2rs_compatibility_tools::value::vectors::{Outcome, outcome};
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, php_array};
-use php2rs_rustfony_messenger::dependency_injection::services::MessageBusObject;
+use php2rs_rustfony_messenger::dependency_injection::services::{
+    MessageBusObject, MiddlewareObject, register_classes,
+};
+use php2rs_rustfony_messenger::exception::HandlerFailedException;
 use php2rs_rustfony_messenger::handler::{HandlerDescriptor, HandlersLocator};
 use php2rs_rustfony_messenger::middleware::HandleMessageMiddleware;
 use php2rs_rustfony_messenger::stamp::{BusNameStamp, DelayStamp, HandledStamp, STAMP_INTERFACE};
 use php2rs_rustfony_messenger::{Envelope, MessageBus};
 use rstest::rstest;
+use symfony_dependency_injection::class_metadata::ClassRegistry;
 
 type Case = Result<Value, Thrown>;
 
@@ -31,6 +35,11 @@ fn text_of(message: &Value) -> Value {
 
 /// The bus of the recorder: one handler, in capitals or with an exception.
 fn bus() -> Value {
+    let bus = MessageBus::new(vec![Arc::new(handle_message())]);
+    MessageBusObject::value("Symfony\\Component\\Messenger\\MessageBus", Arc::new(bus))
+}
+
+fn handle_message() -> HandleMessageMiddleware {
     let handler = HandlerDescriptor::closure(
         |arguments| {
             let text = text_of(&arguments[0]).to_php_string().unwrap();
@@ -43,9 +52,7 @@ fn bus() -> Value {
         PhpArray::new(),
     );
     let handlers = HandlersLocator::new(vec![("Message".to_owned(), vec![handler])]);
-    let middleware = HandleMessageMiddleware::new(Arc::new(handlers), false, None);
-    let bus = MessageBus::new(vec![Arc::new(middleware)]);
-    MessageBusObject::value("Symfony\\Component\\Messenger\\MessageBus", Arc::new(bus))
+    HandleMessageMiddleware::new(Arc::new(handlers), false, None)
 }
 
 /// `OwnStamp` of the recorder.
@@ -192,6 +199,104 @@ fn the_cause_of_a_failure() -> Case {
     ])
 }
 
+/// `OwnMiddleware` of the recorder, which does what its mode says.
+#[derive(Debug)]
+struct OwnMiddleware {
+    mode: &'static str,
+    log: Arc<Mutex<Vec<Value>>>,
+}
+
+impl OwnMiddleware {
+    fn handle(&self, envelope: &Value, stack: &Value) -> Case {
+        let text = text_of(&call(envelope, "getMessage", &[])?);
+        let entry = list([Ok(self.mode.into()), Ok(text), count(envelope, None)])?;
+        self.log.lock().unwrap().push(entry);
+        match self.mode {
+            "stop" => return Ok(envelope.clone()),
+            "twice" => {
+                call(stack, "next", &[])?;
+            }
+            "fail" => return Err(Thrown::new("DomainException", "Not this one.", 3)),
+            _ => {}
+        }
+        let envelope = call(envelope, "with", &[bus_name(self.mode)])?;
+        let next = call(stack, "next", &[])?;
+        let envelope = call(&next, "handle", &[envelope, stack.clone()]).map_err(|thrown| {
+            let is_unpacked =
+                self.mode == "unpack" && thrown.class == HandlerFailedException::CLASS;
+            match thrown.previous {
+                Some(cause) if is_unpacked => *cause,
+                _ => thrown,
+            }
+        })?;
+        let entry = list([Ok(self.mode.into()), Ok("end".into()), result_of(&envelope)])?;
+        self.log.lock().unwrap().push(entry);
+        Ok(envelope)
+    }
+}
+
+impl PhpObject for OwnMiddleware {
+    fn class(&self) -> &'static str {
+        "OwnMiddleware"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Case> {
+        (name == "handle").then(|| self.handle(&arguments[0], &arguments[1]))
+    }
+}
+
+/// `$envelope->last(HandledStamp::class)?->getResult()`.
+fn result_of(envelope: &Value) -> Case {
+    let stamp = last(envelope, HandledStamp::CLASS)?;
+    if stamp.is_null() {
+        return Ok(stamp);
+    }
+    call(&stamp, "getResult", &[])
+}
+
+/// The bus service of a container with own middleware, which has the handler
+/// of [`bus`] at its end.
+fn own<const N: usize>(text: &str, modes: [&'static str; N]) -> Case {
+    let log = Arc::default();
+    let middleware = modes.map(|mode| {
+        Value::new_object(OwnMiddleware {
+            mode,
+            log: Arc::clone(&log),
+        })
+    });
+    let handle = MiddlewareObject::value(
+        "Symfony\\Component\\Messenger\\Middleware\\HandleMessageMiddleware",
+        Arc::new(handle_message()),
+    );
+    let mut all = PhpArray::list(middleware);
+    all.push(handle).unwrap();
+    let mut registry = ClassRegistry::default();
+    register_classes(&mut registry);
+    let class = registry.class("Symfony\\Component\\Messenger\\MessageBus");
+    let constructor = class.unwrap().constructor.clone().unwrap();
+    let bus = constructor.call(&PhpArray::list([all.into()])).unwrap();
+    let end = match call(&bus, "dispatch", &[message(text)]) {
+        Ok(envelope) => list([
+            count(&envelope, Some(BusNameStamp::CLASS)),
+            result_of(&envelope),
+        ]),
+        Err(thrown) => list([
+            Ok(thrown.class.as_str().into()),
+            Ok(thrown.message.clone().into()),
+            Ok(thrown.code.into()),
+            Ok(thrown
+                .previous
+                .map_or(Value::Null, |previous| previous.class.into())),
+        ]),
+    };
+    let entries = log.lock().unwrap().clone();
+    list([Ok(PhpArray::list(entries).into()), end])
+}
+
 fn recorded(name: &str) -> Outcome {
     let cases: serde_json::Value =
         serde_json::from_str(include_str!("data/objects_by_name.json")).unwrap();
@@ -208,6 +313,21 @@ fn recorded(name: &str) -> Outcome {
 }
 
 #[rstest]
+#[case::own_middleware("own_middleware", own("ship", ["first", "second"]))]
+#[case::own_middleware_that_stops("own_middleware_that_stops", own("ship", ["first", "stop"]))]
+#[case::own_middleware_that_skips_the_next(
+    "own_middleware_that_skips_the_next",
+    own("ship", ["twice", "second"])
+)]
+#[case::own_middleware_that_throws("own_middleware_that_throws", own("ship", ["first", "fail"]))]
+#[case::own_middleware_lets_an_exception_through(
+    "own_middleware_lets_an_exception_through",
+    own("fail", ["first"])
+)]
+#[case::own_middleware_throws_the_cause(
+    "own_middleware_throws_the_cause",
+    own("fail", ["unpack", "second"])
+)]
 #[case::the_result_of_a_handler("the_result_of_a_handler", the_result_of_a_handler())]
 #[case::stamps_of_a_message("stamps_of_a_message", stamps_of_a_message())]
 #[case::an_envelope_as_message("an_envelope_as_message", an_envelope_as_message())]
