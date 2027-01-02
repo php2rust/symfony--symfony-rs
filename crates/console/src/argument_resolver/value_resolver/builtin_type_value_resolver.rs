@@ -7,6 +7,9 @@
 //! Upstream: symfony/console ArgumentResolver/ValueResolver/BuiltinTypeValueResolver.php
 
 use php2rs_compatibility_tools::value::Value;
+use php2rs_compatibility_tools::value::filter::{
+    FILTER_NULL_ON_FAILURE, FILTER_VALIDATE_BOOL, filter_var,
+};
 use php2rs_compatibility_tools::value::numeric::is_numeric;
 
 use super::value_resolver_interface::ValueResolverInterface;
@@ -42,6 +45,11 @@ fn is_not_numeric_for(type_name: &str, value: &Value) -> Option<String> {
         _ => false,
     };
     is_invalid.then(|| string.to_string_lossy().into_owned())
+}
+
+/// Whether the type is one of the built-in ones the resolver takes.
+pub(crate) fn is_builtin_type(type_name: &str) -> bool {
+    BUILTIN_TYPES.contains(&type_name)
 }
 
 /// `InvalidArgumentException::fromInvalidType($name, $value, $type)`.
@@ -121,6 +129,20 @@ impl ValueResolverInterface for BuiltinTypeValueResolver {
             }
 
             let value = input.get_argument(&argument.name)?;
+
+            if argument.type_name == "bool"
+                && let Value::String(text) = &value
+            {
+                let flags = Value::Int(FILTER_NULL_ON_FAILURE);
+                return match filter_var(&value, FILTER_VALIDATE_BOOL, &flags) {
+                    Ok(valid) if !valid.is_null() => Ok(vec![valid]),
+                    _ => Err(invalid_argument_type(
+                        &argument.name,
+                        &text.to_string_lossy(),
+                        "bool",
+                    )),
+                };
+            }
 
             if let Some(value) = is_not_numeric_for(&argument.type_name, &value) {
                 return Err(invalid_argument_type(

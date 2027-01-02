@@ -5,8 +5,9 @@
 
 #![expect(clippy::expect_used, reason = "a failed setup step is a test failure")]
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
+use php2rs_compatibility_tools::date::object::date_of;
 use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo};
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use php2rs_rustfony_uid::uid_value_resolver::UidValueResolver;
@@ -17,11 +18,13 @@ use symfony_console::argument_resolver::value_resolver::date_time_value_resolver
 use symfony_console::argument_resolver::value_resolver::map_input_value_resolver::MapInputValueResolver;
 use symfony_console::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
 use symfony_console::attribute::argument::Argument;
+use symfony_console::attribute::ask::Ask;
+use symfony_console::attribute::ask_choice::AskChoice;
 use symfony_console::attribute::interact::ClassMethod;
 use symfony_console::attribute::map_input::{MapInput, register_input_class_with_methods};
 use symfony_console::attribute::option::Option as OptionAttribute;
 use symfony_console::attribute::reflection::reflection_member::{
-    FunctionSource, Parameter, ReflectionMember,
+    FunctionSource, MemberAttribute, Parameter, ReflectionMember,
 };
 use symfony_console::command::command::{Code, Command, SUCCESS};
 use symfony_console::command::invokable_command::Function;
@@ -166,4 +169,133 @@ fn testInvalidValuesOnMapInputWithInteractMethod(#[case] value: &str) {
         "The uid for the \"--ref\" option is invalid.",
         error.message()
     );
+}
+
+/// `final class $class` with these `#[Argument]` properties.
+fn declare_asked(class: &str, properties: Vec<(&str, &str, MemberAttribute)>) -> String {
+    let class = format!("Symfony\\Component\\Console\\Tests\\Command\\{class}");
+    let mut info = ClassInfo::new(&class);
+    let mut attributes = Vec::new();
+    for (name, ty, question) in properties {
+        let mut property = PropertyInfo::new(name).typed(ty);
+        class.clone_into(&mut property.class);
+        info = info.property(property);
+        attributes.push((name.to_owned(), vec![Argument::default().into(), question]));
+    }
+    register_input_class_with_methods(info, &attributes, Vec::new());
+    class
+}
+
+/// The object that the command gets for the given answers, and the display.
+fn ask(class: &str, answers: &[&str]) -> (Value, String) {
+    UidValueResolver::register();
+    let received = Arc::new(Mutex::new(Value::Null));
+    let given = Arc::clone(&received);
+    let function = Function::closure(
+        vec![
+            Parameter::new("input")
+                .typed(class)
+                .with(MapInput::default()),
+        ],
+        move |invocation| {
+            *given.lock().expect("lock") = invocation.value(0);
+            Ok(Value::Int(SUCCESS))
+        },
+    );
+    let mut command = Command::new(Some("foo"), None).expect("command");
+    command.set_code(Code::from(function));
+    let mut tester = CommandTester::new(command);
+    tester.set_inputs(answers.iter().copied());
+    tester
+        .execute(
+            PhpArray::new(),
+            ExecuteOptions {
+                interactive: Some(true),
+                ..ExecuteOptions::default()
+            },
+        )
+        .expect("execute");
+    let display = tester.get_display(true).expect("display");
+    let received = received.lock().expect("lock").clone();
+    (received, display)
+}
+
+fn date(object: &Value, name: &str) -> String {
+    let value = object
+        .as_object()
+        .and_then(|object| object.property(name.as_bytes()))
+        .expect("a property");
+    date_of(&value).expect("a date").format("Y-m-d")
+}
+
+#[test]
+fn testAskUidAndDateOnMapInputRepromptsOnInvalidInput() {
+    let class = declare_asked(
+        "UidAndDateAskInputDto",
+        vec![
+            ("id", UUID_V7, Ask::new("Id?").into()),
+            (
+                "createdAt",
+                "DateTimeImmutable",
+                Ask::new("Created at?").into(),
+            ),
+            (
+                "updatedAt",
+                "DateTimeInterface",
+                Ask::new("Updated at?").into(),
+            ),
+        ],
+    );
+
+    let answers = ["abc", ID, "", "2026-01-02", "abc", "2026-01-03"];
+    let (received, display) = ask(&class, &answers);
+
+    assert_uid(&received, "id", UUID_V7, ID);
+    assert_eq!("2026-01-02", date(&received, "createdAt"));
+    assert_eq!("2026-01-03", date(&received, "updatedAt"));
+    let display = display.split_whitespace().collect::<Vec<_>>().join(" ");
+    for message in [
+        "The uid for the \"id\" argument is invalid.",
+        "The \"created-at\" argument requires a value.",
+        "Invalid date given for property \"$updatedAt\".",
+    ] {
+        assert!(display.contains(message), "{display}");
+    }
+}
+
+#[test]
+fn testAskUidOnMapInputWithCustomValidator() {
+    let question = Ask::new("Id?").with_validator(|value| {
+        let text = value.to_php_string().unwrap_or_default();
+        Ok(Value::from(text.to_string_lossy().to_lowercase().as_str()))
+    });
+    let class = declare_asked(
+        "UidWithValidatorAskInputDto",
+        vec![("id", UUID_V7, question.into())],
+    );
+
+    let (received, _) = ask(&class, &["019A4BD4-A1E5-7C3F-9D2E-2F6A8B1C3D4E"]);
+
+    assert_uid(&received, "id", UUID_V7, ID);
+}
+
+#[test]
+fn testAskChoiceUidAndDateOnMapInput() {
+    let other = "019a4bd4-a1e5-7c3f-9d2e-2f6a8b1c3d4f";
+    let class = declare_asked(
+        "UidAndDateAskChoiceInputDto",
+        vec![
+            ("id", UUID_V7, AskChoice::new("Id?", [ID, other]).into()),
+            (
+                "createdAt",
+                "DateTimeImmutable",
+                AskChoice::new("Created at?", ["2026-01-02", "2026-01-03"]).into(),
+            ),
+        ],
+    );
+
+    let (received, _) = ask(&class, &["1", "2026-01-03"]);
+
+    assert_uid(&received, "id", UUID_V7, other);
+    assert_eq!("2026-01-03", date(&received, "createdAt"));
 }

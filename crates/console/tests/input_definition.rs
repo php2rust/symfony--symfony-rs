@@ -605,3 +605,18 @@ fn testZeroShortcut() -> R {
     );
     Ok(())
 }
+
+#[test]
+fn testConflictingNegationDoesNotRegisterTheOptionOrItsShortcut() -> R {
+    let mut definition = InputDefinition::new(vec![
+        InputOption::simple("no-color", None, None, "")?.into(),
+    ])?;
+
+    let option = InputOption::simple("color", Some("c"), Some(VALUE_NEGATABLE), "")?;
+    definition
+        .add_option(option)
+        .expect_err("Expected a conflicting option to be rejected.");
+    assert!(!definition.has_option("color"));
+    assert!(!definition.has_shortcut("c"));
+    Ok(())
+}

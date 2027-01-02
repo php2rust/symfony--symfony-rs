@@ -57,6 +57,11 @@ fn get_tokenize_data() -> Vec<(&'static str, Vec<&'static str>, &'static str)> {
             vec!["'quoted'"],
             "->tokenize() parses escaped-quoted arguments",
         ),
+        (
+            "--title=foo\\:bar\" baz\"",
+            vec!["--title=foo:bar baz"],
+            "->tokenize() handles escapes before a quoted part",
+        ),
         ("-a", vec!["-a"], "->tokenize() parses short options"),
         (
             "-azc",

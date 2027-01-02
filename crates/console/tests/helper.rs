@@ -95,3 +95,12 @@ fn testSubstr(
 ) {
     assert_eq!(expected, Helper::substr(string, from, length));
 }
+
+#[rstest]
+#[case::bytes(-500, "-500 B")]
+#[case::kibibytes(-1536, "-1 KiB")]
+#[case::mebibytes(-5 * 1024 * 1024, "-5.0 MiB")]
+#[case::smallest(i64::MIN, "-9223372036854775808 B")]
+fn testFormatNegativeMemory(#[case] memory: i64, #[case] expected: &str) {
+    assert_eq!(expected, Helper::format_memory(memory));
+}

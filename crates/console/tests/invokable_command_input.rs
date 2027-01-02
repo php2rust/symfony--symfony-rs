@@ -557,8 +557,10 @@ fn testInvalidDateOnMapInputWithInteractMethod() {
         execute(command, php_array!["--since" => "garbage"], &[]).expect_err("a RuntimeException");
 
     assert!(error.class().ends_with("RuntimeException"), "{error:?}");
-    let message = "Invalid date given for parameter \"$since\".";
-    assert!(error.message().contains(message), "{}", error.message());
+    assert_eq!(
+        "Invalid date given for property \"$since\".",
+        error.message()
+    );
 }
 
 #[test]
@@ -929,5 +931,91 @@ fn testMapInputWithPromotedProperties() -> R {
     let mut input = Input::array(php_array!["name" => "Alice", "--count" => "7"], None)?;
     command.run(&mut input, &mut output)?;
     assert_eq!("Alice 7", output.fetch());
+    Ok(())
+}
+
+#[rstest]
+#[case::text_true("true".into(), true)]
+#[case::one("1".into(), true)]
+#[case::yes("yes".into(), true)]
+#[case::on("on".into(), true)]
+#[case::uppercase_true("TRUE".into(), true)]
+#[case::text_false("false".into(), false)]
+#[case::zero("0".into(), false)]
+#[case::no("no".into(), false)]
+#[case::off("off".into(), false)]
+#[case::uppercase_false("FALSE".into(), false)]
+#[case::empty("".into(), false)]
+#[case::boolean_true(true.into(), true)]
+#[case::boolean_false(false.into(), false)]
+fn testBoolArgumentAcceptsBooleanStrings(#[case] value: Value, #[case] expected: bool) -> R {
+    let received = Received::default();
+    let mut command = command(Function::closure(
+        vec![
+            parameter("enabled", "bool", argument()),
+            parameter("nullable", "?bool", argument()).optional(Value::Null),
+        ],
+        receiving(&received),
+    ));
+
+    run(
+        &mut command,
+        php_array!["enabled" => value.clone(), "nullable" => value.clone()],
+    )?;
+    assert_eq!(
+        vec![Value::Bool(expected), Value::Bool(expected)],
+        *received.lock().expect("lock")
+    );
+
+    run(&mut command, php_array!["enabled" => value])?;
+    assert_eq!(
+        vec![Value::Bool(expected), Value::Null],
+        *received.lock().expect("lock")
+    );
+    Ok(())
+}
+
+fn not_bool(value: &str) -> String {
+    format!(
+        "The value \"{value}\" is not valid for the \"enabled\" argument. Expected a value of type \"bool\"."
+    )
+}
+
+#[rstest]
+#[case::word("banana")]
+#[case::number("2")]
+#[case::null("null")]
+fn testBoolArgumentRejectsInvalidValue(#[case] value: &str) {
+    let mut command = command(Function::closure(
+        vec![parameter("enabled", "bool", argument())],
+        returns_zero,
+    ));
+
+    assert_throws(
+        run(&mut command, php_array!["enabled" => value]),
+        INVALID_ARGUMENT,
+        &not_bool(value),
+    );
+}
+
+#[test]
+fn testBoolArgumentOnMapInput() -> R {
+    let class = dto(
+        "BoolInputDto",
+        vec![("enabled", "bool", None, vec![argument().into()])],
+        Vec::new(),
+    );
+    let received = Received::default();
+    let mut command = mapping(&class, receiving(&received));
+
+    run(&mut command, php_array!["enabled" => "false"])?;
+    let input = received.lock().expect("lock")[0].clone();
+    assert_eq!(Value::Bool(false), property(&input, "enabled"));
+
+    assert_throws(
+        run(&mut command, php_array!["enabled" => "banana"]),
+        INVALID_ARGUMENT,
+        &not_bool("banana"),
+    );
     Ok(())
 }

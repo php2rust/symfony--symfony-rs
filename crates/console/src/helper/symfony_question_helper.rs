@@ -9,8 +9,10 @@
 //! Upstream: symfony/console Helper/SymfonyQuestionHelper.php
 
 use std::fmt::Write as _;
+use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{Key, Value, string};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, string};
+use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 
 use super::question_helper::{PromptStyle, QuestionHelper};
 use crate::exception::Result;
@@ -29,7 +31,14 @@ impl SymfonyQuestionHelper {
         reason = "a SymfonyQuestionHelper is a QuestionHelper with its own prompt"
     )]
     pub fn new() -> QuestionHelper {
-        QuestionHelper::with_style(PromptStyle::Symfony)
+        QuestionHelper::with_style(PromptStyle::Symfony, None)
+    }
+
+    /// `new SymfonyQuestionHelper($dispatcher)`.
+    pub fn with_dispatcher(
+        dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
+    ) -> QuestionHelper {
+        QuestionHelper::with_style(PromptStyle::Symfony, dispatcher)
     }
 }
 
@@ -62,13 +71,7 @@ pub(super) fn write_prompt(
             let defaults = default
                 .as_bytes()
                 .split(|&b| b == b',')
-                .map(|value| {
-                    let value = Value::string(string::trim(value));
-                    let choice = Key::from_value(&value)
-                        .and_then(|k| choices.get(&k))
-                        .filter(|v| !v.is_null());
-                    text(choice.unwrap_or(&value))
-                })
+                .map(|value| get_default_choice(choices, &Value::string(string::trim(value))))
                 .collect::<Result<Vec<_>>>()?;
 
             format!(
@@ -77,14 +80,10 @@ pub(super) fn write_prompt(
             )
         }
         (default, Kind::Choice(choice)) => {
-            let choices = choice.get_choices();
-            let shown = Key::from_value(default)
-                .and_then(|k| choices.get(&k))
-                .filter(|v| !v.is_null())
-                .unwrap_or(default);
+            let shown = get_default_choice(choice.get_choices(), default)?;
             format!(
                 " <info>{text_}</info> [<comment>{}</comment>]:",
-                OutputFormatter::escape_trailing_backslash(&text(shown)?)
+                OutputFormatter::escape_trailing_backslash(&shown)
             )
         }
         (default, _) => format!(
@@ -106,6 +105,23 @@ pub(super) fn write_prompt(
     }
 
     output.write(&prompt)
+}
+
+/// `getDefaultChoice($choices, $default)`: a default that is the text of
+/// a choice is shown as it is, any other one as the key of a choice.
+fn get_default_choice(choices: &PhpArray, default: &Value) -> Result<String> {
+    let shown = text(default)?;
+    if choices
+        .values()
+        .any(|choice| text(choice).is_ok_and(|choice| choice == shown))
+    {
+        return Ok(shown);
+    }
+
+    Key::from_value(default)
+        .and_then(|key| choices.get(&key))
+        .filter(|choice| !choice.is_null())
+        .map_or(Ok(shown), text)
 }
 
 /// `getEofShortcut($output)`, as on Linux.

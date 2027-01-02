@@ -12,6 +12,7 @@ use php2rs_compatibility_tools::value::object::ArrayIterator;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Value};
 use php2rs_rustfony_console::exception::ConsoleError;
 use php2rs_rustfony_console::question::question::{AutocompleterCallback, Callback, Question};
+use rstest::rstest;
 
 fn list(values: &[&str]) -> PhpArray {
     PhpArray::list(values.iter().map(|v| Value::from(*v)))
@@ -744,4 +745,75 @@ fn testInvalidChoiceWithFalseValue() {
     let error =
         validated(&enabled_or_false(), "invalid".into()).expect_err("an InvalidArgumentException");
     assert!(error.is_invalid_argument());
+}
+
+fn strings(values: &[&str]) -> Vec<(Key, Value)> {
+    values
+        .iter()
+        .zip(0..)
+        .map(|(value, key)| (Key::Int(key), Value::from(*value)))
+        .collect()
+}
+
+fn values<const N: usize>(values: [Value; N]) -> Vec<(Key, Value)> {
+    values
+        .into_iter()
+        .zip(0..)
+        .map(|(value, key)| (Key::Int(key), value))
+        .collect()
+}
+
+fn keyed<const N: usize>(values: [(&str, Value); N]) -> Vec<(Key, Value)> {
+    values.map(|(key, value)| (Key::from(key), value)).to_vec()
+}
+
+#[rstest]
+#[case::a_longer_number_after_an_equal_shorter_one(strings(&["8.1", "8.10", "8.2"]), "8.10", "8.10".into(), false)]
+#[case::a_trailing_zero(strings(&["3.2", "3.20"]), "3.20", "3.20".into(), false)]
+#[case::an_integer_after_an_equal_float(strings(&["1.0", "1"]), "1", "1".into(), false)]
+#[case::associative_choices(keyed([("a", "8.1".into()), ("b", "8.10".into())]), "8.10", "b".into(), false)]
+#[case::multiselect(strings(&["8.1", "8.10", "8.2"]), "8.10,8.1", Value::Array(list(&["8.10", "8.1"])), true)]
+#[case::an_integer_by_its_text(values([10.into(), 20.into()]), "20", 20.into(), false)]
+#[case::a_float_by_its_text(values([1.5.into(), 2.5.into()]), "2.5", 2.5.into(), false)]
+#[case::a_key_before_a_false_choice(values(["enabled".into(), false.into()]), "0", "enabled".into(), false)]
+#[case::a_true_choice_by_its_text(values(["abc".into(), true.into()]), "1", true.into(), false)]
+#[case::a_key_before_a_text_with_spaces(
+    keyed([("dev", "Development".into()), ("prod", " dev ".into())]),
+    "dev",
+    "dev".into(),
+    false
+)]
+fn testSelectByDisplayedText(
+    #[case] choices: Vec<(Key, Value)>,
+    #[case] answer: &str,
+    #[case] expected: Value,
+    #[case] multiselect: bool,
+) {
+    let choices = choices.into_iter().collect();
+    let mut question = Question::choice("A question", choices, Value::Null).expect("choices");
+    question.set_multiselect(multiselect);
+
+    let selected = validated(&question, Value::from(answer)).expect("a choice");
+    assert!(
+        expected.identical(&selected),
+        "{selected:?} !== {expected:?}"
+    );
+}
+
+#[rstest]
+#[case::any_text_for_a_true_choice(values(["abc".into(), true.into()]), "xyz")]
+#[case::any_text_for_an_associative_true_choice(keyed([("yes", true.into()), ("no", false.into())]), "nonsense")]
+#[case::another_spelling_of_a_number(strings(&["8.1", "8.2"]), "8.10")]
+#[case::scientific_notation(strings(&["-1", "10"]), "1e1")]
+#[case::a_leading_zero(values([1.into(), 2.into()]), "01")]
+#[case::choices_without_a_text(
+    values([Value::Array(list(&["x"])), Value::new_object(StdClass)]),
+    "x"
+)]
+fn testAnswerMatchingNoChoice(#[case] choices: Vec<(Key, Value)>, #[case] answer: &str) {
+    let choices = choices.into_iter().collect();
+    let question = Question::choice("A question", choices, Value::Null).expect("choices");
+
+    let error = validated(&question, Value::from(answer)).expect_err("InvalidArgumentException");
+    assert!(error.is_invalid_argument(), "{error:?}");
 }

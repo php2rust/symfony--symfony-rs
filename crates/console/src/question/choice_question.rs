@@ -9,7 +9,6 @@
 //!
 //! Upstream: symfony/console Question/ChoiceQuestion.php
 
-use php2rs_compatibility_tools::value::compare::loose_equals;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, ops, string};
 
 use super::question::{Kind, Question, Validator, is_assoc};
@@ -62,7 +61,24 @@ fn isset(choices: &PhpArray, value: &Value) -> Option<Key> {
         .then_some(key)
 }
 
+fn key_text(key: &Key) -> String {
+    match key {
+        Key::Int(i) => i.to_string(),
+        Key::Str(s) => s.to_string_lossy().into_owned(),
+    }
+}
+
 impl DefaultValidator {
+    /// The key of the first choice that is shown as `text`; arrays and
+    /// objects without a text are passed over.
+    fn key_of_text(&self, text: &PhpString) -> Option<Key> {
+        self.choices
+            .iter()
+            .filter(|(_, choice)| choice.as_array().is_none())
+            .find(|(_, choice)| to_string(choice).is_ok_and(|choice| choice == *text))
+            .map(|(key, _)| key.clone())
+    }
+
     /// `$validator($selected)`.
     pub fn call(&self, question: &Question, selected: Value) -> Result<Value> {
         let error = |value: &Value| -> Result<ConsoleError> {
@@ -95,28 +111,24 @@ impl DefaultValidator {
 
         let mut multiselect_choices = Vec::with_capacity(selected_choices.len());
         for value in &selected_choices {
-            let results: Vec<String> = self
+            let results: Vec<&Key> = self
                 .choices
                 .iter()
                 .filter(|(_, choice)| choice.identical(value))
-                .map(|(key, _)| match key {
-                    Key::Int(i) => i.to_string(),
-                    Key::Str(s) => s.to_string_lossy().into_owned(),
-                })
+                .map(|(key, _)| key)
                 .collect();
             if results.len() > 1 {
+                let results: Vec<String> = results.into_iter().map(key_text).collect();
                 return Err(ConsoleError::InvalidArgument(format!(
                     "The provided answer is ambiguous. Value should be one of \"{}\".",
                     results.join("\" or \"")
                 )));
             }
 
-            // array_search($value, $choices): loose comparison
-            let found = self
-                .choices
-                .iter()
-                .find(|(_, choice)| loose_equals(value, choice))
-                .map(|(key, _)| key.clone());
+            let found = match results.first() {
+                Some(key) => Some((*key).clone()),
+                None => self.key_of_text(&to_string(value)?),
+            };
 
             // None is PHP's false
             let result = match found {

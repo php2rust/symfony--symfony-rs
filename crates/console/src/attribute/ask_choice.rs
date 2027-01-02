@@ -190,6 +190,10 @@ impl AskChoice {
             };
         }
 
+        if member.is_property {
+            value = member.resolve(input, value)?;
+        }
+
         member.store(this, input, value)
     }
 }

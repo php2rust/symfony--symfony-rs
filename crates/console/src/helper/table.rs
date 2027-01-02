@@ -26,7 +26,7 @@ use super::table_style::{PadType, StyleKind, TableStyle};
 use crate::exception::{ConsoleError, Result};
 use crate::formatter::output_formatter::{self, OutputFormatter};
 use crate::output::output::{OUTPUT_RAW, OutputInterface, VERBOSITY_NORMAL};
-use crate::php::{http_build_query, mb_str_split, mb_substr, sprintf_s, str_pad};
+use crate::php::{http_build_query, mb_substr, sprintf_s, str_pad};
 
 /// A PHP array with integer keys, in insertion order.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -587,9 +587,7 @@ impl<'a> Table<'a> {
                         Some(cell) => self.close_styles(cell)?.to_php_string()?,
                         None => String::new(),
                     };
-                    let eol = if cell.contains("\r\n") { "\r\n" } else { "\n" };
-                    let cell = self.close_line_styles(cell, Some(eol))?;
-                    for (idx, part) in cell.split(eol).enumerate() {
+                    for (idx, part) in self.split_cell_lines(&cell)?.iter().enumerate() {
                         if !headers.is_empty() && !contains_colspan {
                             let header = headers.get(i).map_or("", String::as_str);
                             let line = if idx == 0 {
@@ -601,7 +599,7 @@ impl<'a> Table<'a> {
                             };
                             rows.push(Row::Cells(Arr::list(vec![Cell::from(line)])));
                         } else if !cell.is_empty() {
-                            rows.push(Row::Cells(Arr::list(vec![Cell::from(part)])));
+                            rows.push(Row::Cells(Arr::list(vec![Cell::from(part.as_str())])));
                         }
                     }
                 }
@@ -1192,20 +1190,22 @@ impl<'a> Table<'a> {
                 let mut nb_lines = table_cell.get_rowspan() - 1;
                 let (colspan, style) = (table_cell.get_colspan(), table_cell.get_style());
                 let text = table_cell.value();
-                let mut value = String::new();
-                if text.contains('\n') {
+                let value = if text.contains('\n') {
                     let eol = if text.contains("\r\n") { "\r\n" } else { "\n" };
-                    let text = self.close_line_styles(text.to_owned(), Some(eol))?;
-                    let breaks = text.matches(eol).count() as i64;
-                    nb_lines = nb_lines.max(breaks);
+                    let lines = self.split_cell_lines(text)?;
+                    let (first, rest) = lines
+                        .split_first()
+                        .map_or(("", &[][..]), |(first, rest)| (first.as_str(), rest));
+                    nb_lines = nb_lines.max(rest.len() as i64);
 
-                    let (first, rest) = text.split_once(eol).unwrap_or((&text, ""));
                     if let Some(Row::Cells(cells)) = rows.get_mut(line) {
                         let first = TableCell::spanning(first, colspan, style).into_line();
                         cells.set(cell_key, Cell::Table(first));
                     }
-                    rest.clone_into(&mut value);
-                }
+                    rest.join(eol)
+                } else {
+                    String::new()
+                };
 
                 let below = TableCell::spanning(value, colspan, style)
                     .with_rowspan(nb_lines)
@@ -1256,6 +1256,12 @@ impl<'a> Table<'a> {
             Some(table_cell) => Cell::Table(table_cell.with_value(closed)),
             None => Cell::from(closed),
         })
+    }
+
+    /// `splitCellLines($cell)`.
+    fn split_cell_lines(&mut self, cell: &str) -> Result<Vec<String>> {
+        let cell = self.close_line_styles(cell.replace("\r\n", "\n"), Some("\n"))?;
+        Ok(cell.split('\n').map(str::to_owned).collect())
     }
 
     /// `closeStyles($cell, $eol)` of a text: closes the styles that are left
@@ -1427,12 +1433,14 @@ impl<'a> Table<'a> {
                         if text_length > 0 {
                             let chunk = (text_length + table_cell.get_colspan() - 1)
                                 / table_cell.get_colspan();
-                            for (position, content) in mb_str_split(&text_content, chunk as usize)
-                                .into_iter()
-                                .enumerate()
-                            {
-                                let content = OutputFormatter::escape(&content);
-                                row.set(i + position as i64, Cell::from(content));
+                            // split the width, not the text: a grapheme can have several characters, and a character can take several columns
+                            let mut left = text_length;
+                            let mut position = i;
+                            while left > 0 {
+                                let content = " ".repeat(chunk.min(left) as usize);
+                                row.set(position, Cell::from(content));
+                                left -= chunk;
+                                position += 1;
                             }
                         }
                     }

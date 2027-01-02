@@ -564,3 +564,18 @@ fn testWriteEmptyString(stream: Stream) -> R {
     assert_eq!("One\n", stream.contents());
     Ok(())
 }
+
+#[rstest]
+fn testClearZeroOrNegativeLinesDoesNothing(stream: Stream) -> R {
+    let sections = Sections::default();
+    let mut output = stream.section(&sections);
+
+    output.writeln("First")?;
+    output.writeln("Second")?;
+    output.clear(Some(0));
+    output.clear(Some(-2));
+
+    assert_eq!("First\nSecond\n", output.get_content());
+    assert_eq!("First\nSecond\n", stream.contents());
+    Ok(())
+}

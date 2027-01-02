@@ -25,6 +25,7 @@
 
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
+use std::time::{Duration, Instant};
 
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, php_array};
 use php2rs_rustfony_console::ConsoleError;
@@ -1564,4 +1565,107 @@ fn testNestedApplicationLeavesTheExitToTheOuterApplication() {
         ["Outer handled the signal.", "Inner done.", "Outer done."],
         **trace.lock().unwrap()
     );
+}
+
+/// `ThrowingAlarmableCommand`.
+struct ThrowingAlarmableCommand {
+    alarms: Arc<AtomicI64>,
+}
+
+/// Its `getSubscribedSignals()` and `handleSignal()`.
+struct ThrowingAlarm {
+    alarms: Arc<AtomicI64>,
+}
+
+impl SignalableCommandInterface for ThrowingAlarm {
+    fn get_subscribed_signals(&self) -> Result<Vec<i64>, ConsoleError> {
+        Ok(vec![SIGALRM])
+    }
+
+    fn handle_signal(
+        &self,
+        _signal: i64,
+        _previous_exit_code: Option<i64>,
+    ) -> Result<Option<i64>, ConsoleError> {
+        if 0 == self.alarms.fetch_add(1, Ordering::SeqCst) {
+            return Err(ConsoleError::Other {
+                class: "RuntimeException".to_owned(),
+                message: "The first alarm fails.".to_owned(),
+            });
+        }
+
+        Ok(None)
+    }
+}
+
+impl CommandHandler for ThrowingAlarmableCommand {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Console\\Tests\\ThrowingAlarmableCommand"
+    }
+
+    fn attribute(&self) -> Option<AsCommand> {
+        Some(AsCommand::new("alarm:throwing"))
+    }
+
+    fn signalable(&self) -> Option<Arc<dyn SignalableCommandInterface>> {
+        Some(Arc::new(ThrowingAlarm {
+            alarms: Arc::clone(&self.alarms),
+        }))
+    }
+
+    fn initialize(
+        &mut self,
+        command: &mut Command,
+        _input: &mut Input,
+        _output: &mut dyn OutputInterface,
+    ) -> R {
+        command
+            .get_application()
+            .expect("an application")
+            .set_alarm_interval(Some(1))
+    }
+
+    fn execute(
+        &mut self,
+        _command: &mut Command,
+        _input: &mut Input,
+        _output: &mut dyn OutputInterface,
+    ) -> Result<i64, ConsoleError> {
+        let deadline = Instant::now() + Duration::from_secs(5);
+
+        for _ in 0..2 {
+            let mut waited = Ok(());
+            while waited.is_ok()
+                && self.alarms.load(Ordering::SeqCst) < 2
+                && Instant::now() < deadline
+            {
+                waited = pcntl::usleep(1000);
+            }
+            if waited.is_ok() {
+                break;
+            }
+        }
+
+        Ok(0)
+    }
+}
+
+#[rstest]
+#[case::without_dispatcher(false)]
+#[case::with_dispatcher(true)]
+fn testAlarmIsRescheduledWhenTheAlarmHandlerThrows(#[case] with_dispatcher: bool) {
+    let _tear_down = TearDown;
+    let alarms = Arc::new(AtomicI64::new(0));
+    let command = Command::with_handler(
+        ThrowingAlarmableCommand {
+            alarms: Arc::clone(&alarms),
+        },
+        None,
+    )
+    .unwrap();
+    let dispatcher = with_dispatcher.then(|| Arc::new(EventDispatcher::new()));
+    let mut application = create_signalable_application(command, dispatcher);
+
+    assert_eq!(0, run(&mut application, "alarm:throwing"));
+    assert_eq!(2, alarms.load(Ordering::SeqCst));
 }

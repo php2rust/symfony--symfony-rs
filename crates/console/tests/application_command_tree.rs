@@ -26,7 +26,9 @@ use php2rs_rustfony_console::command_chain::CommandChain;
 use php2rs_rustfony_console::command_loader::factory_command_loader::{
     CommandFactory, FactoryCommandLoader,
 };
+use php2rs_rustfony_console::event::console_command_event::ConsoleCommandEvent;
 use php2rs_rustfony_console::event::console_error_event::ConsoleErrorEvent;
+use php2rs_rustfony_console::event::console_terminate_event::ConsoleTerminateEvent;
 use php2rs_rustfony_console::input::SuggestedValues;
 use php2rs_rustfony_console::input::input::Input;
 use php2rs_rustfony_console::input::input_argument::OPTIONAL;
@@ -38,7 +40,10 @@ use php2rs_rustfony_console::output::output::{BufferedOutput, VERBOSITY_NORMAL};
 use php2rs_rustfony_console::output::test_output::TestOutput;
 use php2rs_rustfony_console::tester::application_tester::{ApplicationTester, RunOptions};
 use php2rs_rustfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
-use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _, Listener};
+use rstest::rstest;
+use symfony_event_dispatcher::{
+    EventDispatcher, EventDispatcherInterface as _, EventObject, Listener,
+};
 
 type R = Result<(), ConsoleError>;
 
@@ -1434,5 +1439,128 @@ fn testAStrictNodeBelowANodeIgnoringValidationErrorsRejectsAnUnknownSegment() ->
         "{}",
         error.message()
     );
+    Ok(())
+}
+
+#[test]
+fn testHiddenSubCommandsAreNotSuggested() -> R {
+    let (mut application, _) = create_tree_application()?;
+    for name in ["docker:composer", "docker:internal:compile"] {
+        let mut command = plain(name);
+        command.set_hidden(true);
+        command.set_code(Code::closure(|_, _| Ok(0)));
+        application.add_command(command)?;
+    }
+
+    assert_eq!(
+        ["compose"],
+        *complete(&["bin/console", "docker", ""], 2, Some(&mut application))?
+    );
+
+    let mut input = Input::argv(&["cli.php", "docker", "composr"], None)?;
+    let result = application.run(&mut input, &mut BufferedOutput::new(None, false, None));
+    let Err(ConsoleError::CommandNotFound(_, alternatives)) = result else {
+        panic!("A CommandNotFoundException should have been thrown: {result:?}");
+    };
+    assert_eq!(["docker:compose"], *alternatives);
+    Ok(())
+}
+
+/// `$dispatcher->addListener($name, $listener)`.
+fn listen(
+    dispatcher: &EventDispatcher,
+    name: &str,
+    listener: impl Fn(&mut dyn EventObject) + Send + Sync + 'static,
+) {
+    dispatcher
+        .add_listener(
+            name,
+            Listener::closure(move |event, _, _| {
+                listener(event);
+                Ok(())
+            }),
+            0,
+        )
+        .expect("a dispatcher takes listeners");
+}
+
+#[rstest]
+#[case::root(&["docker", "--nope"], "docker")]
+#[case::root_with_sub_command(&["docker", "--nope", "compose", "up"], "docker")]
+#[case::sub_command(&["docker", "compose", "--nope", "up"], "docker:compose")]
+#[case::no_command_is_registered_at_this_level(&["tree", "a", "--nope", "b"], "tree:a")]
+fn testInvalidOptionsOfACommandWithSubCommandsDispatchTheConsoleEvents(
+    #[case] argv: &[&str],
+    #[case] usage: &str,
+) -> R {
+    let (mut application, runs) = create_tree_application()?;
+    application.set_catch_exceptions(true);
+    let dispatcher = EventDispatcher::new();
+    let events = Observed::<Vec<String>>::default();
+    for name in ["console.command", "console.error", "console.terminate"] {
+        let events = Arc::clone(&events);
+        listen(&dispatcher, name, move |event| {
+            let command = if let Some(event) = event.downcast_mut::<ConsoleCommandEvent>() {
+                event.get_command().cloned()
+            } else if let Some(event) = event.downcast_mut::<ConsoleErrorEvent>() {
+                event.get_command().cloned()
+            } else {
+                event
+                    .downcast_mut::<ConsoleTerminateEvent>()
+                    .expect("a terminate event")
+                    .get_command()
+                    .cloned()
+            };
+            let command = command
+                .and_then(|command| command.name())
+                .unwrap_or_default();
+            events
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner)
+                .push(format!("{name} {command}"));
+        });
+    }
+    application.set_dispatcher(Arc::new(dispatcher));
+
+    let (exit_code, display) = display(&mut application, argv)?;
+
+    assert_eq!(1, exit_code);
+    assert_eq!(
+        ["console.command", "console.error", "console.terminate"]
+            .map(|name| format!("{name} {usage}"))
+            .to_vec(),
+        get(&events)
+    );
+    assert!(
+        display.contains("The \"--nope\" option does not exist."),
+        "{display}"
+    );
+    assert!(display.contains(&format!("\n\n{usage}")), "{display}");
+    assert!(
+        runs.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .is_empty()
+    );
+    Ok(())
+}
+
+#[test]
+fn testAnOptionAddedByAListenerIsAcceptedByACommandWithSubCommands() -> R {
+    let (mut application, runs) = create_tree_application()?;
+    let dispatcher = EventDispatcher::new();
+    listen(&dispatcher, "console.command", |event| {
+        let event = event
+            .downcast_mut::<ConsoleCommandEvent>()
+            .expect("a command event");
+        let command = event.get_command().expect("a command").clone();
+        let command = command.get_command().expect("the command");
+        option(&mut command.lock(), "added", Shortcut::None, VALUE_NONE).expect("addOption");
+    });
+    application.set_dispatcher(Arc::new(dispatcher));
+
+    display(&mut application, &["deploy", "--added"])?;
+
+    assert!(runs.has("deploy"));
     Ok(())
 }

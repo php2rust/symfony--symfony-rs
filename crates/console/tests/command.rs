@@ -24,7 +24,7 @@ use php2rs_rustfony_console::helper::formatter_helper::FormatterHelper;
 use php2rs_rustfony_console::helper::helper_set::HelperInterface;
 use php2rs_rustfony_console::input::SuggestedValues;
 use php2rs_rustfony_console::input::input::Input;
-use php2rs_rustfony_console::input::input_argument::{InputArgument, OPTIONAL};
+use php2rs_rustfony_console::input::input_argument::{InputArgument, OPTIONAL, REQUIRED};
 use php2rs_rustfony_console::input::input_definition::InputDefinition;
 use php2rs_rustfony_console::input::input_option::{
     DEPRECATED, InputOption, Shortcut, VALUE_NEGATABLE, VALUE_NONE, VALUE_OPTIONAL, VALUE_REQUIRED,
@@ -1402,5 +1402,27 @@ fn testDefaultCommand() -> R {
 
     apl.set_default_command("foo2", false)?;
     assert_eq!("foo2", apl.default_command());
+    Ok(())
+}
+
+#[test]
+fn testSynopsisReflectsChangesToNameAndDefinition() -> Result<(), ConsoleError> {
+    let mut command = Command::new(Some("app:old"), None)?;
+    assert_eq!("app:old", command.get_synopsis(false));
+    assert_eq!("app:old", command.get_synopsis(true));
+
+    command.set_name("app:new")?;
+    assert_eq!("app:new", command.get_synopsis(false));
+
+    let mut definition = command.get_definition().clone();
+    definition.add_option(InputOption::simple("dry-run", None, None, "")?)?;
+    command.set_definition(definition);
+    assert_eq!("app:new [--dry-run]", command.get_synopsis(false));
+    assert_eq!("app:new [options]", command.get_synopsis(true));
+
+    command.set_definition(InputDefinition::new(vec![
+        InputArgument::simple("user", Some(REQUIRED), "")?.into(),
+    ])?);
+    assert_eq!("app:new <user>", command.get_synopsis(false));
     Ok(())
 }

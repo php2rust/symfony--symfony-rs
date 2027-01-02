@@ -390,3 +390,21 @@ fn testAskMultiselectChoiceDefaultWithATrailingBackslash() {
 
     assert_output_contains("Which drives? [C:\\, D:\\]:", &mut output);
 }
+
+#[test]
+fn testAskChoiceWithChoiceValueThatIsAlsoAKeyAsDefault() {
+    let choices = PhpArray::list([1, 2, 4, 8].map(Value::Int));
+    let mut question = choice("How many workers?", choices, 2);
+    question.set_max_attempts(Some(1)).expect("attempts");
+
+    let mut output = undecorated_output();
+    assert_same(
+        2,
+        SymfonyQuestionHelper::new().ask(
+            &streamable(&get_input_stream("\n")),
+            &mut output,
+            &question,
+        ),
+    );
+    assert_output_contains("How many workers? [2]", &mut output);
+}

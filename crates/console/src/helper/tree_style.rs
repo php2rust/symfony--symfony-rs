@@ -49,7 +49,7 @@ impl TreeStyle {
     }
 
     pub fn box_double() -> Self {
-        Self::new("╠═ ", "╚═ ", "", "║  ", "  ", "")
+        Self::new("╠═ ", "╚═ ", "", "║  ", "   ", "")
     }
 
     pub fn compact() -> Self {
@@ -92,6 +92,6 @@ impl TreeStyle {
 /// `TreeStyle::default()`.
 impl Default for TreeStyle {
     fn default() -> Self {
-        Self::new("├── ", "└── ", "", "│   ", "   ", "")
+        Self::new("├── ", "└── ", "", "│   ", "    ", "")
     }
 }

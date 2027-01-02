@@ -28,8 +28,11 @@ use php2rs_rustfony_console::helper::question_helper::QuestionHelper;
 use php2rs_rustfony_console::input::input::Input;
 use php2rs_rustfony_console::input::input_stream::InputStream;
 use php2rs_rustfony_console::output::output::{OutputInterface, StreamOutput, VERBOSITY_NORMAL};
+use php2rs_rustfony_console::output::test_output::TestOutput;
 use php2rs_rustfony_console::question::question::{Callback, Question};
+use php2rs_rustfony_console::style::symfony_style::SymfonyStyle;
 use php2rs_rustfony_console::terminal::Terminal;
+use rstest::rstest;
 
 /// `getInputStream($input)`.
 pub(crate) fn get_input_stream(input: &str) -> InputStream {
@@ -544,7 +547,8 @@ fn testAskWithAutocompleteIgnoresParameterizedEscapeSequences() {
     // Zzz<DELETE><NEWLINE>
     // Zzz<PAGE UP><NEWLINE>
     // Zzz<CTRL+LEFT><NEWLINE>
-    let input_stream = get_input_stream("Zzz\x1b[3~\nZzz\x1b[5~\nZzz\x1b[1;5D\n");
+    let input_stream =
+        get_input_stream("Zzz\x1b[3~\nZzz\x1b[5~\nZzz\x1b[1;5D\n\x1b[200~pasted\x1b[201~\n");
 
     let dialog = helper_with_formatter();
 
@@ -559,9 +563,9 @@ fn testAskWithAutocompleteIgnoresParameterizedEscapeSequences() {
         ],
     );
 
-    for _ in 0..3 {
+    for answer in ["Zzz", "Zzz", "Zzz", "pasted"] {
         assert_same(
-            "Zzz",
+            answer,
             dialog.ask(
                 &streamable(&input_stream),
                 &mut create_output_interface(),
@@ -1697,5 +1701,216 @@ fn testErrorWithATrailingBackslash() {
     assert_eq!(
         "Which path?The path must not end with \\\nWhich path?",
         contents(&mut output)
+    );
+}
+
+#[rstest]
+#[case::completed("Smith, Ja\n", "Smith, Jane", who())]
+#[case::completed_with_a_tab("Smith, Ja\t\n", "Smith, Jane", who())]
+#[case::fully_typed("Smith, Jane\n", "Smith, Jane", who())]
+#[case::choice(
+    "Yes, overwrite\n",
+    "Yes, overwrite",
+    choice("Continue?", list(&["Yes, overwrite", "No, keep it"]), Value::Null)
+)]
+fn testAutocompleteValuesWithCommas(
+    #[case] answer: &str,
+    #[case] expected: &str,
+    #[case] mut question: Question,
+) {
+    let Some(_stty) = stty_or_skip() else { return };
+
+    question.set_max_attempts(Some(1)).expect("attempts");
+    assert_same(
+        expected,
+        helper_with_formatter().ask(
+            &streamable(&get_input_stream(answer)),
+            &mut create_output_interface(),
+            &question,
+        ),
+    );
+}
+
+fn who() -> Question {
+    let mut question = Question::new("Who?", Value::Null);
+    bundles(&mut question, &["Smith, John", "Smith, Jane"]);
+    question
+}
+
+const TRUNCATED: &str = "The value was possibly truncated by your shell or terminal emulator";
+
+fn secret_question() -> Question {
+    let mut question = Question::new("Secret: ", Value::Null);
+    question.set_hidden(true).expect("hidden");
+    question
+}
+
+/// The answer of 4,094 characters and the input that gives it.
+fn long_secret() -> (String, Input) {
+    let secret = "a".repeat(4094);
+    let input = streamable(&get_input_stream(&format!("{secret}\n")));
+    (secret, input)
+}
+
+#[test]
+fn testAskHiddenResponseTruncationWarning() {
+    // ConsoleOutputInterface writes the warning to error output without requiring warning()
+    let (secret, input) = long_secret();
+    let mut console_output = TestOutput::new(false, VERBOSITY_NORMAL, None);
+    let mut dialog = QuestionHelper::new();
+    assert_same(
+        secret.as_str(),
+        dialog.ask(&input, &mut console_output, &secret_question()),
+    );
+    let warning = console_output.get_error_output_contents();
+    assert!(warning.contains(TRUNCATED), "{warning}");
+    assert!(!console_output.get_output_contents().contains(TRUNCATED));
+
+    // Plain OutputInterface with FormatterHelper formats the warning block
+    let (secret, input) = long_secret();
+    let mut buffered_output = create_output_interface();
+    dialog = helper_with_formatter();
+    assert_same(
+        secret.as_str(),
+        dialog.ask(&input, &mut buffered_output, &secret_question()),
+    );
+    let warning = contents(&mut buffered_output);
+    assert!(warning.contains(TRUNCATED), "{warning}");
+
+    // StyleInterface keeps calling warning()
+    let (secret, input) = long_secret();
+    let mut style_buffer = create_output_interface();
+    let mut style = SymfonyStyle::new(&input, &mut style_buffer).expect("style");
+    assert_same(
+        secret.as_str(),
+        dialog.ask(&input, &mut style, &secret_question()),
+    );
+    let warning = contents(&mut style_buffer);
+    assert!(warning.contains("[WARNING]"), "{warning}");
+    assert!(warning.contains(TRUNCATED), "{warning}");
+}
+
+#[test]
+fn testAskThrowsExceptionOnMissingInputForHiddenQuestion() {
+    let mut question = Question::new("Password?", Value::Null);
+    question.set_hidden(true).expect("hidden");
+
+    let error = QuestionHelper::new()
+        .ask(
+            &streamable(&get_input_stream("")),
+            &mut create_output_interface(),
+            &question,
+        )
+        .expect_err("MissingInputException");
+    assert_eq!(ConsoleError::MissingInput("Aborted.".to_owned()), error);
+}
+
+#[test]
+fn testAskThrowsExceptionAfterLastAnswerWithoutLineBreak() {
+    let dialog = QuestionHelper::new();
+    let input = streamable(&get_input_stream("foo\nbar"));
+    let ask = |question: &str| {
+        dialog.ask(
+            &input,
+            &mut create_output_interface(),
+            &Question::new(question, Value::Null),
+        )
+    };
+
+    assert_same("foo", ask("First?"));
+    assert_same("bar", ask("Last?"));
+
+    assert_eq!(
+        ConsoleError::MissingInput("Aborted.".to_owned()),
+        ask("Missing?").expect_err("MissingInputException")
+    );
+}
+
+#[test]
+fn testValidatorExceptionPropagatesOnLastAnswerWithoutLineBreak() {
+    let mut question = Question::new("What's your name?", Value::Null);
+    question.set_max_attempts(Some(3)).expect("attempts");
+    question.set_validator(Some(Arc::new(|value: Value| {
+        let value = value.to_php_string().unwrap_or_default();
+        Err(ConsoleError::Other {
+            class: "InvalidArgumentException".to_owned(),
+            message: format!("Invalid value: \"{}\".", value.to_string_lossy()),
+        })
+    })));
+
+    let error = QuestionHelper::new()
+        .ask(
+            &streamable(&get_input_stream("foo")),
+            &mut create_output_interface(),
+            &question,
+        )
+        .expect_err("InvalidArgumentException");
+    assert!(is_invalid_argument(&error));
+    assert_eq!("Invalid value: \"foo\".", error.message());
+}
+
+#[test]
+fn testAskChoiceWithConstraintsValidatesTheSelectedChoice() {
+    use symfony_validator::console_question::{constraint, register};
+    use symfony_validator::constraints::abstract_comparison::ComparisonOptions;
+    use symfony_validator::constraints::comparisons::EqualTo;
+
+    register();
+    let mut question = choice("Who is your favorite superhero?", heroes(), Value::Null);
+    question.set_constraints(vec![constraint(Arc::new(
+        EqualTo::new(ComparisonOptions {
+            value: "Batman".into(),
+            ..ComparisonOptions::default()
+        })
+        .expect("EqualTo"),
+    ))]);
+
+    let mut output = create_output_interface();
+    assert_same(
+        "Batman",
+        QuestionHelper::new().ask(
+            &streamable(&get_input_stream("0\n1\n")),
+            &mut output,
+            &question,
+        ),
+    );
+
+    let output = contents(&mut output);
+    assert!(
+        output.contains("This value should be equal to \"Batman\"."),
+        "{output}"
+    );
+}
+
+#[test]
+fn testAskMultiselectChoiceWithConstraintsValidatesTheSelectedChoices() {
+    use symfony_validator::console_question::{constraint, register};
+    use symfony_validator::constraints::count::{Count, CountOptions};
+
+    register();
+    let mut question = choice("Who are your favorite superheros?", heroes(), Value::Null);
+    question.set_multiselect(true);
+    let count = Count::new(CountOptions {
+        min: Some(2),
+        min_message: Some("Select at least two superheros.".to_owned()),
+        ..CountOptions::default()
+    })
+    .expect("Count");
+    question.set_constraints(vec![constraint(Arc::new(count))]);
+
+    let mut output = create_output_interface();
+    assert_same(
+        list(&["Superman", "Batman"]),
+        QuestionHelper::new().ask(
+            &streamable(&get_input_stream("2\n0,1\n")),
+            &mut output,
+            &question,
+        ),
+    );
+
+    let output = contents(&mut output);
+    assert!(
+        output.contains("Select at least two superheros."),
+        "{output}"
     );
 }

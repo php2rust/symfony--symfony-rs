@@ -71,7 +71,7 @@ impl std::fmt::Debug for MapInputValueResolver {
 
 /// `is_a($typeName, \DateTimeInterface::class, true)` for PHP's own date
 /// classes.
-fn is_date_time(type_name: &str) -> bool {
+pub(crate) fn is_date_time(type_name: &str) -> bool {
     ["DateTimeInterface", "DateTime", "DateTimeImmutable"]
         .iter()
         .any(|class| class.eq_ignore_ascii_case(type_name.trim_start_matches('\\')))

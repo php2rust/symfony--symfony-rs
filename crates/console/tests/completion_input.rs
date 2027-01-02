@@ -266,6 +266,27 @@ fn provideBindData() -> Vec<BindCase> {
             Some("required-arg"),
             "symf",
         ),
+        (
+            "arg-after-short-option-with-value",
+            from_tokens(&["bin/console", "-rsymf"], 2),
+            TYPE_ARGUMENT_VALUE,
+            Some("required-arg"),
+            "",
+        ),
+        (
+            "arg-after-long-option-with-value",
+            from_tokens(&["bin/console", "--with-required-value=symf"], 2),
+            TYPE_ARGUMENT_VALUE,
+            Some("required-arg"),
+            "",
+        ),
+        (
+            "arg-partial-after-short-option-with-value",
+            from_tokens(&["bin/console", "-rsymf", "sen"], 2),
+            TYPE_ARGUMENT_VALUE,
+            Some("required-arg"),
+            "sen",
+        ),
         // end of definition
         (
             "end",
@@ -416,4 +437,24 @@ fn testToString() {
 
     let input = from_tokens(&["foo", "bar", "baz"], 11);
     assert_eq!("foo bar baz |", input.to_php_string());
+}
+
+#[test]
+fn testBindWithTokensAfterTheCursor() -> R {
+    let definition = InputDefinition::new(vec![
+        arg("first-arg", OPTIONAL, Value::Null)?.into(),
+        arg("second-arg", OPTIONAL, Value::Null)?.into(),
+    ])?;
+
+    let mut input = from_tokens(&["bin/console", "symf", "sensiolabs"], 1);
+    input.bind(definition)?;
+
+    assert_eq!(TYPE_ARGUMENT_VALUE, input.get_completion_type());
+    assert_eq!(Some("first-arg"), input.get_completion_name());
+    assert_eq!("symf", input.get_completion_value());
+    assert_eq!(
+        Value::from("sensiolabs"),
+        input.input().get_argument("second-arg")?
+    );
+    Ok(())
 }

@@ -12,15 +12,19 @@
 )]
 
 use std::sync::Arc;
+use std::time::Duration;
 
+use php2rs_compatibility_tools::value::ops::to_float;
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use php2rs_rustfony_console::application::Application;
 use php2rs_rustfony_console::attribute::as_command::AsCommand;
 use php2rs_rustfony_console::command::command::{Code, Command, CommandHandler, FAILURE, SUCCESS};
 use php2rs_rustfony_console::command::invokable_command::Function;
+use php2rs_rustfony_console::command::signalable_command_interface::SignalableCommandInterface;
 use php2rs_rustfony_console::command::traceable_command::TraceableCommand;
 use php2rs_rustfony_console::exception::Result;
 use php2rs_rustfony_console::input::input::Input;
+use php2rs_rustfony_console::output::null_output::NullOutput;
 use php2rs_rustfony_console::output::output::OutputInterface;
 use php2rs_rustfony_console::style::symfony_style::SymfonyStyle;
 use php2rs_rustfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
@@ -213,4 +217,77 @@ fn testArgumentsCaptureValueSetDuringInteract(mut application: Application) {
     );
     assert!(trace.is_interactive);
     assert_eq!(php_array!["name" => "Robin"], trace.interactive_inputs);
+}
+
+/// The command of `testDurationsDontContainThePreviousCalls()`.
+struct SleepingCommand;
+
+impl SignalableCommandInterface for SleepingCommand {
+    fn get_subscribed_signals(&self) -> Result<Vec<i64>> {
+        Ok(vec![2, 15])
+    }
+
+    fn handle_signal(&self, _signal: i64, _previous_exit_code: Option<i64>) -> Result<Option<i64>> {
+        std::thread::sleep(Duration::from_millis(2));
+        Ok(None)
+    }
+}
+
+impl CommandHandler for SleepingCommand {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\Console\\Command\\Command@anonymous"
+    }
+
+    fn signalable(&self) -> Option<Arc<dyn SignalableCommandInterface>> {
+        Some(Arc::new(Self))
+    }
+
+    fn execute(
+        &mut self,
+        _command: &mut Command,
+        _input: &mut Input,
+        _output: &mut dyn OutputInterface,
+    ) -> Result<i64> {
+        std::thread::sleep(Duration::from_millis(2));
+        Ok(SUCCESS)
+    }
+}
+
+#[test]
+fn testDurationsDontContainThePreviousCalls() {
+    let command = Command::with_handler(SleepingCommand, Some("foo")).expect("command");
+    let stopwatch = Arc::new(Stopwatch::default());
+    let traceable =
+        TraceableCommand::new(&command.into(), Arc::clone(&stopwatch)).expect("traceable");
+
+    let signalable = traceable.shared().lock().signalable().expect("signalable");
+    for signal in [2, 15, 2] {
+        signalable.handle_signal(signal, Some(0)).expect("signal");
+    }
+
+    let durations: f64 = traceable
+        .trace()
+        .handled_signals
+        .values()
+        .filter_map(Value::as_array)
+        .filter_map(|handled| handled.get(&"duration".into()))
+        .map(to_float)
+        .sum();
+    let event = stopwatch.get_event("foo.handle_signal").expect("event");
+    assert!((event.get_duration().as_f64() - durations).abs() < 0.001);
+
+    for _ in 0..2 {
+        let mut input = Input::array(PhpArray::new(), None).expect("input");
+        traceable
+            .shared()
+            .lock()
+            .run(&mut input, &mut NullOutput::new())
+            .expect("run");
+    }
+
+    let periods = stopwatch.get_event("foo").expect("event").get_periods();
+    assert_eq!(
+        format!("{} ms", periods[1].get_duration().as_f64()),
+        traceable.trace().duration
+    );
 }

@@ -13,6 +13,7 @@ use php2rs_rustfony_console::input::input_option::{
     VALUE_REQUIRED,
 };
 use php2rs_rustfony_console::{ConsoleError, env};
+use rstest::rstest;
 
 type R = Result<(), ConsoleError>;
 
@@ -1344,5 +1345,59 @@ fn testExtraArgumentsThrowUnexpectedArgumentException() -> R {
         "{error:?}"
     );
     assert_eq!("No arguments expected, got \"sub\".", error.message());
+    Ok(())
+}
+
+#[rstest]
+#[case::array_option(&["--tag", "blue", "run", "task"], Some("run"), &["task"])]
+#[case::array_option_without_command(&["--tag", "blue"], None, &[])]
+#[case::short_option_set(&["-vt", "blue", "run"], Some("run"), &[])]
+#[case::repeated_option(&["--env", "dev", "--env", "prod", "run"], Some("run"), &[])]
+#[case::attached_value(&["-etest", "run"], Some("run"), &[])]
+#[case::single_dash(&["-", "file"], Some("-"), &["file"])]
+#[case::after_separator(&["--", "-1", "file"], Some("-1"), &["file"])]
+fn testFirstArgumentAfterOptions(
+    #[case] tokens: &[&str],
+    #[case] first: Option<&str>,
+    #[case] remaining: &[&str],
+) -> R {
+    let definition = InputDefinition::new(vec![
+        InputArgument::simple("command", None, "")?.into(),
+        InputArgument::simple("arguments", Some(IS_ARRAY), "")?.into(),
+        InputOption::simple("tag", Some("t"), Some(VALUE_REQUIRED | VALUE_IS_ARRAY), "")?.into(),
+        InputOption::simple("env", Some("e"), Some(VALUE_REQUIRED), "")?.into(),
+        InputOption::simple("verbose", Some("v"), None, "")?.into(),
+    ])?;
+    let argv: Vec<&str> = std::iter::once("app")
+        .chain(tokens.iter().copied())
+        .collect();
+    let input = Input::argv(&argv, Some(definition))?;
+
+    assert_eq!(first.map(Value::from), input.get_first_argument()?);
+    assert_eq!(*remaining, *input.get_raw_tokens(true)?);
+    Ok(())
+}
+
+#[rstest]
+#[case::two_lines("first\nsecond")]
+#[case::final_line_break("first\n")]
+fn testToStringPreservesMultilineOptionValues(#[case] value: &str) -> R {
+    let input = argv(&["cli.php", "send", &format!("--message={value}")])?;
+
+    assert_eq!(
+        format!("send --message={}", escapeshellarg(value)),
+        input.to_php_string()
+    );
+    Ok(())
+}
+
+#[test]
+fn testToStringPreservesEmptyArguments() -> R {
+    let input = argv(&["cli.php", "send", "", "end"])?;
+
+    assert_eq!(
+        format!("send {} end", escapeshellarg("")),
+        input.to_php_string()
+    );
     Ok(())
 }

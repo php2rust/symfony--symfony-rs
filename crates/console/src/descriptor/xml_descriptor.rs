@@ -68,13 +68,13 @@ fn string_value(value: &Value) -> String {
 }
 
 /// The `<default>` values: an array's values, a bool exported, any other
-/// truthy value, or none.
+/// value, or none for `null`.
 fn defaults(default: &Value) -> Vec<String> {
     match default {
         Value::Array(array) => array.values().map(string_value).collect(),
         Value::Bool(_) => vec![var_export(default)],
-        other if other.is_truthy() => vec![string_value(other)],
-        _ => Vec::new(),
+        Value::Null => Vec::new(),
+        other => vec![string_value(other)],
     }
 }
 
