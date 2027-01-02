@@ -274,7 +274,94 @@ fn recorded(name: &str) -> Outcome {
     outcome(&case["outcome"]).unwrap()
 }
 
+/// The method, the URI, and the bags `query` and `request`.
+fn parts(request: &Value) -> [Case; 4] {
+    [
+        call(request, "getMethod", &[]),
+        call(request, "getUri", &[]),
+        call(&property(request, "query"), "all", &[]),
+        call(&property(request, "request"), "all", &[]),
+    ]
+}
+
+fn a_created_request() -> Case {
+    let request = RequestObject::create(&[
+        "https://shop.test/cart?a=1".into(),
+        "POST".into(),
+        php_array!["b" => "2"].into(),
+        php_array!["c" => "3"].into(),
+        PhpArray::new().into(),
+        php_array!["HTTP_ACCEPT" => "text/plain"].into(),
+        "body".into(),
+    ])?;
+    let [method, uri, query, body] = parts(&request);
+    list([
+        method,
+        uri,
+        query,
+        body,
+        call(&property(&request, "cookies"), "get", &["c".into()]),
+        call(&property(&request, "headers"), "get", &["accept".into()]),
+        call(&request, "getContent", &[]),
+    ])
+}
+
+fn a_created_request_with_defaults() -> Case {
+    let parameters = php_array!["b" => "2"];
+    let request = RequestObject::create(&["/cart".into(), "GET".into(), parameters.into()])?;
+    let [method, uri, query, body] = parts(&request);
+    let accepts = call(&property(&request, "headers"), "has", &["accept".into()]);
+    list([method, uri, query, body, accepts])
+}
+
+/// `(string) $request`, and `$request->__toString()`.
+fn the_text_of_a_request() -> Case {
+    let request = RequestObject::create(&[
+        "http://shop.test/cart?a=1".into(),
+        "POST".into(),
+        PhpArray::new().into(),
+        php_array!["c" => "3"].into(),
+        PhpArray::new().into(),
+        PhpArray::new().into(),
+        "body".into(),
+    ])?;
+    let text = to_string(&request).map(Value::String);
+    list([text, call(&request, "__toString", &[])])
+}
+
+fn a_new_request() -> Case {
+    let request = RequestObject::construct(&[
+        php_array!["a" => "1"].into(),
+        php_array!["b" => "2"].into(),
+        php_array!["c" => "3"].into(),
+        php_array!["d" => "4"].into(),
+        PhpArray::new().into(),
+        php_array!["HTTP_HOST" => "shop.test"].into(),
+        "body".into(),
+    ])?;
+    let all = |bag: &str| call(&property(&request, bag), "all", &[]);
+    list([
+        all("query"),
+        all("request"),
+        all("attributes"),
+        all("cookies"),
+        call(&request, "getHost", &[]),
+        call(&request, "getContent", &[]),
+    ])
+}
+
 #[rstest]
+#[case::a_created_request("a_created_request", a_created_request())]
+#[case::a_created_request_with_defaults(
+    "a_created_request_with_defaults",
+    a_created_request_with_defaults()
+)]
+#[case::a_created_request_without_a_valid_uri(
+    "a_created_request_without_a_valid_uri",
+    RequestObject::create(&["http://[x".into()])
+)]
+#[case::the_text_of_a_request("the_text_of_a_request", the_text_of_a_request())]
+#[case::a_new_request("a_new_request", a_new_request())]
 #[case::an_attribute_that_is_set_stays(
     "an_attribute_that_is_set_stays",
     an_attribute_that_is_set_stays()
