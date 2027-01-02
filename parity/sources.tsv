@@ -3526,6 +3526,8 @@ crates/http-kernel/src/exception.rs	symfony/http-kernel	Exception/NearMissValueR
 crates/http-kernel/src/exception.rs	symfony/http-kernel	Exception/ResolverNotFoundException.php	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164
 crates/http-kernel/src/exception.rs	symfony/http-kernel	Exception/UnexpectedSessionUsageException.php	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164
 crates/http-kernel/src/exception.rs	symfony/http-kernel	Exception/InvalidMetadataException.php	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164
+crates/http-kernel/src/expression_functions.rs	symfony/expression-language	ExpressionFunction.php	0c8950e40c2289fcf351a1b06af10dbc55daf194
+crates/http-kernel/src/expression_functions.rs	symfony/expression-language	ExpressionFunctionProviderInterface.php	0c8950e40c2289fcf351a1b06af10dbc55daf194
 crates/http-kernel/src/expression_lint_command.rs	symfony/http-kernel	Command/ExpressionLintCommand.php	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164
 crates/http-kernel/src/expression_services.rs	symfony/http-kernel	CacheWarmer/ExpressionLanguageCacheWarmer.php	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164
 crates/http-kernel/src/fragment/abstract_surrogate_fragment_renderer.rs	symfony/http-kernel	Fragment/AbstractSurrogateFragmentRenderer.php	11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164
@@ -6917,6 +6919,11 @@ crates/serializer/src/bundle/serializer_config.rs	symfony/serializer	Resources/c
 crates/serializer/src/bundle/serializer_debug.rs	symfony/serializer	Resources/config/serializer_debug.php	286dc817cb5224f8788d64649bebd22e63d4d650
 crates/serializer/src/cache_warmer/serializer_cache_warmer.rs	symfony/serializer	CacheWarmer/SerializerCacheWarmer.php	286dc817cb5224f8788d64649bebd22e63d4d650
 crates/serializer/src/command/debug_command.rs	symfony/serializer	Command/DebugCommand.php	286dc817cb5224f8788d64649bebd22e63d4d650
+crates/serializer/src/component_methods.rs	symfony/serializer	SerializerInterface.php	286dc817cb5224f8788d64649bebd22e63d4d650
+crates/serializer/src/component_methods.rs	symfony/serializer	Normalizer/NormalizerInterface.php	286dc817cb5224f8788d64649bebd22e63d4d650
+crates/serializer/src/component_methods.rs	symfony/serializer	Normalizer/DenormalizerInterface.php	286dc817cb5224f8788d64649bebd22e63d4d650
+crates/serializer/src/component_methods.rs	symfony/serializer	Encoder/EncoderInterface.php	286dc817cb5224f8788d64649bebd22e63d4d650
+crates/serializer/src/component_methods.rs	symfony/serializer	Encoder/DecoderInterface.php	286dc817cb5224f8788d64649bebd22e63d4d650
 crates/serializer/src/context.rs	symfony/serializer	Context/ContextBuilderInterface.php	286dc817cb5224f8788d64649bebd22e63d4d650
 crates/serializer/src/context.rs	symfony/serializer	Context/ContextBuilderTrait.php	286dc817cb5224f8788d64649bebd22e63d4d650
 crates/serializer/src/context.rs	symfony/serializer	Context/SerializerContextBuilder.php	286dc817cb5224f8788d64649bebd22e63d4d650
@@ -7281,6 +7288,14 @@ crates/string/src/inflector/mod.rs	symfony/string	Inflector/InflectorInterface.p
 crates/string/src/inflector/spanish.rs	symfony/string	Inflector/SpanishInflector.php	ec5772c79eb8ed2d3467b88ba407f25bec5e1c43
 crates/string/src/lazy_string.rs	symfony/string	LazyString.php	ec5772c79eb8ed2d3467b88ba407f25bec5e1c43
 crates/string/src/lib.rs	symfony/string	Resources/functions.php	ec5772c79eb8ed2d3467b88ba407f25bec5e1c43
+crates/string/src/object/methods.rs	symfony/string	UnicodeString.php	ec5772c79eb8ed2d3467b88ba407f25bec5e1c43
+crates/string/src/object/methods.rs	symfony/string	AbstractUnicodeString.php	ec5772c79eb8ed2d3467b88ba407f25bec5e1c43
+crates/string/src/object/methods.rs	symfony/string	AbstractString.php	ec5772c79eb8ed2d3467b88ba407f25bec5e1c43
+crates/string/src/object/mod.rs	symfony/string	UnicodeString.php	ec5772c79eb8ed2d3467b88ba407f25bec5e1c43
+crates/string/src/object/mod.rs	symfony/string	AbstractUnicodeString.php	ec5772c79eb8ed2d3467b88ba407f25bec5e1c43
+crates/string/src/object/mod.rs	symfony/string	AbstractString.php	ec5772c79eb8ed2d3467b88ba407f25bec5e1c43
+crates/string/src/object/mod.rs	symfony/string	CodePointString.php	ec5772c79eb8ed2d3467b88ba407f25bec5e1c43
+crates/string/src/object/mod.rs	symfony/string	ByteString.php	ec5772c79eb8ed2d3467b88ba407f25bec5e1c43
 crates/string/src/slugger/ascii_slugger.rs	symfony/string	Slugger/AsciiSlugger.php	ec5772c79eb8ed2d3467b88ba407f25bec5e1c43
 crates/string/src/slugger/mod.rs	symfony/string	Slugger/SluggerInterface.php	ec5772c79eb8ed2d3467b88ba407f25bec5e1c43
 crates/string/src/tables.rs	symfony/string	Resources/data/wcswidth_table_wide.php	ec5772c79eb8ed2d3467b88ba407f25bec5e1c43
@@ -7820,6 +7835,10 @@ crates/twig-bridge/src/service/callable_object.rs	twig/twig	src/AbstractTwigCall
 crates/twig-bridge/src/service/callable_object.rs	twig/twig	src/TwigFunction.php	v3.30.0
 crates/twig-bridge/src/service/callable_object.rs	twig/twig	src/TwigFilter.php	v3.30.0
 crates/twig-bridge/src/service/callable_object.rs	twig/twig	src/TwigTest.php	v3.30.0
+crates/twig-bridge/src/service/php_callable.rs	twig/twig	src/Util/ReflectionCallable.php	v3.30.0
+crates/twig-bridge/src/service/php_callable.rs	twig/twig	src/Util/CallableParameters.php	v3.30.0
+crates/twig-bridge/src/service/php_callable.rs	twig/twig	src/Node/Expression/CallExpression.php	v3.30.0
+crates/twig-bridge/src/service/source_object.rs	twig/twig	src/Source.php	v3.30.0
 crates/twig-bridge/src/translation/twig_extractor.rs	symfony/twig-bridge	Translation/TwigExtractor.php	c466b3e1ea5ac09e330766bab2e60015a4b65c93
 crates/twig-bridge/src/undefined_callable_handler.rs	symfony/twig-bridge	UndefinedCallableHandler.php	c466b3e1ea5ac09e330766bab2e60015a4b65c93
 crates/twig-bridge/src/validator/constraints/twig.rs	symfony/twig-bridge	Validator/Constraints/Twig.php	c466b3e1ea5ac09e330766bab2e60015a4b65c93

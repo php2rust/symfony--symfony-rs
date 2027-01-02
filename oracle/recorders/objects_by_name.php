@@ -39,7 +39,10 @@ use Symfony\Component\Mailer\Transport\AbstractTransport;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\Handler\HandlersLocator;
 use Symfony\Component\Messenger\MessageBus;
+use Symfony\Component\Messenger\Exception\HandlerFailedException;
 use Symfony\Component\Messenger\Middleware\HandleMessageMiddleware;
+use Symfony\Component\Messenger\Middleware\MiddlewareInterface;
+use Symfony\Component\Messenger\Middleware\StackInterface;
 use Symfony\Component\Messenger\Stamp\BusNameStamp;
 use Symfony\Component\Messenger\Stamp\DelayStamp;
 use Symfony\Component\Messenger\Stamp\HandledStamp;
@@ -153,6 +156,38 @@ final class OwnStamp implements StampInterface
     }
 }
 
+/** A middleware of an application, which does what its mode says. */
+final class OwnMiddleware implements MiddlewareInterface
+{
+    public static array $log = [];
+
+    public function __construct(private string $mode)
+    {
+    }
+
+    public function handle(Envelope $envelope, StackInterface $stack): Envelope
+    {
+        self::$log[] = [$this->mode, $envelope->getMessage()->text, count($envelope->all())];
+        if ('stop' === $this->mode) {
+            return $envelope;
+        }
+        if ('twice' === $this->mode) {
+            $stack->next();
+        }
+        if ('fail' === $this->mode) {
+            throw new DomainException('Not this one.', 3);
+        }
+        try {
+            $envelope = $stack->next()->handle($envelope->with(new BusNameStamp($this->mode)), $stack);
+        } catch (HandlerFailedException $e) {
+            throw 'unpack' === $this->mode ? $e->getPrevious() : $e;
+        }
+        self::$log[] = [$this->mode, 'end', $envelope->last(HandledStamp::class)?->getResult()];
+
+        return $envelope;
+    }
+}
+
 final class WorkflowListener
 {
     public array $log = [];
@@ -240,7 +275,30 @@ function messages(): array
             : strtoupper($message->text)],
     ]))]);
 
+    $own = static function (string $text, string ...$modes): array {
+        $handler = static fn (Message $message) => 'fail' === $message->text
+            ? throw new DomainException('The message is refused.', 7)
+            : strtoupper($message->text);
+        $middleware = array_map(static fn (string $mode) => new OwnMiddleware($mode), $modes);
+        $middleware[] = new HandleMessageMiddleware(new HandlersLocator([Message::class => [$handler]]));
+        OwnMiddleware::$log = [];
+        try {
+            $envelope = (new MessageBus($middleware))->dispatch(new Message($text));
+            $end = [count($envelope->all(BusNameStamp::class)), $envelope->last(HandledStamp::class)?->getResult()];
+        } catch (Throwable $e) {
+            $end = [$e::class, $e->getMessage(), $e->getCode(), $e->getPrevious() ? $e->getPrevious()::class : null];
+        }
+
+        return [OwnMiddleware::$log, $end];
+    };
+
     return [
+        'own_middleware' => static fn () => $own('ship', 'first', 'second'),
+        'own_middleware_that_stops' => static fn () => $own('ship', 'first', 'stop'),
+        'own_middleware_that_skips_the_next' => static fn () => $own('ship', 'twice', 'second'),
+        'own_middleware_that_throws' => static fn () => $own('ship', 'first', 'fail'),
+        'own_middleware_lets_an_exception_through' => static fn () => $own('fail', 'first'),
+        'own_middleware_throws_the_cause' => static fn () => $own('fail', 'unpack', 'second'),
         'the_result_of_a_handler' => static function () use ($bus) {
             $message = new Message('ship');
             $envelope = $bus->dispatch($message);
