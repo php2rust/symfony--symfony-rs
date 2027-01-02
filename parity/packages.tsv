@@ -3,8 +3,8 @@
 # moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/http-client-contracts symfony/service-contracts symfony/translation-contracts (v3.8.1)
 # moved: symfony/clock symfony/debug-bundle symfony/options-resolver symfony/password-hasher symfony/security-csrf symfony/stopwatch (v8.2.0)
 # moved: symfony/asset-mapper symfony/css-selector symfony/doctrine-bridge symfony/event-dispatcher symfony/runtime symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper (v8.2.1)
-# moved: symfony/asset symfony/browser-kit symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/dotenv symfony/error-handler symfony/expression-language symfony/filesystem symfony/finder symfony/form symfony/framework-bundle symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/intl symfony/mailer symfony/mime symfony/monolog-bridge symfony/process symfony/property-access symfony/property-info symfony/routing symfony/security-bundle symfony/security-core symfony/security-http symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle (v8.2.2)
-# moved: symfony/string symfony/yaml (v8.2.3)
+# moved: symfony/asset symfony/browser-kit symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/error-handler symfony/expression-language symfony/form symfony/framework-bundle symfony/html-sanitizer symfony/http-client symfony/http-foundation symfony/http-kernel symfony/intl symfony/mailer symfony/mime symfony/monolog-bridge symfony/property-access symfony/property-info symfony/routing symfony/security-bundle symfony/security-core symfony/security-http symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle (v8.2.2)
+# moved: symfony/dotenv symfony/filesystem symfony/finder symfony/process symfony/string symfony/yaml (v8.2.3)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -48,7 +48,7 @@ symfony/doctrine-dbal-key-management	v8.2.1	ee9140bcd48b1a32c7c34e349fd62d022da7
 symfony/doctrine-messenger	v8.2.2	c4079178f6fee82990e4c2ef848b8e15809bd235	https://github.com/symfony/doctrine-messenger.git
 symfony/doctrine-orm-key-management	v8.2.1	4503fa6c754efb926fdcc602bb9b3fc5a72be99c	https://github.com/symfony/doctrine-orm-key-management.git
 symfony/dom-crawler	v8.2.2	e4fab5f834ac14322d5eb16ddbd010101a61cf9d	https://github.com/symfony/dom-crawler.git
-symfony/dotenv	v8.2.2	406b2e23cc9b48027f6fec1a9ffee87be4faf420	https://github.com/symfony/dotenv.git
+symfony/dotenv	v8.2.3	b94ed27e2f747c848860262f69e746cc3f172949	https://github.com/symfony/dotenv.git
 symfony/emoji	v8.2.0	69d4da340bbfbc399ad1e19b7af411e5455d1ea0	https://github.com/symfony/emoji.git
 symfony/engagespot-notifier	v8.2.0	75a0d32e16d60c736341ac1eb4902f3a5c666aac	https://github.com/symfony/engagespot-notifier.git
 symfony/error-handler	v8.2.2	dd65a93638ad2f6f6fc722e01027eda23d1b94b8	https://github.com/symfony/error-handler.git
@@ -60,8 +60,8 @@ symfony/expression-language	v8.2.2	0c8950e40c2289fcf351a1b06af10dbc55daf194	http
 symfony/facebook-page-notifier	v8.2.0	6a363b9ebe64163c6dac1d1478c799e747200635	https://github.com/symfony/facebook-page-notifier.git
 symfony/fake-chat-notifier	v8.2.0	a510dc49ade193de66382388bc2c4f3fc0fd49c2	https://github.com/symfony/fake-chat-notifier.git
 symfony/fake-sms-notifier	v8.2.0	0a3ec23ed273174b1fb06391623aa61d6674c386	https://github.com/symfony/fake-sms-notifier.git
-symfony/filesystem	v8.2.2	600ad97ef5c2c8eebc200f0e962b049b1a1df43a	https://github.com/symfony/filesystem.git
-symfony/finder	v8.2.2	56d63a0e663c8369e06d3a53db022426afc9246a	https://github.com/symfony/finder.git
+symfony/filesystem	v8.2.3	e07f57c3bb3ac9251ac60ac18fbb6bc92c139411	https://github.com/symfony/filesystem.git
+symfony/finder	v8.2.3	df0eafa2bb500673bbaf31f3ec1bc4a2f7c96752	https://github.com/symfony/finder.git
 symfony/firebase-notifier	v8.2.2	5cdae19bcb33b621cc0526e85f0709aff57d64ad	https://github.com/symfony/firebase-notifier.git
 symfony/flysystem-key-management	v8.2.0	af0a08ccb012825736a9b53436ef2dced54efdf2	https://github.com/symfony/flysystem-key-management.git
 symfony/form	v8.2.2	8e0f74297704b33a2821f33ac42d54170a81b2ec	https://github.com/symfony/form.git
@@ -140,7 +140,7 @@ symfony/postal-mailer	v8.2.0	3bd14de57ab32b068e302a41d6b108a83e6b2246	https://gi
 symfony/postmark-mailer	v8.2.0	a39d815f48e87ee122e27ad5dc8a28b82f3eeaf7	https://github.com/symfony/postmark-mailer.git
 symfony/prelude-notifier	v8.2.0	3dba205deba0a2f9abb7b66c5e988057e98bd0d6	https://github.com/symfony/prelude-notifier.git
 symfony/primotexto-notifier	v8.2.0	3783a130eb1854a641eadee9cbc626bee1154805	https://github.com/symfony/primotexto-notifier.git
-symfony/process	v8.2.2	c21d3df8c98c303cfe0dc215979fd79a5ebda99d	https://github.com/symfony/process.git
+symfony/process	v8.2.3	3c4db0b39b5a401d2093e164e33983e550791201	https://github.com/symfony/process.git
 symfony/property-access	v8.2.2	8b2bd9611f11c60cab80607f159e7ca80e4efa54	https://github.com/symfony/property-access.git
 symfony/property-info	v8.2.2	6d9c343088d6f58e9f63c32adc2885165b521990	https://github.com/symfony/property-info.git
 symfony/psr-http-message-bridge	v8.2.2	dc389b90bf40d300bfea0298e36cb851f38ee5e5	https://github.com/symfony/psr-http-message-bridge.git

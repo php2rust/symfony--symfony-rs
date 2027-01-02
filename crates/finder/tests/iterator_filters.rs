@@ -201,6 +201,8 @@ fn DepthRangeFilterIteratorTest_testAccept() -> TestResult {
     ];
     let equal_to_1 = grater_than_or_equal_to_1;
     let rows: Vec<(i64, i64, &[&str])> = vec![
+        (0, -1, &[]),
+        (0, -2, &[]),
         (0, 0, &less_than_1),
         (0, 1, &less_than_or_equal_to_1),
         (2, i64::MAX, &[]),
@@ -213,7 +215,7 @@ fn DepthRangeFilterIteratorTest_testAccept() -> TestResult {
             Flags::default(),
             false,
         )?);
-        let iterator = DepthRangeFilterIterator::new(inner, min, max)?;
+        let iterator = DepthRangeFilterIterator::new(inner, min, max);
         // array_keys(iterator_to_array($iterator)): the pathnames
         assert_iterator(to_absolute(tmp(), expected), iterator);
     }
@@ -524,13 +526,21 @@ fn FilecontentFilterIteratorTest_testFilter() -> TestResult {
             &["a.txt", "b.yml", "some/other/dir/third.php"],
         ),
     ];
-    for (matches, no_matches, expected) in rows {
-        let iterator = FilecontentFilterIterator::new(
-            inner.clone().into_iter().map(Ok),
-            &bytes_list(matches),
-            &bytes_list(no_matches),
-        )?;
-        assert_iterator(strs(expected), iterator);
+    let falsy_inner = vec![file("empty.txt", ""), file("zero.txt", "0")];
+    let falsy_rows: Vec<(&[&str], &[&str], &[&str])> = vec![
+        (&[], &["ipsum"], &["empty.txt", "zero.txt"]),
+        (&["0"], &[], &["zero.txt"]),
+        (&["ipsum"], &[], &[]),
+    ];
+    for (inner, rows) in [(inner, rows), (falsy_inner, falsy_rows)] {
+        for (matches, no_matches, expected) in rows {
+            let iterator = FilecontentFilterIterator::new(
+                inner.clone().into_iter().map(Ok),
+                &bytes_list(matches),
+                &bytes_list(no_matches),
+            )?;
+            assert_iterator(strs(expected), iterator);
+        }
     }
     Ok(())
 }

@@ -335,7 +335,7 @@ impl Dotenv {
         self.defer_putenv = true;
         let result = self
             .do_load(g, false, paths)
-            .and_then(|()| self.resolve_loaded_vars(g));
+            .and_then(|()| self.resolve_loaded_vars(g, false));
         self.defer_putenv = false;
         result
     }
@@ -366,7 +366,7 @@ impl Dotenv {
             test_envs,
             override_existing_vars,
         );
-        let resolved = self.resolve_loaded_vars(g);
+        let resolved = self.resolve_loaded_vars(g, override_existing_vars);
         self.defer_putenv = false;
         resolved.and(result)
     }
@@ -508,7 +508,7 @@ impl Dotenv {
         self.defer_putenv = true;
         let result = self
             .do_load(g, true, paths)
-            .and_then(|()| self.resolve_loaded_vars(g));
+            .and_then(|()| self.resolve_loaded_vars(g, true));
         self.defer_putenv = false;
         result
     }
@@ -649,7 +649,8 @@ impl Dotenv {
         loaded_vars: &Names,
     ) -> Result<Vec<u8>, Error> {
         let resolved = self.resolve_commands(g, value, loaded_vars)?;
-        let resolved = self.resolve_variables(g, &resolved, loaded_vars)?;
+        let resolved =
+            self.resolve_variables(g, &resolved, loaded_vars, &Names::default(), None)?;
         let resolved = replace(&resolved, b"\\\\", b"\\");
         Ok(replace(&resolved, b"\0", b"$"))
     }
@@ -705,13 +706,15 @@ impl Dotenv {
         reason = "one lexer state, as upstream's lexValue()"
     )]
     fn lex_value(&mut self) -> Result<Vec<u8>, Error> {
-        // /[ \t]*+(?:#.*)?$/Am: nothing but blanks and a comment
+        // /(?!#[^\s'"]*+[ \t]*+(?:#|$))[ \t]*+(?:#.*)?$/Am: nothing but blanks and a comment.
+        // As in a shell, "#" starts a comment only after a space, so a single word without quotes can start with "#"
         let blanks = self.data[self.cursor..]
             .iter()
             .take_while(|b| matches!(b, b' ' | b'\t'))
             .count();
         let after = self.cursor + blanks;
         let empty = match self.byte(after) {
+            _ if is_word_with_hash(&self.data[self.cursor..]) => None,
             None | Some(b'\n') => Some(after),
             Some(b'#') => Some(
                 after
@@ -754,7 +757,8 @@ impl Dotenv {
                     // Double backslashes so they survive the unescape in resolveValue(),
                     // and mark $ as \x00 so it's not treated as a variable reference.
                     let inner = &self.data[self.cursor + 1..self.cursor + len];
-                    v.extend(replace(&replace(inner, b"\\", b"\\\\"), b"$", b"\0"));
+                    let segment = replace(&replace(inner, b"\\", b"\\\\"), b"$", b"\0");
+                    append_segment(&mut v, &segment);
                     self.lineno += count_lines(inner);
                     self.cursor += 1 + len;
                 }
@@ -766,11 +770,11 @@ impl Dotenv {
                         return Err(self.format_exception("Missing quote to end the value"));
                     }
 
-                    while self.data[self.cursor] != b'"'
-                        || (self.data[self.cursor - 1] == b'\\'
-                            && self.data[self.cursor - 2] != b'\\')
-                    {
-                        value.push(self.data[self.cursor]);
+                    let mut is_escaped = false;
+                    while self.data[self.cursor] != b'"' || is_escaped {
+                        let char = self.data[self.cursor];
+                        is_escaped = !is_escaped && char == b'\\';
+                        value.push(char);
                         self.cursor += 1;
 
                         if self.cursor == self.end {
@@ -779,11 +783,9 @@ impl Dotenv {
                     }
                     self.cursor += 1;
                     self.lineno += count_lines(&value);
-                    let value = replace(&value, b"\\\"", b"\"");
-                    let value = replace(&value, b"\\r", b"\r");
-                    let value = replace(&value, b"\\n", b"\n");
                     // Mark escaped $ (\$) as \x00 so it's treated as literal
-                    v.extend(protect_escaped_dollars(&value));
+                    let segment = protect_escaped_dollars(&unescape_double_quoted(&value));
+                    append_segment(&mut v, &segment);
                 }
                 _ => {
                     let mut value = Vec::new();
@@ -793,9 +795,13 @@ impl Dotenv {
                         && !(matches!(prev_chr, b' ' | b'\t') && self.data[self.cursor] == b'#')
                     {
                         if self.data[self.cursor] == b'\\'
-                            && matches!(self.byte(self.cursor + 1), Some(b'"' | b'\''))
+                            && matches!(self.byte(self.cursor + 1), Some(b'"' | b'\'' | b'\\'))
                         {
+                            // read both backslashes of an escaped one, so that the second one doesn't escape a quote
                             self.cursor += 1;
+                            if self.data[self.cursor] == b'\\' {
+                                value.push(b'\\');
+                            }
                         }
 
                         prev_chr = self.data[self.cursor];
@@ -825,7 +831,7 @@ impl Dotenv {
                         ));
                     }
 
-                    v.extend(resolved_value);
+                    append_segment(&mut v, &resolved_value);
 
                     if self.byte(self.cursor) == Some(b'#') {
                         break;
@@ -914,22 +920,23 @@ impl Dotenv {
         let mut out = Vec::new();
         let mut i = 0;
         while i < value.len() {
-            // (\\)?\$(?<cmd>\(([^()]|\g<cmd>)+\))
-            let escaped = value[i] == b'\\' && value.get(i + 1) == Some(&b'$');
-            let dollar = if escaped { i + 1 } else { i };
-            let found = (value[dollar] == b'$')
+            // (?<!\\)(?P<backslashes>\\*)\$(?<cmd>\(([^()]|\g<cmd>)+\))
+            let backslashes = value[i..].iter().take_while(|&&b| b == b'\\').count();
+            let dollar = i + backslashes;
+            let found = (value.get(dollar) == Some(&b'$'))
                 .then(|| balanced(value, dollar + 1))
                 .flatten();
             let Some(end) = found else {
-                out.push(value[i]);
-                i += 1;
+                let next = (i + 1).max(dollar);
+                out.extend_from_slice(&value[i..next]);
+                i = next;
                 continue;
             };
-            let matched = &value[i..end];
-            if escaped {
-                out.extend_from_slice(&matched[1..]);
+            if backslashes % 2 == 1 {
+                out.extend_from_slice(&value[i + 1..end]);
             } else {
-                out.extend(self.run_command(g, matched, loaded_vars)?);
+                out.extend_from_slice(&value[i..dollar]);
+                out.extend(self.run_command(g, &value[dollar..end], loaded_vars)?);
             }
             i = end;
         }
@@ -973,12 +980,14 @@ impl Dotenv {
     }
 
     /// `resolveVariables()`: `$NAME`, `${NAME}`, `${NAME:-default}` and
-    /// `${NAME:=default}`.
+    /// `${NAME:=default}`; only the references to `only_var` when it is given.
     fn resolve_variables(
         &mut self,
         g: &Globals,
         value: &[u8],
         loaded_vars: &Names,
+        raw_vars: &Names,
+        only_var: Option<&[u8]>,
     ) -> Result<Vec<u8>, Error> {
         if !value.contains(&b'$') {
             return Ok(value.to_vec());
@@ -988,7 +997,7 @@ impl Dotenv {
         let mut i = 0;
         while i < value.len() {
             if let Some(m) = Self::variable_at(value, i) {
-                out.extend(self.expand_variable(g, value, &m, loaded_vars)?);
+                out.extend(self.expand_variable(g, value, &m, loaded_vars, raw_vars, only_var)?);
                 i = m.end;
             } else {
                 out.push(value[i]);
@@ -998,8 +1007,9 @@ impl Dotenv {
         Ok(out)
     }
 
-    /// `(?<!\\)(?P<backslashes>\\*)\$(?!\()(?P<opening_brace>\{)?(?P<name>VARNAME)?(?P<default_value>:[-=](?:(?P<nested>...)|[^\}])*+)?(?P<closing_brace>\})?`
-    /// at `i`; `nested` is a `${...}` with balanced braces ([`nested_braces`]).
+    /// `(?<!\\)(?P<backslashes>\\*)\$(?!\()(?P<opening_brace>\{)?(?:(?P<name>VARNAME)(?P<default_value>:[-=](?:(?P<nested>...)|[^\}])*+)?(?P<closing_brace>\})?|(?P<literal>(?=\$\{?VARNAME)))?`
+    /// at `i`; `nested` is a `${...}` with balanced braces ([`nested_braces`]),
+    /// `literal` is before another reference, which makes this `$` a literal one.
     fn variable_at(s: &[u8], i: usize) -> Option<Variable> {
         if i > 0 && s[i - 1] == b'\\' {
             return None;
@@ -1014,11 +1024,22 @@ impl Dotenv {
         if opening_brace {
             j += 1;
         }
-        let name = varname(s, j).map(|len| {
-            let r = j..j + len;
-            j += len;
-            r
-        });
+        let Some(len) = varname(s, j) else {
+            let reference = s.get(j) == Some(&b'$')
+                && varname(s, j + 1 + usize::from(s.get(j + 1) == Some(&b'{'))).is_some();
+            return Some(Variable {
+                start: i,
+                end: j,
+                backslashes,
+                opening_brace,
+                name: None,
+                literal: reference,
+                default: None,
+                closing_brace: false,
+            });
+        };
+        let name = Some(j..j + len);
+        j += len;
         let default =
             (s.get(j) == Some(&b':') && matches!(s.get(j + 1), Some(b'-' | b'='))).then(|| {
                 let start = j;
@@ -1038,6 +1059,7 @@ impl Dotenv {
             backslashes,
             opening_brace,
             name,
+            literal: false,
             default,
             closing_brace,
         })
@@ -1049,6 +1071,8 @@ impl Dotenv {
         s: &[u8],
         m: &Variable,
         loaded_vars: &Names,
+        raw_vars: &Names,
+        only_var: Option<&[u8]>,
     ) -> Result<Vec<u8>, Error> {
         let whole = &s[m.start..m.end];
         // odd number of backslashes means the $ character is escaped
@@ -1056,40 +1080,57 @@ impl Dotenv {
             return Ok(whole[1..].to_vec());
         }
 
-        // unescaped $ not followed by variable name; a group that did not
-        // match is still set (empty) when a later one matched
-        if m.name.is_none() && m.default.is_none() && !m.closing_brace {
-            return Ok(whole.to_vec());
-        }
+        // unescaped $ not followed by variable name
+        let Some(name) = m.name.clone().map(|r| &s[r]) else {
+            return Ok(if m.literal {
+                replace(whole, b"$", b"\0")
+            } else {
+                whole.to_vec()
+            });
+        };
 
         if m.opening_brace && !m.closing_brace {
             return Err(self.format_exception("Unclosed braces on variable expansion"));
         }
 
-        let name = m.name.clone().map_or(&b""[..], |r| &s[r]);
-        let mut is_external = false;
+        let mut out = vec![b'\\'; m.backslashes];
+        let default = m.default.clone().map(|r| &s[r]);
+
+        if only_var.is_some_and(|only_var| name != only_var) {
+            // the braces keep the name apart from the text that follows
+            out.extend([b"${", name, default.unwrap_or_default(), b"}"].concat());
+            if !m.opening_brace && m.closing_brace {
+                out.push(b'}');
+            }
+            return Ok(out);
+        }
+
+        let mut is_raw = false;
         let own = get(&self.values, name).map(string);
         let mut val = if loaded_vars.has(name) && own.is_some() {
             own.clone().unwrap_or_default()
         } else if let Some(v) = external_value(g, name, loaded_vars) {
-            is_external = true;
+            is_raw = raw_vars.has(name);
             string(&v)
         } else if let Some(own) = own {
             own
         } else {
-            is_external = true;
+            is_raw = raw_vars.has(name);
             g.getenv(name).unwrap_or_default()
         };
 
-        if !val.is_empty() && !loaded_vars.has(name) {
-            if is_external {
-                // unlike values parsed from a .env file, external ones are not escaped yet
-                val = replace(&val, b"\\", b"\\\\");
+        if is_raw {
+            // keep the $ that ends a raw value apart from the text that follows the reference
+            brace_last_variable(&mut val);
+            if val.ends_with(b"$") {
+                val.pop();
+                val.push(0);
             }
-            val = replace(&val, b"$", b"\0");
+        } else {
+            // unlike the raw values of the vars being loaded, resolved values and external ones are not escaped yet
+            val = replace(&replace(&val, b"\\", b"\\\\"), b"$", b"\0");
         }
 
-        let default = m.default.clone().map(|r| &s[r]);
         if val.is_empty()
             && let Some(default) = default
         {
@@ -1107,7 +1148,8 @@ impl Dotenv {
             val = default[2..].to_vec();
 
             if default[1] == b'=' {
-                self.values.insert(key(name), value(&val));
+                self.values
+                    .insert(key(name), value(&unescape_resolved(&val)));
             }
         }
 
@@ -1115,7 +1157,6 @@ impl Dotenv {
             val.push(b'}');
         }
 
-        let mut out = vec![b'\\'; m.backslashes];
         out.extend(val);
         Ok(out)
     }
@@ -1221,7 +1262,8 @@ impl Dotenv {
 
         // as upstream, nothing is restored when resolving fails
         let resolved = self.resolve_commands(g, val, &loaded_vars)?;
-        let resolved = self.resolve_variables(g, &resolved, &loaded_vars)?;
+        let raw_vars = self.loaded_raw_vars.clone();
+        let resolved = self.resolve_variables(g, &resolved, &loaded_vars, &raw_vars, None)?;
 
         if let Some(backup) = env_backup {
             g.env.insert(key(name), backup);
@@ -1235,12 +1277,15 @@ impl Dotenv {
 
         self.values = PhpArray::new();
 
-        let resolved = replace(&resolved, b"\0", b"$");
-        Ok(replace(&resolved, b"\\\\", b"\\"))
+        Ok(unescape_resolved(&resolved))
     }
 
-    fn resolve_loaded_vars(&mut self, g: &mut Globals) -> Result<(), Error> {
-        let result = self.do_resolve_loaded_vars(g);
+    fn resolve_loaded_vars(
+        &mut self,
+        g: &mut Globals,
+        override_existing_vars: bool,
+    ) -> Result<(), Error> {
+        let result = self.do_resolve_loaded_vars(g, override_existing_vars);
         self.values = PhpArray::new();
         self.overridden_values = PhpArray::new();
         self.pending_putenv = Names::default();
@@ -1248,7 +1293,12 @@ impl Dotenv {
         result
     }
 
-    fn do_resolve_loaded_vars(&mut self, g: &mut Globals) -> Result<(), Error> {
+    #[expect(clippy::too_many_lines, reason = "one function, as upstream's")]
+    fn do_resolve_loaded_vars(
+        &mut self,
+        g: &mut Globals,
+        override_existing_vars: bool,
+    ) -> Result<(), Error> {
         let loaded_vars = loaded_vars(g);
 
         let mut raw_vars = std::mem::take(&mut self.loaded_raw_vars);
@@ -1269,11 +1319,17 @@ impl Dotenv {
             .cloned()
             .collect();
 
-        let mut pass = 0;
+        // Start with a pass that resolves only the self-references, so that they are not expanded again in the vars that use them
+        let mut pass = if self_referencing.is_empty() { 0 } else { -1 };
         let mut resolved = PhpArray::new();
         while pass < 5 {
             resolved = PhpArray::new();
-            for name in &raw_vars.0 {
+            let names = if pass < 0 {
+                &self_referencing
+            } else {
+                &raw_vars.0
+            };
+            for name in names {
                 let val = env_value(g, name);
                 if !val.contains(&b'$') {
                     continue;
@@ -1306,7 +1362,9 @@ impl Dotenv {
 
                 // as upstream, nothing is restored when resolving fails
                 let resolved_value = self.resolve_commands(g, &val, &loaded_vars)?;
-                let resolved_value = self.resolve_variables(g, &resolved_value, &loaded_vars)?;
+                let only_var = (pass < 0).then_some(name.as_slice());
+                let resolved_value =
+                    self.resolve_variables(g, &resolved_value, &loaded_vars, &raw_vars, only_var)?;
 
                 if let Some((env_backup, server_backup, getenv_backup)) = backups {
                     if let Some(backup) = env_backup {
@@ -1322,10 +1380,11 @@ impl Dotenv {
                     resolved.insert(key(name), value(&resolved_value));
                 }
             }
-            if resolved.is_empty() {
+            if !resolved.is_empty() {
+                self.populate(g, &resolved, true);
+            } else if pass >= 0 {
                 break;
             }
-            self.populate(g, &resolved, true);
             pass += 1;
         }
         if pass == 5 && !resolved.is_empty() {
@@ -1343,13 +1402,19 @@ impl Dotenv {
         let mut restored = PhpArray::new();
         for name in &raw_vars.0 {
             let val = env_value(g, name);
-            let new_value = replace(&replace(&val, b"\0", b"$"), b"\\\\", b"\\");
+            let new_value = unescape_resolved(&val);
             if val != new_value {
                 restored.insert(key(name), value(&new_value));
             }
         }
         if !restored.is_empty() {
             self.populate(g, &restored, true);
+        }
+
+        // Define the vars assigned with ${VAR:=default}
+        if !self.values.is_empty() {
+            let values = self.values.clone();
+            self.populate(g, &values, override_existing_vars);
         }
 
         if self.use_putenv && !self.pending_putenv.0.is_empty() {
@@ -1388,6 +1453,8 @@ struct Variable {
     backslashes: usize,
     opening_brace: bool,
     name: Option<std::ops::Range<usize>>,
+    /// Without a name: whether another reference follows.
+    literal: bool,
     default: Option<std::ops::Range<usize>>,
     closing_brace: bool,
 }
@@ -1413,6 +1480,93 @@ fn balanced(s: &[u8], i: usize) -> Option<usize> {
             }
         }
     }
+}
+
+/// `/#[^\s'"]*+[ \t]*+(?:#|$)/Am`: a single word without quotes that starts
+/// with "#".
+fn is_word_with_hash(data: &[u8]) -> bool {
+    if data.first() != Some(&b'#') {
+        return false;
+    }
+    let end = data
+        .iter()
+        .position(|&b| is_space(b) || matches!(b, b'\'' | b'"'))
+        .unwrap_or(data.len());
+    matches!(
+        data[end..].iter().find(|b| !matches!(b, b' ' | b'\t')),
+        None | Some(b'#' | b'\n')
+    )
+}
+
+/// `strtr($value, ['\\\\' => '\\\\', '\\"' => '"', '\r' => "\r", '\n' => "\n"])`
+fn unescape_double_quoted(value: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(value.len());
+    let mut i = 0;
+    while i < value.len() {
+        let replacement: Option<&[u8]> = match value[i..] {
+            [b'\\', b'\\', ..] => Some(b"\\\\"),
+            [b'\\', b'"', ..] => Some(b"\""),
+            [b'\\', b'r', ..] => Some(b"\r"),
+            [b'\\', b'n', ..] => Some(b"\n"),
+            _ => None,
+        };
+        if let Some(replacement) = replacement {
+            out.extend_from_slice(replacement);
+            i += 2;
+        } else {
+            out.push(value[i]);
+            i += 1;
+        }
+    }
+    out
+}
+
+/// Restores literal $ signs and unescapes backslashes.
+fn unescape_resolved(value: &[u8]) -> Vec<u8> {
+    replace(&replace(value, b"\0", b"$"), b"\\\\", b"\\")
+}
+
+/// `preg_replace('/\$(VARNAME)$/D', '${$1}', $value)`: "$FOO" at the end
+/// becomes "${FOO}".
+fn brace_last_variable(value: &mut Vec<u8>) {
+    if let Some(dollar) = value.iter().rposition(|&b| b == b'$')
+        && varname(value, dollar + 1).is_some_and(|len| dollar + 1 + len == value.len())
+    {
+        value.insert(dollar + 1, b'{');
+        value.push(b'}');
+    }
+}
+
+/// `appendSegment()`: appends a quoted or unquoted segment to a raw value,
+/// keeping the variable reference that ends the value apart from the text
+/// that starts the segment.
+fn append_segment(value: &mut Vec<u8>, segment: &[u8]) {
+    let Some(&first) = segment.first() else {
+        return;
+    };
+
+    // leave the content of an unfinished $(...) or ${...} as is
+    let is_unfinished = |open: u8, close: u8| {
+        value
+            .windows(2)
+            .position(|w| w == [b'$', open])
+            .is_some_and(|pos| {
+                let count = |byte: u8| value[pos..].iter().filter(|&&b| b == byte).count();
+                count(open) > count(close)
+            })
+    };
+    if value.contains(&b'$') && !is_unfinished(b'(', b')') && !is_unfinished(b'{', b'}') {
+        // "$FOO"bar → ${FOO}bar
+        brace_last_variable(value);
+
+        // "$"FOO → literal $ followed by FOO
+        if value.ends_with(b"$") && (first.is_ascii_alphabetic() || b"_{(".contains(&first)) {
+            value.pop();
+            value.push(0);
+        }
+    }
+
+    value.extend_from_slice(segment);
 }
 
 /// Converts \$ (escaped dollar) to \x00 (literal marker), handling

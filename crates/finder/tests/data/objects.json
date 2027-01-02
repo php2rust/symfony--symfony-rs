@@ -711,9 +711,25 @@
                 ]
             ],
             "same": true,
-            "files": [],
-            "count": 0,
-            "hasResults": false
+            "files": [
+                {
+                    "key": "/c",
+                    "file": {
+                        "getRelativePath": "",
+                        "getRelativePathname": "c",
+                        "getFilenameWithoutExtension": "c",
+                        "getContents": "",
+                        "getFilename": "c",
+                        "getExtension": "",
+                        "getSize": 0,
+                        "isFile": true,
+                        "isDir": false,
+                        "getType": "file"
+                    }
+                }
+            ],
+            "count": 1,
+            "hasResults": true
         },
         {
             "name": "path",

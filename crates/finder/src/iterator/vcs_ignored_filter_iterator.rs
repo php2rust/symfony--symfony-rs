@@ -98,7 +98,10 @@ fn concat(parts: &[&[u8]]) -> Vec<u8> {
 impl State {
     fn new(base_dir: &[u8]) -> Result<Self, Error> {
         let search_dir = concat(&[rtrim_slashes(&normalize_path(base_dir)), b"/"]);
-        let base = normalize_path(&fs::realpath(base_dir).unwrap_or_else(|| base_dir.to_vec()));
+        // realpath() does not resolve stream wrapper URLs, to which the Finder adds a trailing slash
+        let base = normalize_path(
+            &fs::realpath(base_dir).unwrap_or_else(|| rtrim_slashes(base_dir).to_vec()),
+        );
         let real_search_dir = concat(&[rtrim_slashes(&base), b"/"]);
         let mut this = Self {
             search_dir,
@@ -298,8 +301,8 @@ fn parent_directories_upwards(from: &[u8]) -> Vec<Vec<u8>> {
     let mut parent = from.to_vec();
     loop {
         let next = fs::dirname(&parent);
-        // dirname('/') = '/'
-        if next == parent {
+        // dirname('/') = '/', dirname('scheme:') = '.'
+        if next == parent || next == b"." {
             break;
         }
         parents.push(next.clone());

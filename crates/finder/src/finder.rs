@@ -503,14 +503,14 @@ impl Finder {
         for comparator in &self.depths {
             let target = comparator.get_target();
             match comparator.operator() {
-                Operator::Greater => min_depth = target_plus(target, 1),
-                Operator::GreaterOrEqual => min_depth = target_plus(target, 0),
-                Operator::Less => max_depth = target_plus(target, -1),
-                Operator::LessOrEqual => max_depth = target_plus(target, 0),
+                Operator::Greater => min_depth = min_depth.max(target_plus(target, 1)),
+                Operator::GreaterOrEqual => min_depth = min_depth.max(target_plus(target, 0)),
+                Operator::Less => max_depth = max_depth.min(target_plus(target, -1)),
+                Operator::LessOrEqual => max_depth = max_depth.min(target_plus(target, 0)),
                 Operator::NotEqual => excluded_depths.push(comparator.clone()),
                 Operator::Equal => {
-                    min_depth = target_plus(target, 0);
-                    max_depth = min_depth;
+                    min_depth = min_depth.max(target_plus(target, 0));
+                    max_depth = max_depth.min(target_plus(target, 0));
                 }
             }
         }
@@ -577,7 +577,7 @@ impl Finder {
     {
         let iterator = RecursiveIteratorIterator::new(iterator);
         Ok(if min > 0 || max < i64::MAX || !excluded.is_empty() {
-            Box::new(DepthRangeFilterIterator::new(iterator, min, max)?.excluding(excluded))
+            Box::new(DepthRangeFilterIterator::new(iterator, min, max).excluding(excluded))
         } else {
             Box::new(files(iterator))
         })
@@ -586,18 +586,23 @@ impl Finder {
     /// Normalizes given directory names by removing trailing slashes,
     /// except for stream wrapper schemes such as ftp:// or s3://.
     pub fn normalize_dir(dir: &[u8]) -> Vec<u8> {
-        if dir == b"/" {
-            return dir.to_vec();
+        let trim = |path: &[u8]| {
+            let end = path.iter().rposition(|&b| b != b'/').map_or(0, |p| p + 1);
+            path[..end].to_vec()
+        };
+        if let Some(scheme) = fs::scheme(dir) {
+            let (scheme, path) = dir.split_at(scheme.len() + 3);
+            return if path.is_empty() {
+                scheme.to_vec()
+            } else {
+                [scheme, &trim(path), b"/"].concat()
+            };
         }
-        let mut end = dir.len();
-        while end > 0 && dir[end - 1] == b'/' {
-            end -= 1;
+        let trimmed = trim(dir);
+        if trimmed.is_empty() {
+            return dir.iter().take(1).copied().collect();
         }
-        let mut dir = dir[..end].to_vec();
-        if fs::scheme(&dir).is_some() {
-            dir.push(b'/');
-        }
-        dir
+        trimmed
     }
 }
 

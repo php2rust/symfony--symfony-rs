@@ -77,6 +77,23 @@ fn strings(entries: &[(&str, &str)]) -> PhpArray {
     array
 }
 
+#[test]
+fn testFailedWriteDoesNotReportSuccess() -> R {
+    let dir = Dir::set_up("failed-write");
+    std::fs::create_dir(dir.path(".env.local.php")).expect(".env.local.php");
+
+    let mut command = create_command(&dir, shared())?;
+    assert_eq!(
+        1,
+        command.execute(
+            input(&[("env", Value::from("prod"))]),
+            ExecuteOptions::default()
+        )?
+    );
+    assert!(!command.get_display(false)?.contains("Successfully dumped"));
+    Ok(())
+}
+
 /// `require $file`.
 fn require(file: &str) -> Option<PhpArray> {
     local_php::read(file).ok().flatten()
