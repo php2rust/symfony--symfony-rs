@@ -60,6 +60,17 @@ impl SwitchUserEvent {
     }
 }
 
+impl Clone for SwitchUserEvent {
+    fn clone(&self) -> Self {
+        Self {
+            request: self.request.clone(),
+            target_user: self.target_user.clone(),
+            token: self.token.clone(),
+            propagation_stopped: AtomicBool::new(self.is_propagation_stopped()),
+        }
+    }
+}
+
 impl EventObject for SwitchUserEvent {
     fn class(&self) -> &'static str {
         Self::CLASS

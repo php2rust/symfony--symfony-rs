@@ -13,11 +13,18 @@ use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::exception::Result;
 use symfony_dependency_injection::service_locator::ServiceLocator;
+use symfony_http_foundation::request_object::RequestObject;
+use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::request_stack_object::RequestStackObject;
+use symfony_http_foundation::response_object::ResponseObject;
+use symfony_http_kernel::exception::to_thrown;
 use symfony_http_kernel::http_kernel::HttpKernelInterface;
 use symfony_http_kernel::kernel::HttpKernelObject;
 use symfony_http_kernel::services::{arc_of, argument};
 use symfony_property_access::dependency_injection::PropertyAccessorObject;
+use symfony_security_core::authentication::token::token_interface::token_of;
+use symfony_security_core::exception_object::ExceptionObject;
+use symfony_security_http::application_objects::ApplicationObject;
 use symfony_security_http::authentication::authenticator_manager::{
     AuthenticatorEntryPoint, AuthenticatorInterface, AuthenticatorObject,
     UserAuthenticatorInterface,
@@ -80,7 +87,79 @@ fn array_argument(arguments: &[Value]) -> PhpArray {
         .unwrap_or_default()
 }
 
+/// PHP's error for an argument of another type.
+fn wrong_type(
+    method: &str,
+    (position, name, expected): (usize, &str, &str),
+    given: &Value,
+) -> Thrown {
+    let given = given.debug_type();
+    Thrown::new(
+        "TypeError",
+        format!(
+            "{method}(): Argument #{position} (${name}) must be of type {expected}, {given} given"
+        ),
+        0,
+    )
+}
+
+/// The `Request $request` argument of a handler.
+fn request_argument(
+    method: &str,
+    arguments: &[Value],
+) -> std::result::Result<RequestHandle, Thrown> {
+    let given = arguments.first().unwrap_or(&Value::Null);
+    let expected = (1, "request", "Symfony\\Component\\HttpFoundation\\Request");
+    RequestObject::handle(given).ok_or_else(|| wrong_type(method, expected, given))
+}
+
+/// `$handler->onAuthenticationSuccess($request, $token)`.
+fn on_authentication_success(
+    handler: &DefaultAuthenticationSuccessHandler,
+    arguments: &[Value],
+) -> std::result::Result<Value, Thrown> {
+    let method = format!("{SUCCESS_HANDLER}::onAuthenticationSuccess");
+    let request = request_argument(&method, arguments)?;
+    let given = arguments.get(1).unwrap_or(&Value::Null);
+    let expected = (
+        2,
+        "token",
+        "Symfony\\Component\\Security\\Core\\Authentication\\Token\\TokenInterface",
+    );
+    let token = token_of(given).ok_or_else(|| wrong_type(&method, expected, given))?;
+    let response = handler
+        .on_authentication_success(&request, &token)
+        .map_err(|error| to_thrown(&*error))?;
+    Ok(response.map_or(Value::Null, ResponseObject::value))
+}
+
+/// `$handler->onAuthenticationFailure($request, $exception)`.
+fn on_authentication_failure(
+    handler: &DefaultAuthenticationFailureHandler,
+    arguments: &[Value],
+) -> std::result::Result<Value, Thrown> {
+    let method = format!("{FAILURE_HANDLER}::onAuthenticationFailure");
+    let request = request_argument(&method, arguments)?;
+    let given = arguments.get(1).unwrap_or(&Value::Null);
+    let expected = (
+        2,
+        "exception",
+        "Symfony\\Component\\Security\\Core\\Exception\\AuthenticationException",
+    );
+    let exception =
+        ExceptionObject::exception_of(given).ok_or_else(|| wrong_type(&method, expected, given))?;
+    let response = handler
+        .on_authentication_failure(&request, &exception)
+        .map_err(|error| to_thrown(&*error))?;
+    Ok(ResponseObject::value(response))
+}
+
 const SUCCESS_HANDLER_METHODS: &[object::Method<DefaultAuthenticationSuccessHandler>] = &[
+    ("onAuthenticationSuccess", on_authentication_success),
+    ("getOptions", |handler, _| Ok(handler.get_options().into())),
+    ("getFirewallName", |handler, _| {
+        Ok(handler.get_firewall_name().map_or(Value::Null, Value::from))
+    }),
     ("setOptions", |handler, arguments| {
         handler.set_options(&array_argument(arguments));
         Ok(Value::Null)
@@ -95,11 +174,14 @@ const SUCCESS_HANDLER_METHODS: &[object::Method<DefaultAuthenticationSuccessHand
     }),
 ];
 
-const FAILURE_HANDLER_METHODS: &[object::Method<DefaultAuthenticationFailureHandler>] =
-    &[("setOptions", |handler, arguments| {
+const FAILURE_HANDLER_METHODS: &[object::Method<DefaultAuthenticationFailureHandler>] = &[
+    ("onAuthenticationFailure", on_authentication_failure),
+    ("getOptions", |handler, _| Ok(handler.get_options().into())),
+    ("setOptions", |handler, arguments| {
         handler.set_options(&array_argument(arguments));
         Ok(Value::Null)
-    })];
+    }),
+];
 
 /// The success handler a value holds (a lazy service too).
 pub fn success_handler_of(value: &Value) -> Option<Arc<dyn AuthenticationSuccessHandlerInterface>> {
@@ -113,6 +195,10 @@ fn real_success_handler_of(
     ServiceObject::<DefaultAuthenticationSuccessHandler>::of(value)
         .map(|handler| handler as Arc<dyn AuthenticationSuccessHandlerInterface>)
         .or_else(|| ServiceObject::<dyn AuthenticationSuccessHandlerInterface>::of(value))
+        .or_else(|| {
+            ApplicationObject::of(value, SUCCESS_HANDLER_INTERFACES[0])
+                .map(|handler| handler as Arc<_>)
+        })
 }
 
 /// The failure handler a value holds (a lazy service too).
@@ -127,6 +213,10 @@ fn real_failure_handler_of(
     ServiceObject::<DefaultAuthenticationFailureHandler>::of(value)
         .map(|handler| handler as Arc<dyn AuthenticationFailureHandlerInterface>)
         .or_else(|| ServiceObject::<dyn AuthenticationFailureHandlerInterface>::of(value))
+        .or_else(|| {
+            ApplicationObject::of(value, FAILURE_HANDLER_INTERFACES[0])
+                .map(|handler| handler as Arc<_>)
+        })
 }
 
 /// The firewall entry point a value holds: an authenticator service, or

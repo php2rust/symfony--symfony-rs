@@ -38,6 +38,8 @@ symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path =
 symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.0", path = "../http-kernel" }
 # The TemplateAttributeListener as a service.
 symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", version = "0.1.0", path = "../event-dispatcher", features = ["dependency-injection"] }
+# The constants of the application, for `constant()` in templates.
+symfony-expression-language = { package = "php2rs-rustfony-expression-language", version = "0.1.0", path = "../expression-language" }
 # TwigErrorRenderer's `$debug`.
 symfony-error-handler = { package = "php2rs-rustfony-error-handler", version = "0.1.0", path = "../error-handler" }
 # The `twig` service and its loader, extension and runtime services;

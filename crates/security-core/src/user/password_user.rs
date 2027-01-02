@@ -79,6 +79,15 @@ impl UserObject for PasswordUser {
     fn php_class(&self) -> PhpClass<'_> {
         PhpClass::new(self.class, &self.parents)
     }
+
+    /// A PHP object knows its own parents and interfaces.
+    fn instance_of(&self, class: &str) -> bool {
+        self.php_class().instance_of(class)
+            || self
+                .user
+                .object()
+                .is_some_and(|object| object.instance_of(class))
+    }
 }
 
 impl PasswordAuthenticatedUserInterface for PasswordUser {

@@ -72,5 +72,28 @@
         "name": "found",
         "compiler": "found(1)",
         "evaluator": 7
+    },
+    "changes": {
+        "a_registered_function": {
+            "gives": 8
+        },
+        "a_function_of_the_clone": {
+            "gives": 16
+        },
+        "the_function_of_the_clone_in_the_original": {
+            "throws": "Symfony\\Component\\ExpressionLanguage\\SyntaxError",
+            "message": "The function \"twice\" does not exist around position 1 for expression `twice(4)`.",
+            "status": null
+        },
+        "a_function_after_an_evaluation": {
+            "throws": "Symfony\\Component\\ExpressionLanguage\\Exception\\LogicException",
+            "message": "Registering functions after calling evaluate(), compile() or parse() is not supported.",
+            "status": null
+        },
+        "a_function_of_the_clone_after_an_evaluation": {
+            "throws": "Symfony\\Component\\ExpressionLanguage\\Exception\\LogicException",
+            "message": "Registering functions after calling evaluate(), compile() or parse() is not supported.",
+            "status": null
+        }
     }
 }

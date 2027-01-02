@@ -21,6 +21,7 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::response::Response;
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::http_kernel::{HttpKernel, HttpKernelInterface, TerminableInterface};
+use symfony_http_kernel::kernel::{AppKernel, KernelSubclass};
 
 /// A kernel as the runner holds it: `HttpKernelInterface`, and
 /// `instanceof TerminableInterface`.
@@ -50,6 +51,19 @@ pub trait RunnableKernel: HttpKernelInterface {
 impl RunnableKernel for HttpKernel {
     fn as_terminable(&self) -> Option<&dyn TerminableInterface> {
         Some(self)
+    }
+}
+
+/// The kernel of an application. `clone_kernel()` keeps the same kernel,
+/// which boots again after its shutdown.
+impl<K: KernelSubclass> RunnableKernel for AppKernel<K> {
+    fn as_terminable(&self) -> Option<&dyn TerminableInterface> {
+        Some(self)
+    }
+
+    fn shutdown_kernel(&self) -> Result<(), Throwable> {
+        symfony_dependency_injection::kernel::KernelInterface::shutdown(self)
+            .map_err(|error| Arc::new(error) as Throwable)
     }
 }
 

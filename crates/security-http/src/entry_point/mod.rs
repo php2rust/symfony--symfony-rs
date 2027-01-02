@@ -21,6 +21,8 @@ use symfony_http_kernel::exception::Throwable;
 use symfony_security_core::Error;
 use symfony_security_core::authentication::token::TokenRef;
 
+use crate::application_objects;
+
 /// `interface AuthenticationEntryPointInterface`.
 pub trait AuthenticationEntryPointInterface: Send + Sync {
     /// `start($request, $authException)`: a response that asks the user
@@ -163,7 +165,8 @@ impl EntryPointObject {
         }))
     }
 
-    /// The entry point a PHP value holds, when it is one.
+    /// The entry point a PHP value holds, when it is one; a PHP object with
+    /// the interface is an application's own.
     pub fn of(value: &Value) -> Option<Arc<dyn AuthenticationEntryPointInterface>> {
         let Value::Object(object) = value else {
             return None;
@@ -173,5 +176,6 @@ impl EntryPointObject {
         any.downcast::<Self>()
             .ok()
             .map(|object| Arc::clone(&object.entry_point))
+            .or_else(|| application_objects::entry_point_of(value))
     }
 }

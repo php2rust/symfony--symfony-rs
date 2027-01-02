@@ -79,6 +79,7 @@ use crate::error_controller::{self, ErrorController};
 use crate::error_listener::{self, ErrorListener, ExceptionMapping};
 use crate::exception::{PhpClass, PhpException, Throwable, class_of};
 use crate::expression_services::ExpressionLanguageObject;
+use crate::flatten_exception_object::{FlattenExceptionObject, PhpErrorRenderer};
 use crate::http_kernel::{HttpKernel, Options};
 use crate::is_signature_valid_attribute_listener::{self, IsSignatureValidAttributeListener};
 use crate::kernel::HttpKernelObject;
@@ -92,7 +93,7 @@ use crate::response_listener::{self, ResponseListener};
 use crate::router_listener::RequestContextAwareInterface;
 use crate::service_value_resolver::ServiceValueResolver;
 use crate::session_listener::{self, SessionListener};
-use crate::throwable_object::throwable_of;
+use crate::throwable_object::{ErrorView, throwable_of};
 use crate::uid_value_resolver::UidValueResolver;
 use crate::validate_request_listener::{self, ValidateRequestListener};
 use crate::value_resolver::{
@@ -1119,12 +1120,32 @@ impl ErrorRendererObject {
             .map(Arc::clone)
     }
 
-    /// The renderer a PHP value holds, if it is one.
+    /// The renderer a PHP value holds, if it is one; a PHP object with the
+    /// interface is an application's own.
     pub fn of(value: &Value) -> Option<Arc<dyn ErrorRendererInterface + Send + Sync>> {
-        value
-            .as_object()?
-            .downcast_ref::<Self>()
-            .map(|object| Arc::clone(&object.renderer))
+        let object = value.as_object()?;
+        if let Some(known) = object.downcast_ref::<Self>() {
+            return Some(Arc::clone(&known.renderer));
+        }
+        let is_renderer = object.instance_of(ERROR_RENDERER_INTERFACE);
+        is_renderer.then(|| Arc::new(PhpErrorRenderer(Arc::clone(object))) as _)
+    }
+
+    /// `render($exception)` with the arguments of PHP-style code.
+    fn render(&self, arguments: &[Value]) -> std::result::Result<Value, Thrown> {
+        let given = arguments.first().unwrap_or(&Value::Null);
+        let Some(throwable) = throwable_of(given) else {
+            let message = format!(
+                "{}::render(): Argument #1 ($exception) must be of type Throwable, {} given",
+                self.class,
+                given.debug_type()
+            );
+            return Err(Thrown::new("TypeError", message, 0));
+        };
+        let rendered = self.renderer.render(&ErrorView(&*throwable));
+        rendered
+            .map(FlattenExceptionObject::value)
+            .map_err(|error| crate::exception::to_thrown(&*error))
     }
 }
 
@@ -1141,6 +1162,19 @@ impl PhpObject for ErrorRendererObject {
         let class = class.trim_start_matches('\\');
         self.class.eq_ignore_ascii_case(class)
             || class.eq_ignore_ascii_case(ERROR_RENDERER_INTERFACE)
+    }
+
+    fn methods(&self) -> Vec<String> {
+        vec!["render".to_owned()]
+    }
+
+    fn call_method(
+        &self,
+        name: &str,
+        arguments: &[Value],
+    ) -> Option<std::result::Result<Value, Thrown>> {
+        name.eq_ignore_ascii_case("render")
+            .then(|| self.render(arguments))
     }
 }
 

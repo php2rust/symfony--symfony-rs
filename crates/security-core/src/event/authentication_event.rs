@@ -12,6 +12,7 @@ use symfony_event_dispatcher_contracts::{Event, EventObject};
 use crate::authentication::token::TokenRef;
 
 /// `class AuthenticationEvent extends Event`.
+#[derive(Clone)]
 pub struct AuthenticationEvent {
     parent: Event,
     token: TokenRef,
@@ -52,6 +53,7 @@ impl EventObject for AuthenticationEvent {
 }
 
 /// `final class AuthenticationSuccessEvent extends AuthenticationEvent`.
+#[derive(Clone)]
 pub struct AuthenticationSuccessEvent {
     parent: AuthenticationEvent,
 }

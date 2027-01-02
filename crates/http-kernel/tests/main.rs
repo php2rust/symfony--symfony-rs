@@ -17,6 +17,7 @@ mod attribute_kernel;
 mod event_fixtures;
 #[path = "common/expression_controllers.rs"]
 mod expression_controllers;
+mod flatten_exception_recorded;
 #[path = "common/http_cache.rs"]
 mod http_cache;
 #[path = "common/method_mock.rs"]

@@ -12,6 +12,7 @@ use symfony_security_core::authentication::token::TokenRef;
 use crate::authenticator::passport::Passport;
 
 /// `class AuthenticationTokenCreatedEvent extends Event`.
+#[derive(Clone)]
 pub struct AuthenticationTokenCreatedEvent {
     parent: Event,
     token: TokenRef,

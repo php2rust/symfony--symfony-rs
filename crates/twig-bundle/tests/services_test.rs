@@ -12,7 +12,9 @@ use php2rs_compatibility_tools::value::object::StringableObject;
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, php_array};
 use php2rs_rustfony_twig_bundle::services::{ENVIRONMENT_CONFIGURATOR, register_classes};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_expression_language::application_constants;
 use symfony_twig_bridge::service::{CONTAINER_RUNTIME_LOADER, EnvironmentObject};
+use twig::runtime::core::php_constant;
 
 const ESCAPER_RUNTIME: &str = "Twig\\Runtime\\EscaperRuntime";
 
@@ -74,6 +76,31 @@ fn the_configurator_sets_the_core_extension_settings() {
     assert_eq!([b"d/m/Y".to_vec(), b"%d jours".to_vec()], core.date_formats);
     assert_eq!(Some("Europe/Paris".to_owned()), core.timezone);
     assert_eq!((2, b",".to_vec(), b" ".to_vec()), core.number_format);
+}
+
+/// `{{ constant('App\\Order::STATE_NEW') }}`.
+#[test]
+fn the_templates_know_the_constants_of_the_application() {
+    application_constants::define(|constants| {
+        constants.define("App\\Order::STATE_NEW", "new".into());
+    });
+    let registry = registry();
+    let loader = "Twig\\Loader\\FilesystemLoader";
+    let loader = construct(&registry, loader, &PhpArray::new());
+    let twig = construct(&registry, "Twig\\Environment", &php_array![0 => loader]);
+    let configurator = construct(&registry, ENVIRONMENT_CONFIGURATOR, &PhpArray::new());
+    configurator
+        .as_object()
+        .unwrap()
+        .call_method("configure", slice::from_ref(&twig))
+        .unwrap()
+        .unwrap();
+
+    let state = EnvironmentObject::of(&twig)
+        .unwrap()
+        .with_environment(|environment| Ok(php_constant(environment, b"App\\Order::STATE_NEW")))
+        .unwrap();
+    assert_eq!(state, Some("new".into()));
 }
 
 #[test]

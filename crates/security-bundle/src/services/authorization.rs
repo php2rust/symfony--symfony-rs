@@ -29,6 +29,7 @@ use symfony_security_csrf::values::{
     CSRF_TOKEN_MANAGER_INTERFACE, token_manager_of, token_manager_value,
 };
 use symfony_security_http::access_token::SenderConstraintInterface;
+use symfony_security_http::application_objects::ApplicationObject;
 use symfony_security_http::authentication::AuthenticationUtils;
 use symfony_security_http::authorization::AccessDeniedHandlerInterface;
 use symfony_security_http::authorization::insufficient_scope_access_denied_handler::{
@@ -70,7 +71,10 @@ pub fn access_denied_handler_value(
 
 /// The access denied handler a value holds.
 pub fn access_denied_handler_of(value: &Value) -> Option<Arc<dyn AccessDeniedHandlerInterface>> {
-    ServiceObject::<dyn AccessDeniedHandlerInterface>::of(value)
+    ServiceObject::<dyn AccessDeniedHandlerInterface>::of(value).or_else(|| {
+        ApplicationObject::of(value, ACCESS_DENIED_HANDLER_INTERFACE)
+            .map(|handler| handler as Arc<_>)
+    })
 }
 
 /// A sender constraint service of class `class`.

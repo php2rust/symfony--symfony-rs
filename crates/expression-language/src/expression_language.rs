@@ -70,7 +70,7 @@ impl CacheItemPool for ArrayCache {
 const MAX_PARSED_EXPRESSIONS: usize = 1024;
 
 /// `$parsedExpressions`: the last used parsed expressions, by cache key.
-#[derive(Default)]
+#[derive(Clone, Default)]
 struct ParsedExpressions {
     items: HashMap<Arc<[u8]>, (u64, Arc<ParsedExpression>)>,
     /// The keys, the least recently used one first.
@@ -114,6 +114,24 @@ pub struct ExpressionLanguage {
     php_functions: PhpFunctions,
     parser: OnceLock<Parser>,
     compiler_functions: OnceLock<Functions>,
+}
+
+/// `clone $language`: the functions that the copy registers later are its
+/// own. The cache pool is the same one, as in PHP.
+impl Clone for ExpressionLanguage {
+    fn clone(&self) -> Self {
+        let parsed = self.parsed_expressions.lock();
+        let parsed = parsed.unwrap_or_else(PoisonError::into_inner).clone();
+        Self {
+            cache: Arc::clone(&self.cache),
+            parsed_expressions: Mutex::new(parsed),
+            functions: self.functions.clone(),
+            constants: Arc::clone(&self.constants),
+            php_functions: self.php_functions.clone(),
+            parser: self.parser.clone(),
+            compiler_functions: self.compiler_functions.clone(),
+        }
+    }
 }
 
 impl fmt::Debug for ExpressionLanguage {

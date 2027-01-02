@@ -19,6 +19,7 @@ use crate::authentication::authenticator_manager::{AuthenticatorInterface, undec
 use crate::authenticator::passport::Passport;
 
 /// `class CheckPassportEvent extends Event`.
+#[derive(Clone)]
 pub struct CheckPassportEvent {
     parent: Event,
     authenticator: Arc<dyn AuthenticatorInterface>,

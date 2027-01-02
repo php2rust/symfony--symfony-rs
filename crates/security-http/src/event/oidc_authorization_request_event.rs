@@ -14,6 +14,7 @@ use symfony_event_dispatcher::{Event, EventObject};
 use symfony_http_foundation::request_stack::RequestHandle;
 
 /// `final class OidcAuthorizationRequestEvent extends Event`.
+#[derive(Clone)]
 pub struct OidcAuthorizationRequestEvent {
     parent: Event,
     request: RequestHandle,

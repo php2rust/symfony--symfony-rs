@@ -11,7 +11,7 @@
 use php2rs_compatibility_tools::value::reflection::{
     Binding, ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyKind, Type, Visibility,
 };
-use php2rust_doctrine_orm::object::{EntityObject, construct};
+use php2rust_doctrine_orm::object::{EntityObject, construct, declare_unserialize};
 use php2rust_doctrine_persistence::php_reflection::{self, ReflectionProperty};
 use symfony_type_info::class_table;
 
@@ -19,9 +19,15 @@ use symfony_type_info::class_table;
 /// A class that is there already keeps its declaration. The bodies of the
 /// entity's methods must be registered with the ORM first.
 ///
+/// `unserialize()` knows the class too: the session gives back the user of
+/// an application.
+///
 /// `false` when persistence's class registry has no class `class`.
 pub fn declare(class: &str) -> bool {
     crate::form::clone_with_orm();
+    if php_reflection::class_info(class).is_some() {
+        declare_unserialize(class);
+    }
     describe(class).is_some()
 }
 

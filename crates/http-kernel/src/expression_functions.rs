@@ -133,7 +133,7 @@ fn function(name: PhpString, compiler: Object, evaluator: Object) -> ExpressionF
 
 /// The function that `value` holds, or the object of an application's own
 /// subclass.
-fn function_of(value: &Value) -> Outcome<ExpressionFunction> {
+pub(crate) fn function_of(value: &Value) -> Outcome<ExpressionFunction> {
     let object = value
         .as_object()
         .filter(|object| is_instance(&***object, EXPRESSION_FUNCTION));
@@ -215,6 +215,14 @@ fn from_php(arguments: &PhpArray) -> Result<Value> {
     ExpressionFunction::from_php(&php_name.to_string_lossy(), name.as_deref(), &functions)
         .map(|function| Value::new_object(FunctionObject(function)))
         .map_err(|e| Error::from_thrown(&e.to_thrown()))
+}
+
+/// The function of `register($name, $compiler, $evaluator)`.
+pub(crate) fn registered(arguments: &[Value]) -> Outcome<ExpressionFunction> {
+    let arguments = PhpArray::list(arguments.iter().cloned());
+    let function = expression_function(&arguments)
+        .map_err(symfony_dependency_injection::exception::to_thrown)?;
+    function_of(&function)
 }
 
 /// Declares `ExpressionFunction` to `registry`.

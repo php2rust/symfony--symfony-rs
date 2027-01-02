@@ -68,4 +68,27 @@ $recorded['the_function'] = [
     'compiler' => ($function->getCompiler())('1'),
     'evaluator' => ($function->getEvaluator())([], 7),
 ];
+
+// `register()` and `addFunction()`, and a clone with its own functions
+$double = [static fn (string $value): string => $value.'*2', static fn (array $variables, int $value): int => $value * 2];
+$first = new ExpressionLanguage();
+$first->register('double', ...$double);
+$second = clone $first;
+$second->addFunction(new ExpressionFunction('twice', ...$double));
+$third = new ExpressionLanguage();
+$third->evaluate('1');
+$steps = [
+    'a_registered_function' => static fn () => $first->evaluate('double(4)'),
+    'a_function_of_the_clone' => static fn () => $second->evaluate('twice(double(4))'),
+    'the_function_of_the_clone_in_the_original' => static fn () => $first->evaluate('twice(4)'),
+    'a_function_after_an_evaluation' => static fn () => $third->register('double', ...$double),
+    'a_function_of_the_clone_after_an_evaluation' => static fn () => (clone $third)->register('double', ...$double),
+];
+foreach ($steps as $name => $step) {
+    try {
+        $recorded['changes'][$name] = ['gives' => $step()];
+    } catch (Exception $e) {
+        $recorded['changes'][$name] = ['throws' => $e::class, 'message' => $e->getMessage(), 'status' => null];
+    }
+}
 echo json_encode($recorded, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), "\n";

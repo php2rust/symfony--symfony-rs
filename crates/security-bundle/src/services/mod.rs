@@ -655,6 +655,8 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     request_matchers::register_classes(registry);
     expression::register_classes(registry);
     register_throwables();
+    // A listener of an application gets the security events as PHP values.
+    symfony_security_http::event::event_object::register();
     // A token takes a user of an application's own class.
     ObjectUser::register();
     // security-core

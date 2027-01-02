@@ -11,6 +11,8 @@
 //!
 //! Upstream: none
 
+use std::sync::Arc;
+
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 
 use crate::authentication::token::token_interface::{token_of, token_value};
@@ -146,6 +148,19 @@ impl ExceptionObject {
     /// The exception as a PHP value.
     pub fn value(error: Error) -> Value {
         Value::new_object(Self::new(error))
+    }
+
+    /// The authentication exception that `value` is: one of this port, or an
+    /// object of PHP-style code.
+    pub fn exception_of(value: &Value) -> Option<Error> {
+        if let Some(error) = Self::of(value) {
+            return Some(error.clone());
+        }
+        let object = value.as_object()?;
+        let class = format!("{NAMESPACE}AuthenticationException");
+        object
+            .instance_of(&class)
+            .then(|| Error::thrown(Thrown::from_object(Arc::clone(object))))
     }
 
     /// The exception a PHP value holds, when it is one.
@@ -399,7 +414,13 @@ impl PhpObject for ExceptionObject {
     }
 
     fn instance_of(&self, class: &str) -> bool {
-        self.error.is_a(class)
+        // `is_a()` reads a name without a namespace as a short name of
+        // this component.
+        let name = class.trim_start_matches('\\');
+        name == "Throwable"
+            || name == "Stringable"
+            || self.error.is_a(name)
+            || self.error.is_a(&format!("\\{name}"))
     }
 
     fn methods(&self) -> Vec<String> {

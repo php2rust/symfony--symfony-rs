@@ -11,6 +11,7 @@ use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_security_core::authentication::token::TokenRef;
 
 /// `final class InteractiveLoginEvent extends Event`.
+#[derive(Clone)]
 pub struct InteractiveLoginEvent {
     parent: Event,
     request: RequestHandle,
