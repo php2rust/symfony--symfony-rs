@@ -30,6 +30,7 @@ use async_aws_sqs::result::{
     CreateQueueResult, GetQueueAttributesResult, GetQueueUrlResult, QueueExistsWaiter,
     ReceiveMessageResult, SendMessageBatchResult, SendMessageResult,
 };
+use async_aws_sqs::value_object::MessageAttributeValue;
 use php2rs_compatibility_tools::value::compare::loose_equals;
 use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Value};
 use php2rs_rustfony_amazon_sqs_messenger::transport::{
@@ -316,6 +317,8 @@ pub struct MockSqsClient {
     pub mock: Mock,
     answers: Mutex<HashMap<&'static str, Box<dyn Any + Send>>>,
     never_anything: AtomicBool,
+    /// `$request['MessageAttributes']` of the last `sendMessage()`.
+    pub sent_attributes: Mutex<Vec<(String, MessageAttributeValue)>>,
 }
 
 impl MockSqsClient {
@@ -325,6 +328,7 @@ impl MockSqsClient {
             mock: Mock::new("SqsClient", |_| Value::Null),
             answers: Mutex::new(HashMap::new()),
             never_anything: AtomicBool::new(false),
+            sent_attributes: Mutex::new(Vec::new()),
         })
     }
 
@@ -466,6 +470,7 @@ impl SqsApi for MockSqsClient {
                 opt_str(input.message_deduplication_id.as_deref()),
             ),
         ]);
+        *lock(&self.sent_attributes) = input.message_attributes.clone().unwrap_or_default();
         self.call("sendMessage", &args, mocked)
     }
 

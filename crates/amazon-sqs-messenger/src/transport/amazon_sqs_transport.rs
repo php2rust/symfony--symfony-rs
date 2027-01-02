@@ -15,7 +15,7 @@ use symfony_messenger::Envelope;
 use symfony_messenger::exception::{
     BatchSendFailedException, ExceptionClass, MessengerException, Result,
 };
-use symfony_messenger::stamp::RedeliveryStamp;
+use symfony_messenger::stamp::{RedeliveryStamp, SentForRetryStamp};
 use symfony_messenger::transport::receiver::{
     KeepaliveReceiverInterface, MessageCountAwareInterface, ReceiverInterface,
 };
@@ -123,7 +123,7 @@ impl AmazonSqsTransport {
     }
 
     fn is_redelivered(envelope: &Envelope) -> bool {
-        envelope.last(RedeliveryStamp::CLASS).is_some()
+        0 < RedeliveryStamp::get_retry_count_from_envelope(envelope)
     }
 }
 
@@ -133,6 +133,14 @@ impl ReceiverInterface for AmazonSqsTransport {
     }
 
     fn ack(&self, envelope: &Envelope) -> Result<()> {
+        if !self.handle_retries
+            && envelope
+                .last_of::<SentForRetryStamp>(SentForRetryStamp::CLASS)
+                .is_some_and(|stamp| *stamp.is_sent())
+        {
+            return self.get_receiver().reject(envelope);
+        }
+
         self.get_receiver().ack(envelope)
     }
 

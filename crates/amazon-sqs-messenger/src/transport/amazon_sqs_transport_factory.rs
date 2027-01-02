@@ -70,18 +70,13 @@ impl TransportFactoryInterface for AmazonSqsTransportFactory {
         let mut options = options.clone();
         options.remove(&Key::from("transport_name"));
 
-        let handle_retries = !options
-            .get(&Key::from("delete_on_rejection"))
-            .is_some_and(php2rs_compatibility_tools::value::Value::is_truthy);
+        let connection =
+            Connection::from_dsn(dsn, &options, self.http_client.clone(), self.logger.clone())?;
+        let handle_retries = connection.deletes_on_rejection();
 
         Ok(Arc::new(
             AmazonSqsTransport::new(
-                Arc::new(Connection::from_dsn(
-                    dsn,
-                    &options,
-                    self.http_client.clone(),
-                    self.logger.clone(),
-                )?),
+                Arc::new(connection),
                 Some(serializer),
                 None,
                 None,

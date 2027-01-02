@@ -1,5 +1,5 @@
-# symfony/redis-messenger at 5c52d0411997519fe228d9fad335f1c2d185ebfc: upstream file	classes	code lines	status	rust files
-Transport/Connection.php	Connection	891	ported	crates/redis-messenger/src/transport/connection.rs
+# symfony/redis-messenger at 3244cc6730546623b1bdcb94ec35ab2bebf80b72: upstream file	classes	code lines	status	rust files
+Transport/Connection.php	Connection	951	ported	crates/redis-messenger/src/transport/connection.rs
 Transport/RedisReceivedStamp.php	RedisReceivedStamp	13	ported	crates/redis-messenger/src/transport/redis_received_stamp.rs
 Transport/RedisReceiver.php	RedisReceiver	160	ported	crates/redis-messenger/src/transport/redis_receiver.rs
 Transport/RedisSender.php	RedisSender	38	ported	crates/redis-messenger/src/transport/redis_sender.rs

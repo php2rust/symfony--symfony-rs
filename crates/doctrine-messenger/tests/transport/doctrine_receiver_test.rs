@@ -5,7 +5,7 @@
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value};
 use php2rs_rustfony_doctrine_messenger::transport::{
     Connection, ConnectionInterface, DbalConnection, DoctrineReceivedStamp, DoctrineReceiver,
 };
@@ -208,6 +208,53 @@ fn testGetUsesFetchSizeWhenProvided() {
     let actual_envelopes = receiver.get(Some(7)).unwrap();
 
     assert_eq!(1, actual_envelopes.len());
+}
+
+#[test]
+fn testInspectingAnUndecodableMessageDoesNotRejectIt() {
+    let serializer = MockSerializer {
+        decode: Box::new(|_| {
+            Err(MessengerException::new(
+                ExceptionClass::MessageDecodingFailed(PhpArray::new()),
+                "Unknown message",
+            )
+            .into_throwable())
+        }),
+        ..MockSerializer::new()
+    };
+    let connection = Arc::new(MockConnection::new());
+    connection.on("find", Expect::any().returns(create_doctrine_envelope()));
+    connection.on(
+        "findAllInBatches",
+        Expect::any().returns(list_of(vec![create_doctrine_envelope()])),
+    );
+    connection.on("reject", Expect::never());
+    let receiver = receiver(&connection, Arc::new(serializer));
+
+    let mut envelopes = vec![receiver.find(&Value::Int(1)).unwrap().unwrap()];
+    envelopes.extend(receiver.all(None).unwrap());
+    let actual: Vec<(bool, Option<Value>, Value)> = envelopes
+        .iter()
+        .map(|envelope| {
+            (
+                envelope.get_message().instance_of(DECODING_FAILED),
+                message_of(envelope.get_message()),
+                envelope
+                    .last_of::<TransportMessageIdStamp>(TransportMessageIdStamp::CLASS)
+                    .unwrap()
+                    .get_id()
+                    .clone(),
+            )
+        })
+        .collect();
+
+    let expected = (true, Some(Value::from("Unknown message")), Value::Int(1));
+    assert_eq!(vec![expected.clone(), expected], actual);
+}
+
+/// `$exception->getMessage()` of an exception object.
+fn message_of(exception: &Object) -> Option<Value> {
+    exception.properties().get(&Key::from("message")).cloned()
 }
 
 #[test]

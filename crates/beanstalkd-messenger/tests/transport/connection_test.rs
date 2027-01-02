@@ -1515,13 +1515,16 @@ fn testKeepaliveAfterAFailedCommand() {
     connection.keepalive(id, None).unwrap();
 }
 
-#[test]
-fn testSendWithRoundedDelay() {
+#[rstest]
+#[case(0, 0)]
+#[case(1, 1)]
+#[case(920, 1)]
+#[case(1000, 1)]
+#[case(1001, 2)]
+fn testSendRoundsDelayUpToTheNextSecond(#[case] delay: i64, #[case] expected_delay: i64) {
     let tube = "xyz";
     let body = PhpString::from("foo");
     let headers = test_headers();
-    let delay = 920;
-    let expected_delay = 0;
 
     let client = MockClient::new()
         .on(

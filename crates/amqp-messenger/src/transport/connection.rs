@@ -331,13 +331,21 @@ impl Connection {
         "Symfony\\Component\\Messenger\\Bridge\\Amqp\\Transport\\Connection";
 
     /// `new Connection($connectionOptions, $exchangeOptions, $queuesOptions, $amqpFactory)`.
-    #[must_use]
     pub fn new(
         connection_options: &PhpArray,
         exchange_options: PhpArray,
         queues_options: PhpArray,
         amqp_factory: Option<Arc<dyn AmqpFactory>>,
-    ) -> Self {
+    ) -> Result<Self> {
+        if 0.0
+            > get(connection_options, "confirm_timeout")
+                .map_or(0.0, php2rs_compatibility_tools::value::ops::to_float)
+        {
+            return Err(invalid_argument(
+                "Option \"confirm_timeout\" of the AMQP Messenger transport must be greater than or equal to zero.",
+            ));
+        }
+
         let mut connection_options = connection_options.clone();
         if is_set(&connection_options, "user") {
             if !is_set(&connection_options, "login") {
@@ -374,7 +382,7 @@ impl Connection {
             );
         }
 
-        Self {
+        Ok(Self {
             prefetch_count,
             connection_options,
             exchange_options,
@@ -386,7 +394,7 @@ impl Connection {
                 auto_setup_delay_exchange: auto_setup,
                 ..State::default()
             }),
-        }
+        })
     }
 
     /// The connection options (`$connectionOptions`, read by the tests
@@ -725,12 +733,12 @@ impl Connection {
             }
         }
 
-        Ok(Self::new(
+        Self::new(
             &amqp_options,
             exchange_options,
             normalized_queues,
             amqp_factory,
-        ))
+        )
     }
 
     /// `publish($body, $headers, $delayInMs, $amqpStamp)`.
@@ -942,7 +950,14 @@ impl Connection {
             delay
         };
 
-        self.setup_delay(delay, routing_key.as_deref(), is_retry_attempt)?;
+        let delay_queue_name =
+            self.get_routing_key_for_delay(delay, routing_key.as_deref(), is_retry_attempt);
+        self.setup_delay(
+            delay,
+            routing_key.as_deref(),
+            is_retry_attempt,
+            &delay_queue_name,
+        )?;
 
         // an expiration shorter than the delay would release the message early, and the delay queue removes the expiration when it releases the message
         let stripped;
@@ -963,7 +978,7 @@ impl Connection {
         self.publish_on_exchange(
             &self.get_delay_exchange()?,
             body,
-            Some(&self.get_routing_key_for_delay(delay, routing_key.as_deref(), is_retry_attempt)),
+            Some(&delay_queue_name),
             headers,
             amqp_stamp,
         )
@@ -1023,18 +1038,20 @@ impl Connection {
         delay: i64,
         routing_key: Option<&str>,
         is_retry_attempt: bool,
+        delay_queue_name: &str,
     ) -> Result<()> {
         if self.state().auto_setup_delay_exchange {
             self.setup_delay_exchange()?;
         }
 
-        let queue = self.create_delay_queue(delay, routing_key, is_retry_attempt)?;
+        let queue =
+            self.create_delay_queue(delay, routing_key, is_retry_attempt, delay_queue_name)?;
         queue.declare_queue()?; // the delay queue always need to be declared because the name is dynamic and cannot be declared in advance
         queue.bind(
             &self
                 .delay_option("exchange_name")
                 .map_or_default(|v| text_of(&v)),
-            Some(&self.get_routing_key_for_delay(delay, routing_key, is_retry_attempt)),
+            Some(delay_queue_name),
             &PhpArray::new(),
         )
     }
@@ -1070,9 +1087,10 @@ impl Connection {
         delay: i64,
         routing_key: Option<&str>,
         is_retry_attempt: bool,
+        delay_queue_name: &str,
     ) -> Result<Arc<dyn AmqpQueue>> {
         let queue = self.amqp_factory.create_queue(&self.publish_channel()?)?;
-        queue.set_name(&self.get_routing_key_for_delay(delay, routing_key, is_retry_attempt));
+        queue.set_name(delay_queue_name);
         queue.set_flags(Some(AMQP_DURABLE));
         let queue_expiration_base = if self.daily_delay_queues() {
             24 * 60 * 60 * 1000

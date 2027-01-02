@@ -1,4 +1,4 @@
-# symfony/amp-sql-messenger at caf13cd76668067f4fcd9055fc77a3904baa8f4c: upstream file	classes	code lines	status	rust files
+# symfony/amp-sql-messenger at 2baafa6a25fd9da0d8685bbc8489cf85800cc3f0: upstream file	classes	code lines	status	rust files
 Transport/AmpSqlReceivedStamp.php	AmpSqlReceivedStamp	13	ported	crates/amp-sql-messenger/src/transport/amp_sql_received_stamp.rs
 Transport/AmpSqlReceiver.php	AmpSqlReceiver	68	ported	crates/amp-sql-messenger/src/transport/amp_sql_receiver.rs
 Transport/AmpSqlSender.php	AmpSqlSender	37	ported	crates/amp-sql-messenger/src/transport/amp_sql_sender.rs
@@ -8,4 +8,4 @@ Transport/Backend/BackendInterface.php	BackendInterface	13	ported	crates/amp-sql
 Transport/Backend/MysqlBackend.php	MysqlBackend	71	ported	crates/amp-sql-messenger/src/transport/backend/mysql_backend.rs
 Transport/Backend/PostgresBackend.php	PostgresBackend	59	ported	crates/amp-sql-messenger/src/transport/backend/postgres_backend.rs
 Transport/Backend/SqliteBackend.php	SqliteBackend	61	ported	crates/amp-sql-messenger/src/transport/backend/sqlite_backend.rs
-Transport/Connection.php	Connection	374	ported	crates/amp-sql-messenger/src/transport/connection.rs
+Transport/Connection.php	Connection	393	ported	crates/amp-sql-messenger/src/transport/connection.rs
