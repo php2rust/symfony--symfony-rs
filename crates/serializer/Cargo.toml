@@ -78,8 +78,6 @@ uid = ["dep:symfony-uid"]
 [dependencies]
 # base64_encode() of DataUriNormalizer (PLAN.md stack table).
 base64 = "0.23.1"
-# iconv() for the encodings of XML documents that libxml does not decode.
-encoding_rs = "0.8.44"
 # The trace ids of TraceableSerializer (`random_bytes()`; PLAN.md stack table).
 getrandom = { version = "0.4.3", optional = true }
 php2rs-compatibility-tools = { workspace = true, features = ["date", "dom", "regex", "value"] }
@@ -99,6 +97,7 @@ symfony-deprecation-contracts = { workspace = true }
 # Recursion as deep as the data, as PHP's call stack permits: the
 # Serializer follows the 511 nested objects that json_decode() reads.
 symfony-php-call-stack = { package = "php2rs-call-stack", version = "0.1.0", path = "../php-call-stack" }
+symfony-php-xml-document-type = { package = "php2rs-xml-document-type", version = "0.1.0", path = "../php-xml-document-type" }
 psr-cache = { workspace = true }
 symfony-property-access = { package = "php2rs-rustfony-property-access", version = "0.1.0", path = "../property-access" }
 symfony-property-info = { package = "php2rs-rustfony-property-info", version = "0.1.0", path = "../property-info" }

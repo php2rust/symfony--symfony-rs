@@ -5233,6 +5233,7 @@ dependencies = [
  "php2rs-rustfony-filesystem",
  "php2rs-rustfony-finder",
  "php2rs-rustfony-yaml",
+ "php2rs-xml-document-type",
  "rstest",
  "serde_json",
  "twox-hash",
@@ -7654,7 +7655,6 @@ name = "php2rs-rustfony-serializer"
 version = "0.1.0+8.2.2"
 dependencies = [
  "base64 0.23.1",
- "encoding_rs",
  "getrandom 0.4.4",
  "php2rs-call-stack",
  "php2rs-class-runtime",
@@ -7681,6 +7681,7 @@ dependencies = [
  "php2rs-rustfony-var-exporter",
  "php2rs-rustfony-yaml",
  "php2rs-seld-jsonlint",
+ "php2rs-xml-document-type",
  "rstest",
  "serde_json",
  "stacker",
@@ -8619,6 +8620,14 @@ dependencies = [
  "php2rs-rustfony-deprecation-contracts",
  "stacker",
  "twox-hash",
+]
+
+[[package]]
+name = "php2rs-xml-document-type"
+version = "0.1.0"
+dependencies = [
+ "encoding_rs",
+ "rstest",
 ]
 
 [[package]]

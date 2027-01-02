@@ -1,4 +1,4 @@
-//! TreeBuilderTest.php at symfony/config v8.2.2. Names and assertions
+//! TreeBuilderTest.php at symfony/config v8.2.3. Names and assertions
 //! are PHPUnit's; `assertInstanceOf()` is `is_instance_of()`.
 //!
 //! Upstream: symfony/config Tests/Definition/Builder/TreeBuilderTest.php
@@ -8,7 +8,7 @@ use common::builder::{
     custom_node_builder,
 };
 use common::{TestResult, expect_exception};
-use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_array};
 use php2rs_rustfony_config::definition::base_node::BASE_NODE;
 use php2rs_rustfony_config::definition::builder::{Builtin, TreeBuilder};
 use php2rs_rustfony_config::definition::{ConfigurationInterface, Processor, boolean_node};
@@ -361,5 +361,38 @@ fn testAliasesCannotBeDeclaredOnPrototypes() -> TestResult {
         Class::InvalidDefinition,
         "Only the direct children of a root node can declare an \"alias_of\" attribute, but \"root.nested[]\" does.",
     );
+    Ok(())
+}
+
+#[test]
+fn testRebuildTreePreservesNormalizedTypes() -> TestResult {
+    let builder = TreeBuilder::new("root")?;
+    let foo = |v: Value| Value::Array(php_array!["foo" => v]);
+
+    builder
+        .get_root_node()
+        .before_normalization()
+        .if_string()
+        .then(move |v| Ok(foo(v)))
+        .end()?
+        .children()
+        .scalar_node("foo")?
+        .end()
+        .end();
+
+    let first = builder.build_tree()?;
+    assert_eq!(
+        vec![PhpString::from("string"), PhpString::from("array")],
+        first.get_normalized_types()
+    );
+
+    builder.set_path_separator("/");
+    let second = builder.build_tree()?;
+
+    assert_eq!(
+        vec![PhpString::from("string"), PhpString::from("array")],
+        second.get_normalized_types()
+    );
+    assert_eq!(foo("bar".into()), second.normalize("bar".into())?);
     Ok(())
 }

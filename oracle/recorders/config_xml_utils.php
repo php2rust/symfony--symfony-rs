@@ -160,7 +160,7 @@ $convertCases = [
     ['<foo xmlns:h="http://www.example.org/bar" h:bar="bar">text</foo>', false],
     ['<foo:a xmlns:foo="http://www.example.org/foo" xmlns:h="http://www.example.org/bar" attr="1" h:bar="bar"><foo:b>hello</foo:b><h:c>2</h:c></foo:a>', true],
     // more
-    ['<a><![CDATA[ cdata ]]></a>', true], ['<a>x<![CDATA[y]]></a>', true], ['<a>one<b/>two</a>', true], ['<a>one<b/>  </a>', true],
+    ['<a><![CDATA[ cdata ]]></a>', true], ['<a><![CDATA[ x]]><![CDATA[y ]]></a>', true], ['<a><![CDATA[x]]> <![CDATA[y]]></a>', true], ['<a><![CDATA[x]]><b/><![CDATA[y]]></a>', true], ['<a><![CDATA[x]]><!-- c --><![CDATA[y]]></a>', true], ['<a>x<![CDATA[y]]></a>', true], ['<a>one<b/>two</a>', true], ['<a>one<b/>  </a>', true],
     ['<a> <b/> </a>', true], ['<a>  </a>', true], ['<a><!-- c --></a>', true], ['<a><?pi data?></a>', true], ['<a>x<?pi data?></a>', true],
     ['<!DOCTYPE a [<!ENTITY e "v">]><a>&e;</a>', true], ['<!DOCTYPE a [<!ENTITY e "v">]><a x="&e;"/>', true],
     ['<a>a&amp;b</a>', true], ['<a>&#65;&#x42;</a>', true],
@@ -206,6 +206,13 @@ $parseContents = [
     "<a>\n<b c=\"1\" c=\"2\">\n</b>\n<d>\n</a>", '<a b=c/>', '<1a/>', '<a:b/>', '<a xmlns:p="urn:p"><p:b/><q:c/></a>', '<a>]]></a>',
     '<?xml version="1.1"?><a/>', '<?xml version="2.0"?><a/>', '<?xml version="1.0" encoding="ISO-8859-1"?><a>'."\xE9".'</a>',
     '', "\0", '<a/>'."\0",
+    // document types that are found before the document is loaded
+    '<!DOCTYPE a [<!BOGUS>]><a/>', " \n<!DOCTYPE a><a/>", 'text<!DOCTYPE a>', '<!-- <!DOCTYPE a> --><a/>', '<?pi <!DOCTYPE a> ?><a/>',
+    '<a><![CDATA[<!DOCTYPE a>]]></a>', '<a b="<!DOCTYPE a>"/>', '<a>&lt;!DOCTYPE a></a>', '<!-- a -- b <!DOCTYPE a> --><a/>',
+    '<?xml version="1.0"?><!-- c --><?pi d?><!DOCTYPE a><a/>', '<?xml version=1.0?><a/>', '<?xml encoding="UTF-8"?><a/>', '<?xml version="1.0" standalone="yes"?><a/>',
+    '<!doctype a><a/>', '<!--'.str_repeat('x', 50000).'--><a><![CDATA[<!DOCTYPE a>]]></a>', '<!--'.str_repeat('x', 49000).'--><a><![CDATA[<!DOCTYPE a>]]></a>',
+    '<?xml version="1.0" encoding="UTF-7"?>+ADwAIQ-DOCTYPE a+AD4APA-a/+AD4-', "\x4C\x6F\xA7\x94\x93",
+    "\xFF\xFE".iconv('UTF-8', 'UTF-16LE', '<!DOCTYPE a><a/>'), "\xFF\xFE".iconv('UTF-8', 'UTF-16LE', '<a/>'), iconv('UTF-8', 'UCS-4BE', '<!DOCTYPE a><a/>'),
 ];
 $parse = [];
 foreach ($parseContents as $c) {

@@ -10,7 +10,8 @@
 //!
 //! Upstream: symfony/config Definition/Dumper/XmlReferenceDumper.php
 
-use php2rs_compatibility_tools::value::{PhpString, Value};
+use php2rs_compatibility_tools::value::object::EnumCase;
+use php2rs_compatibility_tools::value::{PhpObject as _, PhpString, Value};
 
 use crate::definition::base_node::undefined_method;
 use crate::definition::exception::Error;
@@ -98,8 +99,7 @@ impl XmlReferenceDumper {
         let mut root_attribute_comments: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
         let mut root_children: Vec<Node> = Vec::new();
         let mut root_comments: Vec<Vec<u8>> = Vec::new();
-        // `isset($prototypeValue)`: set and not null.
-        let mut prototype_value: Option<Value> = None;
+        let mut prototype_value: Option<Vec<u8>> = None;
 
         if node.is_array_node() {
             let mut children = node.get_children()?;
@@ -152,10 +152,10 @@ impl XmlReferenceDumper {
                     children = prototype.get_children()?;
                 } else {
                     let value = if prototype.has_default_value() {
-                        prototype.get_default_value()?
+                        write_value(&prototype.get_default_value()?)?
                     } else {
                         let class = prototype.class();
-                        let text: Vec<u8> = if class == scalar_node::CLASS {
+                        if class == scalar_node::CLASS {
                             b"scalar value".to_vec()
                         } else if class == float_node::CLASS || class == integer_node::CLASS {
                             b"numeric value".to_vec()
@@ -165,10 +165,9 @@ impl XmlReferenceDumper {
                             prototype.get_permissible_values(b"|", true)?
                         } else {
                             b"value".to_vec()
-                        };
-                        Value::from(PhpString::from(text))
+                        }
                     };
-                    prototype_value = Some(value).filter(|v| !v.is_null());
+                    prototype_value = Some(value);
                 }
             }
 
@@ -198,13 +197,13 @@ impl XmlReferenceDumper {
 
                 if child.is_base_node() {
                     let example = child.get_example();
-                    if php::truthy(&example) {
+                    if !is_null_or_empty_array(&example) {
                         let mut comment = b"Example: ".to_vec();
                         match &example {
                             Value::Array(items) => {
                                 let mut pieces = Vec::with_capacity(items.len());
                                 for item in items.values() {
-                                    pieces.push(php::string_value(item)?);
+                                    pieces.push(write_value(item)?);
                                 }
                                 comment.extend(php::implode(b", ", pieces));
                             }
@@ -298,7 +297,7 @@ impl XmlReferenceDumper {
             root_open_tag.extend_from_slice(if root_is_empty_tag { b" />" } else { b">" });
 
             if let Some(value) = &prototype_value {
-                root_open_tag.extend(php::string_value(value)?);
+                root_open_tag.extend_from_slice(value);
                 root_open_tag.extend_from_slice(b"</");
                 root_open_tag.extend_from_slice(&root_name);
                 root_open_tag.push(b'>');
@@ -319,12 +318,8 @@ impl XmlReferenceDumper {
                 if attributes_count == i + 1 {
                     self.write_line(if root_is_empty_tag { b"/>" } else { b">" }, depth);
 
-                    // Upstream appends the value to a tag it has already
-                    // written, so it is never output; the conversion
-                    // still runs.
-                    if let Some(value) = &prototype_value {
-                        php::string_value(value)?;
-                    }
+                    // Upstream appends the value of a prototype to a tag it
+                    // has already written, so it is never output.
                 }
             }
         }
@@ -370,6 +365,15 @@ fn replace_byte(s: &[u8], from: u8, to: u8) -> Vec<u8> {
     s.iter().map(|&b| if b == from { to } else { b }).collect()
 }
 
+/// `null === $value || [] === $value`.
+fn is_null_or_empty_array(value: &Value) -> bool {
+    match value {
+        Value::Null => true,
+        Value::Array(items) => items.is_empty(),
+        _ => false,
+    }
+}
+
 /// Renders the string conversion of the value.
 fn write_value(value: &Value) -> Result<Vec<u8>, Error> {
     if let Value::String(s) = value
@@ -392,14 +396,22 @@ fn write_value(value: &Value) -> Result<Vec<u8>, Error> {
         _ => {}
     }
 
-    if !php::truthy(value) {
-        return Ok(Vec::new());
+    if let Value::Object(object) = value
+        && let Some(case) = object.downcast_ref::<EnumCase>()
+    {
+        return Ok(match case.value() {
+            Some(backing) => php::to_bytes(backing),
+            None => php::var_export_enum(case, case.class())
+                .trim_start_matches('\\')
+                .as_bytes()
+                .to_vec(),
+        });
     }
 
     if let Value::Array(items) = value {
         let mut pieces = Vec::with_capacity(items.len());
         for item in items.values() {
-            pieces.push(php::string_value(item)?);
+            pieces.push(write_value(item)?);
         }
         return Ok(php::implode(b",", pieces));
     }

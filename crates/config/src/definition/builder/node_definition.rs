@@ -30,7 +30,7 @@ use php2rs_compatibility_tools::value::constants::Registry;
 use php2rs_compatibility_tools::value::{Key, Number, PhpArray, PhpString, Value};
 
 use crate::composer;
-use crate::definition::base_node::{DEFAULT_PATH_SEPARATOR, Node};
+use crate::definition::base_node::{Closure, DEFAULT_PATH_SEPARATOR, Node};
 use crate::definition::builder::array_node_definition::{self, ArrayState};
 use crate::definition::builder::expr_builder::{Expr, ExprBuilder, ExprType, build_expressions};
 use crate::definition::builder::merge_builder::MergeBuilder;
@@ -734,20 +734,25 @@ impl Def {
             self.write(|s| s.parent = RuntimeParent::None);
         }
 
-        if let Some(before) = self.read(|s| s.normalization.as_ref().map(|n| n.before.clone())) {
-            let mut allowed_types: Vec<Option<ExprType>> = Vec::new();
+        if let Some((before, declared_types)) = self.read(|s| {
+            s.normalization
+                .as_ref()
+                .map(|n| (n.before.clone(), n.declared_types.clone()))
+        }) {
+            let mut allowed_types: Vec<ExprType> = Vec::new();
+            for t in declared_types {
+                if !allowed_types.contains(&t) {
+                    allowed_types.push(t);
+                }
+            }
             for expr in &before {
-                // A closure has no `allowedTypes`: PHP warns and reads
-                // null, which is what a second `getNode()` sees.
-                let t = match expr {
-                    Expr::Builder(e) => Some(e.allowed_types().ok_or_else(|| {
-                        Error::new(
-                            Class::Error,
-                            "Typed property Symfony\\Component\\Config\\Definition\\Builder\\ExprBuilder::$allowedTypes must not be accessed before initialization",
-                        )
-                    })?),
-                    Expr::Closure(_) => None,
-                };
+                let Expr::Builder(e) = expr else { continue };
+                let t = e.allowed_types().ok_or_else(|| {
+                    Error::new(
+                        Class::Error,
+                        "Typed property Symfony\\Component\\Config\\Definition\\Builder\\ExprBuilder::$allowedTypes must not be accessed before initialization",
+                    )
+                })?;
                 if !allowed_types.contains(&t) {
                     allowed_types.push(t);
                 }
@@ -1129,6 +1134,18 @@ impl<C: class::Marker, P: Clone> Definition<C, P> {
                 .before()
         });
         ExprBuilder::new(expr, self.clone())
+    }
+
+    /// `$this->normalization()->before($closure)`, which upstream's own
+    /// definition classes can call: the closure gets each value, whatever
+    /// its type.
+    pub fn before_normalization_closure(&self, closure: Closure) -> Self {
+        self.def.write(|s| {
+            s.normalization
+                .get_or_insert_with(Default::default)
+                .before_closure(closure);
+        });
+        self.clone()
     }
 
     /// `cannotBeEmpty()`, which `BooleanNodeDefinition` and

@@ -10,6 +10,7 @@
 use php2rs_compatibility_tools::value::Value;
 
 use crate::definition::base_node::{BASE_NODE, Node};
+use crate::definition::builder::expr_builder::ExprType;
 use crate::definition::builder::node_definition::{Builtin, Def, Definition, class};
 use crate::definition::builder::{
     boolean_node_definition, enum_node_definition, float_node_definition, integer_node_definition,
@@ -45,6 +46,14 @@ pub(crate) fn create_node(def: &Def, builtin: Builtin) -> Result<Node, Error> {
 
     if let Some(closures) = def.normalization_closures() {
         node.set_normalization_closures(closures);
+        let accepts_array = def.read(|s| {
+            s.normalization
+                .as_ref()
+                .is_some_and(|n| n.declared_types.contains(&ExprType::Array))
+        });
+        if accepts_array {
+            node.set_normalized_types(vec![ExprType::Array.as_str().into()]);
+        }
     }
     if let Some(merge) = def.read(|s| s.merge) {
         node.set_allow_overwrite(merge.allow_overwrite);

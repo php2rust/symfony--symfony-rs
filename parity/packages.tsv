@@ -3,8 +3,8 @@
 # moved: symfony/cache-contracts symfony/event-dispatcher-contracts symfony/http-client-contracts symfony/service-contracts symfony/translation-contracts (v3.8.1)
 # moved: symfony/debug-bundle symfony/options-resolver symfony/password-hasher symfony/security-csrf symfony/stopwatch (v8.2.0)
 # moved: symfony/asset-mapper symfony/doctrine-bridge symfony/event-dispatcher symfony/runtime symfony/twig-bridge symfony/twig-bundle symfony/type-info symfony/var-dumper (v8.2.1)
-# moved: symfony/browser-kit symfony/cache symfony/config symfony/console symfony/dependency-injection symfony/dom-crawler symfony/error-handler symfony/form symfony/framework-bundle symfony/http-client symfony/http-foundation symfony/http-kernel symfony/mailer symfony/mime symfony/monolog-bridge symfony/property-info symfony/routing symfony/security-bundle symfony/security-core symfony/security-http symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle (v8.2.2)
-# moved: symfony/asset symfony/clock symfony/css-selector symfony/dotenv symfony/expression-language symfony/filesystem symfony/finder symfony/html-sanitizer symfony/intl symfony/process symfony/property-access symfony/string symfony/yaml (v8.2.3)
+# moved: symfony/browser-kit symfony/cache symfony/console symfony/dependency-injection symfony/dom-crawler symfony/error-handler symfony/form symfony/framework-bundle symfony/http-client symfony/http-foundation symfony/http-kernel symfony/mailer symfony/mime symfony/monolog-bridge symfony/property-info symfony/routing symfony/security-bundle symfony/security-core symfony/security-http symfony/translation symfony/validator symfony/var-exporter symfony/web-profiler-bundle (v8.2.2)
+# moved: symfony/asset symfony/clock symfony/config symfony/css-selector symfony/dotenv symfony/expression-language symfony/filesystem symfony/finder symfony/html-sanitizer symfony/intl symfony/process symfony/property-access symfony/string symfony/yaml (v8.2.3)
 # The oracle mounts moved packages from upstream/ over the demo's vendor
 # copy (oracle/compose.yaml); the demo itself stays at its lock.
 # Checked out at upstream/<package> by scripts/fetch-upstream.sh.
@@ -35,7 +35,7 @@ symfony/click-send-notifier	v8.2.0	d4ad87a7ebef24280b3ea10eecf650253e848328	http
 symfony/clickatell-notifier	v8.2.0	e61ca5d9de20319792f0aacc51398d8afbdb0333	https://github.com/symfony/clickatell-notifier.git
 symfony/clock	v8.2.3	edbe94a5a8e5002cb0e8f627c664ed438151c98a	https://github.com/symfony/clock.git
 symfony/cloudflare-mailer	v8.2.0	88192be1c0c075f098db6eede9711ebd14353f37	https://github.com/symfony/cloudflare-mailer.git
-symfony/config	v8.2.2	cb973a5d1cd5d64f38694d019d73a1b18765ff1e	https://github.com/symfony/config.git
+symfony/config	v8.2.3	94a8cf1d6a0dbf5cbea62eec00a63a5ca66b4eca	https://github.com/symfony/config.git
 symfony/contact-everyone-notifier	v8.2.1	7f8882d89a796f28dcef2a0b77f1ec231e8d494e	https://github.com/symfony/contact-everyone-notifier.git
 symfony/crowdin-translation-provider	v8.2.0	d1c8e514d45565f5fb1766ba9a7619661e1a376f	https://github.com/symfony/crowdin-translation-provider.git
 symfony/css-selector	v8.2.3	1e9328bee5948ed2b04ceda6cc405b11a575c8ba	https://github.com/symfony/css-selector.git
@@ -166,7 +166,7 @@ symfony/security-http	v8.2.2	4978fc0cdd6b8520b1855436dac0d25b8dc2a9bb	https://gi
 symfony/semaphore	v8.2.3	21782ff75926e535301f950874b4b72bc91279a9	https://github.com/symfony/semaphore.git
 symfony/sendberry-notifier	v8.2.0	2543b31d7bf0610a690e762eb4cdc4f386730811	https://github.com/symfony/sendberry-notifier.git
 symfony/sendgrid-mailer	v8.2.0	8669cbbd3acd6ee64dd217fe3a003e8e8cb967d5	https://github.com/symfony/sendgrid-mailer.git
-symfony/serializer	v8.2.2	286dc817cb5224f8788d64649bebd22e63d4d650	https://github.com/symfony/serializer.git
+symfony/serializer	v8.2.3	5e0d623dda57b23991523a3bb72925022ea4f3f7	https://github.com/symfony/serializer.git
 symfony/service-contracts	v3.8.1	052852a96fd5e5ebdb617dba22031e41a3300fb5	https://github.com/symfony/service-contracts.git
 symfony/sevenio-notifier	v8.2.0	7e419d87be6f5c6b1b8469bd0a9ecddcae5681b8	https://github.com/symfony/sevenio-notifier.git
 symfony/simple-textin-notifier	v8.2.0	7a461a2290893b569ab797c9ef8cd5bab687a96f	https://github.com/symfony/simple-textin-notifier.git

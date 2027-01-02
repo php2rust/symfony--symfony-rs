@@ -1,4 +1,4 @@
-//! YamlReferenceDumperTest.php at symfony/config v8.2.2. Names and
+//! YamlReferenceDumperTest.php at symfony/config v8.2.3. Names and
 //! assertions are PHPUnit's; the data provider is a list of cases.
 //!
 //! Upstream: symfony/config Tests/Definition/Dumper/YamlReferenceDumperTest.php
@@ -192,6 +192,68 @@ fn testDumpQuotesKeysAndEmptyArraysOfDefaultValues() -> TestResult {
     Ok(())
 }
 
+#[test]
+fn testDumpEmptyArrayDefaultValueWithArrayExample() -> TestResult {
+    let tree_builder = TreeBuilder::new("acme_root")?;
+    tree_builder
+        .get_root_node()
+        .children()
+        .variable_node("options")?
+        .default_value(Value::Array(PhpArray::new()))?
+        .example(Value::Array(php_array![
+            "timeout" => 10,
+            "headers" => Value::Array(php_array!["X-Foo" => "bar"]),
+        ]))?
+        .end()
+        .end();
+
+    let reference = text(&YamlReferenceDumper::new().dump_node(&tree_builder.build_tree()?)?);
+
+    assert_eq!(
+        "acme_root:
+    options:              []
+
+        # Examples:
+        # timeout:             10
+        # headers:             { X-Foo: bar }
+",
+        reference
+    );
+    assert_eq!(
+        Value::Array(php_array![
+            "acme_root" => Value::Array(php_array![
+                "options" => Value::Array(PhpArray::new()),
+            ]),
+        ]),
+        symfony_yaml::parse(reference.as_bytes(), symfony_yaml::Flags::NONE)?
+    );
+    Ok(())
+}
+
+#[test]
+fn testDumpExamplesThatAreFalsy() -> TestResult {
+    let tree_builder = TreeBuilder::new("acme_root")?;
+    tree_builder
+        .get_root_node()
+        .children()
+        .scalar_node("zero")?
+        .example("0")?
+        .end()
+        .scalar_node("empty")?
+        .example("")?
+        .end()
+        .end();
+
+    let reference = text(&YamlReferenceDumper::new().dump_node(&tree_builder.build_tree()?)?);
+
+    for expected in [
+        "zero:                 ~ # Example: '0'\n",
+        "empty:                ~ # Example: ''\n",
+    ] {
+        assert!(reference.contains(expected), "{reference}");
+    }
+    Ok(())
+}
 fn get_configuration_as_string() -> &'static str {
     include_str!("fixtures/Configuration/ExampleConfiguration.yaml")
 }

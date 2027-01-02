@@ -20,7 +20,7 @@ use php2rs_compatibility_tools::regex::{Pcre, PcreError};
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value};
 use symfony_php_call_stack::with_room;
 
-use super::{DecoderInterface, EncoderInterface, document_type};
+use super::{DecoderInterface, EncoderInterface};
 use crate::exception::Error;
 use crate::mapping::array_merge;
 use crate::php::ArrayExt;
@@ -933,7 +933,7 @@ impl DecoderInterface for XmlEncoder {
         }
 
         if !self.ignores(context, DECODER_IGNORED_NODE_TYPES, XML_DOCUMENT_TYPE_NODE)?
-            && document_type::has_document_type(data)
+            && symfony_php_xml_document_type::has_document_type(data)
         {
             return Err(Error::not_encodable("Document types are not allowed."));
         }
@@ -947,7 +947,7 @@ impl DecoderInterface for XmlEncoder {
             )));
         }
 
-        let data = &*document_type::with_known_encoding(data);
+        let data = &*symfony_php_xml_document_type::with_known_encoding(data);
         let loaded = load_xml(data, LoadOptions::default())
             .map_err(|e| Error::not_encodable(e.to_string()))?;
         if let Some(error) = loaded.errors.last() {

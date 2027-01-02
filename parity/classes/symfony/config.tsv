@@ -1,13 +1,13 @@
-# symfony/config at cb973a5d1cd5d64f38694d019d73a1b18765ff1e: upstream file	classes	code lines	status	rust files
+# symfony/config at 94a8cf1d6a0dbf5cbea62eec00a63a5ca66b4eca: upstream file	classes	code lines	status	rust files
 ConfigCache.php	ConfigCache	29	ported	crates/config/src/config_cache.rs
 ConfigCacheFactory.php	ConfigCacheFactory	16	ported	crates/config/src/config_cache_factory.rs
 ConfigCacheFactoryInterface.php	ConfigCacheFactoryInterface	5	ported	crates/config/src/config_cache_factory.rs
 ConfigCacheInterface.php	ConfigCacheInterface	8	ported	crates/config/src/config_cache.rs
 Definition/ArrayNode.php	ArrayNode	267	ported	crates/config/src/definition/array_node.rs
-Definition/ArrayShapeGenerator.php	ArrayShapeGenerator	132	ported	crates/config/src/definition/array_shape_generator.rs
+Definition/ArrayShapeGenerator.php	ArrayShapeGenerator	136	ported	crates/config/src/definition/array_shape_generator.rs
 Definition/BaseNode.php	BaseNode	381	ported	crates/config/src/definition/base_node.rs
 Definition/BooleanNode.php	BooleanNode	39	ported	crates/config/src/definition/boolean_node.rs
-Definition/Builder/ArrayNodeDefinition.php	ArrayNodeDefinition	387	ported	crates/config/src/definition/builder/array_node_definition.rs
+Definition/Builder/ArrayNodeDefinition.php	ArrayNodeDefinition	388	ported	crates/config/src/definition/builder/array_node_definition.rs
 Definition/Builder/BooleanNodeDefinition.php	BooleanNodeDefinition	26	ported	crates/config/src/definition/builder/boolean_node_definition.rs
 Definition/Builder/BuilderAwareInterface.php	BuilderAwareInterface	5	ported	crates/config/src/definition/builder/array_node_definition.rs
 Definition/Builder/EnumNodeDefinition.php	EnumNodeDefinition	33	ported	crates/config/src/definition/builder/enum_node_definition.rs
@@ -16,22 +16,22 @@ Definition/Builder/FloatNodeDefinition.php	FloatNodeDefinition	9	ported	crates/c
 Definition/Builder/IntegerNodeDefinition.php	IntegerNodeDefinition	9	ported	crates/config/src/definition/builder/integer_node_definition.rs
 Definition/Builder/MergeBuilder.php	MergeBuilder	24	ported	crates/config/src/definition/builder/merge_builder.rs
 Definition/Builder/NodeBuilder.php	NodeBuilder	108	ported	crates/config/src/definition/builder/node_builder.rs
-Definition/Builder/NodeDefinition.php	NodeDefinition	186	ported	crates/config/src/definition/builder/node_definition.rs
+Definition/Builder/NodeDefinition.php	NodeDefinition	187	ported	crates/config/src/definition/builder/node_definition.rs
 Definition/Builder/NodeParentInterface.php	NodeParentInterface	4	ported	crates/config/src/definition/builder/node_definition.rs
-Definition/Builder/NormalizationBuilder.php	NormalizationBuilder	24	ported	crates/config/src/definition/builder/normalization_builder.rs
+Definition/Builder/NormalizationBuilder.php	NormalizationBuilder	25	ported	crates/config/src/definition/builder/normalization_builder.rs
 Definition/Builder/NumericNodeDefinition.php	NumericNodeDefinition	27	ported	crates/config/src/definition/builder/numeric_node_definition.rs
 Definition/Builder/ParentNodeDefinitionInterface.php	ParentNodeDefinitionInterface	7	ported	crates/config/src/definition/builder/array_node_definition.rs
 Definition/Builder/ScalarNodeDefinition.php	ScalarNodeDefinition	9	ported	crates/config/src/definition/builder/scalar_node_definition.rs
 Definition/Builder/StringNodeDefinition.php	StringNodeDefinition	21	ported	crates/config/src/definition/builder/string_node_definition.rs
 Definition/Builder/TreeBuilder.php	TreeBuilder	52	ported	crates/config/src/definition/builder/tree_builder.rs
 Definition/Builder/ValidationBuilder.php	ValidationBuilder	17	ported	crates/config/src/definition/builder/validation_builder.rs
-Definition/Builder/VariableNodeDefinition.php	VariableNodeDefinition	35	ported	crates/config/src/definition/builder/variable_node_definition.rs
+Definition/Builder/VariableNodeDefinition.php	VariableNodeDefinition	38	ported	crates/config/src/definition/builder/variable_node_definition.rs
 Definition/ConfigurableInterface.php	ConfigurableInterface	6	ported	crates/config/src/definition/configurable_interface.rs
 Definition/Configuration.php	Configuration	24	ported	crates/config/src/definition/configuration.rs
 Definition/ConfigurationInterface.php	ConfigurationInterface	6	ported	crates/config/src/definition/configuration_interface.rs
 Definition/Configurator/DefinitionConfigurator.php	DefinitionConfigurator	35	ported	crates/config/src/definition/configurator/definition_configurator.rs
-Definition/Dumper/JsonSchemaDumper.php	JsonSchemaDumper	418	ported	crates/config/src/definition/dumper/json_schema_dumper.rs
-Definition/Dumper/XmlReferenceDumper.php	XmlReferenceDumper	200	ported	crates/config/src/definition/dumper/xml_reference_dumper.rs
+Definition/Dumper/JsonSchemaDumper.php	JsonSchemaDumper	420	ported	crates/config/src/definition/dumper/json_schema_dumper.rs
+Definition/Dumper/XmlReferenceDumper.php	XmlReferenceDumper	206	ported	crates/config/src/definition/dumper/xml_reference_dumper.rs
 Definition/Dumper/YamlReferenceDumper.php	YamlReferenceDumper	177	ported	crates/config/src/definition/dumper/yaml_reference_dumper.rs
 Definition/EnumNode.php	EnumNode	119	ported	crates/config/src/definition/enum_node.rs
 Definition/Exception/DuplicateKeyException.php	DuplicateKeyException	4	ported	crates/config/src/definition/exception.rs
@@ -83,4 +83,4 @@ ResourceCheckerConfigCacheFactory.php	ResourceCheckerConfigCacheFactory	16	porte
 ResourceCheckerInterface.php	ResourceCheckerInterface	7	ported	crates/config/src/config_cache.rs
 Util/Exception/InvalidXmlException.php	InvalidXmlException	4	ported	crates/config/src/util/exception.rs
 Util/Exception/XmlParsingException.php	XmlParsingException	4	ported	crates/config/src/util/exception.rs
-Util/XmlUtils.php	XmlUtils	172	ported	crates/config/src/util/xml_utils.rs
+Util/XmlUtils.php	XmlUtils	207	ported	crates/config/src/util/xml_utils.rs

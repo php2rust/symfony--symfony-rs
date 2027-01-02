@@ -25832,6 +25832,11 @@
                 null
             ],
             "files": {
+                "0": {
+                    "content": "bmV3IGNvbnRlbnQ=",
+                    "mode": "644",
+                    "link": null
+                },
                 "a.txt": {
                     "content": "YQ==",
                     "mode": "644",
@@ -25850,7 +25855,7 @@
                 "link-zero": {
                     "content": "bmV3IGNvbnRlbnQ=",
                     "mode": "644",
-                    "link": null
+                    "link": "0"
                 },
                 "sub": {
                     "content": null,
@@ -26009,9 +26014,8 @@
                 "b.txt"
             ],
             "result": [
-                "throws",
-                "Symfony\\Component\\Filesystem\\Exception\\InvalidArgumentException",
-                "VGhlIGJhc2UgcGF0aCAiLiIgaXMgbm90IGFuIGFic29sdXRlIHBhdGgu"
+                "ok",
+                null
             ],
             "files": {
                 "a.txt": {
@@ -26020,7 +26024,7 @@
                     "link": null
                 },
                 "b.txt": {
-                    "content": "Yg==",
+                    "content": "bmV3IGNvbnRlbnQ=",
                     "mode": "644",
                     "link": null
                 },
@@ -26030,7 +26034,7 @@
                     "link": null
                 },
                 "link-rel": {
-                    "content": "Yg==",
+                    "content": "bmV3IGNvbnRlbnQ=",
                     "mode": "644",
                     "link": "b.txt"
                 },

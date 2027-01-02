@@ -190,12 +190,8 @@ impl YamlReferenceDumper {
                         if let Value::Array(a) = second {
                             default_array = Some(a);
                         }
-                    } else if !matches!(example, Value::Array(_)) {
-                        default = b"[]".to_vec();
                     } else {
-                        // The empty array stays, and `(string)` makes it
-                        // "Array" (PHP also warns).
-                        default = b"Array".to_vec();
+                        default = b"[]".to_vec();
                     }
                 } else {
                     default = self.inline_dump(&value)?;
@@ -228,7 +224,7 @@ impl YamlReferenceDumper {
         }
 
         // example
-        if php::truthy(&example) && !matches!(example, Value::Array(_)) {
+        if !matches!(example, Value::Null | Value::Array(_)) {
             let mut comment = b"Example: ".to_vec();
             comment.extend(self.inline_dump(&example)?);
             comments.push(comment);

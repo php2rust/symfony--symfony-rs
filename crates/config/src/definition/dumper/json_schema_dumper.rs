@@ -188,9 +188,13 @@ impl JsonSchemaDumper {
     pub fn get_all_defs(&self) -> PhpArray {
         let mut defs = spread(structural_defs(), &self.type_defs);
 
-        // array nodes turn true, and false with treatFalseLike([]), into an empty array before checking their type
+        // Array nodes can turn booleans into an empty array or accept false to unset the node.
         for name in ["array", "array_null", "object", "object_null"] {
             let own = sub_array(&defs, name);
+            defs.insert(
+                format!("{name}_or_false").as_str(),
+                Value::Array(any_of(vec![own.clone(), php_array!["const" => false]])),
+            );
             defs.insert(
                 format!("{name}_or_true").as_str(),
                 Value::Array(any_of(vec![own.clone(), php_array!["const" => true]])),
@@ -610,12 +614,13 @@ fn describe(node: &Node, mut schema: PhpArray, accepts_any_value: bool) -> Resul
     } else {
         None
     };
+    let is_scalar = node.is_instance_of(scalar_node::CLASS);
     let mut normalized_types: Vec<Vec<u8>> = node
         .get_normalized_types()
         .iter()
         .map(|t| t.to_vec())
         .chain(attribute_strings(node, b"_json_schema_accepted_types"))
-        .filter(|t| t != TYPE_ANY && t != TYPE_ARRAY)
+        .filter(|t| t != TYPE_ANY && (is_scalar || t != TYPE_ARRAY))
         .collect();
 
     if get(&schema, "type").is_some() && default.as_ref().is_some_and(Value::is_null) {
@@ -679,8 +684,8 @@ fn attribute_strings(node: &Node, name: &[u8]) -> Vec<Vec<u8>> {
     }
 }
 
-/// `arrayShapeTypeRef()`: the type of the array shape of a node, accepting
-/// the booleans that the node turns into an empty array.
+/// `arrayShapeTypeRef()`: the type of the array shape of a node, including
+/// the booleans accepted by the node.
 fn array_shape_type_ref(node: &Node, name: &str, in_list_item: bool) -> Result<String, Error> {
     // the type form of the schema already accepts booleans, as for canBeEnabled() nodes
     let accepts_booleans = node
@@ -690,6 +695,9 @@ fn array_shape_type_ref(node: &Node, name: &str, in_list_item: bool) -> Result<S
         || attribute_strings(node, b"_json_schema_accepted_types")
             .iter()
             .any(|t| t == TYPE_BOOL);
+    if accepts_booleans {
+        return Ok(format!("#/$defs/types/{name}"));
+    }
 
     // an empty array does not satisfy a minimum number of elements, nor the required children of a list item
     let rejects_empty_array = if node.is_prototyped_array_node() {
@@ -702,8 +710,9 @@ fn array_shape_type_ref(node: &Node, name: &str, in_list_item: bool) -> Result<S
                 .any(|(_, child)| child.is_required())
     };
 
-    let mut suffix = "";
-    if !accepts_booleans && !rejects_empty_array {
+    let mut accepts_true = false;
+    let mut accepts_false = php::truthy(&node.get_attribute(b"can_be_unset", Value::Null));
+    if !rejects_empty_array {
         let equivalents = node.get_equivalent_values();
         let accepts = |boolean: bool| {
             equivalents.iter().any(|(from, to)| {
@@ -712,14 +721,15 @@ fn array_shape_type_ref(node: &Node, name: &str, in_list_item: bool) -> Result<S
             })
         };
 
-        if accepts(true) {
-            suffix = if accepts(false) {
-                "_or_boolean"
-            } else {
-                "_or_true"
-            };
-        }
+        accepts_true = accepts(true);
+        accepts_false = accepts_false || accepts(false);
     }
+    let suffix = match (accepts_true, accepts_false) {
+        (true, true) => "_or_boolean",
+        (true, false) => "_or_true",
+        (false, true) => "_or_false",
+        (false, false) => "",
+    };
 
     Ok(format!("#/$defs/types/{name}{suffix}"))
 }
