@@ -28,7 +28,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, OnceLock, PoisonError};
 
-use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value, request_objects};
 use psr_cache::Throwable;
 use symfony_filesystem::php as fs;
 use symfony_finder::fs as finder;
@@ -176,7 +176,7 @@ impl PhpFiles {
         if cached.is_some() {
             return cached;
         }
-        let entry = Self::include(file)?;
+        let entry = request_objects::permanent(|| Self::include(file))?;
         if self.append_only {
             values_cache().insert(file.to_vec(), entry.clone());
         }

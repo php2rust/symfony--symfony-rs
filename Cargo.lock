@@ -4273,7 +4273,7 @@ dependencies = [
 [[package]]
 name = "php2rs-compatibility-tools"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#c3d7b7a8ac267d768515d60ae2cf0a570e2d7c5c"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#cc0ba6306a348cb5c9d68d30baec0746cfd64409"
 dependencies = [
  "ahash",
  "crc32fast",
@@ -4326,7 +4326,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-collections"
 version = "0.1.0+3.1.1"
-source = "git+https://github.com/php2rust/doctrine--collections-rs?branch=main#252f8beb2e4cbdf4630b37892834caa563f400bb"
+source = "git+https://github.com/php2rust/doctrine--collections-rs?branch=main#a382e3ac81493701a7f609fa1ab331515fc51e60"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-doctrine-deprecations",
@@ -4359,7 +4359,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-deprecations"
 version = "0.1.0+1.2.0"
-source = "git+https://github.com/php2rust/doctrine--deprecations-rs?branch=main#4c5675a907a4ab2cbc5a058082633f1bb41b5301"
+source = "git+https://github.com/php2rust/doctrine--deprecations-rs?branch=main#b8c9721d73b6dfba6b84dd29cf3776f4af3c8e93"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4367,7 +4367,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-event-manager"
 version = "0.1.0+2.1.1"
-source = "git+https://github.com/php2rust/doctrine--event-manager-rs?branch=main#5ed41e8c1e61292b6955218c9632fcea465a4e00"
+source = "git+https://github.com/php2rust/doctrine--event-manager-rs?branch=main#992ea4021911a501292686c5cafd945ad8ff4f5d"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4375,7 +4375,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-inflector"
 version = "0.1.0+2.1.1"
-source = "git+https://github.com/php2rust/doctrine--inflector-rs?branch=main#be016da67f53fe584dc1c93d74d734aeb6ff8ebf"
+source = "git+https://github.com/php2rust/doctrine--inflector-rs?branch=main#2db6a3556d05db82ded66687f8d3dc69c3c3bc9b"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4383,7 +4383,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-lexer"
 version = "0.1.0+3.0.3"
-source = "git+https://github.com/php2rust/doctrine--lexer-rs?branch=main#125144079f6d22ad07c99bf105cc77ea51a66920"
+source = "git+https://github.com/php2rust/doctrine--lexer-rs?branch=main#43691a1ee340c583b69f57944e34ff8b6d856198"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4391,7 +4391,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-orm"
 version = "0.1.0+3.8.0"
-source = "git+https://github.com/php2rust/doctrine--orm-rs?branch=main#05a1320a8bd25f80e0c3ec816756c0f2d5f66e47"
+source = "git+https://github.com/php2rust/doctrine--orm-rs?branch=main#1facbf0fd6afcce58350dbbed25d2fbc6a6c2306"
 dependencies = [
  "md-5",
  "php2rs-compatibility-tools",
@@ -4408,7 +4408,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-persistence"
 version = "0.1.0+4.2.1"
-source = "git+https://github.com/php2rust/doctrine--persistence-rs?branch=main#1356329c76b6417c62561c13234f5e3cd03862e9"
+source = "git+https://github.com/php2rust/doctrine--persistence-rs?branch=main#9807e46e065621cedb6a54cd25cfc0bfcb772afa"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-doctrine-collections",
@@ -4653,7 +4653,7 @@ dependencies = [
 [[package]]
 name = "php2rs-php-fig-container"
 version = "0.1.0+2.0.2"
-source = "git+https://github.com/php2rust/php-fig--container-rs?branch=main#ed11de6ac16cc5560a2066e4ab4aa1eb399858f6"
+source = "git+https://github.com/php2rust/php-fig--container-rs?branch=main#2dfbd805af37b7cae39eb0d9ed333588832586ef"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4686,7 +4686,7 @@ dependencies = [
 [[package]]
 name = "php2rs-php-fig-log"
 version = "0.1.0+3.0.2"
-source = "git+https://github.com/php2rust/php-fig--log-rs?branch=main#42d987f304b8d2747fd14a212a04353c0856558b"
+source = "git+https://github.com/php2rust/php-fig--log-rs?branch=main#b4e3f19d96d9f16158af2a050329068962d1438c"
 dependencies = [
  "php2rs-compatibility-tools",
 ]

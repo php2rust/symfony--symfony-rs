@@ -742,6 +742,11 @@ impl OptionsResolver {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
+    /// Takes the options that `resolve()` gave, at the end of a request.
+    pub(crate) fn take_resolved(&self) -> PhpArray {
+        std::mem::take(&mut self.state().resolved)
+    }
+
     fn check_unlocked(&self, message: &str) -> Result<MutexGuard<'_, State>, Error> {
         let state = self.state();
         if state.locked {

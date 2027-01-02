@@ -376,6 +376,11 @@ impl FrontController {
     /// `register_shutdown_function()`. An application that keeps values in
     /// thread-local storage drops them here, because their destructors can
     /// need other such storage, which may be gone when the thread ends.
+    ///
+    /// When each request has its own services, this is also the place for
+    /// `php2rs_compatibility_tools::value::request_objects::free()`, with
+    /// its `start()` in [`Self::with_bootstrap`]: it frees objects that
+    /// refer to each other, as PHP does at the end of a request.
     #[must_use]
     pub fn with_shutdown(mut self, shutdown: Bootstrap) -> Self {
         self.shutdown = Some(shutdown);

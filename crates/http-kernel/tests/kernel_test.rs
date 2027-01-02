@@ -1308,6 +1308,28 @@ fn testWarmup() {
     assert_eq!(real, warmed_up.unwrap());
 }
 
+/// As in PHP, where the cached container of the first boot skips the
+/// warmers of the next one.
+#[test]
+fn a_kernel_that_boots_again_does_not_warm_up_again() {
+    let dir = VarDir::new("warmup-again");
+    let project = format!("{}/Fixtures", dir.path());
+    let kernel = app(
+        "custom",
+        false,
+        TestKernel::new(Variant::CustomProjectDir, &project),
+    )
+    .unwrap();
+    kernel.boot().unwrap();
+    let warmed_up = &kernel.subclass().subclass().warmed_up;
+    assert!(warmed_up.lock().unwrap().take().is_some());
+
+    kernel.shutdown().unwrap();
+    kernel.boot().unwrap();
+
+    assert_eq!(*warmed_up.lock().unwrap(), None);
+}
+
 /// `$container->register('http_cache', $class)->setPublic(true)`, with
 /// the class's constructor returning `http_cache`.
 fn register_http_cache(container: &mut ContainerBuilder, class: &str) -> Result<()> {
