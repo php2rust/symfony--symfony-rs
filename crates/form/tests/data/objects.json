@@ -355,5 +355,34 @@
             "message": "The child with the name \"missing\" does not exist.",
             "code": 0
         }
+    },
+    "classes": {
+        "form": [
+            "ArrayAccess",
+            "Countable",
+            "IteratorAggregate",
+            "Symfony\\Component\\Form\\ClearableErrorsInterface",
+            "Symfony\\Component\\Form\\Form",
+            "Symfony\\Component\\Form\\FormInterface",
+            "Traversable"
+        ],
+        "button": [
+            "ArrayAccess",
+            "Countable",
+            "IteratorAggregate",
+            "Symfony\\Component\\Form\\Button",
+            "Symfony\\Component\\Form\\FormInterface",
+            "Traversable"
+        ],
+        "submit": [
+            "ArrayAccess",
+            "Countable",
+            "IteratorAggregate",
+            "Symfony\\Component\\Form\\Button",
+            "Symfony\\Component\\Form\\ClickableInterface",
+            "Symfony\\Component\\Form\\FormInterface",
+            "Symfony\\Component\\Form\\SubmitButton",
+            "Traversable"
+        ]
     }
 }

@@ -32,7 +32,7 @@ use php2rs_compatibility_tools::value::filter::{
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_config::loader::{DelegatingLoader, LoaderInterface, LoaderResolver};
 
-use super::abstract_kernel::{AbstractKernel, BundleClasses, KernelSubclass, global};
+use super::abstract_kernel::{AbstractKernel, Built, BundleClasses, KernelSubclass, global};
 use crate::compiler::{MergeExtensionConfigurationPass, Pass, PassType};
 use crate::container_builder::{ContainerBuilder, TrackContents};
 use crate::container_interface::ContainerInterface;
@@ -184,10 +184,45 @@ impl<K: KernelSubclass> AbstractKernel<K> {
 
     /// `initializeContainer()`: builds and compiles the container, which
     /// becomes the kernel's, with the kernel as its `kernel` service.
+    ///
+    /// Without debug, a kernel that boots again after `shutdown()` does not
+    /// compile the container again, as PHP takes the dumped one. So an
+    /// application can give each request its own services at a low cost:
+    /// with `shutdown()` after each request.
     pub fn do_initialize_container(&self) -> Result<()> {
         let class = self.get_container_class()?;
+        let dir = self.get_effective_build_dir()?;
         self.state().container = None;
 
+        let container = match self.built_container(&class, &dir) {
+            Some(container) => container,
+            None => self.compile_container(class, dir)?,
+        };
+
+        lock(&container).set("kernel", Some(self.to_value()?))?;
+        let container: Arc<dyn ContainerInterface> = container;
+        self.state().container = Some(container);
+        Ok(())
+    }
+
+    /// A new container of the class `class` that this kernel built in `dir`.
+    fn built_container(&self, class: &str, dir: &str) -> Option<SharedContainer> {
+        let container = self
+            .state()
+            .built
+            .as_ref()
+            .filter(|built| built.class == class && built.dir == dir)?
+            .container
+            .instantiate();
+        let container = Arc::new(std::sync::Mutex::new(container));
+        lock(&container).set_shared(Arc::downgrade(&container));
+        Some(container)
+    }
+
+    /// The container of class `class`, built and compiled; its log goes
+    /// to `dir`.
+    fn compile_container(&self, class: String, dir: String) -> Result<SharedContainer> {
+        self.state().built = None;
         let container = self.build_container()?;
         // The builder reads env vars from the kernel's `$_ENV` and
         // `$_SERVER`: while it compiles, for the options that must be
@@ -198,10 +233,7 @@ impl<K: KernelSubclass> AbstractKernel<K> {
         let compiled = lock(&container).compile(false);
         let log = lock(&container).get_compiler().get_log().join("\n");
         // file_put_contents() with "@": a failure is ignored
-        let _ = std::fs::write(
-            format!("{}/{class}Compiler.log", self.get_effective_build_dir()?),
-            log,
-        );
+        let _ = std::fs::write(format!("{dir}/{class}Compiler.log"), log);
         compiled?;
         // The builder runs as the dumped container: `initialized()`
         // follows its aliases.
@@ -233,11 +265,16 @@ impl<K: KernelSubclass> AbstractKernel<K> {
         };
         lock(&container).add_build_parameters(build_time);
         lock(&container).set_shared(Arc::downgrade(&container));
-
-        lock(&container).set("kernel", Some(self.to_value()?))?;
-        let container: Arc<dyn ContainerInterface> = container;
-        self.state().container = Some(container);
-        Ok(())
+        // PHP checks with debug if the dumped container is still fresh
+        if !self.debug() {
+            let container = lock(&container).instantiate();
+            self.state().built = Some(Built {
+                class,
+                dir,
+                container,
+            });
+        }
+        Ok(container)
     }
 
     /// `initializeContainer()` with a fresh cache: the compiled container
