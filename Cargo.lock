@@ -80,6 +80,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee2b2e91eb5db869ce567ad25f44ac14e1e3d1017d9866214b4314c108909860"
 dependencies = [
  "cfg-if",
+ "getrandom 0.3.4",
  "getrandom 0.4.4",
  "once_cell",
  "serde",
@@ -4273,7 +4274,7 @@ dependencies = [
 [[package]]
 name = "php2rs-compatibility-tools"
 version = "0.1.0"
-source = "git+https://github.com/php2rust/compatibility-tools?branch=main#c3d7b7a8ac267d768515d60ae2cf0a570e2d7c5c"
+source = "git+https://github.com/php2rust/compatibility-tools?branch=main#71d9597922b5f428779348fa4139e5f162d182dd"
 dependencies = [
  "ahash",
  "crc32fast",
@@ -4359,7 +4360,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-deprecations"
 version = "0.1.0+1.2.0"
-source = "git+https://github.com/php2rust/doctrine--deprecations-rs?branch=main#4c5675a907a4ab2cbc5a058082633f1bb41b5301"
+source = "git+https://github.com/php2rust/doctrine--deprecations-rs?branch=main#b8c9721d73b6dfba6b84dd29cf3776f4af3c8e93"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4383,7 +4384,7 @@ dependencies = [
 [[package]]
 name = "php2rs-doctrine-lexer"
 version = "0.1.0+3.0.3"
-source = "git+https://github.com/php2rust/doctrine--lexer-rs?branch=main#125144079f6d22ad07c99bf105cc77ea51a66920"
+source = "git+https://github.com/php2rust/doctrine--lexer-rs?branch=main#43691a1ee340c583b69f57944e34ff8b6d856198"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4434,8 +4435,8 @@ dependencies = [
 
 [[package]]
 name = "php2rs-egulias-email-validator"
-version = "0.1.0+4.0.5"
-source = "git+https://github.com/php2rust/egulias--email-validator-rs?branch=main#e8ffee654bb43e1714da0b95f8fdc967ebd7b609"
+version = "0.1.0+4.0.7"
+source = "git+https://github.com/php2rust/egulias--email-validator-rs?branch=main#b94e97157ecce6e04cc300a0231f2fa0c635c3d0"
 dependencies = [
  "encoding_rs",
  "icu_normalizer",
@@ -4561,8 +4562,8 @@ dependencies = [
 
 [[package]]
 name = "php2rs-league-commonmark"
-version = "0.1.0+2.12.0"
-source = "git+https://github.com/php2rust/league--commonmark-rs?branch=main#d78e679f63fb5c9aa9bff15598fcc9f8c3a71903"
+version = "0.1.0+2.13.3"
+source = "git+https://github.com/php2rust/league--commonmark-rs?branch=main#f9d5e803914634e085f9e826d68af65c98c6f27c"
 dependencies = [
  "icu_casemap",
  "icu_locale_core",
@@ -4721,7 +4722,7 @@ dependencies = [
 [[package]]
 name = "php2rs-phpdocumentor-reflection-common"
 version = "0.1.0+2.2.1"
-source = "git+https://github.com/php2rust/phpdocumentor--reflection-docblock-rs?branch=main#dba31427bff20f1d3ad19774dbf736ff9c3d1a64"
+source = "git+https://github.com/php2rust/phpdocumentor--reflection-docblock-rs?branch=main#6ca4640c6e7fca5dfb6ab8d2b49d439d285d0b65"
 dependencies = [
  "php2rs-compatibility-tools",
 ]
@@ -4729,7 +4730,7 @@ dependencies = [
 [[package]]
 name = "php2rs-phpdocumentor-reflection-docblock"
 version = "0.1.0+6.0.3"
-source = "git+https://github.com/php2rust/phpdocumentor--reflection-docblock-rs?branch=main#dba31427bff20f1d3ad19774dbf736ff9c3d1a64"
+source = "git+https://github.com/php2rust/phpdocumentor--reflection-docblock-rs?branch=main#6ca4640c6e7fca5dfb6ab8d2b49d439d285d0b65"
 dependencies = [
  "php2rs-compatibility-tools",
  "php2rs-phpdocumentor-reflection-common",
@@ -4740,8 +4741,8 @@ dependencies = [
 
 [[package]]
 name = "php2rs-phpdocumentor-type-resolver"
-version = "0.1.0+2.1.0"
-source = "git+https://github.com/php2rust/phpdocumentor--reflection-docblock-rs?branch=main#dba31427bff20f1d3ad19774dbf736ff9c3d1a64"
+version = "0.1.0+2.1.1"
+source = "git+https://github.com/php2rust/phpdocumentor--reflection-docblock-rs?branch=main#6ca4640c6e7fca5dfb6ab8d2b49d439d285d0b65"
 dependencies = [
  "mago-database",
  "mago-syntax",
@@ -4756,7 +4757,7 @@ dependencies = [
 [[package]]
 name = "php2rs-phpstan-phpdoc-parser"
 version = "0.1.0+2.6.1"
-source = "git+https://github.com/php2rust/phpstan--phpdoc-parser-rs?branch=main#d4c8b56ae36b1a94ba70b250f10c00af522b43b0"
+source = "git+https://github.com/php2rust/phpstan--phpdoc-parser-rs?branch=main#76cfb24129a61f855f30588f0c5c4262201a53bd"
 dependencies = [
  "php2rs-compatibility-tools",
  "stacker",
@@ -4764,8 +4765,8 @@ dependencies = [
 
 [[package]]
 name = "php2rs-predis-predis"
-version = "0.1.0+2.4.1"
-source = "git+https://github.com/php2rust/predis--predis-rs?branch=main#0331606d690d6bd9a578cb0027405e9700304116"
+version = "0.1.0+3.9.0"
+source = "git+https://github.com/php2rust/predis--predis-rs?branch=main#83770cf8f2a7b8e0a2b6f0283998d4a2ccad215a"
 dependencies = [
  "crc32fast",
  "md-5",
@@ -8564,8 +8565,8 @@ dependencies = [
 
 [[package]]
 name = "php2rs-thephpleague-html-to-markdown"
-version = "0.1.0+5.2.8"
-source = "git+https://github.com/php2rust/thephpleague--html-to-markdown-rs?branch=main#848302e84b2262565549ffaf0a44abb0178216f5"
+version = "0.1.0+5.4.0"
+source = "git+https://github.com/php2rust/thephpleague--html-to-markdown-rs?branch=main#022cdda4d0758b5b0219516f98cd7652481e8504"
 dependencies = [
  "php2rs-compatibility-tools",
 ]

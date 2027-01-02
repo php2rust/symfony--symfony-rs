@@ -357,10 +357,7 @@ impl PersistingStoreInterface for RedisStore {
             }
             RedisConnection::Predis(client) => {
                 let args = vec![Value::String(time_key.into()), Value::String(token.into())];
-                // The Predis port registers no `ZSCORE` command class:
-                // a raw command, whose reply (a string) is not parsed
-                // either way.
-                match client.execute_command(&predis::Command::raw("ZSCORE", args)) {
+                match client.call("ZSCORE", args) {
                     Ok(predis::Response::Error(error)) => {
                         return Err(Exception::storage(error.message()));
                     }

@@ -1535,16 +1535,14 @@ impl RedisStorage {
         Ok(cleared)
     }
 
-    /// `unlink()`, or `del()` once `UNLINK` failed, on a `\Predis\Client`:
-    /// Predis 2.4 has no `UNLINK` command, so the first call fails with a
-    /// `ClientException` and `DEL` is used.
+    /// `unlink()`, or `del()` once `UNLINK` failed, on a `\Predis\Client`.
     fn predis_delete(client: &predis::Client, ids: &[Vec<u8>]) -> Result<bool, Throwable> {
         let is_error = |r: &predis::Response| matches!(r, predis::Response::Error(_));
         if client.connection().is_cluster() {
-            // one DEL per key (Predis 2.4 has no UNLINK command class)
+            // one UNLINK per key
             let calls = ids
                 .iter()
-                .map(|id| ("DEL", predis_arguments(std::slice::from_ref(id))))
+                .map(|id| ("UNLINK", predis_arguments(std::slice::from_ref(id))))
                 .collect();
             let results = client.pipeline(calls).map_err(predis_error)?;
             return Ok(!results.iter().any(is_error));

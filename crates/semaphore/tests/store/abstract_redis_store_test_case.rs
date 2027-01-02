@@ -77,13 +77,22 @@ pub fn phpredis() -> Option<Redis> {
 /// connected; `exceptions` is the `exceptions` option (`None` keeps
 /// Predis' default).
 pub fn predis(exceptions: Option<bool>) -> predis::Client {
+    predis_with(exceptions.map(|exceptions| ("exceptions", Value::Bool(exceptions))))
+}
+
+/// A connected client with the option `prefix`.
+pub fn predis_with_prefix(prefix: &str) -> predis::Client {
+    predis_with(Some(("prefix", Value::from(prefix))))
+}
+
+fn predis_with(option: Option<(&str, Value)>) -> predis::Client {
     let (host, port) = host_and_port();
     let mut parameters = PhpArray::new();
     parameters.insert("host", Value::from(host));
     parameters.insert("port", Value::from(port.to_string()));
     let mut options = PhpArray::new();
-    if let Some(exceptions) = exceptions {
-        options.insert("exceptions", Value::Bool(exceptions));
+    if let Some((name, value)) = option {
+        options.insert(name, value);
     }
     let client = predis::Client::new(&Value::Array(parameters), &Value::Array(options)).unwrap();
     client.connect().unwrap();

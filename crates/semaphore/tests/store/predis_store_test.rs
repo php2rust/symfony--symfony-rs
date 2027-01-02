@@ -116,3 +116,12 @@ fn testExpiredPermitDoesNotExistBeforeCleanup(#[from(connection)] case: Option<C
     };
     redis::expired_permit_does_not_exist_before_cleanup(&case);
 }
+
+/// All commands of the store get the option `prefix`.
+#[test]
+fn finds_its_keys_with_a_prefix() {
+    if redis::redis_available() {
+        let case = Case::new(|| RedisConnection::Predis(redis::predis_with_prefix("prefix_")));
+        base::save_exist_and_delete(&case.store());
+    }
+}
