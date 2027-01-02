@@ -9,16 +9,17 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{Handle, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, Thrown, Value};
 use symfony_dependency_injection::class_metadata::{ClassMetadata, ClassRegistry};
 use symfony_dependency_injection::logger_object::logger_of;
 use symfony_dependency_injection::{Error, ErrorKind};
 use symfony_event_dispatcher::dependency_injection::CallableObject;
+use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::request_stack_object::RequestStackObject;
 use symfony_http_kernel::exception::Throwable;
 use symfony_http_kernel::router_listener::{
-    self, Matcher, Options, RequestMatcherInterface, RouterListener,
+    self, Matcher, Options, RequestMatcherInterface, RouterListener, UrlMatcherInterface,
 };
 use symfony_http_kernel::services::{arc_of, argument, container_error};
 use symfony_routing::request_context::RequestContext;
@@ -50,6 +51,98 @@ impl RequestMatcherInterface for RouterMatcher {
     }
 }
 
+/// An application's own router or matcher as `RouterListener`'s matcher:
+/// its methods by name.
+struct ObjectMatcher {
+    matcher: Value,
+    /// `RequestContextAwareInterface`.
+    has_context: bool,
+}
+
+impl ObjectMatcher {
+    fn new(matcher: &Value) -> Self {
+        Self {
+            matcher: matcher.clone(),
+            has_context: is_a(matcher, REQUEST_CONTEXT_AWARE),
+        }
+    }
+
+    /// The attributes that the method `$name` gives.
+    fn matched(&self, name: &str, argument: Value) -> Result<PhpArray, Throwable> {
+        let attributes = call_method(&self.matcher, name, &[argument]);
+        match attributes.map_err(|thrown| Arc::new(thrown) as Throwable)? {
+            Value::Array(attributes) => Ok(attributes),
+            other => {
+                let message = format!(
+                    "{}::{name}(): Return value must be of type array, {} returned",
+                    self.matcher.debug_type(),
+                    other.debug_type()
+                );
+                Err(Arc::new(Thrown::new("TypeError", message, 0)))
+            }
+        }
+    }
+
+    fn context(&self) -> Option<Handle<RequestContext>> {
+        let context = call_method(&self.matcher, "getContext", &[]).ok()?;
+        RequestContextObject::of(&context).map(|context| context.handle())
+    }
+}
+
+impl RequestMatcherInterface for ObjectMatcher {
+    fn match_request(&self, request: &RequestHandle) -> Result<PhpArray, Throwable> {
+        self.matched("matchRequest", RequestObject::value(request.clone()))
+    }
+
+    fn get_context(&self) -> Option<Handle<RequestContext>> {
+        self.has_context.then(|| self.context()).flatten()
+    }
+}
+
+impl UrlMatcherInterface for ObjectMatcher {
+    fn get_context(&self) -> Handle<RequestContext> {
+        self.context()
+            .unwrap_or_else(|| Handle::new(RequestContext::default()))
+    }
+
+    fn match_path(&self, pathinfo: &[u8]) -> Result<PhpArray, Throwable> {
+        self.matched("match", Value::string(pathinfo))
+    }
+}
+
+/// `$object->$name(...$arguments)`.
+fn call_method(object: &Value, name: &str, arguments: &[Value]) -> Result<Value, Thrown> {
+    let result = object
+        .as_object()
+        .and_then(|object| object.call_method(name, arguments));
+    result.unwrap_or_else(|| {
+        let class = object.debug_type();
+        let message = format!("Call to undefined method {class}::{name}()");
+        Err(Thrown::new("Error", message, 0))
+    })
+}
+
+const REQUEST_CONTEXT_AWARE: &str = "Symfony\\Component\\Routing\\RequestContextAwareInterface";
+const REQUEST_MATCHER: &str = "Symfony\\Component\\Routing\\Matcher\\RequestMatcherInterface";
+const URL_MATCHER: &str = "Symfony\\Component\\Routing\\Matcher\\UrlMatcherInterface";
+
+fn is_a(value: &Value, class: &str) -> bool {
+    value
+        .as_object()
+        .is_some_and(|object| object.instance_of(class))
+}
+
+/// The matcher in the argument `$matcher`; `None` for another class.
+fn matcher_of(value: &Value) -> Option<Matcher> {
+    if let Some(router) = arc_of::<RouterObject>(value) {
+        return Some(Matcher::Request(Arc::new(RouterMatcher(router))));
+    }
+    if is_a(value, REQUEST_MATCHER) {
+        return Some(Matcher::Request(Arc::new(ObjectMatcher::new(value))));
+    }
+    is_a(value, URL_MATCHER).then(|| Matcher::Url(Arc::new(ObjectMatcher::new(value))))
+}
+
 fn add(
     registry: &mut ClassRegistry,
     class: &str,
@@ -66,14 +159,15 @@ fn add(
 }
 
 /// `new RouterListener($matcher, $requestStack, $context, $logger,
-/// $projectDir, $debug)` with the `router` service as the matcher.
+/// $projectDir, $debug)` with the `router` service as the matcher, which
+/// an application can replace by its own.
 fn router_listener(arguments: &PhpArray) -> symfony_dependency_injection::Result<Value> {
     let matcher = argument(arguments, 0, "matcher");
-    let Some(router) = arc_of::<RouterObject>(&matcher) else {
+    let Some(router) = matcher_of(&matcher) else {
         return Err(Error::new(
             ErrorKind::Other("TypeError".to_owned()),
             format!(
-                "{}::__construct(): Argument #1 ($matcher) must be of type Symfony\\Component\\Routing\\Matcher\\UrlMatcherInterface|Symfony\\Component\\Routing\\Matcher\\RequestMatcherInterface, {} given",
+                "{}::__construct(): Argument #1 ($matcher) must be of type {URL_MATCHER}|{REQUEST_MATCHER}, {} given",
                 router_listener::CLASS,
                 matcher.debug_type()
             ),
@@ -82,7 +176,7 @@ fn router_listener(arguments: &PhpArray) -> symfony_dependency_injection::Result
     let context = argument(arguments, 2, "context");
     let project_dir = argument(arguments, 4, "projectDir");
     let listener = RouterListener::new(
-        Matcher::Request(Arc::new(RouterMatcher(router))),
+        router,
         RequestStackObject::stack(&argument(arguments, 1, "requestStack")).unwrap_or_default(),
         Options {
             context: RequestContextObject::of(&context).map(|c| c.handle()),

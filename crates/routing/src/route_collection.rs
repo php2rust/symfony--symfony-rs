@@ -23,7 +23,7 @@ use std::collections::HashSet;
 #[cfg(feature = "config")]
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString};
 #[cfg(feature = "config")]
 use symfony_config::resource::ResourceInterface;
 use symfony_deprecation_contracts::trigger_deprecation;
@@ -32,6 +32,7 @@ use crate::alias::Alias;
 use crate::exception::{Class, Error, concat};
 use crate::ordered::Ordered;
 use crate::route::Route;
+pub use crate::route_collection_object::{ROUTE_COLLECTION_CLASS, RouteCollectionObject};
 
 /// `RouteCollection`: a set of named routes. Adding a route under an
 /// existing name removes the old one first, so the new one comes last.
@@ -101,7 +102,8 @@ impl RouteCollection {
         Ok(self.routes.get_mut(&name))
     }
 
-    fn resolve(&self, name: &[u8]) -> Result<Vec<u8>, Error> {
+    /// The name of the route behind the aliases of `name`.
+    pub(crate) fn resolve(&self, name: &[u8]) -> Result<Vec<u8>, Error> {
         let mut name = name.to_vec();
         let mut visited: Vec<Vec<u8>> = Vec::new();
         while let Some(alias) = self.aliases.get(&name) {
@@ -122,6 +124,21 @@ impl RouteCollection {
             name = alias.id().to_vec();
         }
         Ok(name)
+    }
+
+    /// The route of that name, not followed through aliases.
+    pub(crate) fn own_route(&self, name: &[u8]) -> Option<&Route> {
+        self.routes.get(name)
+    }
+
+    /// [`RouteCollection::own_route`], for changing the route.
+    pub(crate) fn own_route_mut(&mut self, name: &[u8]) -> Option<&mut Route> {
+        self.routes.get_mut(name)
+    }
+
+    /// Each route, for changing it.
+    pub(crate) fn own_routes_mut(&mut self) -> impl Iterator<Item = &mut Route> {
+        self.routes.values_mut()
     }
 
     /// `remove()` with one name.
@@ -377,63 +394,5 @@ impl RouteCollection {
     /// `getPriority()`.
     pub fn priority(&self, name: &[u8]) -> Option<i64> {
         self.priorities.get(name).copied()
-    }
-}
-
-/// A `RouteCollection` as a PHP object: the value a route loader returns
-/// and the router keeps. PHP passes objects by handle, so the collection
-/// is shared and changed in place, behind a lock.
-#[derive(Debug, Default)]
-pub struct RouteCollectionObject {
-    collection: std::sync::Mutex<RouteCollection>,
-}
-
-/// `RouteCollection::class`.
-pub const ROUTE_COLLECTION_CLASS: &str = "Symfony\\Component\\Routing\\RouteCollection";
-
-impl RouteCollectionObject {
-    pub fn new(collection: RouteCollection) -> std::sync::Arc<Self> {
-        std::sync::Arc::new(Self {
-            collection: std::sync::Mutex::new(collection),
-        })
-    }
-
-    /// The collection, locked.
-    pub fn lock(&self) -> std::sync::MutexGuard<'_, RouteCollection> {
-        match self.collection.lock() {
-            Ok(collection) => collection,
-            Err(poisoned) => poisoned.into_inner(),
-        }
-    }
-
-    /// The object as a PHP value.
-    pub fn to_value(self: &std::sync::Arc<Self>) -> Value {
-        Value::Object(self.clone())
-    }
-
-    /// `$value instanceof RouteCollection`: the object.
-    pub fn of(value: &Value) -> Option<std::sync::Arc<Self>> {
-        let Value::Object(object) = value else {
-            return None;
-        };
-        let any: std::sync::Arc<dyn std::any::Any + Send + Sync> = object.clone();
-        any.downcast::<Self>().ok()
-    }
-}
-
-impl php2rs_compatibility_tools::value::PhpObject for RouteCollectionObject {
-    fn class(&self) -> &str {
-        ROUTE_COLLECTION_CLASS
-    }
-
-    fn properties(&self) -> PhpArray {
-        PhpArray::new()
-    }
-
-    fn instance_of(&self, class: &str) -> bool {
-        ["IteratorAggregate", "Traversable", "Countable"]
-            .iter()
-            .any(|c| class.eq_ignore_ascii_case(c))
-            || class.eq_ignore_ascii_case(ROUTE_COLLECTION_CLASS)
     }
 }

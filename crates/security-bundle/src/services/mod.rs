@@ -1236,7 +1236,7 @@ fn register_http_classes(registry: &mut ClassRegistry) {
     add(registry, HTTP_UTILS, |arguments| {
         let generator = router(arguments, 0, "urlGenerator");
         let matcher = router(arguments, 1, "urlMatcher");
-        Ok(ServiceObject::value(
+        Ok(ServiceObject::with_methods(
             HTTP_UTILS,
             &[],
             Arc::new(HttpUtils::new(
@@ -1245,6 +1245,7 @@ fn register_http_classes(registry: &mut ClassRegistry) {
                 string(arguments, 2, "domainRegexp").as_deref(),
                 string(arguments, 3, "secureDomainRegexp").as_deref(),
             )),
+            by_name::HTTP_UTILS_METHODS,
         ))
     });
     add(registry, EXCEPTION_LISTENER, |arguments| {

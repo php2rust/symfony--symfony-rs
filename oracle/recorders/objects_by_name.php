@@ -53,6 +53,9 @@ use Symfony\Component\Mime\Email;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherAwareInterface;
 use Symfony\Component\PasswordHasher\Hasher\PasswordHasherFactory;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasher;
+use Symfony\Component\Routing\RequestContext;
+use Symfony\Component\Routing\Route;
+use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Security\Core\Authentication\AuthenticationTrustResolver;
 use Symfony\Component\Security\Core\Authentication\AuthenticationTrustResolverInterface;
 use Symfony\Component\Security\Core\Authentication\Token\RememberMeToken;
@@ -1470,6 +1473,8 @@ final class ShopLoader extends \Symfony\Component\Config\Loader\Loader
         return match ($resource) {
             'refused.shop' => throw new \DomainException('No such shop.', 7, new \LogicException('The cause.')),
             'routes.shop' => $this->routes(),
+            'own.shop' => $this->ownRoutes(),
+            'post.shop' => $this->postRoutes(),
             'imports.shop' => ['imported', $this->getResolver()->resolve('other.shop', 'shop')->load('other.shop')],
             default => [$resource, $type],
         };
@@ -1484,6 +1489,24 @@ final class ShopLoader extends \Symfony\Component\Config\Loader\Loader
         return \is_string($resource) && str_ends_with($resource, '.shop');
     }
 
+    private function ownRoutes(): ShopRoutes
+    {
+        $routes = new ShopRoutes();
+        $routes->add('first', new Route('/first'));
+        $routes->add('own', new Route('/own', ['x' => 1]), 3);
+        $routes->addAlias('other', 'own')->setDeprecated('shop', '1.0', 'Not %alias_id%.');
+
+        return $routes;
+    }
+
+    private function postRoutes(): \Symfony\Component\Routing\RouteCollection
+    {
+        $routes = $this->routes();
+        $routes->get('shop')->setMethods(['POST']);
+
+        return $routes;
+    }
+
     private function routes(): \Symfony\Component\Routing\RouteCollection
     {
         $routes = new \Symfony\Component\Routing\RouteCollection();
@@ -1491,6 +1514,18 @@ final class ShopLoader extends \Symfony\Component\Config\Loader\Loader
 
         return $routes;
     }
+}
+
+/** A collection of an application, with a route of its own class. */
+final class ShopRoutes extends \Symfony\Component\Routing\RouteCollection
+{
+}
+
+/** What the getters of a route give. */
+function route_values(\Symfony\Component\Routing\Route $route): array
+{
+    return [$route->getPath(), $route->getHost(), $route->getSchemes(), $route->getMethods(), $route->getDefaults(),
+        $route->getRequirements(), $route->getOptions(), $route->getCondition()];
 }
 
 /** The loaders of Config and Routing with a loader that an application wrote. */
@@ -1503,6 +1538,12 @@ function loaders(): array
     };
     $config = \Symfony\Component\Config\Loader\DelegatingLoader::class;
     $routing = \Symfony\Component\Routing\Loader\DelegatingLoader::class;
+    $router = static function () use ($make, $routing) {
+        $container = new \Symfony\Component\DependencyInjection\Container();
+        $container->set('routing.loader', $make($routing));
+
+        return new \Symfony\Component\Routing\DependencyInjection\Router($container, 'post.shop');
+    };
     $load = static fn (string $class, mixed $resource, ?string $type = null) => static fn () => $make($class)->load($resource, $type);
     $thrown = static fn (string $class, mixed $resource) => static function () use ($make, $class, $resource) {
         try {
@@ -1527,6 +1568,14 @@ function loaders(): array
 
             return [$route->getPath(), $route->getOption('a'), $route->getRequirements()];
         },
+        'match_a_request' => static fn () => $router()->matchRequest(Request::create('/shop', 'POST')),
+        'match_a_request_with_another_method' => static function () use ($router) {
+            try {
+                $router()->matchRequest(Request::create('/shop'));
+            } catch (\Symfony\Component\Routing\Exception\MethodNotAllowedException $e) {
+                return $e->getAllowedMethods();
+            }
+        },
         'supports' => static fn () => [$make($config)->supports('a.shop'), $make($config)->supports('a.other'), $make($config)->supports(null)],
         'the_same_object' => static function () {
             $loader = new ShopLoader();
@@ -1534,6 +1583,118 @@ function loaders(): array
             $resolver->addLoader($loader);
 
             return [$loader === $resolver->resolve('a.shop'), $loader === $resolver->getLoaders()[0], $resolver->resolve('a.other')];
+        },
+        'a_route' => static function () {
+            $route = new Route('/shop/{id<\d+>?5}', ['a' => 1], ['b' => '^x$'], ['c' => true], '{sub}.example.org', 'HTTPS', ['get', 'post'], 'c == 1');
+            $seen = [route_values($route), $route->hasScheme('https'), $route->hasOption('c'), $route->getOption('none'),
+                $route->getDefault('id'), $route->hasDefault('none'), $route->getRequirement('id'), $route->hasRequirement('none')];
+            $same = $route->setPath('new/{x}')->setHost(null)->setSchemes([])->setMethods('put')->setOption('d', 2)
+                ->addOptions(['e' => 3])->setDefault('f', null)->addDefaults(['g' => 4])->setRequirement('x', '[a-z]')
+                ->addRequirements(['y' => 'z'])->addCondition('d == 2');
+            $seen[] = [$same === $route, route_values($route)];
+            $route->setOptions(['only' => 1])->setDefaults(['one' => 1])->setRequirements(['r' => 's'])->setCondition('');
+            $seen[] = route_values($route);
+
+            return $seen;
+        },
+        'a_compiled_route' => static function () {
+            $compiled = (new Route('/shop/{id}/{name}', ['name' => 'x'], ['id' => '\d+'], [], '{sub}.example.org'))->compile();
+
+            return [$compiled::class, $compiled->getStaticPrefix(), $compiled->getRegex(), $compiled->getHostRegex(), $compiled->getTokens(),
+                $compiled->getHostTokens(), $compiled->getVariables(), $compiled->getPathVariables(), $compiled->getHostVariables()];
+        },
+        'an_empty_requirement' => static fn () => (new Route('/'))->setRequirement('a', '^$'),
+        'a_route_without_an_array' => static fn () => new Route('/', 'text'),
+        'a_collection' => static function () {
+            $routes = new RouteCollection();
+            $routes->add('first', new Route('/first'));
+            $routes->add('second', $second = new Route('/second'), 5);
+            $routes->add('third', new Route('/third'));
+            $seen = [count($routes), $routes->count(), array_keys($routes->all()), $routes->get('second') === $second,
+                $routes->get('first') === $routes->all()['first'], $routes->get('none'), $routes->getPriority('second'), $routes->getPriority('first')];
+            foreach ($routes as $name => $route) {
+                $seen[] = [$name, $route->getPath()];
+            }
+            foreach ($routes->getIterator() as $name => $route) {
+                $seen[] = [$name, $route->getPath()];
+            }
+            $routes->remove(['first', 'none']);
+            $routes->remove('third');
+            $seen[] = array_keys($routes->all());
+
+            return $seen;
+        },
+        'a_shared_route' => static function () {
+            $routes = new RouteCollection();
+            $routes->add('a', $a = new Route('/a'));
+            $a->setPath('/changed');
+            $seen = [$routes->get('a')->getPath()];
+            $routes->get('a')->setHost('example.org');
+            $seen[] = $a->getHost();
+            $routes->addPrefix('/below', ['d' => 1], ['r' => 'x']);
+            $seen[] = route_values($a);
+            $others = new RouteCollection();
+            $others->addCollection($routes);
+            $a->setMethods('GET');
+            $seen[] = [$others->get('a')->getMethods(), $others->get('a') === $a];
+            $others->addNamePrefix('p_');
+            $seen[] = [array_keys($others->all()), $others->get('p_a') === $a, array_keys($routes->all())];
+            $copy = clone $routes;
+            $copy->get('a')->setPath('/copy');
+            $seen[] = [$a->getPath(), $copy->get('a')->getPath()];
+            $routes->add('a', new Route('/other'));
+            $a->setPath('/gone');
+            $seen[] = $routes->get('a')->getPath();
+
+            return $seen;
+        },
+        'changes_of_all_routes' => static function () {
+            $routes = new RouteCollection();
+            $routes->add('a', new Route('/a'));
+            $routes->add('b', new Route('/b', condition: 'x'));
+            $routes->setHost('{h}.org', ['h' => 'shop'], ['h' => 'shop|home']);
+            $routes->addDefaults(['d' => 1]);
+            $routes->addRequirements(['r' => 'x']);
+            $routes->addOptions(['o' => 2]);
+            $routes->setSchemes('https');
+            $routes->setMethods(['POST', 'put']);
+            $routes->addCondition('y');
+            $seen = array_map(route_values(...), $routes->all());
+            $routes->setCondition(null);
+            $seen[] = $routes->get('b')->getCondition();
+
+            return $seen;
+        },
+        'an_alias' => static function () {
+            $routes = new RouteCollection();
+            $routes->add('a', new Route('/a'));
+            $alias = $routes->addAlias('b', 'a');
+            $seen = [$alias->getId(), $alias->isDeprecated(), $routes->get('b') === $routes->get('a'), $routes->getAlias('none')];
+            $alias->setDeprecated('shop', '1.0', 'Not %alias_id%.');
+            $seen[] = [$routes->getAlias('b')->isDeprecated(), $routes->getAliases()['b']->getDeprecation('b'), array_keys($routes->getAliases())];
+
+            return $seen;
+        },
+        'an_alias_of_itself' => static fn () => (new RouteCollection())->addAlias('a', 'a'),
+        'a_circular_alias' => static function () {
+            $routes = new RouteCollection();
+            $routes->addAlias('a', 'b');
+            $routes->addAlias('b', 'a');
+            $routes->get('a');
+        },
+        'no_route' => static fn () => (new RouteCollection())->add('a', new \stdClass()),
+        'the_request_of_a_context' => static function () {
+            $context = new RequestContext();
+            $same = $context->fromRequest(Request::create('https://example.org:8443/a/b?c=d', 'PUT'));
+
+            return [$same === $context, $context->getScheme(), $context->getHost(), $context->getHttpPort(), $context->getHttpsPort(),
+                $context->getPathInfo(), $context->getQueryString(), $context->getMethod(), $context->getBaseUrl()];
+        },
+        'own_collection_of_a_loader' => static function () use ($make, $routing) {
+            $routes = $make($routing, ['a' => 1])->load('own.shop');
+
+            return [array_map(route_values(...), $routes->all()), $routes->getPriority('own'), $routes->getAlias('other')->getId(),
+                $routes->getAlias('other')->getDeprecation('other')];
         },
         'not_a_loader' => static fn () => (new \Symfony\Component\Config\Loader\LoaderResolver())->addLoader(new \stdClass()),
         'not_a_resolver' => static fn () => new $config(new \stdClass()),

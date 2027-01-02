@@ -12,20 +12,27 @@ use std::sync::{Arc, Mutex};
 
 use php2rs_compatibility_tools::value::object::StdClass;
 use php2rs_compatibility_tools::value::vectors::{Outcome, outcome};
-use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value, php_array};
+use php2rs_compatibility_tools::value::{Handle, PhpArray, PhpObject, Thrown, Value, php_array};
 use php2rs_rustfony_routing::dependency_injection::services::register_classes;
 use php2rs_rustfony_routing::route::{Arguments, Route};
 use php2rs_rustfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
 use rstest::rstest;
+use symfony_dependency_injection::Container;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
+use symfony_http_foundation::request::Request;
+use symfony_http_foundation::request_object::RequestObject;
+
+use crate::route_objects_by_name::own_routes;
 
 const RESOLVER: &str = "Symfony\\Component\\Config\\Loader\\LoaderResolver";
 const CONFIG: &str = "Symfony\\Component\\Config\\Loader\\DelegatingLoader";
-const ROUTING: &str = "Symfony\\Component\\Routing\\Loader\\DelegatingLoader";
+pub(crate) const ROUTING: &str = "Symfony\\Component\\Routing\\Loader\\DelegatingLoader";
 
-type Case = Result<Value, Thrown>;
+const ROUTER: &str = "Symfony\\Component\\Routing\\DependencyInjection\\Router";
 
-fn recorded(name: &str) -> Outcome {
+pub(crate) type Case = Result<Value, Thrown>;
+
+pub(crate) fn recorded(name: &str) -> Outcome {
     let cases: serde_json::Value =
         serde_json::from_str(include_str!("data/objects_by_name.json")).unwrap();
     let mut cases = cases.as_array().unwrap().iter();
@@ -56,12 +63,16 @@ impl ShopLoader {
                 thrown.previous = Some(Box::new(cause));
                 return Err(thrown);
             }
-            "routes.shop" => {
+            name @ ("routes.shop" | "post.shop") => {
                 let mut routes = RouteCollection::new();
-                let route = Route::with("/shop", Arguments::default()).unwrap();
+                let mut route = Route::with("/shop", Arguments::default()).unwrap();
+                if name == "post.shop" {
+                    route.set_methods(["POST"]);
+                }
                 routes.add("shop", route, 0);
                 RouteCollectionObject::new(routes).to_value()
             }
+            "own.shop" => own_routes(),
             "imports.shop" => {
                 let resolver = self.resolver.lock().unwrap().clone();
                 let loader = call(&resolver, "resolve", &["other.shop".into(), "shop".into()])?;
@@ -107,13 +118,13 @@ impl PhpObject for ShopLoader {
     }
 }
 
-fn call(value: &Value, method: &str, arguments: &[Value]) -> Case {
+pub(crate) fn call(value: &Value, method: &str, arguments: &[Value]) -> Case {
     let object = value.as_object().unwrap();
     object.call_method(method, arguments).unwrap()
 }
 
 /// `new $class(...$arguments)` as the container makes it.
-fn construct(class: &str, arguments: &PhpArray) -> Case {
+pub(crate) fn construct(class: &str, arguments: &PhpArray) -> Case {
     let mut classes = ClassRegistry::new();
     register_classes(&mut classes);
     let class = classes.class(class).unwrap();
@@ -124,7 +135,7 @@ fn construct(class: &str, arguments: &PhpArray) -> Case {
 }
 
 /// The loader `$class` with a `ShopLoader` in its resolver.
-fn make(class: &str, rest: [PhpArray; 2]) -> Value {
+pub(crate) fn make(class: &str, rest: [PhpArray; 2]) -> Value {
     let loaders = php_array![Value::new_object(ShopLoader::default())];
     let resolver = construct(RESOLVER, &php_array![loaders]).unwrap();
     let [options, requirements] = rest;
@@ -163,6 +174,26 @@ fn routes() -> Case {
     .into())
 }
 
+/// `(new Router($container, 'post.shop'))->matchRequest($request)`.
+fn match_request(method: &str) -> Case {
+    let loader = make(ROUTING, Default::default());
+    let container = Container::new(None);
+    container.set("routing.loader", Some(loader)).unwrap();
+    let router = construct(ROUTER, &php_array![Value::Object(container), "post.shop"])?;
+    let mut request = Request::create("/shop").unwrap();
+    request.set_method(method);
+    call(
+        &router,
+        "matchRequest",
+        &[RequestObject::value(Handle::new(request))],
+    )
+}
+
+fn allowed_methods() -> Value {
+    let thrown = match_request("GET").unwrap_err();
+    thrown.property("allowedMethods").cloned().unwrap()
+}
+
 fn supports() -> Case {
     let loader = make(CONFIG, Default::default());
     let ask = |resource: Value| call(&loader, "supports", slice::from_ref(&resource));
@@ -198,6 +229,17 @@ fn not_a_loader() -> Case {
     )
 }
 
+/// The outcome of a case, as the recorder writes it.
+pub(crate) fn actual(case: Case) -> Outcome {
+    match case {
+        Ok(value) => Outcome::Value(value),
+        Err(thrown) => Outcome::Throws {
+            class: thrown.class.clone(),
+            message: thrown.message.to_string_lossy().into_owned(),
+        },
+    }
+}
+
 #[rstest]
 #[case::load("load", load(CONFIG, &["a.shop".into(), "some".into()]))]
 #[case::load_without_a_type("load_without_a_type", load(CONFIG, &["a.shop".into()]))]
@@ -214,6 +256,11 @@ fn not_a_loader() -> Case {
 #[case::routing_load_throws("routing_load_throws", Ok(thrown(ROUTING, "refused.shop")))]
 #[case::routing_supports_throws("routing_supports_throws", Ok(thrown(ROUTING, "broken")))]
 #[case::routes("routes", routes())]
+#[case::match_a_request("match_a_request", match_request("POST"))]
+#[case::match_a_request_with_another_method(
+    "match_a_request_with_another_method",
+    Ok(allowed_methods())
+)]
 #[case::supports("supports", supports())]
 #[case::the_same_object("the_same_object", the_same_object())]
 #[case::not_a_loader("not_a_loader", not_a_loader())]
@@ -222,14 +269,7 @@ fn not_a_loader() -> Case {
     construct(CONFIG, &php_array![Value::new_object(StdClass::default())])
 )]
 fn a_loader_of_an_application_works_as_in_php(#[case] name: &str, #[case] case: Case) {
-    let actual = match case {
-        Ok(value) => Outcome::Value(value),
-        Err(thrown) => Outcome::Throws {
-            class: thrown.class.clone(),
-            message: thrown.message.to_string_lossy().into_owned(),
-        },
-    };
-    assert_eq!(actual, recorded(name));
+    assert_eq!(actual(case), recorded(name));
 }
 
 /// PHP's cycle collector frees the loader, its resolver and the delegating
