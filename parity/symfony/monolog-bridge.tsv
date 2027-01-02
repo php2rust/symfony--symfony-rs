@@ -1,4 +1,5 @@
-# symfony/monolog-bridge at 55a34949a871168681047916502252f2d76d305f: upstream test	method	status	rust test
+# symfony/monolog-bridge at dba559df9931ae001a764ff4c85666ef71b8b428: upstream test	method	status	rust test
+Tests/Formatter/ConsoleFormatterTest.php	ConsoleFormatterTest::testEmptyPlaceholdersDoNotCreateControlCharacters	n/a: a record's message is a Rust String (valid UTF-8), so it cannot hold a lone lead byte	
 Tests/Formatter/ConsoleFormatterTest.php	ConsoleFormatterTest::testFormat	ported	crates/monolog-bridge/tests/console_formatter_test.rs::testFormat
 Tests/Formatter/ConsoleFormatterTest.php	ConsoleFormatterTest::testItEscapesTheDumpedContext	ported	crates/monolog-bridge/tests/console_formatter_test.rs::testItEscapesTheDumpedContext
 Tests/Formatter/ConsoleFormatterTest.php	ConsoleFormatterTest::testItEscapesTheRecordFields	ported	crates/monolog-bridge/tests/console_formatter_test.rs::testItEscapesTheRecordFields
@@ -6,6 +7,7 @@ Tests/Formatter/ConsoleFormatterTest.php	ConsoleFormatterTest::testItKeepsTheMar
 Tests/Formatter/ConsoleFormatterTest.php	ConsoleFormatterTest::testPlaceholderInMessageWithDataContext	ported	crates/monolog-bridge/tests/console_formatter_test.rs::testPlaceholderInMessageWithDataContext
 Tests/Formatter/ConsoleFormatterTest.php	ConsoleFormatterTest::testPlaceholderKeepsTheQuotesOfTheValue	ported	crates/monolog-bridge/tests/console_formatter_test.rs::testPlaceholderKeepsTheQuotesOfTheValue
 Tests/Formatter/ConsoleFormatterTest.php	ConsoleFormatterTest::testPlaceholderWithManyContextKeys	ported	crates/monolog-bridge/tests/console_formatter_test.rs::testPlaceholderWithManyContextKeys
+Tests/Formatter/ConsoleFormatterTest.php	ConsoleFormatterTest::testRemovingControlCharactersDoesNotCreateOthers	n/a: a record's message is a Rust String (valid UTF-8), so it cannot hold a lone lead byte	
 Tests/Formatter/ConsoleFormatterTest.php	ConsoleFormatterTest::testRemovingControlCharactersDoesNotCreatePlaceholders	ported	crates/monolog-bridge/tests/console_formatter_test.rs::testRemovingControlCharactersDoesNotCreatePlaceholders
 Tests/Handler/ChromePhpHandlerTest.php	ChromePhpHandlerTest::testOnKernelResponseShouldNotTriggerDeprecation	ported	crates/monolog-bridge/tests/chrome_php_handler_test.rs::testOnKernelResponseShouldNotTriggerDeprecation
 Tests/Handler/ConsoleHandlerTest.php	ConsoleHandlerTest::testChannelFiltering	ported	crates/monolog-bridge/tests/console_handler_test.rs::testChannelFiltering
@@ -24,6 +26,7 @@ Tests/Handler/ConsoleHandlerTest.php	ConsoleHandlerTest::testNestedCommandsDoNot
 Tests/Handler/ConsoleHandlerTest.php	ConsoleHandlerTest::testVerbosityChanged	ported	crates/monolog-bridge/tests/console_handler_test.rs::testVerbosityChanged
 Tests/Handler/ConsoleHandlerTest.php	ConsoleHandlerTest::testVerbosityMapping	ported	crates/monolog-bridge/tests/console_handler_test.rs::testVerbosityMapping
 Tests/Handler/ConsoleHandlerTest.php	ConsoleHandlerTest::testWritingAndFormatting	ported	crates/monolog-bridge/tests/console_handler_test.rs::testWritingAndFormatting
+Tests/Handler/ElasticsearchLogstashHandlerTest.php	ElasticsearchLogstashHandlerTest::testErrorResponsesDoNotThrow	ported	crates/monolog-bridge/tests/elasticsearch_logstash_handler_test.rs::testErrorResponsesDoNotThrow
 Tests/Handler/ElasticsearchLogstashHandlerTest.php	ElasticsearchLogstashHandlerTest::testHandle	ported	crates/monolog-bridge/tests/elasticsearch_logstash_handler_test.rs::testHandle
 Tests/Handler/ElasticsearchLogstashHandlerTest.php	ElasticsearchLogstashHandlerTest::testHandleBatch	ported	crates/monolog-bridge/tests/elasticsearch_logstash_handler_test.rs::testHandleBatch
 Tests/Handler/ElasticsearchLogstashHandlerTest.php	ElasticsearchLogstashHandlerTest::testHandleWithElasticsearch8	ported	crates/monolog-bridge/tests/elasticsearch_logstash_handler_test.rs::testHandleWithElasticsearch8

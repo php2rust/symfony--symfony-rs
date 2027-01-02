@@ -450,3 +450,17 @@ fn mask_digits(text: &str, marker: &str, mask: &str) -> String {
     masked.push_str(rest);
     masked
 }
+
+#[rstest]
+#[case::input("<input type=\"text\" class=\"sf-dump-search-input\" aria-label=\"Search\">")]
+#[case::previous(
+    "<button type=\"button\" class=\"sf-dump-search-input-previous\" tabindex=\"-1\" aria-label=\"Previous match\">"
+)]
+#[case::next(
+    "<button type=\"button\" class=\"sf-dump-search-input-next\" tabindex=\"-1\" aria-label=\"Next match\">"
+)]
+fn testSearchControlsHaveAccessibleNames(#[case] control: &str) {
+    let out = OutputBuffer::new().dump(&Value::from("foo")).unwrap();
+
+    assert!(out.contains(control), "{out}");
+}

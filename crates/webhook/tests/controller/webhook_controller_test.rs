@@ -142,25 +142,31 @@ fn test_no_parser_available(mut request: Request) {
 #[rstest]
 #[case::null(None)]
 #[case::empty_array(Some(Parsed::List(Vec::new())))]
-fn test_parser_rejects_payload(mut request: Request, #[case] returned: Option<Parsed>) {
+fn test_parser_ignores_payload(mut request: Request, #[case] returned: Option<Parsed>) {
     let parser = MockParser::new(returned);
-    let controller = controller(Arc::clone(&parser), Arc::new(MessageBus::new(Vec::new())));
+    let bus = Arc::new(RecordingBus::default());
+    let controller = controller(
+        Arc::clone(&parser),
+        Arc::clone(&bus) as Arc<dyn MessageBusInterface>,
+    );
 
     let response = controller.handle("foo", &mut request).expect("a response");
 
     assert_eq!(
         (
-            406,
-            Some("Unable to parse the webhook payload.".into()),
+            202,
+            Some("".into()),
             vec![
                 format!("parse({SECRET})"),
-                "createRejectedResponse(Unable to parse the webhook payload., true)".to_owned()
-            ]
+                "createSuccessfulResponse(true)".to_owned()
+            ],
+            0
         ),
         (
             response.get_status_code(),
             response.get_content().cloned(),
-            parser.calls()
+            parser.calls(),
+            bus.messages().len()
         )
     );
 }

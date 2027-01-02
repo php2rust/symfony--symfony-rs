@@ -331,7 +331,8 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
         .args(php_array![
             service("filesystem"),
             service("error_renderer.html"),
-            service(ENTRYPOINT_LOOKUP_INTERFACE).null_on_invalid()
+            service(ENTRYPOINT_LOOKUP_INTERFACE).null_on_invalid(),
+            service("services_resetter")
         ])?
         .tag("console.command", PhpArray::new())?;
     services

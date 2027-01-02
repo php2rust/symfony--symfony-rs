@@ -1,8 +1,8 @@
-# symfony/webhook at 172eedc0d3fae8b209a0777a354139bc074e65ec: upstream file	classes	code lines	status	rust files
+# symfony/webhook at 5e60eaf4f74185307310a98712687a94142b4e18: upstream file	classes	code lines	status	rust files
 Client/AbstractRequestParser.php	AbstractRequestParser	35	ported	crates/webhook/src/client/abstract_request_parser.rs
 Client/RequestParser.php	RequestParser	98	ported	crates/webhook/src/client/request_parser.rs
 Client/RequestParserInterface.php	RequestParserInterface	11	ported	crates/webhook/src/client/request_parser_interface.rs
-Controller/WebhookController.php	WebhookController	30	ported	crates/webhook/src/controller.rs
+Controller/WebhookController.php	WebhookController	29	ported	crates/webhook/src/controller.rs
 DependencyInjection/RemoveMissingDependenciesPass.php	RemoveMissingDependenciesPass	37	ported	crates/webhook/src/dependency_injection/remove_missing_dependencies_pass.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/webhook/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/webhook/src/exception.rs

@@ -1,4 +1,4 @@
-# symfony/monolog-bridge at 55a34949a871168681047916502252f2d76d305f: upstream file	classes	code lines	status	rust files
+# symfony/monolog-bridge at dba559df9931ae001a764ff4c85666ef71b8b428: upstream file	classes	code lines	status	rust files
 Command/ServerLogCommand.php	ServerLogCommand	136	ported	crates/monolog-bridge/src/command/server_log_command.rs
 Formatter/ConsoleFormatter.php	ConsoleFormatter	151	ported	crates/monolog-bridge/src/formatter/console_formatter.rs
 Formatter/VarDumperFormatter.php	VarDumperFormatter	26	ported	crates/monolog-bridge/src/formatter/var_dumper_formatter.rs

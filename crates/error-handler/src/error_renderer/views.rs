@@ -87,7 +87,7 @@ pub(crate) fn error(
     style_nonce: Option<&str>,
 ) -> Vec<u8> {
     let mut o = Out(Vec::new());
-    o.t("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"").t(r.charset()).t("\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: ").b(status_text).t("</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>\u{274c}</text></svg>\" />\n    <style");
+    o.t("<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"").t(r.charset()).t("\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: ").b(status_text).t("</title>\n    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>\u{274c}</text></svg>\" />\n    <style");
     nonce_attribute(&mut o, r, style_nonce);
     o.t(">").asset(ERROR_CSS).t("</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"").b(status_code).t(" ").b(status_text).t("\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>\n");
     o.done()
@@ -287,15 +287,32 @@ pub(crate) fn exception(c: &Context<'_>) -> Result<Vec<u8>, Error> {
     Ok(o.done())
 }
 
+/// Longer traces are reduced to the frames at each end.
+const MAX_FRAMES: usize = 1000;
+const MAX_EDGE_FRAMES: usize = 100;
+
+/// `shortenTrace($trace)`: drops the middle of a long trace (e.g. an
+/// infinite recursion), keeping the original keys.
+fn shorten_trace(trace: &[PhpArray]) -> Vec<(usize, &PhpArray)> {
+    let is_kept = |i: usize| {
+        trace.len() <= MAX_FRAMES || i < MAX_EDGE_FRAMES || i >= trace.len() - MAX_EDGE_FRAMES
+    };
+    trace
+        .iter()
+        .enumerate()
+        .filter(|&(i, _)| is_kept(i))
+        .collect()
+}
+
 /// `views/traces.html.php`.
 fn traces(c: &Context<'_>, e: &ChainItem<'_>, index: usize) -> Result<Vec<u8>, Error> {
     let r = c.renderer;
-    let frames = e.exception.get_trace();
+    let frames = shorten_trace(e.exception.get_trace());
     // Vendor frames (dependencies, the framework, the compiled cache and
     // calls without a file) are hidden behind a toggle.
     let is_vendor_frame: Vec<bool> = frames
         .iter()
-        .map(|frame| r.is_vendor_trace_file(&frame_bytes(frame, "file")))
+        .map(|(_, frame)| r.is_vendor_trace_file(&frame_bytes(frame, "file")))
         .collect();
     // When every frame is a vendor frame, the first one is shown.
     let force_first_visible = !is_vendor_frame.contains(&false);
@@ -308,8 +325,14 @@ fn traces(c: &Context<'_>, e: &ChainItem<'_>, index: usize) -> Result<Vec<u8>, E
     let mut o = Out(Vec::new());
     o.t("\n<div class=\"trace-header\">\n    <h2>Stack Trace</h2>\n    <div class=\"sf-tabs sf-tabs-sm trace-format-tabs\">\n        <div class=\"tab-navigation\" role=\"tablist\" aria-label=\"Stack trace format\">\n            <span class=\"tab-glider\" aria-hidden=\"true\"></span>\n            <button type=\"button\" class=\"tab-control\" role=\"tab\" id=\"trace-fmt-").n(index).t("-label\" aria-controls=\"trace-fmt-").n(index).t("\" aria-selected=\"true\">Formatted</button>\n            <button type=\"button\" class=\"tab-control\" role=\"tab\" id=\"trace-raw-").n(index).t("-label\" aria-controls=\"trace-raw-").n(index).t("\" aria-selected=\"false\" tabindex=\"-1\">Raw</button>\n        </div>\n    </div>\n    <button type=\"button\" class=\"copy-btn\" data-copy-text hidden>\n        <span class=\"icon\">").asset(ICON_COPY).t("</span>\n        <span class=\"copy-label\">Copy as text</span>\n    </button>\n</div>\n\n<div class=\"tab-panel\" id=\"trace-fmt-").n(index).t("\" role=\"tabpanel\" aria-labelledby=\"trace-fmt-").n(index).t("-label\">\n<div class=\"trace trace-as-html\" id=\"trace-box-").n(index).t("\">\n    <div class=\"trace-details\">\n        ");
     let mut is_first_user_code = true;
-    for (i, frame) in frames.iter().enumerate() {
-        let is_vendor = is_vendor_frame[i];
+    let mut next_frame = 0;
+    for (&(i, frame), &is_vendor) in frames.iter().zip(&is_vendor_frame) {
+        if i != next_frame {
+            o.t("            <div class=\"trace-line trace-line-header trace-file-path\">")
+                .n(i - next_frame)
+                .t(" frames omitted</div>\n            ");
+        }
+        next_frame = i + 1;
         let forced = force_first_visible && i == 0;
         let is_hidden = is_vendor && !forced;
         let display_code_snippet = (is_first_user_code && !is_vendor) || forced;
@@ -444,7 +467,12 @@ fn stack_trace(o: &mut Out, r: &HtmlErrorRenderer, e: &ChainItem<'_>) {
     if php::string_is_truthy(&e.message) {
         o.b(&r.escape(&e.message)).t("\n");
     }
-    for frame in e.exception.get_trace() {
+    let mut next_frame = 0;
+    for (i, frame) in shorten_trace(e.exception.get_trace()) {
+        if i != next_frame {
+            o.t("\n  ... ").n(i - next_frame).t(" frames omitted ...");
+        }
+        next_frame = i + 1;
         o.t("\n  ");
         let function = frame_bytes(frame, "function");
         let has_function = php::string_is_truthy(&function);

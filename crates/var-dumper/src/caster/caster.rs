@@ -308,6 +308,11 @@ fn class_properties(obj: &Object, class: &str) -> PhpArray {
             if p.kind == PropertyKind::Static {
                 continue;
             }
+            if p.visibility == Visibility::Public {
+                // a subclass can make a protected property public
+                let protected = [Caster::PREFIX_PROTECTED, p.name.as_str()].concat();
+                properties.remove(&Key::from_bytes(protected.as_bytes()));
+            }
             let key = mangled(p, &info.name);
             if properties.contains_key(&key) {
                 continue;
