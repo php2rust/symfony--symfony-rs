@@ -32,6 +32,7 @@ use symfony_dependency_injection::compiler::{
     RemoveMissingDependenciesPass,
 };
 use symfony_dependency_injection::container_builder::GlobalsEnvVarResolver;
+use symfony_dependency_injection::container_interface::InvalidBehavior;
 use symfony_dependency_injection::extension::ExtensionInterface;
 use symfony_dependency_injection::kernel::{BundleInterface as _, KernelInterface as _};
 use symfony_dependency_injection::loader::configurator::{ContainerConfigurator, service};
@@ -643,4 +644,68 @@ fn testAnExplicitRecorderConfigWinsOverFrameworkTest(
         );
         assert_eq!(enabled, container.has_definition("http_client.recorder"));
     }
+}
+
+/// Not in upstream: the recipes of nyholm/psr7 and php-http/discovery add a
+/// PSR-17 factory service, which the PSR-18 client gets from the container.
+#[rstest]
+#[case::nyholm_psr18("Nyholm\\Psr7\\Factory\\Psr17Factory", "Psr18Client")]
+#[case::nyholm_httplug("Nyholm\\Psr7\\Factory\\Psr17Factory", "HttplugClient")]
+#[case::discovery_psr18("Http\\Discovery\\Psr17Factory", "Psr18Client")]
+#[case::discovery_httplug("Http\\Discovery\\Psr17Factory", "HttplugClient")]
+fn a_client_takes_the_factory_service_of_a_recipe(#[case] factory: &str, #[case] client: &str) {
+    let class = format!("Symfony\\Component\\HttpClient\\{client}");
+    let mut container = create_container();
+    container.register("factory", Some(factory)).unwrap();
+    let transport = CurlHttpClient::new(PhpArray::new(), 6, 0).unwrap();
+    let transport = SharedClient::new(CURL_HTTP_CLIENT, transport, None).to_value();
+    container.set("transport", Some(transport)).unwrap();
+    container
+        .register("client", Some(&class))
+        .unwrap()
+        .set_arguments(php_array![
+            reference("transport"),
+            reference("factory"),
+            reference("factory")
+        ]);
+
+    let made = container.get("client", InvalidBehavior::Exception).unwrap();
+
+    assert_eq!(Some(class), made.map(|client| client.debug_type()));
+}
+
+/// Not in upstream: a service has the interfaces of its class.
+#[rstest]
+#[case::psr18("Psr18Client", "Psr\\Http\\Client\\ClientInterface")]
+#[case::httplug("HttplugClient", "Psr\\Http\\Client\\ClientInterface")]
+#[case::httplug_async("HttplugClient", "Http\\Client\\HttpAsyncClient")]
+#[case::httplug_factory("HttplugClient", "Psr\\Http\\Message\\RequestFactoryInterface")]
+fn a_client_has_the_interfaces_of_its_class(#[case] client: &str, #[case] interface: &str) {
+    let class = format!("Symfony\\Component\\HttpClient\\{client}");
+    let mut container = create_container();
+    container.register("client", Some(&class)).unwrap();
+
+    let made = container.get("client", InvalidBehavior::Exception).unwrap();
+
+    assert_instance_of(interface, &made.unwrap());
+}
+
+/// Not in upstream: `new Psr18Client()` and `new HttplugClient()` by class
+/// name make the default client.
+#[rstest]
+#[case::psr18("Psr18Client")]
+#[case::httplug("HttplugClient")]
+fn a_client_without_arguments_has_the_default_transport(#[case] client: &str) {
+    let class = format!("Symfony\\Component\\HttpClient\\{client}");
+    let mut container = create_container();
+    container.register("client", Some(&class)).unwrap();
+
+    let made = container.get("client", InvalidBehavior::Exception).unwrap();
+
+    assert_eq!(Some(class), made.map(|client| client.debug_type()));
+}
+
+/// A reference to the service `id`.
+fn reference(id: &str) -> Value {
+    symfony_dependency_injection::reference::Reference::new(id).into()
 }

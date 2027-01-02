@@ -426,7 +426,7 @@ fn array_argument(arguments: &PhpArray, position: i64, name: &str) -> PhpArray {
 
 /// `HttpClient::create($defaultOptions, $maxHostConnections,
 /// $maxPendingPushes)`.
-fn http_client_create(arguments: &PhpArray) -> Result<Value> {
+pub(super) fn http_client_create(arguments: &PhpArray) -> Result<Value> {
     let int = |position, name, default| match argument(arguments, position, name) {
         Value::Int(i) => i,
         _ => default,
