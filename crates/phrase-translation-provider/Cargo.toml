@@ -22,6 +22,7 @@ path = "tests/main.rs"
 # The constructor of the factory's service for TranslationBundle.
 dependency-injection = [
     "dep:symfony-dependency-injection",
+    "symfony-http-client/data-collector",
     "symfony-http-client/dependency-injection",
     "symfony-translation/dependency-injection",
     "dep:symfony-cache",

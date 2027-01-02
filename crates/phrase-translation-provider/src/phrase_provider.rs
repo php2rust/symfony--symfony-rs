@@ -50,7 +50,7 @@ pub struct PhraseProvider<P: CacheItemPoolInterface> {
     cache: Arc<P>,
     default_locale: String,
     endpoint: String,
-    read_config: Mutex<PhpArray>,
+    read_config: PhpArray,
     write_config: Mutex<PhpArray>,
     is_fallback_locale_enabled: bool,
 }
@@ -227,7 +227,7 @@ impl<P: CacheItemPoolInterface + 'static> PhraseProvider<P> {
             cache,
             default_locale: default_locale.to_owned(),
             endpoint: endpoint.to_owned(),
-            read_config: Mutex::new(read_config),
+            read_config,
             write_config: Mutex::new(write_config),
             is_fallback_locale_enabled,
         }
@@ -608,17 +608,14 @@ impl<P: CacheItemPoolInterface + 'static> ProviderInterface for PhraseProvider<P
             let phrase_locale = self.get_locale(locale.as_bytes())?;
 
             for domain in &domains {
-                let read_config = {
-                    let mut read_config = lock(&self.read_config);
-                    read_config.insert("tags", Value::String(domain.clone()));
+                let mut read_config = self.read_config.clone();
+                read_config.insert("tags", Value::String(domain.clone()));
 
-                    if self.is_fallback_locale_enabled
-                        && let Some(fallback_locale) = self.get_fallback_locale(locale.as_bytes())
-                    {
-                        read_config.insert("fallback_locale_id", fallback_locale);
-                    }
-                    read_config.clone()
-                };
+                if self.is_fallback_locale_enabled
+                    && let Some(fallback_locale) = self.get_fallback_locale(locale.as_bytes())
+                {
+                    read_config.insert("fallback_locale_id", fallback_locale);
+                }
 
                 let cache_key =
                     Self::generate_cache_key(locale.as_bytes(), domain.as_bytes(), &read_config);

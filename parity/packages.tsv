@@ -37,7 +37,7 @@ symfony/clock	v8.2.3	edbe94a5a8e5002cb0e8f627c664ed438151c98a	https://github.com
 symfony/cloudflare-mailer	v8.2.0	88192be1c0c075f098db6eede9711ebd14353f37	https://github.com/symfony/cloudflare-mailer.git
 symfony/config	v8.2.3	94a8cf1d6a0dbf5cbea62eec00a63a5ca66b4eca	https://github.com/symfony/config.git
 symfony/contact-everyone-notifier	v8.2.1	7f8882d89a796f28dcef2a0b77f1ec231e8d494e	https://github.com/symfony/contact-everyone-notifier.git
-symfony/crowdin-translation-provider	v8.2.0	d1c8e514d45565f5fb1766ba9a7619661e1a376f	https://github.com/symfony/crowdin-translation-provider.git
+symfony/crowdin-translation-provider	v8.2.3	651f748fa52c34dd94aec6135b8d5b0de2eae890	https://github.com/symfony/crowdin-translation-provider.git
 symfony/css-selector	v8.2.3	1e9328bee5948ed2b04ceda6cc405b11a575c8ba	https://github.com/symfony/css-selector.git
 symfony/debug-bundle	v8.2.0	87a86ad560d11c6489923e772bd3ee69a5a56291	https://github.com/symfony/debug-bundle.git
 symfony/dependency-injection	v8.2.2	7e8d8611ef07fc983ed096952b90365adf95703b	https://github.com/symfony/dependency-injection.git
@@ -98,8 +98,8 @@ symfony/line-bot-notifier	v8.2.0	69ae12950852b495b8ab0670d4e46b3379a40da3	https:
 symfony/line-notify-notifier	v8.2.0	b7fbf23e23d073671261f538a1653355fa09c8d5	https://github.com/symfony/line-notify-notifier.git
 symfony/linked-in-notifier	v8.2.0	95e6cdc694e18aef308c6e0055c65692a427d2a2	https://github.com/symfony/linked-in-notifier.git
 symfony/lock	v8.2.3	b467b2cd94d8697db86deb4c34c501e255d9cb5d	https://github.com/symfony/lock.git
-symfony/loco-translation-provider	v8.2.0	2b00ffd82e9b3a0084e193c5cfa38171ace573b2	https://github.com/symfony/loco-translation-provider.git
-symfony/lokalise-translation-provider	v8.2.1	b3c503a5cb0caf4620a1dc710ec49b97e3820698	https://github.com/symfony/lokalise-translation-provider.git
+symfony/loco-translation-provider	v8.2.3	3786b3b85171623b0882b93f492e7ccdf53f3279	https://github.com/symfony/loco-translation-provider.git
+symfony/lokalise-translation-provider	v8.2.3	c259ff15e909573563109e79d615d890b821751b	https://github.com/symfony/lokalise-translation-provider.git
 symfony/lox24-notifier	v8.2.0	2ccd7bef47779036fabadc8e60e605427f9731c4	https://github.com/symfony/lox24-notifier.git
 symfony/mail-kite-mailer	v8.2.0	76350235489f8fe69ffff65021fee89f3398ffbf	https://github.com/symfony/mail-kite-mailer.git
 symfony/mail-pace-mailer	v8.2.0	79f5ecf28b2a8977122b9a4824a16600a83d32f3	https://github.com/symfony/mail-pace-mailer.git
@@ -133,7 +133,7 @@ symfony/ovh-cloud-notifier	v8.2.0	96cf7f39a06bda9f38d0c7c47bf6b492fec2c54f	https
 symfony/pager-duty-notifier	v8.2.0	636239d56a25e9a3ac4ac68ad8e5d5d879486039	https://github.com/symfony/pager-duty-notifier.git
 symfony/password-hasher	v8.2.0	464fff1b1e3d2c7e0af29392a55e6abc0928ec5d	https://github.com/symfony/password-hasher.git
 symfony/phpunit-bridge	v8.2.1	f8bbe317938491822a03b3939b677b9a31d4ced7	https://github.com/symfony/phpunit-bridge.git
-symfony/phrase-translation-provider	v8.2.0	9f3bec3a544666d137343b059d23417b1ee59d85	https://github.com/symfony/phrase-translation-provider.git
+symfony/phrase-translation-provider	v8.2.3	91e87488b37d12f18e31196e260c47214c874a1a	https://github.com/symfony/phrase-translation-provider.git
 symfony/po-editor-translation-provider	v8.2.0	e0bf9868e11454a7d9cf8fc6ca5dc93b344c051b	https://github.com/symfony/po-editor-translation-provider.git
 symfony/plivo-notifier	v8.2.0	4ea858405500077141748029f492fb9a5b45cdfb	https://github.com/symfony/plivo-notifier.git
 symfony/postal-mailer	v8.2.0	3bd14de57ab32b068e302a41d6b108a83e6b2246	https://github.com/symfony/postal-mailer.git

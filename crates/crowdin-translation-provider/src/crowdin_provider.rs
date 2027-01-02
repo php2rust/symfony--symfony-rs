@@ -155,30 +155,18 @@ fn file_id(file_ids: &PhpArray, domain: &[u8]) -> Option<i64> {
     set(file_ids, domain).filter(|id| id.is_truthy()).map(int)
 }
 
-/// `array_merge($a, $b)`: string keys overwritten, integer keys renumbered.
-fn array_merge(a: &PhpArray, b: &PhpArray) -> PhpArray {
-    let mut merged = PhpArray::new();
-    for array in [a, b] {
-        for (key, value) in array.iter() {
-            match key {
-                Key::Int(_) => {
-                    let _ = merged.push(value.clone());
-                }
-                Key::Str(_) => {
-                    merged.insert(key.clone(), value.clone());
-                }
-            }
-        }
+/// `array_replace($a, $b)`.
+fn array_replace(mut a: PhpArray, b: &PhpArray) -> PhpArray {
+    for (key, value) in b.iter() {
+        a.insert(key.clone(), value.clone());
     }
-    merged
+    a
 }
 
-/// `array_diff($a, $b)`: the entries of `$a` whose string is not one of
-/// `$b`'s, keys kept.
-fn array_diff(a: &PhpArray, b: &PhpArray) -> PhpArray {
-    let strings: Vec<PhpString> = b.values().map(string).collect();
+/// `array_diff_key($a, $b)`: the entries of `$a` whose key is not in `$b`.
+fn array_diff_key(a: &PhpArray, b: &PhpArray) -> PhpArray {
     a.iter()
-        .filter(|(_, value)| !strings.contains(&string(value)))
+        .filter(|(key, _)| !b.contains_key(key))
         .map(|(key, value)| (key.clone(), value.clone()))
         .collect()
 }
@@ -331,7 +319,7 @@ impl CrowdinProvider {
                         Vec::new(),
                     );
 
-                    if status_code >= 500 {
+                    if status_code == 429 || status_code >= 500 {
                         return Err(provider_exception(
                             "Unable to upload translations to Crowdin.".to_owned(),
                             &response,
@@ -456,7 +444,7 @@ impl CrowdinProvider {
                 Vec::new(),
             );
 
-            if status_code >= 500 {
+            if status_code == 429 || status_code >= 500 {
                 return Err(provider_exception(
                     format!(
                         "Unable to create a File in Crowdin for domain \"{}\".",
@@ -495,7 +483,7 @@ impl CrowdinProvider {
                 Vec::new(),
             );
 
-            if status_code >= 500 {
+            if status_code == 429 || status_code >= 500 {
                 return Err(provider_exception(
                     format!(
                         "Unable to update file in Crowdin for file ID \"{file_id}\" and domain \"{}\".",
@@ -597,24 +585,41 @@ impl CrowdinProvider {
     /// `getFileIds()`: the ids of the XLIFF files by domain.
     fn get_file_ids(&self) -> Result<PhpArray> {
         let url = self.project_endpoint("files");
-        let response = self.request("GET", url.as_bytes(), PhpArray::new())?;
-
-        if response.get_status_code().map_err(|e| client_error(&e))? != 200 {
-            return Err(provider_exception(
-                "Unable to list Crowdin files.".to_owned(),
-                &response,
-            ));
-        }
-
         let mut file_ids = PhpArray::new();
-        for file in list(&data(&response)?).values() {
-            let file = at(file, "data");
-            if let Some(domain) = string(at(file, "name")).as_bytes().strip_suffix(b".xlf") {
-                file_ids.insert(Key::from_bytes(domain), at(file, "id").clone());
+        let mut offset = 0;
+        loop {
+            let mut options = PhpArray::new();
+            if offset != 0 {
+                let mut query = PhpArray::new();
+                query.insert("limit", Value::Int(500));
+                query.insert("offset", Value::Int(offset));
+                options.insert("query", Value::Array(query));
+            }
+            let response = self.request("GET", url.as_bytes(), options)?;
+
+            if response.get_status_code().map_err(|e| client_error(&e))? != 200 {
+                return Err(provider_exception(
+                    "Unable to list Crowdin files.".to_owned(),
+                    &response,
+                ));
+            }
+
+            let page = Value::Array(response.to_array(true).map_err(|e| client_error(&e))?);
+            let files = list(at(&page, "data"));
+            for file in files.values() {
+                let file = at(file, "data");
+                if let Some(domain) = string(at(file, "name")).as_bytes().strip_suffix(b".xlf") {
+                    file_ids.insert(Key::from_bytes(domain), at(file, "id").clone());
+                }
+            }
+
+            let count = i64::try_from(files.len()).unwrap_or(i64::MAX);
+            offset += count;
+            let is_full = matches!(at(at(&page, "pagination"), "limit"), Value::Int(limit) if *limit == count);
+            if count == 0 || !is_full {
+                return Ok(file_ids);
             }
         }
-
-        Ok(file_ids)
     }
 
     /// `getLanguageIds()`.
@@ -761,7 +766,7 @@ impl CrowdinProvider {
                 Vec::new(),
             );
 
-            if status_code >= 500 {
+            if status_code == 429 || status_code >= 500 {
                 return Err(provider_exception(
                     "Unable to add the missing locales to the Crowdin project.".to_owned(),
                     &response,
@@ -798,7 +803,7 @@ impl CrowdinProvider {
                 Vec::new(),
             );
 
-            if status_code >= 500 {
+            if status_code == 429 || status_code >= 500 {
                 return Err(provider_exception(
                     "Unable to list the languages Crowdin supports.".to_owned(),
                     &response,
@@ -895,8 +900,8 @@ impl ProviderInterface for CrowdinProvider {
 
             if let Some(file_id) = file_id(&file_ids, domain) {
                 let provider_catalogue = self.load_source_file(file_id, domain)?;
-                let all_messages = array_merge(
-                    &provider_catalogue.all(Some(domain)),
+                let all_messages = array_replace(
+                    provider_catalogue.all(Some(domain)),
                     &default_locale_catalogue.all(Some(domain)),
                 );
 
@@ -1008,7 +1013,7 @@ impl ProviderInterface for CrowdinProvider {
                     Vec::new(),
                 );
 
-                if status_code >= 500 {
+                if status_code == 429 || status_code >= 500 {
                     return Err(provider_exception(
                         "Unable to export file.".to_owned(),
                         &response,
@@ -1035,7 +1040,7 @@ impl ProviderInterface for CrowdinProvider {
                     Vec::new(),
                 );
 
-                if status_code >= 500 {
+                if status_code == 429 || status_code >= 500 {
                     return Err(provider_exception(
                         "Unable to download file content.".to_owned(),
                         &response,
@@ -1085,7 +1090,7 @@ impl ProviderInterface for CrowdinProvider {
 
             let provider_catalogue = self.load_source_file(file_id, domain)?;
             let empty = PhpArray::new();
-            let existing_messages = array_diff(
+            let existing_messages = array_diff_key(
                 &provider_catalogue.all(Some(domain)),
                 messages.as_array().unwrap_or(&empty),
             );
