@@ -1,75 +1,14 @@
 //! Port of Symfony\Component\PropertyAccess\PropertyPathBuilder.php
 //!
-//! Upstream keeps the elements and their index flags in two PHP arrays
-//! keyed by offset. [`replace`](PropertyPathBuilder::replace) sorts only
-//! the elements by key, and `array_slice()` renumbers in iteration order,
-//! so the two arrays are kept here as ordered maps ([`OffsetMap`]) that
-//! behave as PHP arrays do.
-//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/property-access PropertyPathBuilder.php
 
 use std::fmt;
+use std::ops::Range;
 
 use crate::exception::{Class, Error};
 use crate::property_path::{PropertyPath, PropertyPathInterface};
-
-/// A PHP array with int keys: entries keep the order in which their keys
-/// were first set.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-struct OffsetMap<T> {
-    entries: Vec<(i64, T)>,
-}
-
-impl<T: Clone> OffsetMap<T> {
-    fn get(&self, key: i64) -> Option<&T> {
-        self.entries.iter().find(|(k, _)| *k == key).map(|(_, v)| v)
-    }
-
-    /// `$array[$key] = $value`.
-    fn set(&mut self, key: i64, value: T) {
-        match self.entries.iter_mut().find(|(k, _)| *k == key) {
-            Some(entry) => entry.1 = value,
-            None => self.entries.push((key, value)),
-        }
-    }
-
-    /// `$array[] = $value`.
-    fn push(&mut self, value: T) {
-        let key = self
-            .entries
-            .iter()
-            .map(|(k, _)| k + 1)
-            .max()
-            .unwrap_or(0)
-            .max(0);
-        self.entries.push((key, value));
-    }
-
-    fn len(&self) -> usize {
-        self.entries.len()
-    }
-
-    /// `ksort($array)`.
-    fn ksort(&mut self) {
-        self.entries.sort_by_key(|(k, _)| *k);
-    }
-
-    /// `$array = array_slice($array, 0, $length)`: the first entries,
-    /// renumbered from 0.
-    fn slice(&mut self, length: i64) {
-        let length = usize::try_from(length).unwrap_or(0);
-        self.entries.truncate(length);
-        for (i, entry) in self.entries.iter_mut().enumerate() {
-            entry.0 = i64::try_from(i).unwrap_or(i64::MAX);
-        }
-    }
-
-    fn iter(&self) -> impl Iterator<Item = &(i64, T)> {
-        self.entries.iter()
-    }
-}
 
 fn length_of(count: usize) -> i64 {
     i64::try_from(count).unwrap_or(i64::MAX)
@@ -94,17 +33,62 @@ impl<'a> From<&'a PropertyPath> for PathArg<'a> {
     }
 }
 
+fn out_of_bounds(offset: i64) -> Error {
+    Error::new(
+        Class::OutOfBounds,
+        format!("The offset \"{offset}\" is not within the property path."),
+    )
+}
+
 /// Builds and changes property paths.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PropertyPathBuilder {
-    elements: OffsetMap<Option<String>>,
-    is_index: OffsetMap<Option<bool>>,
+    elements: Vec<String>,
+    is_index: Vec<bool>,
 }
 
-/// What `$path->getElement($i)` and `$path->isIndex($i)` give, read from a
-/// string or path object.
-fn element_and_kind(path: &dyn PropertyPathInterface, index: i64) -> Result<(String, bool), Error> {
-    Ok((path.get_element(index)?, path.is_index(index)?))
+/// `getElement($path, $offset)`, with `$path->isIndex($offset)`: the
+/// element as a path string writes it.
+fn element_and_kind(
+    path: &dyn PropertyPathInterface,
+    offset: i64,
+) -> Result<(String, bool), Error> {
+    let mut element = path.get_element(offset)?;
+    let is_index = path.is_index(offset)?;
+    if !is_index {
+        element = escape_property(&element);
+    }
+    if path.is_null_safe(offset)? {
+        element.push('?');
+    }
+    Ok((element, is_index))
+}
+
+/// `escapeProperty($element)`.
+fn escape_property(element: &str) -> String {
+    let mut escaped = String::with_capacity(element.len());
+    for c in element.chars() {
+        if matches!(c, '.' | '[') {
+            escaped.push('\\');
+        }
+        escaped.push(c);
+    }
+    if escaped.ends_with('\\') {
+        escaped.push('\\');
+    }
+    escaped
+}
+
+/// The range `array_splice($array, $offset, $length)` takes out of an
+/// array of `count` elements; a negative length counts from the end.
+fn splice_range(count: usize, offset: usize, length: i64) -> Range<usize> {
+    let size = usize::try_from(length.unsigned_abs()).unwrap_or(usize::MAX);
+    let end = if length < 0 {
+        count.saturating_sub(size)
+    } else {
+        offset.saturating_add(size).min(count)
+    };
+    offset..end.max(offset)
 }
 
 impl PropertyPathBuilder {
@@ -135,37 +119,38 @@ impl PropertyPathBuilder {
         };
         for offset in offset..end {
             let (element, is_index) = element_and_kind(path, offset)?;
-            self.elements.push(Some(element));
-            self.is_index.push(Some(is_index));
+            self.elements.push(element);
+            self.is_index.push(is_index);
         }
         Ok(())
     }
 
     /// `appendIndex($name)`.
     pub fn append_index(&mut self, name: &str) {
-        self.elements.push(Some(name.to_owned()));
-        self.is_index.push(Some(true));
+        self.elements.push(name.to_owned());
+        self.is_index.push(true);
     }
 
     /// `appendProperty($name)`.
     pub fn append_property(&mut self, name: &str) {
-        self.elements.push(Some(name.to_owned()));
-        self.is_index.push(Some(false));
+        self.elements.push(name.to_owned());
+        self.is_index.push(false);
     }
 
-    fn has_element(&self, offset: i64) -> bool {
-        matches!(self.elements.get(offset), Some(Some(_)))
+    /// The offset as an index of the elements, `None` when there is no
+    /// such element.
+    fn index_of(&self, offset: i64) -> Option<usize> {
+        usize::try_from(offset)
+            .ok()
+            .filter(|&index| index < self.elements.len())
     }
 
     /// `remove($offset, $length)`: removes elements from the path.
     pub fn remove(&mut self, offset: i64, length: i64) -> Result<(), Error> {
-        if !self.has_element(offset) {
-            return Err(Error::new(
-                Class::OutOfBounds,
-                format!("The offset \"{offset}\" is not within the property path."),
-            ));
-        }
-        self.resize(offset, length, 0);
+        let index = self.index_of(offset).ok_or_else(|| out_of_bounds(offset))?;
+        let range = splice_range(self.elements.len(), index, length);
+        self.elements.drain(range.clone());
+        self.is_index.drain(range);
         Ok(())
     }
 
@@ -193,14 +178,15 @@ impl PropertyPathBuilder {
         let own_length = length_of(self.get_length());
         let offset = if offset < 0 && offset.abs() <= own_length {
             own_length + offset
-        } else if !self.has_element(offset) {
-            return Err(Error::new(
-                Class::OutOfBounds,
-                format!("The offset {offset} is not within the property path"),
-            ));
         } else {
             offset
         };
+        let index = self.index_of(offset).ok_or_else(|| {
+            Error::new(
+                Class::OutOfBounds,
+                format!("The offset {offset} is not within the property path"),
+            )
+        })?;
 
         let path_length = if path_length == 0 {
             length_of(path.get_length()) - path_offset
@@ -208,14 +194,15 @@ impl PropertyPathBuilder {
             path_length
         };
 
-        self.resize(offset, length, path_length);
+        let (elements, is_index): (Vec<_>, Vec<_>) = (0..path_length)
+            .map(|i| element_and_kind(path, path_offset + i))
+            .collect::<Result<Vec<_>, _>>()?
+            .into_iter()
+            .unzip();
 
-        for i in 0..path_length {
-            let (element, is_index) = element_and_kind(path, path_offset + i)?;
-            self.elements.set(offset + i, Some(element));
-            self.is_index.set(offset + i, Some(is_index));
-        }
-        self.elements.ksort();
+        let range = splice_range(self.elements.len(), index, length);
+        self.elements.splice(range.clone(), elements);
+        self.is_index.splice(range, is_index);
         Ok(())
     }
 
@@ -235,16 +222,13 @@ impl PropertyPathBuilder {
         name: Option<&str>,
         is_index: bool,
     ) -> Result<(), Error> {
-        if !self.has_element(offset) {
-            return Err(Error::new(
-                Class::OutOfBounds,
-                format!("The offset \"{offset}\" is not within the property path."),
-            ));
-        }
+        let index = self.index_of(offset).ok_or_else(|| out_of_bounds(offset))?;
         if let Some(name) = name {
-            self.elements.set(offset, Some(name.to_owned()));
+            name.clone_into(&mut self.elements[index]);
+        } else if !is_index && self.is_index[index] {
+            self.elements[index] = escape_property(&self.elements[index]);
         }
-        self.is_index.set(offset, Some(is_index));
+        self.is_index[index] = is_index;
         Ok(())
     }
 
@@ -261,63 +245,14 @@ impl PropertyPathBuilder {
         }
         PropertyPath::new(&path).map(Some)
     }
-
-    /// `resize($offset, $cutLength, $insertionLength)`: moves the elements
-    /// after `offset` so that `insertion_length` elements fit where
-    /// `cut_length` were.
-    fn resize(&mut self, offset: i64, cut_length: i64, insertion_length: i64) {
-        if insertion_length == cut_length {
-            return;
-        }
-
-        let length = length_of(self.elements.len());
-
-        if cut_length > insertion_length {
-            let diff = cut_length - insertion_length;
-            let new_length = length - diff;
-
-            let mut i = offset;
-            while i < new_length {
-                self.shift(i, i + diff);
-                i += 1;
-            }
-
-            self.elements.slice(i);
-            self.is_index.slice(i);
-        } else {
-            let diff = insertion_length - cut_length;
-            let new_length = length + diff;
-            let index_after_insertion = offset + insertion_length;
-
-            for i in length.max(index_after_insertion)..new_length {
-                self.shift(i, i - diff);
-            }
-
-            let mut i = length - 1;
-            while i >= index_after_insertion {
-                self.shift(i, i - diff);
-                i -= 1;
-            }
-        }
-    }
-
-    /// `$elements[$to] = $elements[$from]; $isIndex[$to] = $isIndex[$from];`
-    /// (a missing entry reads as null).
-    fn shift(&mut self, to: i64, from: i64) {
-        let element = self.elements.get(from).cloned().flatten();
-        let is_index = self.is_index.get(from).copied().flatten();
-        self.elements.set(to, element);
-        self.is_index.set(to, is_index);
-    }
 }
 
 impl fmt::Display for PropertyPathBuilder {
     /// `__toString()`.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let mut string = String::new();
-        for (offset, element) in self.elements.iter() {
-            let element = element.as_deref().unwrap_or_default();
-            if self.is_index.get(*offset).copied().flatten() == Some(true) {
+        for (element, &is_index) in self.elements.iter().zip(&self.is_index) {
+            if is_index {
                 string.push('[');
                 string.push_str(element);
                 string.push(']');

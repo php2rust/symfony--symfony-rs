@@ -1,4 +1,4 @@
-//! MixedPartTest.php at symfony/mime v8.2.2. The `serialize()` tests use
+//! MixedPartTest.php at symfony/mime v8.2.3. The `serialize()` tests use
 //! `php2rs_rustfony_mime::serialization`; `createPayload()` is
 //! `serialize_payload()`.
 //!

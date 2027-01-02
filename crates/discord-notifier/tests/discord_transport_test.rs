@@ -7,7 +7,8 @@ use symfony_http_client::mock_http_client::ResponseFactory;
 use symfony_http_client::{MockBody, MockHttpClient, MockResponse};
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{
-    Returned, json_encode, mock_client, mock_response, responses_client,
+    Returned, assert_transport_exception, json_encode, mock_client, mock_response,
+    recording_client, responses_client,
 };
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
@@ -140,4 +141,27 @@ fn testSendFailureDoesNotExposeCredentials(#[case] case: &str) {
         assert!(!e.to_string().contains("secretToken"), "{e}");
         current = e.source();
     }
+}
+
+#[test]
+fn testSendPreservesZeroContent() {
+    let (client, requests) = recording_client(|_, _, _| mock_response("", 204));
+
+    create_transport(Some(client)).send(&chat("0")).unwrap();
+
+    assert_eq!(r#"{"content":"0"}"#, requests.body());
+}
+
+#[test]
+fn testSendReportsNestedValidationErrors() {
+    let client = responses_client(vec![mock_response(
+        r#"{"message":"Invalid Form Body","errors":{"content":{"_errors":[{"message":"Content is too long."}]}}}"#,
+        400,
+    )]);
+
+    assert_transport_exception(
+        r#"(message: Invalid Form Body errors: {"content":{"_errors":[{"message":"Content is too long."}]}})"#,
+        &create_transport(Some(client)),
+        &chat("testMessage"),
+    );
 }

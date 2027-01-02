@@ -17,7 +17,7 @@ use super::string_type_resolver::parser_exception;
 use crate::reflection::{Function, Subject};
 use crate::type_context::TypeContext;
 use crate::type_context_factory::{TypeContextFactory, is_component_exception};
-use crate::{Exception, Type, class_table};
+use crate::{Exception, Type, TypeIdentifier, class_table};
 
 /// Resolves the type of a property, a parameter or a function from its
 /// `@var`, `@param` or `@return` tag, else from the tag of a member that it
@@ -95,6 +95,23 @@ fn doc_comments<'a>(subject: &Subject<'a>) -> Option<(Vec<TagComment>, &'a str)>
     }
 }
 
+/// `addNativeNull()`: a `PHPDoc` type is nullable when the native type is.
+fn add_native_null(ty: Type, subject: &Subject<'_>) -> Result<Type, Exception> {
+    let native_type = match subject {
+        Subject::Property(property) => property.ty.as_ref(),
+        Subject::Parameter { parameter, .. } => parameter.ty.as_ref(),
+        Subject::Function(function) => function.info().return_type.as_ref(),
+        _ => None,
+    };
+    let adds_null = native_type.is_some_and(|t| t.allows_null() && "mixed" != t.to_string());
+    if !adds_null
+        || ty.is_identified_by(&[TypeIdentifier::Never.into(), TypeIdentifier::Void.into()])
+    {
+        return Ok(ty);
+    }
+    Type::nullable(ty)
+}
+
 impl PhpDocAwareReflectionTypeResolver {
     /// `getTagValue()`: the type in the subject's own tag.
     fn tag_value(&self, subject: &Subject<'_>) -> Result<Option<String>, Exception> {
@@ -154,7 +171,9 @@ impl PhpDocAwareReflectionTypeResolver {
             let called_class =
                 type_context.map_or_else(|| member.declaring_class(), |c| &c.called_class_name);
             return match self.resolve_in_source(&tag_value, &source, called_class) {
-                Ok(ty) => Ok(Some(ty)),
+                Ok(ty) => Ok(member
+                    .fits_added_native_type(&ty, &source.member)
+                    .then_some(ty)),
                 // unlike an own tag, an inherited tag that cannot be
                 // resolved falls back to the native type
                 Err(e) if is_component_exception(&e) => Ok(None),
@@ -218,12 +237,13 @@ impl TypeResolverInterface for PhpDocAwareReflectionTypeResolver {
         };
 
         if let Some(tag_value) = self.tag_value(subject)? {
-            return self
+            let ty = self
                 .string_type_resolver
-                .resolve(&Subject::String(&tag_value), type_context);
+                .resolve(&Subject::String(&tag_value), type_context)?;
+            return add_native_null(ty, subject);
         }
         if let Some(ty) = self.resolve_inherited_type(subject, type_context)? {
-            return Ok(ty);
+            return add_native_null(ty, subject);
         }
         self.reflection_type_resolver.resolve(subject, None)
     }

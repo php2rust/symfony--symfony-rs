@@ -67,6 +67,14 @@ fn testSaveWithDifferentKeysOnSameResources() {
 }
 
 #[test]
+fn testAnotherKeyCannotRefreshTheLock() {
+    let Some((host, _guard)) = setup() else {
+        return;
+    };
+    base::another_key_cannot_refresh_the_lock(&*get_store(&host), CLASS);
+}
+
+#[test]
 fn testSaveTwice() {
     let Some((host, _guard)) = setup() else {
         return;

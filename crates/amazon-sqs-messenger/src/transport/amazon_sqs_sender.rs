@@ -7,11 +7,12 @@
 use std::sync::Arc;
 
 use async_aws_core::SharedLogger;
+use php2rs_compatibility_tools::hash::{Output, hash};
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, base64, ops};
 use psr_log::ContextValue;
 use symfony_messenger::Envelope;
-use symfony_messenger::exception::{BatchSendFailedException, Result};
-use symfony_messenger::stamp::DelayStamp;
+use symfony_messenger::exception::{BatchSendFailedException, Result, Throwable};
+use symfony_messenger::stamp::{DelayStamp, RedeliveryStamp};
 use symfony_messenger::transport::sender::{BatchSenderInterface, KeyedEnvelopes, SenderInterface};
 use symfony_messenger::transport::serialization::SerializerInterface;
 
@@ -98,6 +99,21 @@ impl AmazonSqsSender {
         let message_deduplication_id = fifo
             .as_ref()
             .and_then(|stamp| stamp.get_message_deduplication_id().map(str::to_owned));
+        let retry_count = RedeliveryStamp::get_retry_count_from_envelope(envelope);
+        let message_deduplication_id = match message_deduplication_id {
+            // SQS still remembers the original ID after the message has been received and deleted.
+            Some(id) if 0 < retry_count => Some(
+                hash(
+                    b"sha256",
+                    format!("{id}:{retry_count}").as_bytes(),
+                    Output::Hex,
+                )
+                .map_err(|e| Arc::new(e) as Throwable)?
+                .to_string_lossy()
+                .into_owned(),
+            ),
+            id => id,
+        };
 
         if let Some(fair) =
             envelope.last_of::<AmazonSqsFairQueueStamp>(AmazonSqsFairQueueStamp::CLASS)

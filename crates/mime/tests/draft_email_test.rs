@@ -1,4 +1,4 @@
-//! DraftEmailTest.php at symfony/mime v8.2.2.
+//! DraftEmailTest.php at symfony/mime v8.2.3.
 //!
 //! Upstream: symfony/mime Tests/DraftEmailTest.php
 

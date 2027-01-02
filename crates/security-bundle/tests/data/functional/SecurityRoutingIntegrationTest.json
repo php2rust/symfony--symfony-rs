@@ -2,11 +2,11 @@
     "versions": {
         "symfony/security-bundle": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/framework-bundle": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/form": {
             "dev_requirement": true,
@@ -22,27 +22,27 @@
         },
         "symfony/asset": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/browser-kit": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/yaml": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/twig-bundle": {
             "dev_requirement": true,
-            "version": "8.2.1.0"
+            "version": "8.2.3.0"
         },
         "symfony/expression-language": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/clock": {
             "dev_requirement": false,
-            "version": "8.2.0.0"
+            "version": "8.2.3.0"
         },
         "psr/clock-implementation": {
             "dev_requirement": false,
@@ -50,11 +50,11 @@
         },
         "symfony/config": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/dependency-injection": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "psr/container-implementation": {
             "dev_requirement": false,
@@ -82,7 +82,7 @@
         },
         "symfony/http-kernel": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "psr/log-implementation": {
             "dev_requirement": false,
@@ -90,7 +90,7 @@
         },
         "symfony/http-foundation": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/password-hasher": {
             "dev_requirement": false,
@@ -98,11 +98,11 @@
         },
         "symfony/security-core": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/security-http": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/service-contracts": {
             "dev_requirement": false,
@@ -110,7 +110,7 @@
         },
         "symfony/cache": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "psr/cache-implementation": {
             "dev_requirement": true,
@@ -126,15 +126,15 @@
         },
         "symfony/error-handler": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/filesystem": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/finder": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/polyfill-mbstring": {
             "dev_requirement": false,
@@ -150,7 +150,7 @@
         },
         "symfony/routing": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/var-exporter": {
             "dev_requirement": false,
@@ -162,15 +162,15 @@
         },
         "symfony/property-access": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/property-info": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/type-info": {
             "dev_requirement": false,
-            "version": "8.2.1.0"
+            "version": "8.2.3.0"
         },
         "symfony/translation-contracts": {
             "dev_requirement": true,
@@ -178,11 +178,11 @@
         },
         "symfony/dom-crawler": {
             "dev_requirement": true,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "symfony/twig-bridge": {
             "dev_requirement": true,
-            "version": "8.2.1.0"
+            "version": "8.2.3.0"
         },
         "psr/clock": {
             "dev_requirement": false,
@@ -218,11 +218,11 @@
         },
         "symfony/var-dumper": {
             "dev_requirement": false,
-            "version": "8.2.1.0"
+            "version": "8.2.3.0"
         },
         "symfony/string": {
             "dev_requirement": false,
-            "version": "8.2.2.0"
+            "version": "8.2.3.0"
         },
         "twig/twig": {
             "dev_requirement": true,
@@ -25778,6 +25778,48 @@
                     "attributes": []
                 },
                 {
+                    "name": "isBridgeExtension",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "r",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "declaresAttributeCallables",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "r",
+                            "type": "ReflectionClass",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "supportsRuntimeExtensions",
                     "returns": null,
                     "visibility": "private",
@@ -29183,6 +29225,30 @@
                 },
                 {
                     "name": "isCrossOriginRedirect",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        false
+                    ]
+                },
+                {
+                    "name": "isMetaRefresh",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": [
+                        "bool",
+                        false
+                    ]
+                },
+                {
+                    "name": "isRefererSetByUser",
                     "visibility": "private",
                     "static": false,
                     "readonly": false,
@@ -35156,6 +35222,36 @@
                     "attributes": []
                 },
                 {
+                    "name": "prependExtension",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "configurator",
+                            "type": "Symfony\\Component\\DependencyInjection\\Loader\\Configurator\\ContainerConfigurator",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "loadExtension",
                     "returns": null,
                     "visibility": "public",
@@ -36379,6 +36475,36 @@
                     ],
                     "return": "string|int|null",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "unwrapTagAwarePools",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "container",
+                            "type": "Symfony\\Component\\DependencyInjection\\ContainerBuilder",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "tagAwarePools",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": "/**\n     * Pools that support tags natively must not be wrapped in a TagAwareAdapter: they'd read the tag versions it generates as tags.\n     *\n     * @param array<string, true> $tagAwarePools\n     */",
                     "attributes": []
                 }
             ],
@@ -53315,6 +53441,36 @@
                     "attributes": []
                 },
                 {
+                    "name": "matchesCombinedType",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "id",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "type",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "resolveAlias",
                     "returns": null,
                     "visibility": "private",
@@ -56592,7 +56748,7 @@
                             "attributes": []
                         },
                         {
-                            "name": "classById",
+                            "name": "classesById",
                             "type": "array",
                             "default": null,
                             "optional": false,
@@ -56620,7 +56776,7 @@
                         }
                     ],
                     "return": "array",
-                    "doc": "/**\n     * @param array<array{0: int, 1: int, 2: string|null, 3: string, 4: string|null, 5: array, 6: int|null}> $services\n     * @param array<string, string|null>                                                                     $classById\n     *\n     * @return list<array{0: int, 1: int, 2: string|null, 3: string, 4: string|null, 5: array, 6: int|null}>\n     */",
+                    "doc": "/**\n     * @param array<array{0: int, 1: int, 2: string|null, 3: string, 4: string|null, 5: array, 6: int|null}> $services\n     * @param array<string, string|list<string|null>|null>                                                   $classesById The class of each service, followed by the ones it decorates\n     *\n     * @return list<array{0: int, 1: int, 2: string|null, 3: string, 4: string|null, 5: array, 6: int|null}>\n     */",
                     "attributes": []
                 },
                 {
@@ -72247,7 +72403,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * This class provides array-shapes for configuring the services and bundles of an application.\n *\n * Services declared with the config() method below are autowired and autoconfigured by default.\n *\n * This is for apps only. Bundles SHOULD NOT use it.\n *\n * Example:\n *\n *     ```php\n *     // config/services.php\n *     namespace Symfony\\Component\\DependencyInjection\\Loader\\Configurator;\n *\n *     return App::config([\n *         'services' => [\n *             'App\\\\' => [\n *                 'resource' => '../src/',\n *             ],\n *         ],\n *     ]);\n *     ```\n *\n * @psalm-type ImportsConfig = list<string|array{\n *     resource: string,\n *     type?: string|null,\n *     ignore_errors?: bool|'not_found',\n * }>\n * @psalm-type ParametersConfig = array<string, scalar|\\UnitEnum|array<scalar|\\UnitEnum|array<mixed>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>\n * @psalm-type ArgumentsType = list<mixed>|array<string, mixed>\n * @psalm-type CallType = array<string, ArgumentsType>|array{0:string, 1?:ArgumentsType, 2?:bool}|array{method:string, arguments?:ArgumentsType, returns_clone?:bool}\n * @psalm-type TagsType = list<string|array<string, array<string, mixed>>> // arrays inside the list must have only one element, with the tag name as the key\n * @psalm-type CallbackType = string|array{0:string|ReferenceConfigurator,1:string}|\\Closure|ReferenceConfigurator|ExpressionConfigurator\n * @psalm-type DeprecationType = array{package: string, version: string, message?: string}\n * @psalm-type DefaultsType = array{\n *     public?: bool,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n * }\n * @psalm-type InstanceofType = array{\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     factory?: CallbackType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type DefinitionType = array{\n *     class?: string,\n *     file?: string,\n *     parent?: string,\n *     shared?: bool,\n *     synthetic?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     configurator?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n *     from_callable?: CallbackType,\n * }\n * @psalm-type AliasType = string|array{\n *     alias: string,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n * }\n * @psalm-type PrototypeType = array{\n *     resource: string,\n *     namespace?: string,\n *     exclude?: string|list<string>,\n *     parent?: string,\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type StackType = array{\n *     stack: list<DefinitionType|AliasType|PrototypeType|array<class-string, ArgumentsType|null>>,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n * }\n * @psalm-type ServicesConfig = array{\n *     _defaults?: DefaultsType,\n *     _instanceof?: array<class-string, InstanceofType>,\n *     ...<string, DefinitionType|AliasType|PrototypeType|StackType|ArgumentsType|null>\n * }\n * @psalm-type ExtensionType = array<mixed>|scalar|\\UnitEnum|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null\n * @psalm-type ConfigType = array{\n *     imports?: ImportsConfig,\n *     parameters?: ParametersConfig,\n *     services?: ServicesConfig,\n *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias\n *         imports?: ImportsConfig,\n *         parameters?: ParametersConfig,\n *         services?: ServicesConfig,\n *         ...<string, ExtensionType>,\n *     }>\n * }\n */",
+            "doc": "/**\n * This class provides array-shapes for configuring the services and bundles of an application.\n *\n * Services declared with the config() method below are autowired and autoconfigured by default.\n *\n * This is for apps only. Bundles SHOULD NOT use it.\n *\n * Example:\n *\n *     ```php\n *     // config/services.php\n *     namespace Symfony\\Component\\DependencyInjection\\Loader\\Configurator;\n *\n *     return App::config([\n *         'services' => [\n *             'App\\\\' => [\n *                 'resource' => '../src/',\n *             ],\n *         ],\n *     ]);\n *     ```\n *\n * @psalm-type ImportsConfig = list<string|array{\n *     resource: string,\n *     type?: string|null,\n *     ignore_errors?: bool|'not_found',\n * }>\n * @psalm-type ParametersConfig = array<string, scalar|\\UnitEnum|array<scalar|\\UnitEnum|array<mixed>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>\n * @psalm-type ArgumentsType = list<mixed>|array<string, mixed>\n * @psalm-type CallType = array<string, ArgumentsType>|array{0:string, 1?:ArgumentsType, 2?:bool}|array{method:string, arguments?:ArgumentsType, returns_clone?:bool}\n * @psalm-type TagsType = list<string|array<string, array<string, mixed>>> // arrays inside the list must have only one element, with the tag name as the key\n * @psalm-type CallbackType = string|array{0:string|ReferenceConfigurator,1:string}|\\Closure|ReferenceConfigurator|ExpressionConfigurator\n * @psalm-type DeprecationType = array{package: string, version: string, message?: string}\n * @psalm-type DefaultsType = array{\n *     public?: bool,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n * }\n * @psalm-type InstanceofType = array{\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     factory?: CallbackType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type DefinitionType = array{\n *     class?: string,\n *     file?: string,\n *     parent?: string,\n *     shared?: bool,\n *     synthetic?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     configurator?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n *     from_callable?: CallbackType,\n * }\n * @psalm-type AliasType = string|ReferenceConfigurator|array{\n *     alias: string,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n * }\n * @psalm-type PrototypeType = array{\n *     resource: string,\n *     namespace?: string,\n *     exclude?: string|list<string>,\n *     parent?: string,\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type StackType = array{\n *     stack: list<DefinitionType|AliasType|PrototypeType|array<class-string, ArgumentsType|null>>,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n * }\n * @psalm-type ServicesConfig = array{\n *     _defaults?: DefaultsType,\n *     _instanceof?: array<class-string, InstanceofType>,\n *     ...<string, DefinitionType|AliasType|PrototypeType|StackType|ArgumentsType|null>\n * }\n * @psalm-type ExtensionType = array<mixed>|scalar|\\UnitEnum|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null\n * @psalm-type ConfigType = array{\n *     imports?: ImportsConfig,\n *     parameters?: ParametersConfig,\n *     services?: ServicesConfig,\n *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias\n *         imports?: ImportsConfig,\n *         parameters?: ParametersConfig,\n *         services?: ServicesConfig,\n *         ...<string, ExtensionType>,\n *     }>\n * }\n */",
             "attributes": [],
             "methods": [
                 {
@@ -72285,7 +72441,7 @@
             "parent": null,
             "interfaces": [],
             "traits": [],
-            "doc": "/**\n * This class provides array-shapes for configuring the services and bundles of an application.\n *\n * Services declared with the config() method below are autowired and autoconfigured by default.\n *\n * This is for apps only. Bundles SHOULD NOT use it.\n *\n * Example:\n *\n *     ```php\n *     // config/services.php\n *     namespace Symfony\\Component\\DependencyInjection\\Loader\\Configurator;\n *\n *     return App::config([\n *         'services' => [\n *             'App\\\\' => [\n *                 'resource' => '../src/',\n *             ],\n *         ],\n *     ]);\n *     ```\n *\n * @psalm-type ImportsConfig = list<string|array{\n *     resource: string,\n *     type?: string|null,\n *     ignore_errors?: bool|'not_found',\n * }>\n * @psalm-type ParametersConfig = array<string, scalar|\\UnitEnum|array<scalar|\\UnitEnum|array<mixed>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>\n * @psalm-type ArgumentsType = list<mixed>|array<string, mixed>\n * @psalm-type CallType = array<string, ArgumentsType>|array{0:string, 1?:ArgumentsType, 2?:bool}|array{method:string, arguments?:ArgumentsType, returns_clone?:bool}\n * @psalm-type TagsType = list<string|array<string, array<string, mixed>>> // arrays inside the list must have only one element, with the tag name as the key\n * @psalm-type CallbackType = string|array{0:string|ReferenceConfigurator,1:string}|\\Closure|ReferenceConfigurator|ExpressionConfigurator\n * @psalm-type DeprecationType = array{package: string, version: string, message?: string}\n * @psalm-type DefaultsType = array{\n *     public?: bool,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n * }\n * @psalm-type InstanceofType = array{\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     factory?: CallbackType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type DefinitionType = array{\n *     class?: string,\n *     file?: string,\n *     parent?: string,\n *     shared?: bool,\n *     synthetic?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     configurator?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n *     from_callable?: CallbackType,\n * }\n * @psalm-type AliasType = string|array{\n *     alias: string,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n * }\n * @psalm-type PrototypeType = array{\n *     resource: string,\n *     namespace?: string,\n *     exclude?: string|list<string>,\n *     parent?: string,\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type StackType = array{\n *     stack: list<DefinitionType|AliasType|PrototypeType|array<class-string, ArgumentsType|null>>,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n * }\n * @psalm-type ServicesConfig = array{\n *     _defaults?: DefaultsType,\n *     _instanceof?: array<class-string, InstanceofType>,\n *     ...<string, DefinitionType|AliasType|PrototypeType|StackType|ArgumentsType|null>\n * }\n * @psalm-type ExtensionType = array<mixed>|scalar|\\UnitEnum|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null\n * @psalm-type ConfigType = array{\n *     imports?: ImportsConfig,\n *     parameters?: ParametersConfig,\n *     services?: ServicesConfig,\n *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias\n *         imports?: ImportsConfig,\n *         parameters?: ParametersConfig,\n *         services?: ServicesConfig,\n *         ...<string, ExtensionType>,\n *     }>\n * }\n */",
+            "doc": "/**\n * This class provides array-shapes for configuring the services and bundles of an application.\n *\n * Services declared with the config() method below are autowired and autoconfigured by default.\n *\n * This is for apps only. Bundles SHOULD NOT use it.\n *\n * Example:\n *\n *     ```php\n *     // config/services.php\n *     namespace Symfony\\Component\\DependencyInjection\\Loader\\Configurator;\n *\n *     return App::config([\n *         'services' => [\n *             'App\\\\' => [\n *                 'resource' => '../src/',\n *             ],\n *         ],\n *     ]);\n *     ```\n *\n * @psalm-type ImportsConfig = list<string|array{\n *     resource: string,\n *     type?: string|null,\n *     ignore_errors?: bool|'not_found',\n * }>\n * @psalm-type ParametersConfig = array<string, scalar|\\UnitEnum|array<scalar|\\UnitEnum|array<mixed>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null>\n * @psalm-type ArgumentsType = list<mixed>|array<string, mixed>\n * @psalm-type CallType = array<string, ArgumentsType>|array{0:string, 1?:ArgumentsType, 2?:bool}|array{method:string, arguments?:ArgumentsType, returns_clone?:bool}\n * @psalm-type TagsType = list<string|array<string, array<string, mixed>>> // arrays inside the list must have only one element, with the tag name as the key\n * @psalm-type CallbackType = string|array{0:string|ReferenceConfigurator,1:string}|\\Closure|ReferenceConfigurator|ExpressionConfigurator\n * @psalm-type DeprecationType = array{package: string, version: string, message?: string}\n * @psalm-type DefaultsType = array{\n *     public?: bool,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n * }\n * @psalm-type InstanceofType = array{\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     factory?: CallbackType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type DefinitionType = array{\n *     class?: string,\n *     file?: string,\n *     parent?: string,\n *     shared?: bool,\n *     synthetic?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     configurator?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n *     from_callable?: CallbackType,\n * }\n * @psalm-type AliasType = string|ReferenceConfigurator|array{\n *     alias: string,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n * }\n * @psalm-type PrototypeType = array{\n *     resource: string,\n *     namespace?: string,\n *     exclude?: string|list<string>,\n *     parent?: string,\n *     shared?: bool,\n *     lazy?: bool|string,\n *     public?: bool,\n *     abstract?: bool,\n *     deprecated?: DeprecationType,\n *     factory?: CallbackType,\n *     arguments?: ArgumentsType,\n *     properties?: array<string, mixed>,\n *     configurator?: CallbackType,\n *     calls?: list<CallType>,\n *     tags?: TagsType,\n *     resource_tags?: TagsType,\n *     autowire?: bool,\n *     autoconfigure?: bool,\n *     bind?: array<string, mixed>,\n *     constructor?: string,\n * }\n * @psalm-type StackType = array{\n *     stack: list<DefinitionType|AliasType|PrototypeType|array<class-string, ArgumentsType|null>>,\n *     public?: bool,\n *     deprecated?: DeprecationType,\n *     decorates?: string,\n *     decorates_tag?: string,\n *     decoration_within?: string|list<string>,\n *     decoration_around?: string|list<string>,\n *     decoration_inner_name?: string,\n *     decoration_priority?: int,\n *     decoration_on_invalid?: 'exception'|'ignore'|null,\n * }\n * @psalm-type ServicesConfig = array{\n *     _defaults?: DefaultsType,\n *     _instanceof?: array<class-string, InstanceofType>,\n *     ...<string, DefinitionType|AliasType|PrototypeType|StackType|ArgumentsType|null>\n * }\n * @psalm-type ExtensionType = array<mixed>|scalar|\\UnitEnum|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null\n * @psalm-type ConfigType = array{\n *     imports?: ImportsConfig,\n *     parameters?: ParametersConfig,\n *     services?: ServicesConfig,\n *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias\n *         imports?: ImportsConfig,\n *         parameters?: ParametersConfig,\n *         services?: ServicesConfig,\n *         ...<string, ExtensionType>,\n *     }>\n * }\n */",
             "attributes": [],
             "methods": [
                 {
@@ -76513,6 +76669,18 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "when",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                ""
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "void",
@@ -76660,7 +76828,7 @@
                         },
                         {
                             "name": "service",
-                            "type": "array|string|null",
+                            "type": "Symfony\\Component\\DependencyInjection\\Reference|array|string|null",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -78613,6 +78781,18 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "when",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                ""
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "void",
@@ -78760,7 +78940,7 @@
                         },
                         {
                             "name": "service",
-                            "type": "array|string|null",
+                            "type": "Symfony\\Component\\DependencyInjection\\Reference|array|string|null",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -80220,6 +80400,18 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "when",
+                            "type": "string",
+                            "default": [
+                                "string",
+                                ""
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "void",
@@ -80367,7 +80559,7 @@
                         },
                         {
                             "name": "service",
-                            "type": "array|string|null",
+                            "type": "Symfony\\Component\\DependencyInjection\\Reference|array|string|null",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -85585,6 +85777,15 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "alias",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "void",
@@ -86461,6 +86662,27 @@
                     "return": "void",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "setField",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "field",
+                            "type": "Symfony\\Component\\DomCrawler\\Field\\FormField",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "void",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -86479,6 +86701,15 @@
                     "static": false,
                     "readonly": false,
                     "type": "Symfony\\Component\\DomCrawler\\FormFieldRegistry",
+                    "attributes": [],
+                    "default": null
+                },
+                {
+                    "name": "previousFields",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "WeakMap",
                     "attributes": [],
                     "default": null
                 },
@@ -89169,6 +89400,27 @@
                     "attributes": []
                 },
                 {
+                    "name": "shortenTrace",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "trace",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "array",
+                    "doc": "/**\n     * Drops the middle of a long trace (e.g. an infinite recursion), keeping the original keys.\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "showExceptionProperties",
                     "returns": null,
                     "visibility": "private",
@@ -89891,6 +90143,20 @@
                     [
                         "string",
                         "TTExMS4zNjgyNDIyNjM3OTM5NSw4Ljk2OTEwODU4MTU0Mjk2OSBMMTE4LjY5MTc1MTQ4MDEwMjU0LDguOTY5MTA4NTgxNTQyOTY5IEwxMTguNjkxNzUxNDgwMTAyNTQsMS42NDU1NzkzMzgwNzM3MzA1IEwxMjYuMjA0Mjk0MjA0NzExOTEsMS42NDU1NzkzMzgwNzM3MzA1IEwxMjYuMjA0Mjk0MjA0NzExOTEsOC45NjkxMDg1ODE1NDI5NjkgTDEzMy41Mjc4MTEwNTA0MTUwNCw4Ljk2OTEwODU4MTU0Mjk2OSBMMTMzLjUyNzgxMTA1MDQxNTA0LDE2LjQ4MTYzMDMyNTMxNzM4MyBMMTI2LjIwNDI5NDIwNDcxMTkxLDE2LjQ4MTYzMDMyNTMxNzM4MyBMMTI2LjIwNDI5NDIwNDcxMTkxLDIzLjgwNTE1ODYxNTExMjMwNSBMMTE4LjY5MTc1MTQ4MDEwMjU0LDIzLjgwNTE1ODYxNTExMjMwNSBMMTE4LjY5MTc1MTQ4MDEwMjU0LDE2LjQ4MTYzMDMyNTMxNzM4MyBMMTExLjM2ODI0MjI2Mzc5Mzk1LDE2LjQ4MTYzMDMyNTMxNzM4MyB6"
+                    ]
+                ],
+                [
+                    "MAX_FRAMES",
+                    [
+                        "int",
+                        1000
+                    ]
+                ],
+                [
+                    "MAX_EDGE_FRAMES",
+                    [
+                        "int",
+                        100
                     ]
                 ]
             ]
@@ -92577,6 +92843,19 @@
                             "variadic": false,
                             "reference": false,
                             "attributes": []
+                        },
+                        {
+                            "name": "visited",
+                            "type": "SplObjectStorage",
+                            "default": [
+                                "object",
+                                "SplObjectStorage",
+                                []
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
                         }
                     ],
                     "return": "void",
@@ -92595,6 +92874,19 @@
                             "type": "Symfony\\Component\\ExpressionLanguage\\Node\\Node",
                             "default": null,
                             "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "visited",
+                            "type": "SplObjectStorage",
+                            "default": [
+                                "object",
+                                "SplObjectStorage",
+                                []
+                            ],
+                            "optional": true,
                             "variadic": false,
                             "reference": false,
                             "attributes": []
@@ -92667,7 +92959,116 @@
                     "default": null
                 }
             ],
-            "constants": []
+            "constants": [
+                [
+                    "RESERVED_VARIABLES",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "string",
+                                    "dGhpcw=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    1
+                                ],
+                                [
+                                    "string",
+                                    "R0xPQkFMUw=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    2
+                                ],
+                                [
+                                    "string",
+                                    "X0dFVA=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    3
+                                ],
+                                [
+                                    "string",
+                                    "X1BPU1Q="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    4
+                                ],
+                                [
+                                    "string",
+                                    "X1NFUlZFUg=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    5
+                                ],
+                                [
+                                    "string",
+                                    "X0NPT0tJRQ=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    6
+                                ],
+                                [
+                                    "string",
+                                    "X0VOVg=="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    7
+                                ],
+                                [
+                                    "string",
+                                    "X0ZJTEVT"
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    8
+                                ],
+                                [
+                                    "string",
+                                    "X1JFUVVFU1Q="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    9
+                                ],
+                                [
+                                    "string",
+                                    "X1NFU1NJT04="
+                                ]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
         },
         {
             "name": "Symfony\\Component\\ExpressionLanguage\\ConstantFunctionProvider",
@@ -96357,27 +96758,6 @@
                     "attributes": []
                 },
                 {
-                    "name": "isReadable",
-                    "returns": null,
-                    "visibility": "private",
-                    "static": false,
-                    "abstract": false,
-                    "parameters": [
-                        {
-                            "name": "filename",
-                            "type": "string",
-                            "default": null,
-                            "optional": false,
-                            "variadic": false,
-                            "reference": false,
-                            "attributes": []
-                        }
-                    ],
-                    "return": "bool",
-                    "doc": "/**\n     * Tells whether a file exists and is readable.\n     *\n     * @throws IOException When windows path is longer than 258 characters\n     */",
-                    "attributes": []
-                },
-                {
                     "name": "symlink",
                     "returns": null,
                     "visibility": "public",
@@ -96800,6 +97180,57 @@
                     ],
                     "return": "array",
                     "doc": "/**\n     * Gets a 2-tuple of scheme (may be null) and hierarchical part of a filename (e.g. file:///tmp -> [file, tmp]).\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isSameFile",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "file1",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "file2",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "isFullyRead",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "content",
+                            "type": null,
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * @param string|resource $content\n     */",
                     "attributes": []
                 },
                 {
@@ -111827,6 +112258,29 @@
                     ]
                 },
                 {
+                    "name": "indexedFormats",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "?array",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "formatsByMimeType",
+                    "visibility": "private",
+                    "static": true,
+                    "readonly": false,
+                    "type": "array",
+                    "attributes": [],
+                    "default": [
+                        "array",
+                        []
+                    ]
+                },
+                {
                     "name": "isIisRewrite",
                     "visibility": "private",
                     "static": false,
@@ -113587,7 +114041,7 @@
                         }
                     ],
                     "return": "void",
-                    "doc": "/**\n     * Checks if we need to remove Cache-Control for SSL encrypted downloads when using IE < 9.\n     *\n     * @see http://support.microsoft.com/kb/323308\n     *\n     * @final\n     */",
+                    "doc": "/**\n     * Checks if we need to replace Cache-Control for SSL encrypted downloads when using IE < 9.\n     *\n     * @see http://support.microsoft.com/kb/323308\n     *\n     * @final\n     */",
                     "attributes": []
                 }
             ],
@@ -122370,6 +122824,27 @@
                     ],
                     "return": "array",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "isStaged",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "argument",
+                            "type": "Symfony\\Component\\HttpKernel\\ControllerMetadata\\ArgumentMetadata",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Tells whether the value of the argument is left to the resolvers that follow.\n     */",
                     "attributes": []
                 }
             ],
@@ -132999,6 +133474,57 @@
                     "return": "mixed",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "getRealMethod",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "objectOrClass",
+                            "type": "object|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "method",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "ReflectionMethod",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getRealClass",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "objectOrClass",
+                            "type": "object|string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -136886,14 +137412,14 @@
                     "VERSION",
                     [
                         "string",
-                        "OC4yLjI="
+                        "OC4yLjM="
                     ]
                 ],
                 [
                     "VERSION_ID",
                     [
                         "int",
-                        80202
+                        80203
                     ]
                 ],
                 [
@@ -136914,7 +137440,7 @@
                     "RELEASE_VERSION",
                     [
                         "int",
-                        2
+                        3
                     ]
                 ],
                 [
@@ -140511,6 +141037,36 @@
                     "attributes": []
                 },
                 {
+                    "name": "isReferenceable",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "object",
+                            "type": "object",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "name",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns whether an array held by a property can be modified through a reference from outside the class.\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "readProperty",
                     "returns": null,
                     "visibility": "private",
@@ -142537,6 +143093,36 @@
                     ],
                     "return": "bool",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getNonCollectionWriteType",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "class",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "property",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?Symfony\\Component\\TypeInfo\\Type",
+                    "doc": "/**\n     * Returns the type of the setter or of the property that is used to write the value, when this type cannot hold a collection.\n     */",
                     "attributes": []
                 },
                 {
@@ -145930,6 +146516,36 @@
                     "attributes": []
                 },
                 {
+                    "name": "generateUrl",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "route",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "attributes",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "getHostParameters",
                     "returns": null,
                     "visibility": "private",
@@ -146083,6 +146699,27 @@
                     ],
                     "return": "Symfony\\Component\\HttpFoundation\\Response",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getUrlHost",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "url",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Returns the host of a generated URL, byte for byte.\n     *\n     * parse_url() is not used because it replaces control characters, and more bytes depending on the locale.\n     */",
                     "attributes": []
                 }
             ],
@@ -146254,6 +146891,36 @@
                     "attributes": []
                 },
                 {
+                    "name": "generateUrl",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "route",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "attributes",
+                            "type": "array",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
                     "name": "getHostParameters",
                     "returns": null,
                     "visibility": "private",
@@ -146407,6 +147074,27 @@
                     ],
                     "return": "Symfony\\Component\\HttpFoundation\\Response",
                     "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "getUrlHost",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "url",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "?string",
+                    "doc": "/**\n     * Returns the host of a generated URL, byte for byte.\n     *\n     * parse_url() is not used because it replaces control characters, and more bytes depending on the locale.\n     */",
                     "attributes": []
                 }
             ],
@@ -148052,6 +148740,36 @@
                     ],
                     "return": "string",
                     "doc": "/**\n     * Returns the target path as relative reference from the base path.\n     *\n     * Only the URIs path component (no schema, host etc.) is relevant and must be given, starting with a slash.\n     * Both paths must be absolute and not contain relative parts.\n     * Relative URLs from one resource to another are useful when generating self-contained downloadable document archives.\n     * Furthermore, they can be used to reduce the link size in documents.\n     *\n     * Example target paths, given a base path of \"/a/b/c/d\":\n     * - \"/a/b/c/d\"     -> \"\"\n     * - \"/a/b/c/\"      -> \"./\"\n     * - \"/a/b/\"        -> \"../\"\n     * - \"/a/b/c/other\" -> \"other\"\n     * - \"/a/x/y\"       -> \"../../x/y\"\n     *\n     * @param string $basePath   The base path\n     * @param string $targetPath The target path\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "isSameValue",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "a",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "b",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
                     "attributes": []
                 }
             ],
@@ -164357,6 +165075,17 @@
                     "attributes": []
                 },
                 {
+                    "name": "getReachableRolesOfHierarchy",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [],
+                    "return": "array",
+                    "doc": "/**\n     * Returns the roles that each role named in the hierarchy reaches, placeholders included.\n     *\n     * The placeholders themselves are left out: they are patterns, not roles anyone can hold.\n     *\n     * @return array<string, array<string, true>>\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "addRolesMatchingPlaceholders",
                     "returns": null,
                     "visibility": "private",
@@ -171939,6 +172668,30 @@
             "attributes": [],
             "methods": [
                 {
+                    "name": "__construct",
+                    "returns": null,
+                    "visibility": "public",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "invalidate",
+                            "type": "bool",
+                            "default": [
+                                "bool",
+                                true
+                            ],
+                            "optional": true,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": null,
+                    "doc": "/**\n     * @param bool $invalidate Set to false to keep the attributes of the session and only change its id\n     */",
+                    "attributes": []
+                },
+                {
                     "name": "onLogout",
                     "returns": null,
                     "visibility": "public",
@@ -171985,7 +172738,17 @@
                     "attributes": []
                 }
             ],
-            "properties": [],
+            "properties": [
+                {
+                    "name": "invalidate",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "bool",
+                    "attributes": [],
+                    "default": null
+                }
+            ],
             "constants": []
         },
         {
@@ -174494,6 +175257,28 @@
                     "default": null
                 },
                 {
+                    "name": "tokenFromSession",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?Symfony\\Component\\Security\\Core\\Authentication\\Token\\TokenInterface",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
+                    "name": "tokenSessionId",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?string",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
                     "name": "tokenStorage",
                     "visibility": "private",
                     "static": false,
@@ -174905,6 +175690,27 @@
                         }
                     ],
                     "return": "never",
+                    "doc": null,
+                    "attributes": []
+                },
+                {
+                    "name": "makePrivate",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "response",
+                            "type": "Symfony\\Component\\HttpFoundation\\Response",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "Symfony\\Component\\HttpFoundation\\Response",
                     "doc": null,
                     "attributes": []
                 },
@@ -176722,6 +177528,36 @@
                     ],
                     "return": "mixed",
                     "doc": "/**\n     * Returns a request \"parameter\" value.\n     *\n     * Paths like foo[bar] will be evaluated to find deeper items in nested data structures.\n     *\n     * @throws InvalidArgumentException when the given path is malformed\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "readPath",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "value",
+                            "type": "mixed",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "mixed",
+                    "doc": null,
                     "attributes": []
                 }
             ],
@@ -200846,17 +201682,6 @@
                     ]
                 },
                 {
-                    "name": "prevErrorHandler",
-                    "visibility": "private",
-                    "static": false,
-                    "readonly": false,
-                    "type": null,
-                    "attributes": [],
-                    "default": [
-                        "null"
-                    ]
-                },
-                {
                     "name": "classInfo",
                     "visibility": "private",
                     "static": false,
@@ -205467,6 +206292,36 @@
                     "return": "Symfony\\Component\\Yaml\\Exception\\ParseException",
                     "doc": null,
                     "attributes": []
+                },
+                {
+                    "name": "shouldEvaluateTaggedScalar",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": true,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "tag",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "firstChar",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": null,
+                    "attributes": []
                 }
             ],
             "properties": [
@@ -205555,6 +206410,44 @@
                     [
                         "int",
                         131072
+                    ]
+                ],
+                [
+                    "POSITIVE_INFINITY_WITH_SIGN",
+                    [
+                        "array",
+                        [
+                            [
+                                [
+                                    "int",
+                                    0
+                                ],
+                                [
+                                    "string",
+                                    "Ky5pbmY="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    1
+                                ],
+                                [
+                                    "string",
+                                    "Ky5JbmY="
+                                ]
+                            ],
+                            [
+                                [
+                                    "int",
+                                    2
+                                ],
+                                [
+                                    "string",
+                                    "Ky5JTkY="
+                                ]
+                            ]
+                        ]
                     ]
                 ]
             ]
@@ -206012,7 +206905,7 @@
                         }
                     ],
                     "return": "string",
-                    "doc": "/**\n     * Returns the text of a nested block, or only its first line that is neither empty nor a comment.\n     */",
+                    "doc": "/**\n     * Returns the text of a nested block, or only its first line that is neither empty, nor a comment, nor an anchor.\n     */",
                     "attributes": []
                 },
                 {
@@ -206149,6 +207042,27 @@
                     ],
                     "return": "mixed",
                     "doc": "/**\n     * Parses a YAML value.\n     *\n     * @param string $value   A YAML value\n     * @param int    $flags   A bit field of Yaml::PARSE_* constants to customize the YAML parser behavior\n     * @param string $context The parser context (either sequence or mapping)\n     *\n     * @throws ParseException When reference does not exist\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "containsMappingIndicator",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "line",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Returns whether a line of a multi-line unquoted scalar contains a colon followed by a space, outside of its comment.\n     */",
                     "attributes": []
                 },
                 {
@@ -206427,6 +207341,69 @@
                     ],
                     "return": "string",
                     "doc": "/**\n     * Turns \"!tag &anchor value\" into \"&anchor !tag value\", as both orders are allowed.\n     *\n     * Built-in tags are left alone: \"!!str &foo\" is the \"&foo\" string, as in flow collections.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "extractBlockAnchor",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "line",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Removes the anchor of a nested block from its first line, and remembers it.\n     *\n     * The line is left alone when the anchor belongs to the first key of a mapping.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "startsBlockCollection",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "line",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "bool",
+                    "doc": "/**\n     * Tells whether a line starts with a sequence item or a mapping key.\n     */",
+                    "attributes": []
+                },
+                {
+                    "name": "unindentScalar",
+                    "returns": null,
+                    "visibility": "private",
+                    "static": false,
+                    "abstract": false,
+                    "parameters": [
+                        {
+                            "name": "line",
+                            "type": "string",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        }
+                    ],
+                    "return": "string",
+                    "doc": "/**\n     * Removes the indentation of a line that follows the anchor of a nested block, unless it starts a collection.\n     */",
                     "attributes": []
                 },
                 {
@@ -207006,6 +207983,17 @@
                     ]
                 },
                 {
+                    "name": "blockAnchor",
+                    "visibility": "private",
+                    "static": false,
+                    "readonly": false,
+                    "type": "?string",
+                    "attributes": [],
+                    "default": [
+                        "null"
+                    ]
+                },
+                {
                     "name": "state",
                     "visibility": "private",
                     "static": false,
@@ -207456,7 +208444,16 @@
                     "parameters": [
                         {
                             "name": "c",
-                            "type": "int",
+                            "type": "int|float",
+                            "default": null,
+                            "optional": false,
+                            "variadic": false,
+                            "reference": false,
+                            "attributes": []
+                        },
+                        {
+                            "name": "value",
+                            "type": "string",
                             "default": null,
                             "optional": false,
                             "variadic": false,
@@ -207465,7 +208462,7 @@
                         }
                     ],
                     "return": "string",
-                    "doc": "/**\n     * Get the UTF-8 character for the given code point.\n     */",
+                    "doc": "/**\n     * Get the UTF-8 character for the given code point.\n     *\n     * hexdec() returns a float for \\U values above PHP_INT_MAX on 32-bit platforms.\n     */",
                     "attributes": []
                 }
             ],
@@ -207475,7 +208472,7 @@
                     "REGEX_ESCAPED_CHARACTER",
                     [
                         "string",
-                        "XFwoeFswLTlhLWZBLUZdezJ9fHVbMC05YS1mQS1GXXs0fXxVWzAtOWEtZkEtRl17OH18Lik="
+                        "XFwoeFswLTlhLWZBLUZdezJ9fHVbZERdWzg5YWJBQl1bMC05YS1mQS1GXXsyfVxcdVtkRF1bYy1mQy1GXVswLTlhLWZBLUZdezJ9fHVbMC05YS1mQS1GXXs0fXxVWzAtOWEtZkEtRl17OH18Lik="
                     ]
                 ]
             ]
@@ -219299,7 +220296,7 @@
             "constants": []
         },
         {
-            "name": "Twig\\Extension\\AbstractExtension@anonymous\u0000/work/upstream/symfony/twig-bundle/DependencyInjection/Compiler/LazyExtensionPass.php:151$b3",
+            "name": "Twig\\Extension\\AbstractExtension@anonymous\u0000/work/upstream/symfony/twig-bundle/DependencyInjection/Compiler/LazyExtensionPass.php:178$b3",
             "kind": "class",
             "internal": false,
             "file": "ROOT/vendor/symfony/twig-bundle/DependencyInjection/Compiler/LazyExtensionPass.php",
@@ -238423,7 +239420,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "2a4c48f90ee009bbfb3f973fd5f6c458",
+                        "447920d386a2af2bc3cead2e8dd61ebc",
                         "/",
                         "",
                         false,
@@ -238432,7 +239429,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"b08eb3\",\"route\":\"form_login_redirect_to_protected_resource_after_login\",\"method\":\"GET\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"afterLoginAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":49},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"769e39\",\"route\":\"form_login_redirect_to_protected_resource_after_login\",\"method\":\"GET\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"afterLoginAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":49},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -238445,7 +239442,7 @@
         "testRoutingErrorIsExposedWhenNotProtected #0": [
             [
                 404,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
                 null,
                 []
             ]
@@ -238464,7 +239461,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "ac0b03c66d15cceadd1b2858a24f2037",
+                        "d012c2f6eb73d7ac6fd47383e9defba1",
                         "/",
                         "",
                         false,
@@ -238473,7 +239470,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"818e1b\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"f68179\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -238484,7 +239481,7 @@
             ],
             [
                 403,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Forbidden</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"403 Forbidden\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Forbidden</title>\n    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"403 Forbidden\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
                 null,
                 [
                     [
@@ -238505,7 +239502,7 @@
             null,
             [
                 404,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
                 null,
                 []
             ],
@@ -238517,7 +239514,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "b4e182ff68e6f6775b9c5dce5fcc84d4",
+                        "68b61c384454ecab4a647f3abd4afec8",
                         "/",
                         "",
                         false,
@@ -238526,7 +239523,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"6415e2\",\"route\":\"secured-by-one-ip\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"a13e70\",\"route\":\"secured-by-one-ip\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -238544,14 +239541,14 @@
             null,
             [
                 404,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
                 null,
                 []
             ],
             null,
             [
                 404,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
                 null,
                 []
             ],
@@ -238563,7 +239560,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "0a369e632ffc406d9cc6a74374f1326a",
+                        "c6903251ab65adbedaf0fc2120ebb0cf",
                         "/",
                         "",
                         false,
@@ -238572,7 +239569,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"93ed9c\",\"route\":\"secured-by-one-real-ip\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"9628d0\",\"route\":\"secured-by-one-real-ip\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -238589,7 +239586,7 @@
                 [
                     [
                         "sf_redirect",
-                        "{\"token\":\"d50df4\",\"route\":\"secured-by-one-real-ipv6\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"99a36d\",\"route\":\"secured-by-one-real-ipv6\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -238601,7 +239598,7 @@
             null,
             [
                 404,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
                 null,
                 []
             ],
@@ -238613,7 +239610,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "dee60494df0921fd7f77450c5da072ab",
+                        "f0111c0f5d307ee4cbd487aac0e814e9",
                         "/",
                         "",
                         false,
@@ -238622,7 +239619,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"478ce2\",\"route\":\"secured-by-two-ips\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"f78c0d\",\"route\":\"secured-by-two-ips\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -238636,7 +239633,7 @@
             null,
             [
                 404,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
                 null,
                 []
             ],
@@ -238648,7 +239645,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "1610bedea7bb76717232cb55dc7772a2",
+                        "d5bec246d1bbcb7d50f52616bea9ee2b",
                         "/",
                         "",
                         false,
@@ -238657,7 +239654,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"b17277\",\"route\":\"protected-via-expression\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"3bec23\",\"route\":\"protected-via-expression\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -238674,7 +239671,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "7ab48d9cd5c4af2793175f8022a86262",
+                        "985cdc7e96dfd2db6c95fac3fff6bca1",
                         "/",
                         "",
                         false,
@@ -238683,7 +239680,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"95c068\",\"route\":\"protected-via-expression\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"2aa059\",\"route\":\"protected-via-expression\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -238715,7 +239712,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "5f0d92d77ab3c4cc6dde482350f0dee8",
+                        "5e071035ddee8481430c8615b19a402a",
                         "/",
                         "",
                         false,
@@ -238724,7 +239721,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"adb168\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"41e1e8\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -238735,7 +239732,7 @@
             ],
             [
                 404,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
                 null,
                 [
                     [
@@ -238758,7 +239755,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "93bcab40270835be23a7285879e20350",
+                        "e8fa10c5fb241056043cde56f2389a36",
                         "/",
                         "",
                         false,
@@ -238767,7 +239764,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"5600e1\",\"route\":\"form_login_redirect_to_protected_resource_after_login\",\"method\":\"GET\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"afterLoginAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":49},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"4c6fb8\",\"route\":\"form_login_redirect_to_protected_resource_after_login\",\"method\":\"GET\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"afterLoginAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":49},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -238780,7 +239777,7 @@
         "testRoutingErrorIsExposedWhenNotProtected #1": [
             [
                 404,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
                 null,
                 []
             ]
@@ -238799,7 +239796,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "57e0981c75c5b93db6593b3dff1e87da",
+                        "ed27d77e4151e4d571e3f3ef4c7d96d5",
                         "/",
                         "",
                         false,
@@ -238808,7 +239805,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"6264d8\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"b73722\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -238819,7 +239816,7 @@
             ],
             [
                 403,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Forbidden</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"403 Forbidden\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Forbidden</title>\n    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"403 Forbidden\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
                 null,
                 [
                     [
@@ -238840,7 +239837,7 @@
             null,
             [
                 404,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
                 null,
                 []
             ],
@@ -238852,7 +239849,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "f57666fd7b5f29ac4675ec93ec66b2bb",
+                        "5219c752939c666131ddd779f8a05f2c",
                         "/",
                         "",
                         false,
@@ -238861,7 +239858,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"ee57f2\",\"route\":\"secured-by-one-ip\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"22ca6c\",\"route\":\"secured-by-one-ip\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -238879,14 +239876,14 @@
             null,
             [
                 404,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
                 null,
                 []
             ],
             null,
             [
                 404,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
                 null,
                 []
             ],
@@ -238898,7 +239895,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "0bdd58f267a264765cb6fb5c4b6c8076",
+                        "d3c0e65e9e5ed265858a4aa0c128efd6",
                         "/",
                         "",
                         false,
@@ -238907,7 +239904,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"26929d\",\"route\":\"secured-by-one-real-ip\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"7abaf3\",\"route\":\"secured-by-one-real-ip\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -238924,7 +239921,7 @@
                 [
                     [
                         "sf_redirect",
-                        "{\"token\":\"a3646a\",\"route\":\"secured-by-one-real-ipv6\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"9ca84a\",\"route\":\"secured-by-one-real-ipv6\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -238936,7 +239933,7 @@
             null,
             [
                 404,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
                 null,
                 []
             ],
@@ -238948,7 +239945,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "5a5019b7705b45ced5f4fd42b018afa4",
+                        "7d16ff0d343c33206ff9dec18950c4b8",
                         "/",
                         "",
                         false,
@@ -238957,7 +239954,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"8d3c1a\",\"route\":\"secured-by-two-ips\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"1162d4\",\"route\":\"secured-by-two-ips\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -238971,7 +239968,7 @@
             null,
             [
                 404,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
                 null,
                 []
             ],
@@ -238983,7 +239980,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "6d65a65ea4bcf7b4ec7ff49da0b6d6f3",
+                        "5784c9850fa3faa0741162d15187a69c",
                         "/",
                         "",
                         false,
@@ -238992,7 +239989,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"cb5c76\",\"route\":\"protected-via-expression\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"66f28b\",\"route\":\"protected-via-expression\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -239009,7 +240006,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "a515ccb8f51889c87742cf488e3adfff",
+                        "090a9dd96286e18f329925e342359de0",
                         "/",
                         "",
                         false,
@@ -239018,7 +240015,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"7a255a\",\"route\":\"protected-via-expression\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"6a8de5\",\"route\":\"protected-via-expression\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -239050,7 +240047,7 @@
                 [
                     [
                         "MOCKSESSID",
-                        "87516a8309154b83e39a2236434b0b14",
+                        "ef26e291aa133ba0da2a0b5da7bf91bf",
                         "/",
                         "",
                         false,
@@ -239059,7 +240056,7 @@
                     ],
                     [
                         "sf_redirect",
-                        "{\"token\":\"cd2675\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
+                        "{\"token\":\"b0325f\",\"route\":\"form_login_check\",\"method\":\"POST\",\"controller\":{\"class\":\"Symfony\\\\Bundle\\\\SecurityBundle\\\\Tests\\\\Functional\\\\Bundle\\\\FormLoginBundle\\\\Controller\\\\LoginController\",\"method\":\"loginCheckAction\",\"file\":\"\\/work\\/upstream\\/symfony\\/security-bundle\\/Tests\\/Functional\\/Bundle\\/FormLoginBundle\\/Controller\\/LoginController.php\",\"line\":54},\"status_code\":302,\"status_text\":\"Found\"}",
                         "/",
                         null,
                         false,
@@ -239070,7 +240067,7 @@
             ],
             [
                 404,
-                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
+                "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"robots\" content=\"noindex,nofollow,noarchive\" />\n    <title>An Error Occurred: Not Found</title>\n    <meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n    <link rel=\"icon\" href=\"data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>❌</text></svg>\" />\n    <style>body { background-color: #fff; color: #222; font: 16px/1.5 -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; margin: 0; }\n.container { margin: 30px; max-width: 600px; }\nh1 { color: #dc3545; font-size: 24px; }\nh2 { font-size: 18px; }</style>\n</head>\n<body>\n<div class=\"container\">\n    <h1>Oops! An Error Occurred</h1>\n    <h2>The server returned a \"404 Not Found\".</h2>\n\n    <p>\n        Something is broken. Please let us know what you were doing when this error occurred.\n        We will fix it as soon as possible. Sorry for any inconvenience caused.\n    </p>\n</div>\n</body>\n</html>",
                 null,
                 [
                     [
@@ -239100,7 +240097,7 @@
                 [
                     [
                         "sf_redirect",
-                        "{\"token\":\"dc5f2b\",\"route\":\"secured-by-https\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":301,\"status_text\":\"Moved Permanently\"}",
+                        "{\"token\":\"7f2aad\",\"route\":\"secured-by-https\",\"method\":\"GET\",\"controller\":\"n\\/a\",\"status_code\":301,\"status_text\":\"Moved Permanently\"}",
                         "/",
                         null,
                         false,

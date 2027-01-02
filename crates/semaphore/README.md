@@ -6,7 +6,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Semaphore
 
-Private workspace crate: a port of `symfony/semaphore` v8.2.2 (`bb182dc9`).
+Private workspace crate: a port of `symfony/semaphore` v8.2.3 (`21782ff7`).
 MIT; Symfony source and tests copyright Fabien Potencier. No PHP source
 code is used. Unofficial, not affiliated with or endorsed by Symfony or
 PHP.
@@ -38,7 +38,7 @@ semaphore.release().unwrap();
 | `Key`: resource, limit and weight (checked: limit and weight at least 1, weight at most the limit), state, lifetime (`reduceLifetime()` keeps the earliest expiry), `__serialize()` / `__unserialize()` (private-name payloads too), `UnserializableKeyException` with the owner of the state, a `\Stringable` resource refused before it is converted | `Key.php` | KeyTest |
 | `Semaphore`: acquire, refresh (own or given TTL), release, the log messages, auto-release when dropped (`__destruct()`), store failures as `RuntimeException`; `SemaphoreFactory` | `Semaphore.php`, `SemaphoreInterface.php`, `SemaphoreFactory.php` | SemaphoreTest, SemaphoreFactoryTest |
 | `LockStore` (feature `lock`): one symfony/lock lock per slot (`<resource>_<index>`, from a random start point), `weight` locks per key, slots lost or expired released, refresh and release of every lock (the first `LockReleasingException` reported after all are tried), partial acquisitions rolled back | `Store/LockStore.php` | LockStoreTest (21 of 21) |
-| `RedisStore` (feature `redis`): two sorted sets per resource (`{resource}:weight`, `{resource}:time`), upstream's Lua scripts byte for byte (`EVALSHA`, `SCRIPT LOAD` after `NOSCRIPT`), error replies as `SemaphoreStorageException`; over symfony/cache's `\Redis`, `RedisProxy`, `\RedisArray`, `\RedisCluster` and Predis clients | `Store/RedisStore.php` | RedisStoreTest, RedisArrayStoreTest, RedisClusterStoreTest, PredisStoreTest, PredisStoreWithoutExceptionsTest (13 of 14) |
+| `RedisStore` (feature `redis`): two sorted sets per resource (`{resource}:weight`, `{resource}:time`), upstream's Lua scripts byte for byte (`EVALSHA`, `EVAL` after `NOSCRIPT`), error replies as `SemaphoreStorageException`; over symfony/cache's `\Redis`, `RedisProxy`, `\RedisArray`, `\RedisCluster` and Predis clients | `Store/RedisStore.php` | RedisStoreTest, RedisArrayStoreTest, RedisClusterStoreTest, PredisStoreTest, PredisStoreWithoutExceptionsTest (13 of 14) |
 | `StoreFactory::createStore()`: a `LockFactory`, a Redis connection object or a Redis DSN (through symfony/cache's `createConnection()`, lazy); the DSN never appears in an error | `Store/StoreFactory.php` | StoreFactoryTest |
 | `SemaphoreKeyNormalizer` (feature `serializer`): the field checks and `NotNormalizableValueException` | `Serializer/SemaphoreKeyNormalizer.php` | SemaphoreKeyNormalizerTest |
 | Exceptions and their classes (`Exception::is_a`) | `Exception/*.php` | the tests above |

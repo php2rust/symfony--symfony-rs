@@ -159,6 +159,22 @@ impl ConfigurableInterface for RateLimiterBundle {
     .validate()
     .if_true_with(|v| {
         let policy = tree::get(v, "policy").cloned().unwrap_or_default();
+        (is(&policy, "fixed_window") || is(&policy, "sliding_window"))
+            && !tree::isset(v, "interval")
+    })
+    .then_invalid("An \"interval\" must be provided when using the \"fixed_window\" or \"sliding_window\" policy.")
+    .end()?
+    .validate()
+    .if_true_with(|v| {
+        let policy = tree::get(v, "policy").cloned().unwrap_or_default();
+        is(&policy, "token_bucket")
+            && !tree::get(v, "rate").is_some_and(|rate| tree::isset(rate, "interval"))
+    })
+    .then_invalid("A \"rate\" with an \"interval\" must be provided when using the \"token_bucket\" policy.")
+    .end()?
+    .validate()
+    .if_true_with(|v| {
+        let policy = tree::get(v, "policy").cloned().unwrap_or_default();
         !is(&policy, "no_limit") && !is(&policy, "compound") && !tree::isset(v, "limit")
     })
     .then_invalid("A limit must be provided when using a policy different than \"compound\" or \"no_limit\".")

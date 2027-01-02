@@ -9,7 +9,9 @@ use php2rs_rustfony_azure_mailer::transport::AzureApiTransport;
 use rstest::rstest;
 use symfony_mailer::header::{MetadataHeader, TagHeader};
 use symfony_mailer::test::api::{
-    at, callback_client, get, json_body, json_response, string_of, strings_of, tracked_email,
+    assert_error_without_message, assert_inline_content_id, assert_json, at, callback_client,
+    exchange, get, json_body, json_response, path, string_of, strings_of, tracked_email,
+    zero_names,
 };
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::{Envelope, EnvelopeRef, SharedMessage};
@@ -41,6 +43,20 @@ fn id_response() -> Value {
 #[case::resource(
     AzureApiTransport::with_defaults("KEY", "ACS_RESOURCE_NAME").expect("transport"),
     "azure+api://ACS_RESOURCE_NAME.communication.azure.com"
+)]
+#[case::port(
+    AzureApiTransport::with_defaults("KEY", "ACS_RESOURCE_NAME")
+        .expect("transport")
+        .set_host(Some("example.com"))
+        .set_port(Some(99)),
+    "azure+api://example.com:99"
+)]
+#[case::default_port(
+    AzureApiTransport::with_defaults("KEY", "ACS_RESOURCE_NAME")
+        .expect("transport")
+        .set_host(Some("example.com"))
+        .set_port(Some(443)),
+    "azure+api://example.com"
 )]
 fn testToString(#[case] transport: AzureApiTransport, #[case] expected: &str) {
     assert_eq!(expected, transport.to_string());
@@ -301,4 +317,81 @@ fn testTrackingHeaderOverridesDefaultTrackingAndIsNotForwarded() {
 #[test]
 fn testTrackingHeaderDisablesCombinedFlagWhenEitherAspectIsFalse() {
     assert_eq!(Value::Bool(true), tracking(false, true, false).0);
+}
+
+#[rstest]
+#[case::word(Some("logo"), Some("logo"))]
+#[case::file_name(Some("my-logo.min-2.png"), Some("my-logo.min-2.png"))]
+#[case::name_with_an_at_sign(Some("logo@2x-dark.min-2.png"), Some("logo@2x-dark.min-2.png"))]
+#[case::no_name(None, None)]
+#[case::name_with_a_space(Some("my logo.png"), None)]
+#[case::name_with_a_trailing_line_feed(Some("logo.png\n"), None)]
+#[case::name_with_consecutive_dots(Some("logo..png"), None)]
+fn testInlineAttachmentWithoutContentId(
+    #[case] name: Option<&str>,
+    #[case] expected: Option<&str>,
+) {
+    assert_inline_content_id(
+        |client| {
+            AzureApiTransport::new(
+                "KEY",
+                "my-acs-resource",
+                false,
+                "2023-03-31",
+                Some(client),
+                None,
+                None,
+            )
+            .expect("transport")
+        },
+        |body| string_of(path(body, "attachments.0.contentId")),
+        name,
+        expected,
+    );
+}
+
+#[test]
+fn testSendThrowsForErrorResponseWithoutErrorDetails() {
+    assert_error_without_message(
+        |client| {
+            AzureApiTransport::new(
+                "KEY",
+                "my-acs-resource",
+                false,
+                "2023-03-31",
+                Some(client),
+                None,
+                None,
+            )
+            .expect("transport")
+        },
+        r#"Unable to send an email: {"error":"Internal Server Error"} (code 500)."#,
+    );
+}
+
+#[test]
+fn testNamesEqualToZero() {
+    let body = exchange(
+        |client| {
+            AzureApiTransport::new(
+                "KEY",
+                "my-acs-resource",
+                false,
+                "2023-03-31",
+                Some(client),
+                None,
+                None,
+            )
+            .expect("transport")
+        },
+        zero_names(),
+        None,
+        ("{}", 200),
+    )
+    .body;
+
+    assert_json(
+        r#"[{"address":"bar@example.com","displayName":"0"}]"#,
+        path(&body, "recipients.to"),
+    );
 }

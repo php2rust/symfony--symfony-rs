@@ -1,4 +1,4 @@
-//! ArrayShapeGeneratorTest.php at symfony/config v8.2.2. Names and
+//! ArrayShapeGeneratorTest.php at symfony/config v8.2.3. Names and
 //! assertions are PHPUnit's; data providers are lists of cases, and
 //! `assertStringMatchesFormat()` is written for the `%s` and `%A` it uses.
 //!
@@ -7,7 +7,9 @@
 use common::{TestResult, enums, fixture};
 use php2rs_compatibility_tools::value::{Number, Value};
 use php2rs_rustfony_config::Node;
-use php2rs_rustfony_config::definition::builder::{ArrayNodeDefinition, ExprType};
+use php2rs_rustfony_config::definition::builder::{
+    ArrayNodeDefinition, ExprType, ScalarNodeDefinition,
+};
 use php2rs_rustfony_config::definition::{
     ArrayNode, ArrayShapeGenerator, BooleanNode, EnumNode, FloatNode, IntegerNode,
     PrototypedArrayNode, ScalarNode, StringNode, VariableNode,
@@ -58,7 +60,26 @@ fn provide_nodes() -> Result<Vec<(Node, String)>, php2rs_rustfony_config::Error>
     let nullable_float_node = FloatNode::new("node", None, None, None)?;
     nullable_float_node.set_default_value(Value::Null)?;
 
+    let normalized_scalar_node = ScalarNodeDefinition::new("node")
+        .before_normalization()
+        .if_array()
+        .then(|v| Ok(common::implode("|", &v)))
+        .end()?
+        .get_node(false)?;
+    let unsettable = ArrayNodeDefinition::new("node").can_be_unset(true);
+    unsettable
+        .use_attribute_as_key("key", true)
+        .variable_prototype()?;
+
     Ok(vec![
+        (
+            normalized_scalar_node,
+            "array|scalar|\\Symfony\\Component\\Config\\Loader\\ParamConfigurator|null".to_owned(),
+        ),
+        (
+            unsettable.get_node(false)?,
+            "false|array<mixed>".to_owned(),
+        ),
         (ArrayNode::new("node", None)?, "array<mixed>".to_owned()),
         (StringNode::new("node", None)?, "string".to_owned()),
         (

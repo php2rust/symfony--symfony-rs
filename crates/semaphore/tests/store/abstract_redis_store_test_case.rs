@@ -77,13 +77,22 @@ pub fn phpredis() -> Option<Redis> {
 /// connected; `exceptions` is the `exceptions` option (`None` keeps
 /// Predis' default).
 pub fn predis(exceptions: Option<bool>) -> predis::Client {
+    predis_with(exceptions.map(|exceptions| ("exceptions", Value::Bool(exceptions))))
+}
+
+/// A connected client with the option `prefix`.
+pub fn predis_with_prefix(prefix: &str) -> predis::Client {
+    predis_with(Some(("prefix", Value::from(prefix))))
+}
+
+fn predis_with(option: Option<(&str, Value)>) -> predis::Client {
     let (host, port) = host_and_port();
     let mut parameters = PhpArray::new();
     parameters.insert("host", Value::from(host));
     parameters.insert("port", Value::from(port.to_string()));
     let mut options = PhpArray::new();
-    if let Some(exceptions) = exceptions {
-        options.insert("exceptions", Value::Bool(exceptions));
+    if let Some((name, value)) = option {
+        options.insert(name, value);
     }
     let client = predis::Client::new(&Value::Array(parameters), &Value::Array(options)).unwrap();
     client.connect().unwrap();
@@ -193,6 +202,77 @@ pub fn expiration_is_not_truncated_to_the_second(case: &Case) {
     let before = php::microtime() - 0.001;
     store.put_off_expiration(&key, 20.0).unwrap();
     assert!(time_score(&redis, &key) >= before + 20.0);
+
+    store.delete(&key).unwrap();
+}
+
+/// `$redis->rawCommand(...$command)`, on the first host of a `\RedisArray`.
+fn execute(redis: &RedisConnection, name: &'static str, args: &[&str]) {
+    let bytes = args.iter().map(|a| a.as_bytes().to_vec());
+    match redis {
+        RedisConnection::Redis(r) => {
+            r.command(&Command::raw(name, bytes)).unwrap();
+        }
+        RedisConnection::Array(array) => {
+            let host = array.hosts()[0].clone();
+            let client = array.instance(&host).unwrap();
+            client.command(&Command::raw(name, bytes)).unwrap();
+        }
+        RedisConnection::Predis(client) => {
+            let mut raw = vec![Value::from(name)];
+            raw.extend(args.iter().map(|a| Value::from(*a)));
+            client.execute_raw(&raw).unwrap();
+        }
+        RedisConnection::Cluster(_) => unreachable!("the test skips a cluster"),
+    }
+}
+
+/// `testStoreWorksWhenTheScriptCommandIsNotAvailable`.
+pub fn store_works_when_the_script_command_is_not_available(case: &Case) {
+    let redis = (case.connection)();
+    let user = uniqid("symfony_no_script_");
+    execute(
+        &redis,
+        "ACL",
+        &["SETUSER", &user, "on", ">secret", "~*", "+@all", "-script"],
+    );
+
+    execute(&redis, "SCRIPT", &["FLUSH"]);
+    execute(&redis, "AUTH", &[&user, "secret"]);
+    let store = RedisStore::new(redis);
+    let key = Key::with_limit(
+        uniqid(&format!(
+            "{METHOD}testStoreWorksWhenTheScriptCommandIsNotAvailable"
+        )),
+        1,
+    )
+    .unwrap();
+
+    let saved = store.save(&key, 10.0).and_then(|()| store.exists(&key));
+    let deleted = store.delete(&key).and_then(|()| store.exists(&key));
+    execute(&(case.connection)(), "ACL", &["DELUSER", &user]);
+
+    assert!(saved.unwrap());
+    assert!(!deleted.unwrap());
+}
+
+/// `testExpiredPermitDoesNotExistBeforeCleanup`.
+pub fn expired_permit_does_not_exist_before_cleanup(case: &Case) {
+    let store = case.store();
+    let key = Key::with_limit(
+        uniqid(&format!(
+            "{METHOD}testExpiredPermitDoesNotExistBeforeCleanup"
+        )),
+        1,
+    )
+    .unwrap();
+
+    store.save(&key, 30.0).unwrap();
+    assert!(store.exists(&key).unwrap());
+
+    store.put_off_expiration(&key, 0.01).unwrap();
+    std::thread::sleep(std::time::Duration::from_millis(20));
+    assert!(!store.exists(&key).unwrap());
 
     store.delete(&key).unwrap();
 }

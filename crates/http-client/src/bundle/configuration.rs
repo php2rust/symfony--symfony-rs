@@ -53,6 +53,10 @@ fn inherit_defaults(config: Value) -> Result<Value, Error> {
         let Some(scoped_config) = scoped.get_mut(&key) else {
             continue;
         };
+        if matches!(scoped_config, Value::String(_)) {
+            let base_uri = std::mem::take(scoped_config);
+            *scoped_config = Value::Array(php_array!["base_uri" => base_uri]);
+        }
         if has_default_rate_limiter {
             let rate_limiter = get(scoped_config, "rate_limiter").cloned();
             if !isset(scoped_config, "rate_limiter")

@@ -222,6 +222,21 @@ fn testGetFromQueuesVisitsQueuesInTurnWithAFetchSizeSmallerThanTheNumberOfQueues
 }
 
 #[test]
+fn testCollectingMessagesKeepsEveryQueue() {
+    let connection = MockTransportConnection::new()
+        .with_queue_names(&["first", "second"])
+        .with_envelopes("first", vec![Ok(Some(create_amqp_envelope(None)))])
+        .with_envelopes("second", vec![Ok(Some(create_amqp_envelope(None)))]);
+
+    let messages = receiver(&connection, create_serializer())
+        .get(Some(2))
+        .unwrap();
+
+    let queues: Vec<String> = messages.iter().map(queue_name).collect();
+    assert_eq!(names(&["first", "second"]), queues);
+}
+
+#[test]
 fn testItOnlyGetsMessagesFromConfiguredQueues() {
     let serializer = create_serializer();
 

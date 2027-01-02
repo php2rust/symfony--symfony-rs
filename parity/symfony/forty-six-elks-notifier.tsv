@@ -1,4 +1,4 @@
-# symfony/forty-six-elks-notifier at e6849c5cd5744ca6182365c52af01cbc97cc1766: upstream test	method	status	rust test
+# symfony/forty-six-elks-notifier at ff6cb4cec88fecb5bc822a246e13025269a61e65: upstream test	method	status	rust test
 Tests/FortySixElksTransportFactoryTest.php	FortySixElksTransportFactoryTest::testCreate	ported	crates/forty-six-elks-notifier/tests/forty_six_elks_transport_factory_test.rs::testCreate
 Tests/FortySixElksTransportFactoryTest.php	FortySixElksTransportFactoryTest::testIncompleteDsnException	ported	crates/forty-six-elks-notifier/tests/forty_six_elks_transport_factory_test.rs::testIncompleteDsnException
 Tests/FortySixElksTransportFactoryTest.php	FortySixElksTransportFactoryTest::testSupports	ported	crates/forty-six-elks-notifier/tests/forty_six_elks_transport_factory_test.rs::testSupports
@@ -7,6 +7,7 @@ Tests/FortySixElksTransportTest.php	FortySixElksTransportTest::testCanSetCustomH
 Tests/FortySixElksTransportTest.php	FortySixElksTransportTest::testCanSetCustomHostAndPort	ported	crates/forty-six-elks-notifier/tests/forty_six_elks_transport_test.rs::testCanSetCustomHostAndPort
 Tests/FortySixElksTransportTest.php	FortySixElksTransportTest::testCanSetCustomPort	ported	crates/forty-six-elks-notifier/tests/forty_six_elks_transport_test.rs::testCanSetCustomPort
 Tests/FortySixElksTransportTest.php	FortySixElksTransportTest::testExceptionIsThrownWhenSendFailed	ported	crates/forty-six-elks-notifier/tests/forty_six_elks_transport_test.rs::testExceptionIsThrownWhenSendFailed
+Tests/FortySixElksTransportTest.php	FortySixElksTransportTest::testSendMessageEqualToZero	ported	crates/forty-six-elks-notifier/tests/forty_six_elks_transport_test.rs::testSendMessageEqualToZero
 Tests/FortySixElksTransportTest.php	FortySixElksTransportTest::testSendSuccessfully	ported	crates/forty-six-elks-notifier/tests/forty_six_elks_transport_test.rs::testSendSuccessfully
 Tests/FortySixElksTransportTest.php	FortySixElksTransportTest::testSupportedMessages	ported	crates/forty-six-elks-notifier/tests/forty_six_elks_transport_test.rs::testSupportedMessages
 Tests/FortySixElksTransportTest.php	FortySixElksTransportTest::testToString	ported	crates/forty-six-elks-notifier/tests/forty_six_elks_transport_test.rs::testToString

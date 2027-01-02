@@ -3,8 +3,11 @@
 use std::sync::{Arc, MutexGuard};
 
 use php2rs_rustfony_lock::Key;
-use php2rs_rustfony_lock::persisting_store_interface::PersistingStoreInterface as _;
+use php2rs_rustfony_lock::persisting_store_interface::{
+    PersistingStoreInterface as _, SharedLockStoreInterface as _,
+};
 use php2rs_rustfony_lock::store::RedisStore;
+use php2rs_rustfony_lock::store::redis_store::CLASS as REDIS_STORE;
 use symfony_cache::redis_trait::RedisConnection;
 
 use crate::abstract_redis_store_test_case::{self as redis, CLOCK_DELAY, Case};
@@ -52,6 +55,14 @@ fn testSaveWithDifferentKeysOnSameResources() {
         return;
     };
     base::save_with_different_keys_on_same_resources(&CASE.store(), CLASS);
+}
+
+#[test]
+fn testAnotherKeyCannotRefreshTheLock() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    base::another_key_cannot_refresh_the_lock(&CASE.store(), CLASS);
 }
 
 #[test]
@@ -279,4 +290,45 @@ fn testCloseKeepsAnEagerConnection() {
     store.close();
 
     assert!(redis.is_connected());
+}
+
+#[test]
+fn testStoreWorksWhenTheScriptCommandIsNotAvailable() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    redis::store_works_when_the_script_command_is_not_available(&CASE);
+}
+
+#[test]
+fn testRefreshDoesNotReviveAnExpiredReader() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    let store = CASE.store();
+    let reader = Key::new(redis::uniqid(&format!(
+        "{CLASS}::testRefreshDoesNotReviveAnExpiredReader"
+    )));
+    let other = Key::new(reader.to_string());
+    store.save_read(&reader).unwrap();
+    store.save_read(&other).unwrap();
+    let token = reader.get_state(REDIS_STORE).unwrap();
+    redis::call(
+        &connection(),
+        "ZADD",
+        vec![
+            reader.to_string().into_bytes(),
+            b"0".to_vec(),
+            token.to_php_string().unwrap().as_bytes().to_vec(),
+        ],
+    );
+
+    let result = store.put_off_expiration(&reader, 60.0);
+    let exists = store.exists(&other);
+    store.delete(&reader).unwrap();
+    store.delete(&other).unwrap();
+
+    let e = result.expect_err("LockConflictedException");
+    assert!(e.is_conflicted(), "{e:?}");
+    assert!(exists.unwrap());
 }

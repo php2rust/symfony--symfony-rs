@@ -21,6 +21,7 @@ pub mod cache_warmer;
 pub mod command;
 pub mod controller;
 pub mod dependency_injection;
+pub mod extension;
 pub mod form_services;
 pub mod resources;
 pub mod routing;
@@ -105,6 +106,7 @@ pub fn register_classes(registry: &mut ClassRegistry) {
     services::register_classes(registry);
     bridge_services::register_classes(registry);
     attribute_extension::register_classes(registry);
+    extension::register_classes(registry);
     command::register_classes(registry);
     controller::template_controller::register_classes(registry);
     routing::template_route_processor::register_classes(registry);

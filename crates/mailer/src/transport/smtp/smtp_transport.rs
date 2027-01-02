@@ -29,7 +29,7 @@ use super::stream::{ProcessStream, SocketStream, Stream};
 use crate::exception::{Class, Error, Result};
 use crate::sent_message::SentMessage;
 use crate::shared::{EnvelopeRef, SharedMessage};
-use crate::transport::abstract_transport::{AbstractTransport, microtime};
+use crate::transport::abstract_transport::{AbstractTransport, TrackingHeaders, microtime};
 use crate::transport::transport_interface::TransportInterface;
 
 /// `__CLASS__` in the log messages.
@@ -259,9 +259,12 @@ impl SmtpState {
         let mut response = Vec::new();
         loop {
             let line = self.stream.read_line()?;
+            if line.is_empty() && !response.is_empty() {
+                return Err(Error::transport("Incomplete multiline SMTP response."));
+            }
             response.extend_from_slice(&line);
             let truthy = !line.is_empty() && line != b"0";
-            if !(truthy && line.len() > 3 && line[3] != b' ') {
+            if !(truthy && line.len() > 3 && !trim(&line[3..4]).is_empty()) {
                 break;
             }
         }
@@ -313,15 +316,11 @@ impl SmtpState {
             }
             self.stream.flush()
         });
-        match written {
-            Err(error) if error.is_transport_exception() => return Err(error),
-            Err(error) => {
-                self.stream.terminate()?;
-                self.started = false;
-                self.debug(&format!("Email transport \"{CLASS}\" stopped"));
-                return Err(error);
-            }
-            Ok(()) => {}
+        if let Err(error) = written {
+            self.stream.terminate()?;
+            self.started = false;
+            self.debug(&format!("Email transport \"{CLASS}\" stopped"));
+            return Err(error);
         }
         let result = self.execute(b"\r\n.\r\n", &[250])?;
         message.append_debug(&self.stream.get_debug());
@@ -434,7 +433,7 @@ impl SmtpState {
             return Ok(());
         }
         self.restart_counter += 1;
-        if self.restart_counter < self.restart_threshold {
+        if self.restart_threshold <= 0 || self.restart_counter < self.restart_threshold {
             return Ok(());
         }
         self.stop()?;
@@ -445,7 +444,6 @@ impl SmtpState {
             ));
             std::thread::sleep(Duration::from_secs(sleep.unsigned_abs()));
         }
-        self.start()?;
         self.restart_counter = 0;
         Ok(())
     }
@@ -461,8 +459,10 @@ impl SmtpState {
             // The server replied with an unexpected code: the connection is
             // still in sync, so it can be reused after resetting the session.
             match self.execute(b"RSET\r\n", &[250]) {
-                Err(reset) if !reset.is_transport_exception() => Err(reset),
-                _ => Ok(()),
+                // the next message must start a new transaction on a clean
+                // connection
+                Err(reset) if reset.is_transport_exception() => self.stop(),
+                result => result.map(|_| ()),
             }
         } else {
             // A 421 means the server is closing the channel, and any other
@@ -520,6 +520,10 @@ impl SmtpTransport {
         self.base.set_class(class);
     }
 
+    pub(crate) const fn set_tracking_headers(&mut self, tracking_headers: TrackingHeaders) {
+        self.base.set_tracking_headers(tracking_headers);
+    }
+
     pub(crate) fn state(&self) -> MutexGuard<'_, SmtpState> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
@@ -539,7 +543,9 @@ impl SmtpTransport {
         self.state().stream = stream;
     }
 
-    /// `setRestartThreshold($threshold, $sleep)`.
+    /// `setRestartThreshold($threshold, $sleep)`: the connection is closed
+    /// after `$threshold` messages (0 is no limit), and the next message
+    /// opens a new one.
     pub fn set_restart_threshold(&self, threshold: i64, sleep: i64) {
         let mut state = self.state();
         state.restart_threshold = threshold;

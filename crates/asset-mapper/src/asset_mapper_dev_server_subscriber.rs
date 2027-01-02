@@ -2,9 +2,6 @@
 //! answers requests under the public prefix with the mapped asset, as a
 //! controller would. Behind the `http-kernel` feature.
 //!
-//! The optional `Profiler` argument is left out: symfony/http-kernel's
-//! profiler is not ported.
-//!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
 //! Upstream: symfony/asset-mapper AssetMapperDevServerSubscriber.php

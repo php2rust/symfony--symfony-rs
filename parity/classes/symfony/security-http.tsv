@@ -1,11 +1,11 @@
-# symfony/security-http at 4978fc0cdd6b8520b1855436dac0d25b8dc2a9bb: upstream file	classes	code lines	status	rust files
+# symfony/security-http at 0dfb8074a793165c1981f4a430688ed8eb1823bf: upstream file	classes	code lines	status	rust files
 AccessMap.php	AccessMap	20	ported	crates/security-http/src/access_map.rs
 AccessMapInterface.php	AccessMapInterface	6	ported	crates/security-http/src/access_map.rs
 AccessToken/AccessTokenExtractorInterface.php	AccessTokenExtractorInterface	6	ported	crates/security-http/src/access_token/mod.rs
 AccessToken/AccessTokenHandlerInterface.php	AccessTokenHandlerInterface	7	ported	crates/security-http/src/access_token/mod.rs
-AccessToken/Cas/Cas2Handler.php	Cas2Handler	57	ported	crates/security-http/src/access_token/cas/cas2_handler.rs
+AccessToken/Cas/Cas2Handler.php	Cas2Handler	66	ported	crates/security-http/src/access_token/cas/cas2_handler.rs
 AccessToken/ChainAccessTokenExtractor.php	ChainAccessTokenExtractor	18	ported	crates/security-http/src/access_token/chain_access_token_extractor.rs
-AccessToken/Dpop/DpopSenderConstraint.php	DpopSenderConstraint	236	ported	crates/security-http/src/access_token/dpop/dpop_sender_constraint.rs
+AccessToken/Dpop/DpopSenderConstraint.php	DpopSenderConstraint	239	ported	crates/security-http/src/access_token/dpop/dpop_sender_constraint.rs
 AccessToken/Dpop/Exception/InvalidDpopProofException.php	InvalidDpopProofException	5	ported	crates/security-http/src/access_token/dpop/exception.rs
 AccessToken/FormEncodedBodyExtractor.php	FormEncodedBodyExtractor	17	ported	crates/security-http/src/access_token/form_encoded_body_extractor.rs
 AccessToken/HeaderAccessTokenExtractor.php	HeaderAccessTokenExtractor	25	ported	crates/security-http/src/access_token/header_access_token_extractor.rs
@@ -39,21 +39,21 @@ Authenticator/AbstractLoginFormAuthenticator.php	AbstractLoginFormAuthenticator	
 Authenticator/AbstractPreAuthenticatedAuthenticator.php	AbstractPreAuthenticatedAuthenticator	85	ported	crates/security-http/src/authenticator/abstract_pre_authenticated_authenticator.rs
 Authenticator/AccessTokenAuthenticator.php	AccessTokenAuthenticator	145	ported	crates/security-http/src/authenticator/access_token_authenticator.rs
 Authenticator/AuthenticatorInterface.php	AuthenticatorInterface	14	ported	crates/security-http/src/authentication/authenticator_manager.rs
-Authenticator/Debug/TraceableAuthenticator.php	TraceableAuthenticator	102	ported	crates/security-http/src/authenticator/debug/traceable_authenticator.rs
+Authenticator/Debug/TraceableAuthenticator.php	TraceableAuthenticator	103	ported	crates/security-http/src/authenticator/debug/traceable_authenticator.rs
 Authenticator/Debug/TraceableAuthenticatorManagerListener.php	TraceableAuthenticatorManagerListener	51	ported	crates/security-http/src/authenticator/debug/traceable_authenticator_manager_listener.rs
 Authenticator/Debug/UnsupportedReasons.php	UnsupportedReasons	13	ported	crates/security-http/src/authenticator/debug/unsupported_reasons.rs
 Authenticator/FallbackUserLoader.php	FallbackUserLoader	12	ported	crates/security-http/src/authenticator/fallback_user_loader.rs
 Authenticator/FormLoginAuthenticator.php	FormLoginAuthenticator	152	ported	crates/security-http/src/authenticator/form_login_authenticator.rs
 Authenticator/HttpBasicAuthenticator.php	HttpBasicAuthenticator	65	ported	crates/security-http/src/authenticator/http_basic_authenticator.rs
 Authenticator/InteractiveAuthenticatorInterface.php	InteractiveAuthenticatorInterface	5	ported	crates/security-http/src/authentication/authenticator_manager.rs crates/security-http/src/authenticator/abstract_login_form_authenticator.rs
-Authenticator/JsonLoginAuthenticator.php	JsonLoginAuthenticator	137	ported	crates/security-http/src/authenticator/json_login_authenticator.rs
+Authenticator/JsonLoginAuthenticator.php	JsonLoginAuthenticator	138	ported	crates/security-http/src/authenticator/json_login_authenticator.rs
 Authenticator/LoginLinkAuthenticator.php	LoginLinkAuthenticator	73	ported	crates/security-http/src/authenticator/login_link_authenticator.rs
 Authenticator/Oidc/OidcClient.php	OidcClient	119	ported	crates/security-http/src/authenticator/oidc/oidc_client.rs
 Authenticator/Oidc/OidcClientInterface.php	OidcClientInterface	12	ported	crates/security-http/src/authenticator/oidc/oidc_client_interface.rs
 Authenticator/Oidc/OidcIdToken.php	OidcIdToken	76	ported	crates/security-http/src/authenticator/oidc/oidc_id_token.rs
 Authenticator/Oidc/OidcJwks.php	OidcJwks	79	ported	crates/security-http/src/authenticator/oidc/oidc_jwks.rs
 Authenticator/Oidc/OidcSignatureVerifier.php	OidcSignatureVerifier	124	ported	crates/security-http/src/authenticator/oidc/oidc_signature_verifier.rs
-Authenticator/Oidc/OidcTokenRefresher.php	OidcTokenRefresher	80	ported	crates/security-http/src/authenticator/oidc/oidc_token_refresher.rs
+Authenticator/Oidc/OidcTokenRefresher.php	OidcTokenRefresher	92	ported	crates/security-http/src/authenticator/oidc/oidc_token_refresher.rs
 Authenticator/OidcLoginAuthenticator.php	OidcLoginAuthenticator	362	ported	crates/security-http/src/authenticator/oidc_login_authenticator.rs
 Authenticator/Passport/Badge/AuthenticationMethodBadge.php	AuthenticationMethodBadge	18	ported	crates/security-http/src/authenticator/passport/badge/authentication_method_badge.rs
 Authenticator/Passport/Badge/BadgeInterface.php	BadgeInterface	5	ported	crates/security-http/src/authenticator/passport/badge/mod.rs
@@ -109,7 +109,7 @@ EventListener/OidcEndSessionListener.php	OidcEndSessionListener	56	ported	crates
 EventListener/PasswordMigratingListener.php	PasswordMigratingListener	60	ported	crates/security-http/src/event_listener/password_migrating_listener.rs
 EventListener/RefreshedUserCheckerListener.php	RefreshedUserCheckerListener	24	ported	crates/security-http/src/event_listener/refreshed_user_checker_listener.rs
 EventListener/RememberMeListener.php	RememberMeListener	46	ported	crates/security-http/src/event_listener/remember_me_listener.rs
-EventListener/SessionLogoutListener.php	SessionLogoutListener	24	ported	crates/security-http/src/event_listener/session_logout_listener.rs
+EventListener/SessionLogoutListener.php	SessionLogoutListener	32	ported	crates/security-http/src/event_listener/session_logout_listener.rs
 EventListener/SessionStrategyListener.php	SessionStrategyListener	32	ported	crates/security-http/src/event_listener/session_strategy_listener.rs
 EventListener/UserCheckerListener.php	UserCheckerListener	65	ported	crates/security-http/src/event_listener/user_checker_listener.rs
 EventListener/UserNotFoundPasswordCheckListener.php	UserNotFoundPasswordCheckListener	57	ported	crates/security-http/src/event_listener/user_not_found_password_check_listener.rs
@@ -122,13 +122,13 @@ Firewall/AbstractListener.php	AbstractListener	8	ported	crates/security-http/src
 Firewall/AccessListener.php	AccessListener	57	ported	crates/security-http/src/firewall/access_listener.rs
 Firewall/AuthenticatorManagerListener.php	AuthenticatorManagerListener	24	ported	crates/security-http/src/firewall/authenticator_manager_listener.rs
 Firewall/ChannelListener.php	ChannelListener	59	ported	crates/security-http/src/firewall/channel_listener.rs
-Firewall/ContextListener.php	ContextListener	261	ported	crates/security-http/src/firewall/context_listener.rs
-Firewall/ExceptionListener.php	ExceptionListener	184	ported	crates/security-http/src/firewall/exception_listener.rs
+Firewall/ContextListener.php	ContextListener	275	ported	crates/security-http/src/firewall/context_listener.rs
+Firewall/ExceptionListener.php	ExceptionListener	193	ported	crates/security-http/src/firewall/exception_listener.rs
 Firewall/FirewallListenerInterface.php	FirewallListenerInterface	9	ported	crates/security-http/src/firewall/firewall_listener_interface.rs
 Firewall/LogoutListener.php	LogoutListener	56	ported	crates/security-http/src/firewall/logout_listener.rs
 Firewall/OidcTokenRefreshListener.php	OidcTokenRefreshListener	39	ported	crates/security-http/src/firewall/oidc_token_refresh_listener.rs
 Firewall/RefreshUserResult.php	RefreshUserResult	13	ported	crates/security-http/src/firewall/refresh_user_result.rs
-Firewall/SwitchUserListener.php	SwitchUserListener	183	ported	crates/security-http/src/firewall/switch_user_listener.rs
+Firewall/SwitchUserListener.php	SwitchUserListener	186	ported	crates/security-http/src/firewall/switch_user_listener.rs
 FirewallMap.php	FirewallMap	23	ported	crates/security-http/src/firewall_map.rs
 FirewallMapInterface.php	FirewallMapInterface	9	ported	crates/security-http/src/firewall_map.rs
 HttpUtils.php	HttpUtils	165	ported	crates/security-http/src/http_utils.rs
@@ -161,10 +161,10 @@ Oidc/OidcBackChannelLogout.php	OidcBackChannelLogout	32	ported	crates/security-h
 Oidc/OidcDiscovery.php	OidcDiscovery	190	ported	crates/security-http/src/oidc/oidc_discovery.rs
 Oidc/OidcEndedSessions.php	OidcEndedSessions	26	ported	crates/security-http/src/oidc/oidc_ended_sessions.rs
 Oidc/OidcLogoutToken.php	OidcLogoutToken	47	ported	crates/security-http/src/oidc/oidc_logout_token.rs
-ParameterBagUtils.php	ParameterBagUtils	48	ported	crates/security-http/src/parameter_bag_utils.rs
+ParameterBagUtils.php	ParameterBagUtils	52	ported	crates/security-http/src/parameter_bag_utils.rs
 RateLimiter/DefaultLoginRateLimiter.php	DefaultLoginRateLimiter	61	ported	crates/security-http/src/rate_limiter/default_login_rate_limiter.rs
 RememberMe/AbstractRememberMeHandler.php	AbstractRememberMeHandler	64	ported	crates/security-http/src/remember_me/abstract_remember_me_handler.rs
-RememberMe/PersistentRememberMeHandler.php	PersistentRememberMeHandler	167	ported	crates/security-http/src/remember_me/persistent_remember_me_handler.rs
+RememberMe/PersistentRememberMeHandler.php	PersistentRememberMeHandler	172	ported	crates/security-http/src/remember_me/persistent_remember_me_handler.rs
 RememberMe/RememberMeDetails.php	RememberMeDetails	57	ported	crates/security-http/src/remember_me/remember_me_details.rs
 RememberMe/RememberMeHandlerInterface.php	RememberMeHandlerInterface	9	ported	crates/security-http/src/remember_me/remember_me_handler_interface.rs
 RememberMe/ResponseListener.php	ResponseListener	27	ported	crates/security-http/src/remember_me/response_listener.rs

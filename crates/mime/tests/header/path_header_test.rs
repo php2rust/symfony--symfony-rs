@@ -1,4 +1,4 @@
-//! PathHeaderTest.php at symfony/mime v8.2.2.
+//! PathHeaderTest.php at symfony/mime v8.2.3.
 //!
 //! Upstream: symfony/mime Tests/Header/PathHeaderTest.php
 

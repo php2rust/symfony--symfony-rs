@@ -7,7 +7,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 # symfony-redis-messenger
 
 Port of [symfony/redis-messenger](https://github.com/symfony/redis-messenger)
-v8.2.2 (`5c52d041`): the Redis Streams transport of symfony/messenger.
+v8.2.3 (`3244cc67`): the Redis Streams transport of symfony/messenger.
 
 | PHP | Rust |
 | --- | --- |

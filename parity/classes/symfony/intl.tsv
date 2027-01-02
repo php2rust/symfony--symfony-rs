@@ -1,4 +1,4 @@
-# symfony/intl at 5e80f100e89892c34a0234efd6020ade6b89cad2: upstream file	classes	code lines	status	rust files
+# symfony/intl at 1d0a62ecfef4e7cbc7ec6b8fb45a0220e70effff: upstream file	classes	code lines	status	rust files
 Countries.php	Countries	135	ported	crates/intl/src/countries.rs
 Currencies.php	Currencies	155	ported	crates/intl/src/currencies.rs
 Data/Bundle/Compiler/BundleCompilerInterface.php	BundleCompilerInterface	5	n/a: compiles ICU data with genrb, for the data update only	
@@ -1601,7 +1601,7 @@ Resources/data/timezones/zu.php	-	27	n/a: data, shipped converted to JSON under 
 Scripts.php	Scripts	30	ported	crates/intl/src/scripts.rs
 Timezones.php	Timezones	65	ported	crates/intl/src/timezones.rs
 Util/GitRepository.php	GitRepository	70	n/a: clones the ICU repository, for the data update only	
-Util/GzipStreamWrapper.php	GzipStreamWrapper	53	n/a: reads .php.gz bundles; the data has none	
+Util/GzipStreamWrapper.php	GzipStreamWrapper	66	n/a: reads .php.gz bundles; the data has none	
 Util/IcuVersion.php	IcuVersion	21	n/a: ICU version comparison, for the data update only	
 Util/IntlTestHelper.php	IntlTestHelper	36	n/a: PHPUnit helper; the Rust tests run with the full data	
 Util/Version.php	Version	27	n/a: version comparison, for the data update only	

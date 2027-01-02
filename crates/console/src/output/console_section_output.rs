@@ -187,7 +187,10 @@ impl ConsoleSectionOutput {
 
     /// `clear($lines)`.
     pub fn clear(&mut self, lines: Option<i64>) {
-        if self.with_state(|s| s.content.is_empty()) || !self.is_decorated() {
+        if self.with_state(|s| s.content.is_empty())
+            || !self.is_decorated()
+            || lines.is_some_and(|lines| lines <= 0)
+        {
             return;
         }
 

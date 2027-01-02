@@ -1,4 +1,4 @@
-//! NullProviderFactoryTest.php at symfony/translation v8.2.2. Names and
+//! NullProviderFactoryTest.php at symfony/translation v8.2.3. Names and
 //! assertions are PHPUnit's.
 //!
 //! Upstream: symfony/translation Tests/Provider/NullProviderFactoryTest.php

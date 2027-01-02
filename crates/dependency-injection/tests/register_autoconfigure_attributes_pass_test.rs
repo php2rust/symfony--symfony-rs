@@ -1,5 +1,5 @@
 //! Tests/Compiler/RegisterAutoconfigureAttributesPassTest.php at
-//! symfony/dependency-injection v8.2.2. Names and assertions are
+//! symfony/dependency-injection v8.2.3. Names and assertions are
 //! PHPUnit's.
 //!
 //! The fixture classes of Tests/Fixtures are given as class metadata,

@@ -1,4 +1,4 @@
-//! SurrogateListenerTest.php at symfony/http-kernel v8.2.2, on
+//! SurrogateListenerTest.php at symfony/http-kernel v8.2.3, on
 //! `SurrogateListener`. Names and assertions are PHPUnit's; the
 //! `onKernelResponse(...)` closure is a dispatcher listener that calls it.
 //!

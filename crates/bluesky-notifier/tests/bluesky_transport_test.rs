@@ -12,10 +12,11 @@ use symfony_clock::{MockClock, SharedClock, TimeZoneInput};
 use symfony_mime::part::File;
 use symfony_notifier::message::{ChatMessage, SharedMessage};
 use symfony_notifier::test::http::{
-    Returned, callback_client, json_response, mock_client, responses_client,
+    Requests, Returned, assert_transport_exception, callback_client, json_response, mock_client,
+    mock_response, recording_client, responses_client,
 };
-use symfony_notifier::test::messages::{chat, dummy, sms};
-use symfony_notifier::test::transport_test_case as test_case;
+use symfony_notifier::test::messages::{chat, chat_with, dummy, options, sms};
+use symfony_notifier::test::{TestOptions, transport_test_case as test_case};
 use symfony_notifier::transport::http_support::{at, get, text};
 use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient, TransportInterface};
 
@@ -103,6 +104,10 @@ fn testToString(#[case] expected: &str, #[case] transport: BlueskyTransport) {
 
 #[rstest]
 #[case::d0(chat("Hello!"), create_transport(None))]
+#[case::d1(
+    chat_with("Hello!", options(BlueskyOptions::default())),
+    create_transport(None)
+)]
 fn testSupportedMessages(#[case] message: SharedMessage, #[case] transport: BlueskyTransport) {
     test_case::supported_messages(&message, &transport);
 }
@@ -616,4 +621,140 @@ fn testCreatedAtIsSentInUtc() {
             .unwrap()
             .get_message_id()
     );
+}
+
+#[test]
+fn testMessageWithForeignOptionsIsNotSupported() {
+    let message = chat_with("Hello!", options(TestOptions::default()));
+
+    assert!(!create_transport(None).supports(&*message));
+}
+
+#[test]
+fn testParseFacetsUrlWithALongTopLevelDomain() {
+    let output = parse_facets("read https://example.technology/blog?page=2.", None);
+    assert_facets(
+        r#"[
+            {"index":{"byteStart":5,"byteEnd":43},"features":[{"$type":"app.bsky.richtext.facet#link","uri":"https://example.technology/blog?page=2"}]}
+        ]"#,
+        &output,
+    );
+}
+
+/// The last part of each request's method name.
+fn endpoints(requests: &Requests) -> Vec<String> {
+    requests
+        .lines()
+        .iter()
+        .filter_map(|line| line.rsplit('.').next().map(str::to_owned))
+        .collect()
+}
+
+const EXPIRED_TOKEN: &str = r#"{"error":"ExpiredToken","message":"Token has expired"}"#;
+
+/// A client whose session is not valid after the first post.
+fn expiring_client() -> (SharedHttpClient, Arc<Requests>) {
+    let sessions = AtomicUsize::new(0);
+    let posts = AtomicUsize::new(0);
+    recording_client(move |_, url, options| {
+        if url.ends_with("createSession") {
+            let session = sessions.fetch_add(1, Ordering::SeqCst) + 1;
+            return mock_response(
+                &format!(r#"{{"accessJwt":"token{session}","did":"did:plc:foo"}}"#),
+                200,
+            );
+        }
+        // The first token is valid for one request.
+        let valid = if 0 == posts.fetch_add(1, Ordering::SeqCst) {
+            1
+        } else {
+            2
+        };
+        let authorization = text(get(
+            get(at(options, "normalized_headers"), "authorization"),
+            0,
+        ));
+        if authorization != format!("Authorization: Bearer token{valid}") {
+            return mock_response(EXPIRED_TOKEN, 400);
+        }
+        if url.ends_with("uploadBlob") {
+            mock_response(r#"{"blob":{"$type":"blob"}}"#, 200)
+        } else {
+            mock_response(r#"{"cid":"cid","uri":"at://post"}"#, 200)
+        }
+    })
+}
+
+#[rstest]
+#[case::text(0, &["createRecord", "createSession", "createRecord"])]
+#[case::media(1, &["uploadBlob", "createSession", "uploadBlob", "createRecord"])]
+#[case::card(2, &["uploadBlob", "createSession", "uploadBlob", "createRecord"])]
+fn testExpiredSessionIsRenewed(#[case] kind: usize, #[case] expected_requests: &[&str]) {
+    let fixture = FixtureGif::new(&format!("testExpiredSessionIsRenewed-{kind}"));
+    let message = match kind {
+        0 => chat("Second post"),
+        1 => chat_with(
+            "Second post",
+            options(BlueskyOptions::default().attach_media(fixture.file(), "A fixture")),
+        ),
+        _ => chat_with(
+            "Second post",
+            options(BlueskyOptions::default().attach_card(
+                "https://example.com",
+                fixture.file(),
+                "",
+                "",
+            )),
+        ),
+    };
+    let (client, requests) = expiring_client();
+    let transport = create_transport(Some(client));
+
+    transport.send(&chat("First post")).unwrap();
+    let before = requests.count();
+
+    let sent = transport.send(&message).unwrap().unwrap();
+    assert_eq!(Some("at://post".to_owned()), sent.get_message_id());
+    assert_eq!(expected_requests, &endpoints(&requests)[before..]);
+}
+
+#[test]
+fn testExpiredSessionIsRenewedOnlyOnce() {
+    let calls = AtomicUsize::new(0);
+    let (client, requests) = recording_client(move |_, url, _| {
+        let call = calls.fetch_add(1, Ordering::SeqCst) + 1;
+        if url.ends_with("createSession") {
+            mock_response(r#"{"accessJwt":"foo"}"#, 200)
+        } else if 2 == call {
+            mock_response(r#"{"cid":"cid","uri":"at://post"}"#, 200)
+        } else {
+            mock_response(EXPIRED_TOKEN, 400)
+        }
+    });
+    let transport = create_transport(Some(client));
+    transport.send(&chat("First post")).unwrap();
+
+    assert_transport_exception("ExpiredToken", &transport, &chat("Second post"));
+
+    assert_eq!(5, requests.count());
+}
+
+#[test]
+fn testSessionIsNotRenewedOnOtherErrors() {
+    let calls = AtomicUsize::new(0);
+    let (client, requests) =
+        recording_client(move |_, _, _| match calls.fetch_add(1, Ordering::SeqCst) {
+            0 => mock_response(r#"{"accessJwt":"foo"}"#, 200),
+            1 => mock_response(r#"{"cid":"cid","uri":"at://post"}"#, 200),
+            _ => mock_response(
+                r#"{"error":"InvalidRequest","message":"Invalid record"}"#,
+                400,
+            ),
+        });
+    let transport = create_transport(Some(client));
+    transport.send(&chat("First post")).unwrap();
+
+    assert_transport_exception("InvalidRequest", &transport, &chat("Second post"));
+
+    assert_eq!(3, requests.count());
 }

@@ -1,3 +1,3 @@
-# symfony/sevenio-notifier at 7e419d87be6f5c6b1b8469bd0a9ecddcae5681b8: upstream file	classes	code lines	status	rust files
+# symfony/sevenio-notifier at bf3904f6e6ffdf4c743153a178534a1d57d7014c: upstream file	classes	code lines	status	rust files
 SevenIoTransport.php	SevenIoTransport	70	ported	crates/sevenio-notifier/src/seven_io_transport.rs
 SevenIoTransportFactory.php	SevenIoTransportFactory	23	ported	crates/sevenio-notifier/src/seven_io_transport_factory.rs

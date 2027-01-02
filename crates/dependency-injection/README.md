@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony DependencyInjection
 
-Private workspace crate: a port of `symfony/dependency-injection` v8.2.2
-(`7e8d8611`), as installed by symfony/demo, for the build-time container
+Private workspace crate: a port of `symfony/dependency-injection` v8.2.3
+(`3b74c079`), as installed by symfony/demo, for the build-time container
 compiler of PLAN.md ("M3: DependencyInjection"). MIT; Symfony source and
 tests copyright Fabien Potencier. Unofficial, not affiliated with or
 endorsed by Symfony.

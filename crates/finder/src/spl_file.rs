@@ -410,6 +410,24 @@ impl FileObject {
         stream::rewind(&self.stream).map(|_| ())
     }
 
+    /// `fseek($offset)`: 0, or -1 when it fails.
+    ///
+    /// # Errors
+    ///
+    /// PHP's error for a closed stream.
+    pub fn fseek(&self, offset: i64) -> Result<i64, Thrown> {
+        stream::fseek(&self.stream, offset, stream::SEEK_SET)
+    }
+
+    /// `fread($length)`: `Ok(None)` for PHP's `false`.
+    ///
+    /// # Errors
+    ///
+    /// PHP's error for a closed stream or a length below 1.
+    pub fn fread(&self, length: i64) -> Result<Option<PhpString>, Thrown> {
+        stream::fread(&self.stream, length)
+    }
+
     /// `getFlags()`.
     pub fn flags(&self) -> i64 {
         self.flags.load(Ordering::Relaxed)
@@ -479,6 +497,8 @@ impl PhpObject for FileObject {
                 "rewind",
                 "eof",
                 "fgets",
+                "fread",
+                "fseek",
                 "key",
                 "getFlags",
                 "setFlags",
@@ -496,6 +516,12 @@ impl PhpObject for FileObject {
             "rewind" => self.rewind().map(|()| Value::Null),
             "eof" => self.eof().map(Value::Bool),
             "fgets" => self.fgets().map(Value::String),
+            "fread" => self
+                .fread(arguments.first().map_or(0, to_int))
+                .map(|read| read.map_or(Value::Bool(false), Value::String)),
+            "fseek" => self
+                .fseek(arguments.first().map_or(0, to_int))
+                .map(Value::Int),
             "key" => Ok(int(self.line.load(Ordering::Relaxed))),
             "getflags" => Ok(int(self.flags())),
             "setflags" => {

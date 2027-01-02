@@ -14,8 +14,8 @@
 //!
 //! Upstream: symfony/security-http Firewall/ContextListener.php
 
-use std::sync::Arc;
 use std::sync::atomic::Ordering;
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use php2rs_compatibility_tools::value::serialize::{Classes, serialize};
 use php2rs_compatibility_tools::value::{Key, PhpObject, Value};
@@ -93,6 +93,9 @@ pub struct ContextListener {
     trust_resolver: Arc<dyn AuthenticationTrustResolverInterface>,
     session_tracker_enabler: Option<SessionTrackerEnabler>,
     classes: Classes,
+    /// `$tokenFromSession` and `$tokenSessionId`: the token that
+    /// `authenticate()` read and the id of its session.
+    token_from_session: Mutex<Option<(TokenRef, String)>>,
 }
 
 impl ContextListener {
@@ -131,6 +134,7 @@ impl ContextListener {
                 .unwrap_or_else(|| Arc::new(AuthenticationTrustResolver::default())),
             session_tracker_enabler,
             classes: Classes::default(),
+            token_from_session: Mutex::new(None),
         }))
     }
 
@@ -172,9 +176,25 @@ impl ContextListener {
             .token_storage
             .get_token()
             .map_err(|e| Arc::new(e) as Throwable)?;
+        let token_from_session = self.lock_token_from_session().take();
 
         let stored = (|| {
-            if self.trust_resolver.is_authenticated(token.as_ref()) {
+            if !self.trust_resolver.is_authenticated(token.as_ref()) {
+                if request.with_mut(Request::has_previous_session)? {
+                    session.remove(&self.session_key)?;
+                }
+            } else if let (Some(token), Some((read, read_from))) = (&token, &token_from_session)
+                && Arc::ptr_eq(token, read)
+                && !session.has(&self.session_key)?
+                && session.get_id() != *read_from
+            {
+                if let Some(logger) = &self.logger {
+                    logger.debug(
+                        "Did not store the security token in the session because the session it was read from has been destroyed.",
+                        context([("key", self.session_key.as_str())]),
+                    );
+                }
+            } else {
                 let token_value = token.as_ref().map_or(Value::Null, token_value);
                 session.set(&self.session_key, Value::String(serialize(&token_value)))?;
 
@@ -184,8 +204,6 @@ impl ContextListener {
                         context([("key", self.session_key.as_str())]),
                     );
                 }
-            } else if request.with_mut(Request::has_previous_session)? {
-                session.remove(&self.session_key)?;
             }
             Ok(())
         })();
@@ -194,6 +212,12 @@ impl ContextListener {
         usage.resume(restore);
 
         stored.map_err(|e: symfony_http_foundation::exception::Error| Arc::new(e) as Throwable)
+    }
+
+    fn lock_token_from_session(&self) -> MutexGuard<'_, Option<(TokenRef, String)>> {
+        self.token_from_session
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
     }
 
     /// Refreshes the user by reloading it from the user provider.
@@ -468,6 +492,7 @@ impl FirewallListenerInterface for ContextListener {
         } else {
             None
         };
+        *self.lock_token_from_session() = None;
 
         request.with_mut(|r| {
             r.attributes_mut()
@@ -517,6 +542,11 @@ impl FirewallListenerInterface for ContextListener {
         if let Some(enable) = &self.session_tracker_enabler {
             enable();
         }
+
+        *self.lock_token_from_session() = token
+            .clone()
+            .zip(session.as_ref())
+            .map(|(token, session)| (token, session.get_id()));
 
         self.token_storage
             .set_token(token)

@@ -1,4 +1,4 @@
-//! SMimeSignerTest.php at symfony/mime v8.2.2. The signature is checked
+//! SMimeSignerTest.php at symfony/mime v8.2.3. The signature is checked
 //! as `openssl_pkcs7_verify()` does (see
 //! `smime_test_case.rs`).
 //!
@@ -206,4 +206,17 @@ fn testSignedMessageExtraCerts() {
     .unwrap();
     let signed_message = signer.sign(&message).unwrap();
     assert_message_signature_is_valid(&signed_message, &message);
+}
+
+#[test]
+fn testSignedMessageCanBeSentMoreThanOnce() {
+    let signed_message = signer().sign(&content_message()).unwrap();
+
+    let first = signed_message.clone();
+    let second = signed_message;
+
+    assert_eq!(
+        first.get_body().unwrap().to_iterable().unwrap().concat(),
+        second.get_body().unwrap().to_string().unwrap()
+    );
 }

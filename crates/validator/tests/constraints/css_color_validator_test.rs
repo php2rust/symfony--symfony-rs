@@ -567,7 +567,8 @@ const VALID_RGB: [Input; 13] = [
     Input::Str("rgb(66,66,66)"),
 ];
 
-const VALID_RGBA: [Input; 21] = [
+const VALID_RGBA: [Input; 22] = [
+    Input::Str("rgba(255,0,0,1.00)"),
     Input::Str("rgba(   255,      255,     255,    0.3         )"),
     Input::Str("rgba(255,      255,     255,    0.3)"),
     Input::Str("rgba(255,      255,     255,    .3)"),
@@ -604,7 +605,8 @@ const VALID_HSL: [Input; 10] = [
     Input::Str("hsl(46,100%,0%)"),
 ];
 
-const VALID_HSLA: [Input; 16] = [
+const VALID_HSLA: [Input; 17] = [
+    Input::Str("hsla(120,50%,50%,1.000)"),
     Input::Str("hsla(   0,    0%,     20%,   0.4     )"),
     Input::Str("hsla(0,    0%,     20%,   0.4)"),
     Input::Str("hsla(0,    0%,     20%,   .4)"),
@@ -671,7 +673,8 @@ const INVALID_RGB: [Input; 4] = [
     Input::Str("rgb(99 99, 9 99, 99 9)"),
 ];
 
-const INVALID_RGBA: [Input; 4] = [
+const INVALID_RGBA: [Input; 5] = [
+    Input::Str("rgba(255,0,0,1.01)"),
     Input::Str("rgba(999,999,999,999)"),
     Input::Str("rgba(-99,-99,-99,-99)"),
     Input::Str("rgba(a,b,c,d)"),
@@ -686,7 +689,8 @@ const INVALID_HSL: [Input; 5] = [
     Input::Str("hsl( 99 99% , 9 99% , 99 9%)"),
 ];
 
-const INVALID_HSLA: [Input; 5] = [
+const INVALID_HSLA: [Input; 6] = [
+    Input::Str("hsla(120,50%,50%,1.001)"),
     Input::Str("hsla(1000, 1000%, 20000%, 999)"),
     Input::Str("hsla(-100, -10%, -2%, 999)"),
     Input::Str("hsla(a, b, c, d)"),

@@ -6,7 +6,9 @@ use php2rs_compatibility_tools::value::Value;
 use php2rs_rustfony_all_my_sms_notifier::{AllMySmsOptions, AllMySmsTransport};
 use rstest::rstest;
 use symfony_notifier::message::{ChatMessage, SharedMessage, SmsMessage};
-use symfony_notifier::test::http::{json_encode, mock_client, mock_response, responses_client};
+use symfony_notifier::test::http::{
+    json_encode, mock_client, mock_response, recording_client, responses_client,
+};
 use symfony_notifier::test::{DummyMessage, transport_test_case as test_case};
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
 
@@ -110,4 +112,15 @@ fn testSentMessageInfo() {
     assert!(Value::from(1).identical(&sent_message.get_info_key("nbSms")));
     assert!(Value::from(2.81).identical(&sent_message.get_info_key("balance")));
     assert!(Value::from(0.19).identical(&sent_message.get_info_key("cost")));
+}
+
+#[test]
+fn testSendMessageEqualToZero() {
+    let (client, requests) = recording_client(|_, _, _| mock_response(r#"{"smsId":"1"}"#, 201));
+
+    create_transport(Some(client), None)
+        .send(&sms("+33612345678", "0"))
+        .unwrap();
+
+    assert!(Value::from("0").identical(&requests.json("text")));
 }

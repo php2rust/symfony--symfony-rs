@@ -43,6 +43,7 @@ impl DatePoint {
         timezone: Option<&DateTimeZone>,
         reference: Option<&DateTimeImmutable>,
     ) -> Result<Self, DateError> {
+        let mut timezone = timezone.cloned();
         let reference = if let Some(reference) = reference {
             reference.clone()
         } else {
@@ -53,16 +54,27 @@ impl DatePoint {
                 .downcast_ref::<NativeClock>()
                 .filter(|_| !datetime.is_empty())
             {
-                let timezone = timezone.cloned().unwrap_or_else(|| clock.get_timezone());
-                let date = DateTimeImmutable::new(datetime, Some(&timezone))?;
+                let mut zone = timezone.unwrap_or_else(|| clock.get_timezone());
+                let mut date = DateTimeImmutable::new(datetime, Some(&zone))?;
+
+                if datetime == "now" {
+                    return Ok(Self(date));
+                }
+
                 let found = date.get_timezone();
 
                 // the current time is read in the timezone passed to the constructor, not in the one found in $datetime
-                if timezone.get_name() != found.get_name() {
-                    return Ok(Self(DateTimeImmutable::new(datetime, Some(&found))?));
+                if zone.get_name() != found.get_name() {
+                    zone = found;
+                    date = DateTimeImmutable::new(datetime, Some(&zone))?;
                 }
 
-                return Ok(Self(date));
+                // the native constructor resolves relative dates from the local time, which is ambiguous during the DST fall-back hour
+                let from_now = DateTimeImmutable::new("now", Some(&zone))?.modify(datetime)?;
+                if date.get_timestamp() == from_now.get_timestamp() {
+                    return Ok(Self(date));
+                }
+                timezone = Some(zone);
             }
 
             clock.now()
@@ -71,7 +83,7 @@ impl DatePoint {
         let mut now = reference;
 
         if datetime != "now" {
-            let zone = timezone.cloned().unwrap_or_else(|| now.get_timezone());
+            let zone = timezone.unwrap_or_else(|| now.get_timezone());
             let built_in_date = DateTimeImmutable::new(datetime, Some(&zone))?;
             let timezone = built_in_date.get_timezone();
 
@@ -97,19 +109,23 @@ impl DatePoint {
                 now = now.modify(&datetime)?;
             }
         } else if let Some(zone) = timezone {
-            now = now.set_timezone(zone);
+            now = now.set_timezone(&zone);
         }
 
         let mut this = now.copy_through_local_time();
 
         // copying $now goes through its local time, which is ambiguous during the DST fall-back hour
         if this != now {
-            // PHP picks the DST occurrence when the timezone is part of the string
-            let date = now.format("Y-m-d H:i:s.u e");
-            let candidate = DateTimeImmutable::new(&date, None)?;
+            // PHP picks the DST occurrence when the timezone is part of the string, the other one when the offset is also there
+            for format in ["Y-m-d H:i:s.u e", "Y-m-d\\TH:i:s.uP e"] {
+                // fails for the timezones that PHP cannot parse in a string, e.g. "US/Eastern"
+                if let Ok(candidate) = DateTimeImmutable::new(&now.format(format), None)
+                    && now == candidate
+                {
+                    this = candidate;
 
-            if now == candidate {
-                this = candidate;
+                    break;
+                }
             }
         }
 

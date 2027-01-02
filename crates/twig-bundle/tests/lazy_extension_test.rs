@@ -6,10 +6,8 @@
 //! twig-rs compiles templates at build time. `TwigBundle` makes an
 //! extension with dependencies lazy, and a thread's environment creates its
 //! lazy extensions when it is built, at the first render: so the kernel's
-//! `ExtensionWithDependency` and its dependency exist after the first
-//! template, where PHP creates them at the first call of the function. The
-//! extensions whose callables are declared with attributes are runtimes,
-//! created at the first call as in PHP. `AttributeExtension` is final in this Twig, so
+//! extensions and their dependency exist after the first template, where
+//! PHP creates them at the first call of the function. `AttributeExtension` is final in this Twig, so
 //! the data set of its subclass does not exist.
 //!
 //! Upstream: symfony/twig-bundle Tests/Functional/LazyExtensionTest.php

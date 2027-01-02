@@ -88,6 +88,35 @@ fn int_or_string() -> Type {
     union(vec![Type::int(), Type::string()])
 }
 
+/// The type aliases and templates of collection objects.
+fn collection_object_rows(dummy_collection: &str) -> Vec<(Type, String, Option<TypeContext>)> {
+    let collection = Type::collection(
+        Type::object_of(dummy_collection),
+        Some(Type::string()),
+        Some(Type::int()),
+        IsList::No,
+    )
+    .unwrap();
+    let nullable = Type::nullable(collection.clone()).unwrap();
+    let union = Type::union(vec![collection.clone(), Type::int()]).unwrap();
+    let items = |ty: &Type| Some(context(&[], &[("Items", ty.clone())], &[]));
+    vec![
+        (collection.clone(), "Items".to_owned(), items(&collection)),
+        (nullable.clone(), "Items".to_owned(), items(&nullable)),
+        (union.clone(), "Items".to_owned(), items(&union)),
+        (
+            Type::list(Some(collection.clone())).unwrap(),
+            "list<Items>".to_owned(),
+            items(&collection),
+        ),
+        (
+            Type::template("T", Some(collection.clone())),
+            "T".to_owned(),
+            Some(context(&[("T", collection)], &[], &[])),
+        ),
+    ]
+}
+
 fn context(
     templates: &[(&str, Type)],
     type_aliases: &[(&str, Type)],
@@ -624,6 +653,16 @@ fn resolve_data_provider() -> Vec<(Type, String, Option<TypeContext>)> {
         format!("{dummy_collection}<string, bool>"),
         None,
     ));
+    rows.push((
+        collection(
+            Type::object_of("Generator"),
+            Some(Type::bool()),
+            Some(Type::string()),
+        ),
+        s("Generator<string, bool, mixed, void>"),
+        None,
+    ));
+    rows.extend(collection_object_rows(&dummy_collection));
 
     rows.extend([
         (Type::string(), s("String"), None),

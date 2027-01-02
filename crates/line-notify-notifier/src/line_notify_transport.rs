@@ -9,7 +9,7 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{ChatMessage, MessageInterface, SentMessage, SharedMessage};
-use symfony_notifier::transport::http_support::{array, at, request, text, to_array};
+use symfony_notifier::transport::http_support::{array, at, request, status_code, text, to_array};
 use symfony_notifier::transport::{AbstractTransport, SharedHttpClient, http_client};
 use symfony_notifier::{Error, Result};
 
@@ -90,11 +90,7 @@ impl LineNotifyTransport {
             ]),
         )?;
 
-        // Upstream catches the notifier's own `TransportException` here, so
-        // the HTTP client's exception goes up as it is.
-        let status_code = response
-            .get_status_code()
-            .map_err(|error| Error::from_throwable(Box::new(error)))?;
+        let status_code = status_code(&response, "Could not reach the remote Line server.")?;
 
         if 200 != status_code {
             let result = to_array(&response)?;

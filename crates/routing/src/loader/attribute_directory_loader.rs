@@ -25,43 +25,48 @@ use crate::route_collection::{RouteCollection, RouteCollectionObject};
 /// `AttributeDirectoryLoader::class`.
 pub const CLASS: &str = "Symfony\\Component\\Routing\\Loader\\AttributeDirectoryLoader";
 
-/// The entries under `dir`, recursively, as a `RecursiveIteratorIterator`
-/// over a `RecursiveDirectoryIterator` (`SKIP_DOTS | FOLLOW_SYMLINKS`)
-/// filtered on names not starting with `.` gives them: with the
-/// directories first (`SELF_FIRST`) or files only (`LEAVES_ONLY`), each
-/// as its pathname and whether it is a directory, sorted by pathname.
-pub(crate) fn walk(dir: &[u8], self_first: bool) -> Vec<(Vec<u8>, bool)> {
-    fn visit(dir: &[u8], self_first: bool, out: &mut Vec<(Vec<u8>, bool)>) {
-        let Some(path) = php2rs_compatibility_tools::value::path::to_path(dir) else {
-            return;
-        };
-        let Ok(entries) = std::fs::read_dir(path) else {
-            return;
-        };
-        for entry in entries.flatten() {
+/// The entries of `dir`, as a `FilesystemIterator` (`SKIP_DOTS |
+/// FOLLOW_SYMLINKS`) filtered on names not starting with `.` gives them,
+/// each as its pathname and whether it is a directory, sorted by pathname.
+pub(crate) fn entries(dir: &[u8]) -> Vec<(Vec<u8>, bool)> {
+    let Some(entries) = php2rs_compatibility_tools::value::path::to_path(dir)
+        .and_then(|path| std::fs::read_dir(path).ok())
+    else {
+        return Vec::new();
+    };
+    let mut found: Vec<(Vec<u8>, bool)> = entries
+        .flatten()
+        .filter_map(|entry| {
             let name = php2rs_compatibility_tools::value::path::from_path(std::path::Path::new(
                 &entry.file_name(),
             ));
-            if name.starts_with(b".") {
-                continue;
-            }
-            let pathname = [dir, b"/", &name].concat();
             // FOLLOW_SYMLINKS: a link to a directory is one.
-            let is_dir = std::fs::metadata(entry.path()).is_ok_and(|m| m.is_dir());
+            (!name.starts_with(b".")).then(|| {
+                let is_dir = std::fs::metadata(entry.path()).is_ok_and(|m| m.is_dir());
+                ([dir, b"/", &name].concat(), is_dir)
+            })
+        })
+        .collect();
+    found.sort_by(|a, b| a.0.cmp(&b.0));
+    found
+}
+
+/// The files under `dir`, recursively, as a `RecursiveIteratorIterator`
+/// (`LEAVES_ONLY`) over such an iterator gives them, sorted by pathname.
+fn files(dir: &[u8]) -> Vec<Vec<u8>> {
+    let mut found = Vec::new();
+    let mut dirs = vec![dir.to_vec()];
+    while let Some(dir) = dirs.pop() {
+        for (pathname, is_dir) in entries(&dir) {
             if is_dir {
-                if self_first {
-                    out.push((pathname.clone(), true));
-                }
-                visit(&pathname, self_first, out);
+                dirs.push(pathname);
             } else {
-                out.push((pathname, false));
+                found.push(pathname);
             }
         }
     }
-    let mut out = Vec::new();
-    visit(dir, self_first, &mut out);
-    out.sort_by(|a, b| a.0.cmp(&b.0));
-    out
+    found.sort();
+    found
 }
 
 /// `AttributeDirectoryLoader` (an `AttributeFileLoader`).
@@ -127,7 +132,7 @@ impl<S: AttributeClassLoaderSubclass + 'static> AttributeDirectoryLoader<S> {
         }
 
         let mut collection = RouteCollection::new();
-        for (file, _) in walk(&dir, false) {
+        for file in files(&dir) {
             let is_file = php2rs_compatibility_tools::value::path::to_path(&file)
                 .is_some_and(|p| p.is_file());
             if !is_file || !file.ends_with(b".php") {

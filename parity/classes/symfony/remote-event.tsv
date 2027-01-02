@@ -1,4 +1,4 @@
-# symfony/remote-event at 48ec5ce6a72690906ce77e9c0867b2a71aebfc93: upstream file	classes	code lines	status	rust files
+# symfony/remote-event at e5f9c5db631afc9e294703c214a0ec1993ab4639: upstream file	classes	code lines	status	rust files
 Attribute/AsRemoteEventConsumer.php	AsRemoteEventConsumer	9	ported	crates/remote-event/src/attribute.rs
 Consumer/ConsumerInterface.php	ConsumerInterface	6	ported	crates/remote-event/src/consumer.rs
 Event/Mailer/AbstractMailerEvent.php	AbstractMailerEvent	41	ported	crates/remote-event/src/event/mailer.rs
@@ -13,6 +13,6 @@ Exception/RuntimeException.php	RuntimeException	4	ported	crates/remote-event/src
 Messenger/ConsumeRemoteEventHandler.php	ConsumeRemoteEventHandler	22	ported	crates/remote-event/src/messenger.rs
 Messenger/ConsumeRemoteEventMessage.php	ConsumeRemoteEventMessage	18	ported	crates/remote-event/src/messenger.rs
 PayloadConverterInterface.php	PayloadConverterInterface	6	ported	crates/remote-event/src/payload_converter_interface.rs
-RemoteEvent.php	RemoteEvent	22	ported	crates/remote-event/src/remote_event.rs
+RemoteEvent.php	RemoteEvent	32	ported	crates/remote-event/src/remote_event.rs
 RemoteEventBundle.php	RemoteEventBundle	33	ported	crates/remote-event/src/bundle/mod.rs
 Resources/config/remote_event.php	-	11	ported	crates/remote-event/src/bundle/remote_event_config.rs

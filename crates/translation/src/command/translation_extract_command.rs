@@ -38,6 +38,7 @@ use crate::catalogue::{AbstractOperation, Batch, MergeOperation, TargetOperation
 use crate::extractor::ExtractorInterface;
 use crate::formatter::MESSAGE_FORMATTER_EXISTS;
 use crate::reader::TranslationReaderInterface;
+use crate::translator_bag::array_diff_key;
 use crate::writer::TranslationWriterInterface;
 use crate::{INTL_DOMAIN_SUFFIX, MessageCatalogue};
 
@@ -130,19 +131,6 @@ fn keys(array: &PhpArray) -> Vec<String> {
         .keys()
         .map(|k| String::from_utf8_lossy(&k.bytes()).into_owned())
         .collect()
-}
-
-/// `array_diff($catalogue->all($domain), $intlMessages)`: the messages
-/// whose value is no intl message's value.
-fn without_values(messages: &PhpArray, removed: &PhpArray) -> PhpArray {
-    let removed: Vec<String> = removed.values().map(text).collect();
-    let mut out = PhpArray::new();
-    for (key, value) in messages.iter() {
-        if !removed.contains(&text(value)) {
-            out.insert(key.clone(), value.clone());
-        }
-    }
-    out
 }
 
 /// `krsort()` or `ksort()` for a sort order.
@@ -257,7 +245,7 @@ impl TranslationExtractCommand {
         }
 
         // extract all messages and subtract intl-icu messages
-        let messages = without_values(&catalogue.all(Some(domain.as_bytes())), &intl_messages);
+        let messages = array_diff_key(&catalogue.all(Some(domain.as_bytes())), &intl_messages);
         if !messages.is_empty() {
             filtered_catalogue.add(&messages, domain.as_bytes());
         }
@@ -286,7 +274,7 @@ impl TranslationExtractCommand {
 
             // extract all messages and subtract intl-icu messages
             let mut messages =
-                without_values(&catalogue.all(Some(domain.as_bytes())), &intl_messages);
+                array_diff_key(&catalogue.all(Some(domain.as_bytes())), &intl_messages);
             if !messages.is_empty() {
                 sort_keys(&mut messages, sort);
                 sorted_catalogue.add(&messages, domain.as_bytes());

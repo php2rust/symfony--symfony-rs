@@ -7,7 +7,9 @@ use php2rs_rustfony_mailgun_mailer::transport::{MailgunHttpTransport, add_mailgu
 use rstest::rstest;
 use symfony_mailer::SharedMessage;
 use symfony_mailer::header::{MetadataHeader, TagHeader};
-use symfony_mailer::test::api::{at, callback_client, json_response, string_of};
+use symfony_mailer::test::api::{
+    assert_error_without_message, at, callback_client, json_response, string_of,
+};
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mime::header::Header;
@@ -155,5 +157,13 @@ fn testTagAndMetadataHeaders() {
     assert_eq!(
         "X-Mailgun-Variables: {\"Color\":\"blue\",\"Client-ID\":\"12345\"}",
         line(headers.get("X-Mailgun-Variables").expect("variables"))
+    );
+}
+
+#[test]
+fn testSendThrowsForErrorResponseWithoutMessage() {
+    assert_error_without_message(
+        |client| transport(Some("us"), Some(client)),
+        r#"Unable to send an email: {"error":"Internal Server Error"} (code 500)."#,
     );
 }

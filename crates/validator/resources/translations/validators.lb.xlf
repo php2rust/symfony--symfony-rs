@@ -646,6 +646,14 @@
                 <source>The file does not contain any audio stream.</source>
                 <target>D'Datei enthält keen Audio-Stream.</target>
             </trans-unit>
+            <trans-unit id="166">
+                <source>This value is not valid YAML.</source>
+                <target state="needs-review-translation">Dëse Wäert ass kee gëltegt YAML.</target>
+            </trans-unit>
+            <trans-unit id="167">
+                <source>The video stream is a thumbnail, not a video.</source>
+                <target state="needs-review-translation">De Videostream ass e Virschaubild, kee Video.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

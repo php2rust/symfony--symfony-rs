@@ -1,4 +1,4 @@
-# symfony/infobip-notifier at c6a031602c6669a162c29cb1b8b64325740ad772: upstream test	method	status	rust test
+# symfony/infobip-notifier at 94728784226b3c9f044a88ed669201ff66372911: upstream test	method	status	rust test
 Tests/InfobipTransportFactoryTest.php	InfobipTransportFactoryTest::testCreate	ported	crates/infobip-notifier/tests/infobip_transport_factory_test.rs::testCreate
 Tests/InfobipTransportFactoryTest.php	InfobipTransportFactoryTest::testIncompleteDsnException	ported	crates/infobip-notifier/tests/infobip_transport_factory_test.rs::testIncompleteDsnException
 Tests/InfobipTransportFactoryTest.php	InfobipTransportFactoryTest::testMissingRequiredOptionException	ported	crates/infobip-notifier/tests/infobip_transport_factory_test.rs::testMissingRequiredOptionException
@@ -7,6 +7,7 @@ Tests/InfobipTransportFactoryTest.php	InfobipTransportFactoryTest::testUnsupport
 Tests/InfobipTransportTest.php	InfobipTransportTest::testCanSetCustomHost	ported	crates/infobip-notifier/tests/infobip_transport_test.rs::testCanSetCustomHost
 Tests/InfobipTransportTest.php	InfobipTransportTest::testCanSetCustomHostAndPort	ported	crates/infobip-notifier/tests/infobip_transport_test.rs::testCanSetCustomHostAndPort
 Tests/InfobipTransportTest.php	InfobipTransportTest::testCanSetCustomPort	ported	crates/infobip-notifier/tests/infobip_transport_test.rs::testCanSetCustomPort
+Tests/InfobipTransportTest.php	InfobipTransportTest::testRejectedSmsIsNotReportedAsSent	ported	crates/infobip-notifier/tests/infobip_transport_test.rs::testRejectedSmsIsNotReportedAsSent
 Tests/InfobipTransportTest.php	InfobipTransportTest::testSupportedMessages	ported	crates/infobip-notifier/tests/infobip_transport_test.rs::testSupportedMessages
 Tests/InfobipTransportTest.php	InfobipTransportTest::testToString	ported	crates/infobip-notifier/tests/infobip_transport_test.rs::testToString
 Tests/InfobipTransportTest.php	InfobipTransportTest::testUnsupportedMessages	ported	crates/infobip-notifier/tests/infobip_transport_test.rs::testUnsupportedMessages

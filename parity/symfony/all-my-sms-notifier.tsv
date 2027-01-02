@@ -1,4 +1,4 @@
-# symfony/all-my-sms-notifier at 0609ceecfb105ecbd5498e3a2bdad0d7b9ff89a5: upstream test	method	status	rust test
+# symfony/all-my-sms-notifier at ef11c8114934f9959c15c5ea16e1ca1f59e107ce: upstream test	method	status	rust test
 Tests/AllMySmsOptionsTest.php	AllMySmsOptionsTest::testAllMySmsOptions	ported	crates/all-my-sms-notifier/tests/all_my_sms_options_test.rs::testAllMySmsOptions
 Tests/AllMySmsTransportFactoryTest.php	AllMySmsTransportFactoryTest::testCreate	ported	crates/all-my-sms-notifier/tests/all_my_sms_transport_factory_test.rs::testCreate
 Tests/AllMySmsTransportFactoryTest.php	AllMySmsTransportFactoryTest::testIncompleteDsnException	ported	crates/all-my-sms-notifier/tests/all_my_sms_transport_factory_test.rs::testIncompleteDsnException
@@ -7,6 +7,7 @@ Tests/AllMySmsTransportFactoryTest.php	AllMySmsTransportFactoryTest::testUnsuppo
 Tests/AllMySmsTransportTest.php	AllMySmsTransportTest::testCanSetCustomHost	ported	crates/all-my-sms-notifier/tests/all_my_sms_transport_test.rs::testCanSetCustomHost
 Tests/AllMySmsTransportTest.php	AllMySmsTransportTest::testCanSetCustomHostAndPort	ported	crates/all-my-sms-notifier/tests/all_my_sms_transport_test.rs::testCanSetCustomHostAndPort
 Tests/AllMySmsTransportTest.php	AllMySmsTransportTest::testCanSetCustomPort	ported	crates/all-my-sms-notifier/tests/all_my_sms_transport_test.rs::testCanSetCustomPort
+Tests/AllMySmsTransportTest.php	AllMySmsTransportTest::testSendMessageEqualToZero	ported	crates/all-my-sms-notifier/tests/all_my_sms_transport_test.rs::testSendMessageEqualToZero
 Tests/AllMySmsTransportTest.php	AllMySmsTransportTest::testSentMessageInfo	ported	crates/all-my-sms-notifier/tests/all_my_sms_transport_test.rs::testSentMessageInfo
 Tests/AllMySmsTransportTest.php	AllMySmsTransportTest::testSupportedMessages	ported	crates/all-my-sms-notifier/tests/all_my_sms_transport_test.rs::testSupportedMessages
 Tests/AllMySmsTransportTest.php	AllMySmsTransportTest::testToString	ported	crates/all-my-sms-notifier/tests/all_my_sms_transport_test.rs::testToString

@@ -2,13 +2,20 @@
 //!
 //! Upstream: symfony/routing Tests/Loader/Psr4DirectoryLoaderTest.php
 
-use std::sync::Arc;
+use std::collections::BTreeSet;
+use std::sync::{Arc, Mutex};
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
-use php2rs_rustfony_routing::loader::{AttributeClassLoader, Psr4DirectoryLoader};
+use php2rs_rustfony_routing::attribute::Route as RouteAttribute;
+use php2rs_rustfony_routing::exception::Error;
+use php2rs_rustfony_routing::loader::{
+    AttributeClassLoader, AttributeClassLoaderSubclass, Psr4DirectoryLoader,
+};
+use php2rs_rustfony_routing::route::Route;
 use php2rs_rustfony_routing::route_collection::RouteCollection;
 use symfony_config::file_locator::FileLocator;
 use symfony_config::loader::{DelegatingLoader, LoaderInterface, LoaderResolver};
+use symfony_dependency_injection::class_metadata::{ClassMetadata, MethodMetadata};
 
 use crate::attribute_fixtures::{ControllerLoader, classes};
 use crate::common::{list, loaded, routing_fixtures};
@@ -210,6 +217,7 @@ fn testExcludeSingleFile() {
     let collection = load(&fixtures, resource).unwrap();
 
     assert!(collection.get(b"my_route").unwrap().is_none());
+    assert!(collection.get(b"sub_my_route").unwrap().is_some());
     assert!(
         collection
             .get(b"my_other_controller_one")
@@ -261,4 +269,51 @@ fn testInvalidPsr4Namespace() {
         );
         assert_eq!(message.as_bytes(), e.get_message());
     }
+}
+
+/// A [`ControllerLoader`] that keeps the classes `load()` gets.
+struct Importing(Arc<Mutex<Vec<String>>>);
+
+impl AttributeClassLoaderSubclass for Importing {
+    fn class(&self) -> &str {
+        ControllerLoader.class()
+    }
+
+    fn configure_route(
+        &self,
+        route: &mut Route,
+        class: &ClassMetadata,
+        method: &MethodMetadata,
+        attr: &RouteAttribute,
+    ) -> Result<(), Error> {
+        ControllerLoader.configure_route(route, class, method, attr)
+    }
+
+    fn loading(&self, class: &[u8]) {
+        let class = String::from_utf8_lossy(class).into_owned();
+        self.0.lock().unwrap().push(class);
+    }
+}
+
+#[test]
+fn testNestedControllersAreImportedOnce() {
+    let Some(fixtures) = routing_fixtures() else {
+        return;
+    };
+    let imported = Arc::new(Mutex::new(Vec::new()));
+    let locator = Arc::new(FileLocator::new(vec![fixtures.as_str()]));
+    let loader = DelegatingLoader::new(LoaderResolver::new(vec![
+        Psr4DirectoryLoader::new(locator, classes()) as Arc<dyn LoaderInterface>,
+        AttributeClassLoader::new(Importing(imported.clone()), None, classes())
+            as Arc<dyn LoaderInterface>,
+    ]));
+
+    loader
+        .load(&Value::Array(resource(PSR4)), Some(b"attribute"))
+        .unwrap();
+
+    let imported = imported.lock().unwrap();
+    let unique: BTreeSet<&String> = imported.iter().collect();
+    assert!(!imported.is_empty());
+    assert_eq!(unique.len(), imported.len(), "{imported:?}");
 }

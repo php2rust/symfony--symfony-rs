@@ -17,7 +17,6 @@ pub mod csv;
 pub mod date_child;
 pub mod dom;
 pub mod gmp;
-pub mod iconv;
 mod xml_name;
 
 use std::collections::HashMap;
@@ -613,6 +612,18 @@ pub fn iterate(value: &Value) -> Result<Vec<(Value, Value)>, Thrown> {
             .collect()),
         Value::Object(object) => object.traverse().unwrap_or_else(|| Ok(Vec::new())),
         _ => Ok(Vec::new()),
+    }
+}
+
+/// `$array[$key] = $value` for an item of an iterator: "yield from" can
+/// restart the numbering of the items, so an integer key that a list
+/// already has adds to the list.
+pub fn insert_item(array: &mut PhpArray, key: Key, value: Value) {
+    if matches!(key, Key::Int(_)) && array.contains_key(&key) && array.is_list() {
+        // A list can always take one more item.
+        let _ = array.push(value);
+    } else {
+        array.insert(key, value);
     }
 }
 

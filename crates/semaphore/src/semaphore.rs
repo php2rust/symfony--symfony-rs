@@ -12,6 +12,7 @@ use psr_log::{ContextValue, LogLevel, LoggerInterface};
 use crate::exception::{Exception, ExceptionClass, Result};
 use crate::key::Key;
 use crate::persisting_store_interface::Store;
+use crate::php;
 use crate::semaphore_interface::SemaphoreInterface;
 
 /// `Semaphore::class`.
@@ -97,9 +98,9 @@ fn exception_context(e: &Exception) -> ContextValue {
 impl SemaphoreInterface for Semaphore {
     fn acquire(&self) -> Result<bool> {
         self.key.reset_lifetime();
+        self.key.reduce_lifetime(self.ttl_in_second);
         match self.store.save(&self.key, self.ttl_in_second) {
             Ok(()) => {
-                self.key.reduce_lifetime(self.ttl_in_second);
                 self.set_dirty(true);
                 self.log(
                     LogLevel::Debug,
@@ -109,6 +110,7 @@ impl SemaphoreInterface for Semaphore {
                 Ok(true)
             }
             Err(e) if e.class() == &ExceptionClass::SemaphoreAcquiring => {
+                self.key.reset_lifetime();
                 self.log(
                     LogLevel::Notice,
                     "Failed to acquire the \"{resource}\" semaphore. Someone else already acquired the semaphore.",
@@ -117,6 +119,7 @@ impl SemaphoreInterface for Semaphore {
                 Ok(false)
             }
             Err(e) if e.is_exception() => {
+                self.key.reset_lifetime();
                 self.log(
                     LogLevel::Notice,
                     "Failed to acquire the \"{resource}\" semaphore.",
@@ -140,10 +143,14 @@ impl SemaphoreInterface for Semaphore {
                 "You have to define an expiration duration.",
             ));
         }
+        let expires_at = self
+            .key
+            .get_remaining_lifetime()
+            .map(|remaining| php::microtime() + remaining);
         self.key.reset_lifetime();
+        self.key.reduce_lifetime(ttl);
         match self.store.put_off_expiration(&self.key, ttl) {
             Ok(()) => {
-                self.key.reduce_lifetime(ttl);
                 self.set_dirty(true);
                 self.log(
                     LogLevel::Debug,
@@ -156,6 +163,7 @@ impl SemaphoreInterface for Semaphore {
                 Ok(())
             }
             Err(e) if e.class() == &ExceptionClass::SemaphoreExpired => {
+                self.key.reduce_lifetime(0.0);
                 self.set_dirty(false);
                 self.log(
                     LogLevel::Notice,
@@ -165,6 +173,10 @@ impl SemaphoreInterface for Semaphore {
                 Err(e)
             }
             Err(e) if e.is_exception() => {
+                self.key.reset_lifetime();
+                if let Some(expires_at) = expires_at {
+                    self.key.reduce_lifetime(expires_at - php::microtime());
+                }
                 self.log(
                     LogLevel::Notice,
                     "Failed to define an expiration for the \"{resource}\" semaphore.",

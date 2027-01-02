@@ -1,4 +1,4 @@
-//! TargetedCacheControlTest.php at symfony/http-foundation v8.2.2. Names and
+//! TargetedCacheControlTest.php at symfony/http-foundation v8.2.3. Names and
 //! assertions are PHPUnit's. The object borrows the response's headers, so
 //! a test that reads them between two calls makes the object again.
 //!

@@ -10,7 +10,7 @@ use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
 use symfony_notifier::transport::http_support::{
-    array, array_filter, at, auth_basic, content, request, status_code, str_or, text,
+    array, at, auth_basic, content, request, status_code, str_or, text, without_empty,
 };
 use symfony_notifier::transport::{AbstractTransport, SharedHttpClient, http_client};
 use symfony_notifier::{Error, Result};
@@ -110,7 +110,7 @@ impl FortySixElksTransport {
                     "auth_basic",
                     auth_basic(&self.api_username, &self.api_password),
                 ),
-                ("body", Value::Array(array_filter(&options))),
+                ("body", Value::Array(without_empty(&options))),
             ]),
         )?;
 

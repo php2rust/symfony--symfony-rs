@@ -1,4 +1,4 @@
-//! JsonSchemaDumperTest.php at symfony/config v8.2.2. Names and
+//! JsonSchemaDumperTest.php at symfony/config v8.2.3. Names and
 //! assertions are PHPUnit's. The nodes of the data providers are built
 //! here; the schemas the providers expect are upstream's own arrays, in
 //! `data/json_schema_dumper.json` with the names of their data sets.
@@ -8,7 +8,9 @@
 use common::configuration::ExampleConfiguration;
 use common::{TestResult, case, enums, expect_exception, fixture};
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
-use php2rs_rustfony_config::definition::builder::{ArrayNodeDefinition, ExprType};
+use php2rs_rustfony_config::definition::builder::{
+    ArrayNodeDefinition, ExprType, ScalarNodeDefinition, VariableNodeDefinition,
+};
 use php2rs_rustfony_config::definition::dumper::JsonSchemaDumper;
 use php2rs_rustfony_config::definition::{
     ArrayNode, BooleanNode, ConfigurationInterface, EnumNode, FloatNode, IntegerNode,
@@ -100,13 +102,49 @@ fn wrap_in_list(key: &str, value: Value) -> Value {
 }
 
 fn provide_nodes() -> Nodes {
-    let mut nodes = provide_simple_nodes()?;
+    let mut nodes = provide_normalized_nodes()?;
+    nodes.extend(provide_simple_nodes()?);
     nodes.extend(provide_prototyped_nodes()?);
     nodes.extend(provide_required_nodes()?);
     nodes.extend(provide_nodes_with_elements_at_parent_level()?);
     nodes.extend(provide_wrapping_nodes()?);
     nodes.extend(provide_nodes_with_attributes()?);
     Ok(nodes)
+}
+
+fn provide_normalized_nodes() -> Nodes {
+    let map = || {
+        ArrayNodeDefinition::new("node")
+            .can_be_unset(true)
+            .use_attribute_as_key("key", true)
+    };
+    let of_variables = |definition: ArrayNodeDefinition| -> Result<Node, Error> {
+        definition.variable_prototype()?;
+        definition.get_node(false)
+    };
+
+    Ok(vec![
+        (
+            "0",
+            ScalarNodeDefinition::new("node")
+                .before_normalization()
+                .if_array()
+                .then(|v| Ok(common::implode("|", &v)))
+                .end()?
+                .get_node(false)?,
+        ),
+        (
+            "1",
+            VariableNodeDefinition::new("node")
+                .before_normalization()
+                .if_array()
+                .then(Ok)
+                .end()?
+                .get_node(false)?,
+        ),
+        ("2", of_variables(map())?),
+        ("3", of_variables(map().requires_at_least_one_element())?),
+    ])
 }
 
 fn provide_simple_nodes() -> Nodes {
@@ -152,37 +190,40 @@ fn provide_simple_nodes() -> Nodes {
     let float = |min, max| FloatNode::new("node", None, min, max);
 
     Ok(vec![
-        ("0", ArrayNode::new("node", None)?),
-        ("1", StringNode::new("node", None)?),
-        ("2", BooleanNode::new("node", None)?),
-        ("3", BooleanNode::with_options("node", None, b".", true)?),
-        ("4", EnumNode::new("node", None, a_b())?),
+        ("4", ArrayNode::new("node", None)?),
+        ("5", StringNode::new("node", None)?),
+        ("6", BooleanNode::new("node", None)?),
+        ("7", BooleanNode::with_options("node", None, b".", true)?),
+        ("8", EnumNode::new("node", None, a_b())?),
         (
-            "5",
+            "9",
             EnumNode::new(
                 "node",
                 None,
                 vec![Value::from("a"), Value::from("b"), Value::Null],
             )?,
         ),
-        ("6", EnumNode::of_enum("node", None, &test_enum, &registry)?),
-        ("7", EnumNode::new("node", None, cases(&test_enum))?),
+        (
+            "10",
+            EnumNode::of_enum("node", None, &test_enum, &registry)?,
+        ),
+        ("11", EnumNode::new("node", None, cases(&test_enum))?),
         ("enum with a non-backed enum default", enum_with_default),
         (
             "array with non-backed enum defaults in its children",
             nested_enum_defaults,
         ),
-        ("8", EnumNode::new("node", None, cases(&string_backed))?),
-        ("9", ScalarNode::new("node", None)?),
-        ("10", VariableNode::new("node", None)?),
-        ("11", integer(None, None)?),
-        ("12", integer(Some(Int(1)), None)?),
-        ("13", integer(None, Some(Int(10)))?),
-        ("14", integer(Some(Int(1)), Some(Int(10)))?),
-        ("15", float(None, None)?),
-        ("16", float(Some(Float(1.1)), None)?),
-        ("17", float(None, Some(Float(10.1)))?),
-        ("18", float(Some(Float(1.1)), Some(Float(10.1)))?),
+        ("12", EnumNode::new("node", None, cases(&string_backed))?),
+        ("13", ScalarNode::new("node", None)?),
+        ("14", VariableNode::new("node", None)?),
+        ("15", integer(None, None)?),
+        ("16", integer(Some(Int(1)), None)?),
+        ("17", integer(None, Some(Int(10)))?),
+        ("18", integer(Some(Int(1)), Some(Int(10)))?),
+        ("19", float(None, None)?),
+        ("20", float(Some(Float(1.1)), None)?),
+        ("21", float(None, Some(Float(10.1)))?),
+        ("22", float(Some(Float(1.1)), Some(Float(10.1)))?),
     ])
 }
 
@@ -291,7 +332,7 @@ fn provide_prototyped_nodes() -> Nodes {
         .get_node(false)?;
 
     Ok(vec![
-        ("19", list),
+        ("23", list),
         ("key-attribute map with scalar prototype", map),
         (
             "key-attribute map requiring at least one element",
@@ -521,10 +562,10 @@ fn provide_nodes_with_attributes() -> Nodes {
         .end();
 
     Ok(vec![
-        ("20", documented),
-        ("21", nested),
-        ("22", with_bar(&definition().can_be_enabled(None)?)?),
-        ("23", with_bar(&definition().can_be_disabled(None)?)?),
+        ("24", documented),
+        ("25", nested),
+        ("26", with_bar(&definition().can_be_enabled(None)?)?),
+        ("27", with_bar(&definition().can_be_disabled(None)?)?),
         (
             "an array node that turns true and false into an empty array accepts booleans",
             with_bar(&definition().treat_false_like(PhpArray::new()))?,
@@ -534,10 +575,18 @@ fn provide_nodes_with_attributes() -> Nodes {
             with_bar(&definition().treat_true_like("bar"))?,
         ),
         (
+            "an array node accepts false alone when it turns only false into an empty array",
+            with_bar(
+                &definition()
+                    .treat_true_like("bar")
+                    .treat_false_like(PhpArray::new()),
+            )?,
+        ),
+        (
             "an array node that accepts booleans through the internal hint keeps its type",
             with_bar(&definition().attribute("_json_schema_accepted_types", accepted_types))?,
         ),
-        ("24", named.get_node(false)?),
+        ("28", named.get_node(false)?),
     ])
 }
 

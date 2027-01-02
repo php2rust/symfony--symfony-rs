@@ -34,6 +34,7 @@ use symfony_event_dispatcher_contracts::{
     EventDispatcherInterface, EventObject, Throwable as DispatcherError,
 };
 
+use crate::harness::LateBus;
 use crate::php_serializer_test::load_fixtures;
 use crate::support::{
     CallbackMiddleware, DUMMY_MESSAGE, LateSenders, RecordingLogger, RecordingMiddleware,
@@ -1091,4 +1092,92 @@ fn testRetriesAndFailuresAreLogged() {
     let (message, context) = &critical[0];
     assert!(message.contains("failure transport"));
     assert_eq!(Some(Value::Int(1)), logged(context, "retryCount"));
+}
+
+/// A handler that dispatches `SecondMessage` after the current bus.
+fn queueing_second_message(calls: &Calls, slot: &LateBus, options: PhpArray) -> HandlerDescriptor {
+    let calls = Arc::clone(calls);
+    let bus = slot.clone();
+    HandlerDescriptor::closure(
+        move |_| {
+            calls.fetch_add(1, Ordering::SeqCst);
+            bus.dispatch(
+                second_message(),
+                vec![stamp(DispatchAfterCurrentBusStamp::new())],
+            )
+            .map(|_| Value::Null)
+        },
+        options,
+    )
+}
+
+#[test]
+fn testARetryRunsAgainTheHandlersWhoseQueuedMessagesWereDropped() {
+    let calls = Calls::default();
+    let second_message_calls = Calls::default();
+    let senders = Arc::new(LateSenders::default());
+    let slot = LateBus::default();
+    let bus = Arc::new(MessageBus::new(vec![
+        Arc::new(DispatchAfterCurrentBusMiddleware::new()),
+        send_to_sync(&senders),
+        handle_middleware(vec![
+            (
+                DUMMY_MESSAGE,
+                vec![
+                    queueing_second_message(
+                        &Calls::default(),
+                        &slot,
+                        php_array!["alias" => "first"],
+                    ),
+                    named(&calls, php_array!["alias" => "second"], |call| {
+                        (call < 2).then(|| attempt(call))
+                    }),
+                ],
+            ),
+            (
+                SECOND_MESSAGE,
+                vec![counting(&second_message_calls, |_| None)],
+            ),
+        ]),
+    ]));
+    slot.set(&bus);
+    let transport = SyncTransport::new(Arc::clone(&bus) as _).with_retry_strategy(retries(3));
+    senders.set("sync", Arc::new(transport));
+
+    bus.dispatch(dummy_message("Hey"), vec![]).unwrap();
+
+    assert_eq!(2, count(&calls));
+    assert_eq!(1, count(&second_message_calls));
+}
+
+#[test]
+fn testARetryRunsAgainTheHandlersWhoseDelayedMessagesFailed() {
+    let calls = Calls::default();
+    let second_message_calls = Calls::default();
+    let slot = LateBus::default();
+    let bus = Arc::new(MessageBus::new(vec![
+        Arc::new(DispatchAfterCurrentBusMiddleware::new()),
+        handle_middleware(vec![
+            (
+                DUMMY_MESSAGE,
+                vec![queueing_second_message(&calls, &slot, PhpArray::new())],
+            ),
+            (
+                SECOND_MESSAGE,
+                vec![counting(&second_message_calls, |call| {
+                    (call < 2).then(|| attempt(call))
+                })],
+            ),
+        ]),
+    ]));
+    slot.set(&bus);
+
+    // BatchDispatcher sends the messages once the bus is done with them
+    SyncTransport::new(bus)
+        .with_retry_strategy(retries(3))
+        .send(hey(vec![]))
+        .unwrap();
+
+    assert_eq!(2, count(&calls));
+    assert_eq!(2, count(&second_message_calls));
 }

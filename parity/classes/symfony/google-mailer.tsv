@@ -1,4 +1,4 @@
-# symfony/google-mailer at 01f10ddb79ec220b357dfc40a9d47b5fb3dd8005: upstream file	classes	code lines	status	rust files
+# symfony/google-mailer at 1a413c87ccb9edcebb3e48165cdf1f53fad8dd22: upstream file	classes	code lines	status	rust files
 TokenManager.php	TokenManager	84	ported	crates/google-mailer/src/token_manager.rs
 Transport/GmailApiTransport.php	GmailApiTransport	87	ported	crates/google-mailer/src/transport/gmail_api_transport.rs
 Transport/GmailSmtpTransport.php	GmailSmtpTransport	13	ported	crates/google-mailer/src/transport/gmail_smtp_transport.rs

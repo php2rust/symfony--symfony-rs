@@ -422,6 +422,17 @@ impl Streams<'_> {
         Ok(Some(results.into_iter().map(Ok).collect()))
     }
 
+    fn eval(&self, script: &str, args: &[Value], num_keys: usize) -> RedisResult<Value> {
+        let mut command_args = vec![bytes(script), bytes(&num_keys.to_string())];
+        command_args.extend(args.iter().map(value_bytes));
+        let keys = (2..2 + num_keys.min(args.len())).collect();
+        self.backend.run(&Command {
+            name: "EVAL",
+            args: command_args,
+            keys,
+        })
+    }
+
     fn raw_command(&self, key: &str, command: &str, args: &[Value]) -> RedisResult<Value> {
         let Some(name) = RAW_COMMANDS
             .iter()
@@ -611,6 +622,10 @@ macro_rules! stream_methods {
 
         fn raw_command(&self, key: &str, command: &str, args: &[Value]) -> RedisResult<Value> {
             self.streams().raw_command(key, command, args)
+        }
+
+        fn eval(&self, script: &str, args: &[Value], num_keys: usize) -> RedisResult<Value> {
+            self.streams().eval(script, args, num_keys)
         }
 
         fn unlink(&self, keys: &[&str]) -> RedisResult<Value> {

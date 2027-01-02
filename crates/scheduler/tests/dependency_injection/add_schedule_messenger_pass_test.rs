@@ -158,7 +158,7 @@ fn with(mut attributes: PhpArray, key: &str, value: impl Into<Value>) -> PhpArra
     "SchedulableCommand"
 )]
 #[case::array_options(
-    with(every_hour(), "arguments", php_array!["--option1" => "first", "--option2" => "second", "--option3" => false]),
+    with(every_hour(), "arguments", php_array!["--option1" => "first", "--option2" => "second", "--option3" => Value::Null]),
     "schedulable --option1=first --option2=second --option3",
     "SchedulableCommand"
 )]
@@ -171,7 +171,7 @@ fn with(mut attributes: PhpArray, key: &str, value: impl Into<Value>) -> PhpArra
             "arg2" => "second_one",
             "--option1" => "first",
             "--option2" => "second",
-            "--option3" => false
+            "--option3" => Value::Null
         ]
     ),
     "schedulable first_one second_one --option1=first --option2=second --option3",

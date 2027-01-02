@@ -6,8 +6,9 @@
 //! Upstream: symfony/asset-mapper ImportMap/ImportMapAuditor.php
 
 use std::fmt;
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 
+use php2rs_compatibility_tools::regex::Pcre;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_http_client::HttpClient;
 use symfony_http_client::contracts::HttpClientInterface;
@@ -15,8 +16,12 @@ use symfony_http_client::contracts::HttpClientInterface;
 use super::import_map_version_checker::compare_versions;
 use super::{ImportMapConfig, ImportMapPackageAudit, ImportMapPackageAuditVulnerability};
 use crate::exception::{Class, Error, Result};
+use crate::php::{compile, group};
 
 const AUDIT_URL: &str = "https://api.github.com/advisories";
+
+static NEXT_LINK: LazyLock<Result<Pcre>> =
+    LazyLock::new(|| compile(br#"/<([^>]++)>; rel="next"/"#));
 
 /// `class ImportMapAuditor`.
 pub struct ImportMapAuditor {
@@ -73,7 +78,6 @@ impl ImportMapAuditor {
 
         let mut package_audits: Vec<(Vec<u8>, ImportMapPackageAudit)> = Vec::new();
         let mut installed: Vec<(Vec<u8>, Vec<Vec<u8>>)> = Vec::new();
-        let mut affects_query: Vec<Vec<u8>> = Vec::new();
         for entry in &entries {
             if !entry.is_remote_package() {
                 continue;
@@ -81,53 +85,32 @@ impl ImportMapAuditor {
             let version = entry.version.clone().unwrap_or_default();
 
             let package_name = entry.get_package_name();
-            match installed.iter_mut().find(|(name, _)| *name == package_name) {
-                Some((_, versions)) => versions.push(version.clone()),
-                None => installed.push((package_name.clone(), vec![version.clone()])),
-            }
-
             let package_version = [package_name.as_slice(), b"@", &version].concat();
-            if !package_audits
+            // a package can have several entries, e.g. for its JavaScript
+            // and for its CSS
+            if package_audits
                 .iter()
                 .any(|(key, _)| *key == package_version)
             {
-                package_audits.push((
-                    package_version.clone(),
-                    ImportMapPackageAudit::new(package_name, Some(&version), Vec::new()),
-                ));
+                continue;
             }
-            affects_query.push(package_version);
+            package_audits.push((
+                package_version,
+                ImportMapPackageAudit::new(package_name.clone(), Some(&version), Vec::new()),
+            ));
+            match installed.iter_mut().find(|(name, _)| *name == package_name) {
+                Some((_, versions)) => versions.push(version),
+                None => installed.push((package_name, vec![version])),
+            }
         }
 
-        if affects_query.is_empty() {
-            return Ok(Vec::new());
+        let mut advisories = PhpArray::new();
+        // GitHub rejects the URLs that are longer than 8 KB
+        for affects in package_audits.chunks(100) {
+            self.fetch_advisories(affects, &mut advisories)?;
         }
 
-        // @see https://docs.github.com/en/rest/security-advisories/global-advisories?apiVersion=2022-11-28#list-global-security-advisories
-        let mut query = PhpArray::new();
-        query.insert(
-            "affects",
-            Value::from(php2rs_compatibility_tools::value::PhpString::from(
-                affects_query.join(&b","[..]),
-            )),
-        );
-        let mut options = PhpArray::new();
-        options.insert("query", Value::Array(query));
-        let response = self
-            .http_client
-            .request("GET", AUDIT_URL.as_bytes(), options)?;
-
-        let status = response.get_status_code()?;
-        if status != 200 {
-            let message = [
-                format!("Error {status} auditing packages. Response: ").as_bytes(),
-                response.get_content(false)?.as_bytes(),
-            ]
-            .concat();
-            return Err(Error::new(Class::Runtime, message));
-        }
-
-        for advisory in response.to_array(true)?.values() {
+        for advisory in advisories.values() {
             let vulnerabilities = match get(advisory, "vulnerabilities") {
                 Some(Value::Array(vulnerabilities)) => vulnerabilities.values().cloned().collect(),
                 _ => Vec::new(),
@@ -172,6 +155,64 @@ impl ImportMapAuditor {
         }
 
         Ok(package_audits.into_iter().map(|(_, audit)| audit).collect())
+    }
+
+    /// The advisories of some package versions, page by page, into
+    /// `advisories` by their id.
+    fn fetch_advisories(
+        &self,
+        affects: &[(Vec<u8>, ImportMapPackageAudit)],
+        advisories: &mut PhpArray,
+    ) -> Result<()> {
+        let affects: Vec<&[u8]> = affects.iter().map(|(key, _)| key.as_slice()).collect();
+        // @see https://docs.github.com/en/rest/security-advisories/global-advisories?apiVersion=2022-11-28#list-global-security-advisories
+        let mut query = PhpArray::new();
+        query.insert("affects", Value::string(affects.join(&b","[..])));
+        query.insert("per_page", Value::Int(100));
+        let mut options = PhpArray::new();
+        options.insert("query", Value::Array(query));
+        let mut url = AUDIT_URL.as_bytes().to_vec();
+
+        loop {
+            let response = self.http_client.request("GET", &url, options)?;
+
+            let status = response.get_status_code()?;
+            if status != 200 {
+                let message = [
+                    format!("Error {status} auditing packages. Response: ").as_bytes(),
+                    response.get_content(false)?.as_bytes(),
+                ]
+                .concat();
+                return Err(Error::new(Class::Runtime, message));
+            }
+
+            for advisory in response.to_array(true)?.values() {
+                let id = text(advisory, "ghsa_id").unwrap_or_default();
+                advisories.insert(Key::from_bytes(&id), advisory.clone());
+            }
+
+            // the URL of the next page has the query already
+            let headers = response.get_headers(true)?;
+            let links: Vec<Vec<u8>> = match headers.get(&Key::from("link")) {
+                Some(Value::Array(links)) => links
+                    .values()
+                    .filter_map(Value::to_php_string)
+                    .map(|link| link.as_bytes().to_vec())
+                    .collect(),
+                _ => Vec::new(),
+            };
+            let links = links.join(&b", "[..]);
+            let groups = NEXT_LINK
+                .as_ref()
+                .map_err(Clone::clone)?
+                .captures_from(&links, 0)
+                .map_err(|e| Error::new(Class::PhpRuntime, e.0))?;
+            match groups.and_then(|groups| group(&links, &groups, 1)) {
+                Some(next) => url = next.to_vec(),
+                None => return Ok(()),
+            }
+            options = PhpArray::new();
+        }
     }
 
     /// `versionMatches($version, $ranges)`: every comma-separated

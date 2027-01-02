@@ -84,11 +84,15 @@ impl DatabaseTable {
         })
     }
 
-    /// `getKeyName($key)`: the resource, or its SHA-256 (hex) when it is
-    /// longer than 64 bytes.
+    /// `getKeyName($key)`. Names of up to 63 lowercase ASCII letters,
+    /// digits and `._:-` are kept as is. Other names are hashed with
+    /// SHA-256, because the database could reject these names, truncate
+    /// them at a null byte or ignore case and accents. A hash has 64
+    /// characters, so it can't be equal to a name kept as is.
     pub fn key_name(key: &Key) -> String {
         let resource = key.resource();
-        if resource.len() <= 64 {
+        let kept = |byte: u8| matches!(byte, b'a'..=b'z' | b'0'..=b'9' | b'.' | b'_' | b':' | b'-');
+        if resource.len() < 64 && resource.bytes().all(kept) {
             return resource.to_owned();
         }
         php::sha256_hex(resource.as_bytes())

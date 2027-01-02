@@ -128,8 +128,10 @@ impl PersistingStoreInterface for InMemoryStore {
             || locks.locks.get(hash_key) == Some(&token))
     }
 
-    fn put_off_expiration(&self, _key: &Key, _ttl: f64) -> Result<()> {
-        // Do nothing: memory locks forever.
+    fn put_off_expiration(&self, key: &Key, _ttl: f64) -> Result<()> {
+        if !self.exists(key)? {
+            return Err(Exception::conflicted());
+        }
         Ok(())
     }
 

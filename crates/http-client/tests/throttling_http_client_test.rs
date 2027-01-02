@@ -2,14 +2,18 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{PhpArray, Value, clock};
+use php2rs_compatibility_tools::value::{PhpArray, Value, clock, php_array};
 use php2rs_rustfony_http_client::callback::Callback;
+use php2rs_rustfony_http_client::decorator_trait::DecoratorTrait as _;
 use php2rs_rustfony_http_client::throttling_http_client::ThrottlingHttpClient;
 use php2rs_rustfony_http_client::{
     HttpClientInterface, MockHttpClient, MockResponse, ResponseFactory,
 };
+use symfony_rate_limiter::exception::Error;
 use symfony_rate_limiter::storage::in_memory_storage::InMemoryStorage;
-use symfony_rate_limiter::{RateLimiterFactory, RateLimiterFactoryInterface, php};
+use symfony_rate_limiter::{
+    LimiterInterface, RateLimit, RateLimiterFactory, RateLimiterFactoryInterface, Reservation, php,
+};
 
 use crate::php::{assoc, s};
 use crate::shutdown_clients::client_forwards_the_shutdown_flag;
@@ -151,4 +155,64 @@ fn testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly() {
         .unwrap();
         ThrottlingHttpClient::new(inner, factory.create(None).unwrap())
     });
+}
+
+/// `$this->createStub(LimiterInterface::class)` whose `reserve()` throws.
+struct FailingLimiter;
+
+impl LimiterInterface for FailingLimiter {
+    fn reserve(&self, _tokens: i64, _max_time: Option<f64>) -> Result<Reservation, Error> {
+        Err(Error::Logic("Storage unavailable".to_owned()))
+    }
+
+    fn consume(&self, _tokens: i64) -> Result<RateLimit, Error> {
+        unreachable!("consume() is not called")
+    }
+
+    fn reset(&self) -> Result<(), Error> {
+        Ok(())
+    }
+}
+
+/// Upstream's stub throws a `\RuntimeException`, which the limiters of
+/// this port do not give; any error of the limiter takes the same way.
+#[test]
+fn testFailedReservationPreventsDispatch() {
+    let client = ThrottlingHttpClient::new(
+        MockHttpClient::with_factory(ResponseFactory::None),
+        Arc::new(FailingLimiter),
+    );
+
+    let Err(error) = client.request("POST", b"https://example.com/orders", PhpArray::new()) else {
+        panic!("the limiter's exception is thrown");
+    };
+    assert_eq!("Storage unavailable", error.message().to_string());
+    assert_eq!(0, client.client().get_requests_count());
+}
+
+#[test]
+fn testResetPreservesSharedQuota() {
+    let factory = RateLimiterFactory::new(
+        &php_array![
+            "id" => "api",
+            "policy" => "token_bucket",
+            "limit" => 1,
+            "rate" => php_array!["interval" => "1 hour"],
+        ],
+        Arc::new(InMemoryStorage::new()),
+    )
+    .unwrap();
+    let client = ThrottlingHttpClient::new(
+        MockHttpClient::with_factory(ResponseFactory::None),
+        factory.create(None).unwrap(),
+    );
+
+    client
+        .request("GET", b"https://example.com/", PhpArray::new())
+        .unwrap();
+    client.reset();
+
+    assert_eq!(0, client.client().get_requests_count());
+    let limit = factory.create(None).unwrap().consume(1).unwrap();
+    assert!(!limit.is_accepted());
 }

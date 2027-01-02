@@ -6,7 +6,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Ldap
 
-Private workspace crate: a port of `symfony/ldap` v8.2.1 (`6aacab20`).
+Private workspace crate: a port of `symfony/ldap` v8.2.3 (`5647564e`).
 MIT; Symfony source and tests copyright Fabien Potencier. No PHP source
 code is used. Unofficial, not affiliated with or endorsed by Symfony or
 PHP.

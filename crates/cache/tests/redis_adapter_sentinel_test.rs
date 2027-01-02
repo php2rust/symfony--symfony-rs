@@ -165,6 +165,14 @@ fn testNamespaces() {
     cases::test_namespaces::<Case>();
 }
 
+#[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    if sentinel().is_none() {
+        return;
+    }
+    cases::test_delete_items_keeps_deferred_items_when_a_key_is_invalid::<Case>();
+}
+
 /// `testClearWithPrefix()` of AbstractRedisAdapterTestCase.php: upstream
 /// sets `Redis::SCAN_PREFIX` on the shared connection for this test; here
 /// the test has a connection of its own (the other tests run at the same

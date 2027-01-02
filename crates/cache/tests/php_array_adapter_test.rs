@@ -397,3 +397,30 @@ fn testClearPrefix() {
 fn testClearPrefixWithUnderscore() {
     crate::adapter_test_case::test_clear_prefix_with_underscore::<FilesystemFallbackCase>();
 }
+
+#[cfg(unix)]
+#[test]
+fn testFailedWarmUpPreservesThePreviousCache() {
+    if !crate::adapter_test_case::with_limited_file_size(
+        "php_array_adapter_test::testFailedWarmUpPreservesThePreviousCache",
+    ) {
+        return;
+    }
+    let dir = TempDir::new("testFailedWarmUpPreservesThePreviousCache");
+    let adapter = PhpArrayAdapter::new(dir.file(), NullAdapter::new());
+    adapter.warm_up(&php_array!["foo" => "old"]).unwrap();
+    let previous = std::fs::read(dir.file()).unwrap();
+
+    let error = adapter
+        .warm_up(&php_array!["foo" => "a".repeat(131_072)])
+        .expect_err("The incomplete write should have failed.");
+
+    assert_eq!(
+        php2rs_rustfony_cache::exception::Kind::Cache,
+        Exception::of(&*error).unwrap().kind
+    );
+    assert_eq!(previous, std::fs::read(dir.file()).unwrap());
+    let parent = std::path::PathBuf::from(dir.file());
+    let files = std::fs::read_dir(parent.parent().unwrap()).unwrap();
+    assert_eq!(1, files.count());
+}

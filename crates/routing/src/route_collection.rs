@@ -19,7 +19,7 @@
 //!
 //! Upstream: symfony/routing RouteCollection.php
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 #[cfg(feature = "config")]
 use std::sync::Arc;
 
@@ -146,20 +146,34 @@ impl RouteCollection {
         self.remove_all(&[name]);
     }
 
-    /// `remove()` with a list of names. Aliases of a removed route go too.
+    /// `remove()` with a list of names. Aliases of a removed route or
+    /// alias go too.
     pub fn remove_all(&mut self, names: &[&[u8]]) {
-        let mut routes: HashSet<Vec<u8>> = HashSet::new();
+        let mut removed: Vec<PhpString> = Vec::new();
         for &n in names {
-            if self.routes.contains(n) {
-                routes.insert(n.to_vec());
+            if self.routes.contains(n) || self.aliases.contains(n) {
+                removed.push(PhpString::from(n));
             }
             self.unset(n);
         }
-        if routes.is_empty() {
+        if removed.is_empty() || self.aliases.is_empty() {
             return;
         }
-        self.aliases
-            .retain(|_, alias| !routes.contains(alias.id().as_bytes()));
+
+        let mut aliases_by_target: HashMap<PhpString, Vec<PhpString>> = HashMap::new();
+        for (name, alias) in self.aliases.iter() {
+            aliases_by_target
+                .entry(alias.id().clone())
+                .or_default()
+                .push(name.clone());
+        }
+
+        while let Some(target) = removed.pop() {
+            for name in aliases_by_target.remove(&target).unwrap_or_default() {
+                self.aliases.remove(&name);
+                removed.push(name);
+            }
+        }
     }
 
     /// `addCollection()`: appends the routes of `collection`, replacing

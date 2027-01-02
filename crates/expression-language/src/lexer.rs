@@ -111,7 +111,11 @@ pub fn operator_regex() -> String {
     for operator in ALTERNATION {
         let bytes = operator.as_bytes();
         let mut part = String::new();
-        if bytes[0].is_ascii_alphabetic() {
+        if operator == "not" {
+            // "not" begins an operand, so it can follow any punctuation,
+            // except a dot (property) or a curly brace (hash key)
+            part.push_str(r"(?<![\w\x7f-\xff.{])");
+        } else if bytes[0].is_ascii_alphabetic() {
             part.push_str(r"(?<=^|[\s(])");
         }
         let quoted = php2rs_compatibility_tools::regex::preg_quote(bytes, Some(b'/'));
@@ -353,13 +357,20 @@ fn is_space(b: u8) -> bool {
 
 /// The operator alternation at `i`.
 fn match_operator(e: &[u8], i: usize) -> Option<&'static str> {
-    ALTERNATION.into_iter().find(|operator| {
+    ALTERNATION.into_iter().find(|&operator| {
         let bytes = operator.as_bytes();
         if !e[i..].starts_with(bytes) {
             return false;
         }
-        if bytes[0].is_ascii_alphabetic() && i > 0 && !(is_space(e[i - 1]) || e[i - 1] == b'(') {
-            return false;
+        if let Some(&before) = i.checked_sub(1).and_then(|i| e.get(i)) {
+            let allowed = if operator == "not" {
+                !(is_name_start(before) || before.is_ascii_digit() || matches!(before, b'.' | b'{'))
+            } else {
+                !bytes[0].is_ascii_alphabetic() || is_space(before) || before == b'('
+            };
+            if !allowed {
+                return false;
+            }
         }
         if bytes[bytes.len() - 1].is_ascii_alphabetic() {
             match e.get(i + bytes.len()) {

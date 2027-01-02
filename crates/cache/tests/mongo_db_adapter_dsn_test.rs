@@ -244,13 +244,13 @@ fn testCreateConnectionReturnsConfiguredCollection() {
 
 /// `addDriverInfo($driverOptions)`.
 fn driver_info(driver_options: PhpArray) -> PhpArray {
-    add_driver_info(driver_options, "symfony-mongodb-cache", "0.1.0+8.2.2")
+    add_driver_info(driver_options, "symfony-mongodb-cache", "0.1.0+8.2.3")
 }
 
 #[test]
 fn testDriverInfoIdentifiesTheAdapter() {
     assert_eq!(
-        php_array!["driver" => php_array!["name" => "symfony-mongodb-cache", "version" => "v8.2.2"]],
+        php_array!["driver" => php_array!["name" => "symfony-mongodb-cache", "version" => "v8.2.3"]],
         driver_info(PhpArray::new())
     );
 }
@@ -260,7 +260,7 @@ fn testDriverInfoKeepsTheOneGivenByTheApplication() {
     let driver = php_array!["name" => "myapp", "version" => "1.2", "platform" => "my platform"];
     let expected = php_array![
         "name" => "symfony-mongodb-cache/myapp",
-        "version" => "v8.2.2/1.2",
+        "version" => "v8.2.3/1.2",
         "platform" => "my platform",
     ];
     assert_eq!(

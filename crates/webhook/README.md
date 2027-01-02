@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # symfony-webhook
 
-Port of [symfony/webhook](https://github.com/symfony/webhook) v8.2.2
-(`172eedc0`): receive webhooks (`Client\RequestParser`,
+Port of [symfony/webhook](https://github.com/symfony/webhook) v8.2.3
+(`5e60eaf4`): receive webhooks (`Client\RequestParser`,
 `Controller\WebhookController`) and send them (`Server\Transport`, the
 request configurators, `Messenger\SendWebhookHandler`).
 

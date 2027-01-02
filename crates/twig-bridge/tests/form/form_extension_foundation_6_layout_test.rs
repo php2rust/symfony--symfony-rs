@@ -1174,3 +1174,30 @@ fn testRowWithRowAttr() {
 fn testButtonRowWithRowAttr() {
     abstract_div_layout_test_case::testButtonRowWithRowAttr(&case());
 }
+
+#[test]
+fn testChoiceWithTranslatableLabelAndTranslationParameters() {
+    abstract_layout_test_case::testChoiceWithTranslatableLabelAndTranslationParameters(&case());
+}
+
+#[test]
+fn testExpandedChoiceWithTranslatableLabelAndTranslationParameters() {
+    abstract_layout_test_case::testExpandedChoiceWithTranslatableLabelAndTranslationParameters(
+        &case(),
+    );
+}
+
+#[test]
+fn testHelpWithTranslatableMessageAndTranslationParameters() {
+    abstract_layout_test_case::testHelpWithTranslatableMessageAndTranslationParameters(&case());
+}
+
+#[test]
+fn testLabelWithTranslatableMessageAndTranslationParameters() {
+    abstract_layout_test_case::testLabelWithTranslatableMessageAndTranslationParameters(&case());
+}
+
+#[test]
+fn testTranslatableAttributesWithInheritedTranslationParameters() {
+    abstract_layout_test_case::testTranslatableAttributesWithInheritedTranslationParameters(&case());
+}

@@ -6,11 +6,11 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, json};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{ChatMessage, MessageInterface, SentMessage, SharedMessage};
 use symfony_notifier::transport::http_support::{
-    array, array_filter, at, get, http_build_query, nullable, request, text,
+    array, at, get, http_build_query, nullable, request, text, without_empty,
 };
 use symfony_notifier::transport::{
     AbstractTransport, SharedHttpClient, http_client, supports_with_options,
@@ -377,8 +377,20 @@ impl TelegramTransport {
             self.token
         );
 
+        let mut payload = without_empty(&options);
+        if "body" == options_container {
+            let fields = payload;
+            payload = PhpArray::new();
+            for (key, value) in fields.iter() {
+                let value = match value {
+                    Value::Array(_) => json_field(value)?,
+                    value => value.clone(),
+                };
+                payload.insert(key.clone(), value);
+            }
+        }
         let mut request_options = PhpArray::new();
-        request_options.insert(options_container, Value::Array(array_filter(&options)));
+        request_options.insert(options_container, Value::Array(payload));
         let response = request(&self.client, "POST", &endpoint, request_options)?;
 
         let unreachable =
@@ -424,4 +436,22 @@ impl TelegramTransport {
     }
 }
 
+/// The exception that `json_encode()` throws.
+fn json_exception(failure: json::EncodeFailure) -> Error {
+    match failure {
+        json::EncodeFailure::Json { error, .. } => Error::other(
+            ["JsonException", "Exception", "Throwable"]
+                .map(str::to_owned)
+                .to_vec(),
+            error.message(),
+        ),
+        json::EncodeFailure::Thrown(thrown) => Error::runtime(thrown.to_string()),
+    }
+}
+
+/// `json_encode($value, \JSON_THROW_ON_ERROR)`: an array in a form body.
+fn json_field(value: &Value) -> Result<Value> {
+    let encoded = json::encode(value, json::JSON_THROW_ON_ERROR, 512).map_err(json_exception)?;
+    Ok(encoded.json.map_or(Value::Bool(false), Value::from))
+}
 symfony_notifier::abstract_transport!(TelegramTransport);

@@ -329,6 +329,9 @@ impl SplitMethod {
     }
 }
 
+/// The condition of a node that is read from an object of the decoded data.
+pub(crate) const IS_OBJECT: &str = "$data instanceof \\stdClass";
+
 /// `generateCollectionCondition($type, $accessor)`.
 fn collection_condition(ty: &Type, accessor: &str) -> String {
     match SplitMethod::of(ty) {
@@ -837,6 +840,7 @@ impl<'a> PhpGenerator<'a> {
                 context,
             ));
         }
+        let mut empty_value = None;
         for (n, condition) in nodes.iter().zip(&conditions) {
             let mut value = if can_be_decoded_with_json_decode(n, keep_decoded_collections) {
                 value_format(n, "$data")
@@ -875,7 +879,15 @@ impl<'a> PhpGenerator<'a> {
                 }
                 _ => {}
             }
+            if condition == IS_OBJECT && empty_value.is_none() {
+                empty_value = Some(value.clone());
+            }
             php.push_str(&line(&format!("if ({condition}) {{"), context));
+            php.push_str(&line(&format!("    return {value};"), context));
+            php.push_str(&line("}", context));
+        }
+        if let Some(value) = empty_value {
+            php.push_str(&line("if ([] === $data) {", context));
             php.push_str(&line(&format!("    return {value};"), context));
             php.push_str(&line("}", context));
         }
@@ -995,8 +1007,15 @@ impl<'a> PhpGenerator<'a> {
         if !source.denormalize {
             return type_guard(node, false, context);
         }
+        let or_empty = match SplitMethod::of(&ty) {
+            SplitMethod::Dict => " && [] !== $data",
+            SplitMethod::List | SplitMethod::Collection => "",
+        };
         [
-            format!("if (!({})) {{", collection_condition(&ty, "$data")),
+            format!(
+                "if (!({}){or_empty}) {{",
+                collection_condition(&ty, "$data")
+            ),
             format!("    {};", unexpected_value_throw(node, "$data")),
             "}".to_owned(),
         ]
@@ -1194,7 +1213,7 @@ impl<'a> PhpGenerator<'a> {
         } else {
             if source.denormalize {
                 for code in [
-                    "if (!$data instanceof \\stdClass) {",
+                    "if (!$data instanceof \\stdClass && [] !== $data) {",
                     &format!("    {};", unexpected_value_throw(node, "$data")),
                     "}",
                     "$data = (array) $data;",
@@ -1406,8 +1425,11 @@ impl<'a> PhpGenerator<'a> {
             return self.value_object_condition(&id, accessor);
         }
         match ty {
-            Type::Object(_) if denormalize => Ok(format!("{accessor} instanceof \\stdClass")),
-            Type::Object(_) => Ok(format!("\\is_array({accessor})")),
+            ty if identified_by(ty, TypeIdentifier::Object) => Ok(if denormalize {
+                format!("{accessor} instanceof \\stdClass")
+            } else {
+                format!("\\is_array({accessor})")
+            }),
             Type::Builtin(b) => Ok(format!(
                 "\\is_{}({accessor})",
                 b.get_type_identifier().value()

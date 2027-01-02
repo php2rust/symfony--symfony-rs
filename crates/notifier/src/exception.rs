@@ -12,7 +12,7 @@
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
-//! Upstream: symfony/notifier Exception/ExceptionInterface.php Exception/FlashMessageImportanceMapperException.php Exception/IncompleteDsnException.php Exception/InvalidArgumentException.php Exception/LengthException.php Exception/LogicException.php Exception/MissingRequiredOptionException.php Exception/MultipleExclusiveOptionsUsedException.php Exception/RuntimeException.php Exception/TransportException.php Exception/TransportExceptionInterface.php Exception/UnsupportedMessageTypeException.php Exception/UnsupportedOptionsException.php Exception/UnsupportedSchemeException.php
+//! Upstream: symfony/notifier Exception/ExceptionInterface.php Exception/FlashMessageImportanceMapperException.php Exception/IncompleteDsnException.php Exception/InvalidArgumentException.php Exception/LengthException.php Exception/LogicException.php Exception/MissingRequiredOptionException.php Exception/MultipleExclusiveOptionsUsedException.php Exception/RuntimeException.php Exception/TransportException.php Exception/TransportExceptionInterface.php Exception/TransportGroupException.php Exception/UnsupportedMessageTypeException.php Exception/UnsupportedOptionsException.php Exception/UnsupportedSchemeException.php
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -58,6 +58,8 @@ pub enum Class {
     Runtime,
     /// `TransportException`.
     Transport,
+    /// `TransportGroupException`.
+    TransportGroup,
     /// A class of another library, with its ancestry (itself first).
     Other(Vec<String>),
 }
@@ -132,8 +134,15 @@ impl Class {
                     "Throwable",
                 ],
             ),
-            Self::Transport => chain(
-                &["TransportException", "RuntimeException"],
+            Self::Transport | Self::TransportGroup => chain(
+                &[
+                    if matches!(self, Self::Transport) {
+                        "TransportException"
+                    } else {
+                        "TransportGroupException"
+                    },
+                    "RuntimeException",
+                ],
                 &[
                     TRANSPORT_EXCEPTION_INTERFACE,
                     EXCEPTION_INTERFACE,

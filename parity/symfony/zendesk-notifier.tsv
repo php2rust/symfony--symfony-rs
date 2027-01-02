@@ -1,4 +1,4 @@
-# symfony/zendesk-notifier at 9d23799775307446228a223e489e03096bf64312: upstream test	method	status	rust test
+# symfony/zendesk-notifier at 1d2b310e041b693a8e379c407072959fa160e3de: upstream test	method	status	rust test
 Tests/ZendeskTransportFactoryTest.php	ZendeskTransportFactoryTest::testCreate	ported	crates/zendesk-notifier/tests/zendesk_transport_factory_test.rs::testCreate
 Tests/ZendeskTransportFactoryTest.php	ZendeskTransportFactoryTest::testIncompleteDsnException	ported	crates/zendesk-notifier/tests/zendesk_transport_factory_test.rs::testIncompleteDsnException
 Tests/ZendeskTransportFactoryTest.php	ZendeskTransportFactoryTest::testSupports	ported	crates/zendesk-notifier/tests/zendesk_transport_factory_test.rs::testSupports

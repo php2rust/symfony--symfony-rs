@@ -1,4 +1,4 @@
-//! Node/BinaryNodeTest.php at symfony/expression-language v8.2.2. Names
+//! Node/BinaryNodeTest.php at symfony/expression-language v8.2.3. Names
 //! and assertions are PHPUnit's. `eval()` of compiled code is not
 //! available: testCompileMatchesWithInvalidRegexpAsExpression checks the
 //! compiled source and runs the regex check the compiled closure runs.

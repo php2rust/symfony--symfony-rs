@@ -1,6 +1,6 @@
 //! `FrameworkBundle`'s
 //! Tests/DependencyInjection/Compiler/JsonSchemaConfigDumpPassTest.php at
-//! v8.2.2: the tests of the pass with bundles of their own. The tests of
+//! v8.2.3: the tests of the pass with bundles of their own. The tests of
 //! the schemas of `FrameworkBundle`, `SecurityBundle` and the component
 //! bundles belong to those crates. Names and assertions are PHPUnit's; the
 //! bundles come from [`BundleClasses`] in place of PHP's class loader.

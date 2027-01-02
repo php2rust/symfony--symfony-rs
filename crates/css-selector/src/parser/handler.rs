@@ -71,6 +71,10 @@ impl HandlerInterface for IdentifierHandler {
         let Some(found) = reader.find_pattern(self.patterns.get_identifier_pattern()) else {
             return Ok(false);
         };
+        // `--(?!>)`: the CDC token is not an identifier
+        if found[0] == b"--" && reader.get_substring(1, 2) == b">" {
+            return Ok(false);
+        }
         let value = self.escaping.escape_unicode(&found[0]);
         stream.push(Token::of(
             TokenType::Identifier,

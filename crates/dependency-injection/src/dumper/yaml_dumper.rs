@@ -7,7 +7,6 @@
 //!
 //! Upstream: symfony/dependency-injection Dumper/YamlDumper.php
 
-use std::fmt::Write as _;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::array::Key;
@@ -294,32 +293,35 @@ impl<'a> YamlDumper<'a> {
         Ok(code)
     }
 
-    fn add_service_alias(alias: &str, id: &Alias) -> Vec<u8> {
-        let mut deprecated = String::new();
+    fn add_service_alias(&self, alias: &str, target: &str, id: &Alias) -> Result<Vec<u8>> {
+        let mut deprecated = Vec::new();
 
         let deprecation = id.deprecation("%alias_id%");
         if let Some(deprecation) = &deprecation {
-            deprecated.push_str("        deprecated:\n");
+            deprecated.extend_from_slice(b"        deprecated:\n");
             for (key, value) in [
                 ("package", &deprecation.package),
                 ("version", &deprecation.version),
                 ("message", &deprecation.message),
             ] {
                 if !value.is_empty() {
-                    let _ = writeln!(deprecated, "            {key}: {value}");
+                    deprecated.extend_from_slice(format!("            {key}: ").as_bytes());
+                    deprecated.extend(self.yaml(&Value::from(value.as_str()), 0, 0)?);
+                    deprecated.push(b'\n');
                 }
             }
         }
 
         if deprecation.is_none() && id.is_private() {
-            return format!("    {alias}: '@{}'\n", id.id()).into_bytes();
+            return Ok(format!("    {alias}: '@{target}'\n").into_bytes());
         }
 
+        let mut code = format!("    {alias}:\n        alias: {target}\n").into_bytes();
         if id.is_public() {
-            deprecated = format!("        public: true\n{deprecated}");
+            code.extend_from_slice(b"        public: true\n");
         }
-
-        format!("    {alias}:\n        alias: {}\n{deprecated}", id.id()).into_bytes()
+        code.extend(deprecated);
+        Ok(code)
     }
 
     fn add_services(&mut self) -> Result<Vec<u8>> {
@@ -341,16 +343,16 @@ impl<'a> YamlDumper<'a> {
 
         let aliases = self.base.container().get_aliases();
         for (alias, id) in aliases.iter() {
-            let mut id = id;
+            let mut target = id.id();
             let mut steps = 0;
-            while let Some(next) = aliases.get(&id.id()) {
+            while let Some(next) = aliases.get(&target) {
                 if steps > aliases.len() {
                     break;
                 }
                 steps += 1;
-                id = next;
+                target = next.id();
             }
-            code.extend(Self::add_service_alias(alias, id));
+            code.extend(self.add_service_alias(alias, &target, id)?);
         }
 
         Ok(code)
@@ -377,6 +379,7 @@ impl<'a> YamlDumper<'a> {
             let method = array.get(&Key::Int(1)).cloned().unwrap_or_default();
             let first = match Reference::from_value(&first) {
                 Some(reference) => Value::from(service_call(reference.id(), Some(reference))),
+                None if Definition::from_value(&first).is_some() => self.dump_value(&first)?,
                 None => first,
             };
             Value::Array(PhpArray::list([first, method]))
@@ -440,60 +443,36 @@ impl<'a> YamlDumper<'a> {
 
             if let Some((tag, is_iterator)) = tag {
                 let tag_name = Value::from(tag.tag().unwrap_or_default());
-                let mut content = match tag.index_attribute() {
-                    None => tag_name,
-                    Some(index_attribute) => {
-                        let mut content = PhpArray::new();
-                        content.insert("tag", tag_name);
-                        content.insert("index_by", Value::from(index_attribute.as_str()));
+                let mut content = PhpArray::new();
+                content.insert("tag", tag_name.clone());
 
-                        let default_prefix = default_prefix(&index_attribute);
-                        if let Some(method) = tag.default_index_method(false)
-                            && method != format!("{default_prefix}Name")
-                        {
-                            content.insert("default_index_method", Value::from(method));
-                        }
-                        if let Some(method) = tag.default_priority_method(false)
-                            && method != format!("{default_prefix}Priority")
-                        {
-                            content.insert("default_priority_method", Value::from(method));
-                        }
-                        Value::Array(content)
+                let index_attribute = tag.index_attribute();
+                let default_prefix = index_attribute.as_deref().map_or_default(default_prefix);
+                if let Some(index_attribute) = index_attribute {
+                    content.insert("index_by", Value::from(index_attribute));
+                }
+                if let Some(method) = tag.default_index_method(false)
+                    && method != format!("{default_prefix}Name")
+                {
+                    content.insert("default_index_method", Value::from(method));
+                }
+                if let Some(method) = tag.default_priority_method(false)
+                    && method != format!("{default_prefix}Priority")
+                {
+                    content.insert("default_priority_method", Value::from(method));
+                }
+                match tag.exclude().as_slice() {
+                    [] => {}
+                    [exclude] => {
+                        content.insert("exclude", Value::from(exclude.as_str()));
                     }
-                };
-                let excludes = tag.exclude();
-                if !excludes.is_empty() {
-                    let mut map = match content {
-                        Value::Array(map) => map,
-                        other => {
-                            let mut map = PhpArray::new();
-                            map.insert("tag", other);
-                            map
-                        }
-                    };
-                    map.insert(
-                        "exclude",
-                        if excludes.len() == 1 {
-                            Value::from(excludes[0].as_str())
-                        } else {
-                            Value::Array(PhpArray::list(
-                                excludes.iter().map(|e| Value::from(e.as_str())),
-                            ))
-                        },
-                    );
-                    content = Value::Array(map);
+                    excludes => {
+                        let list = excludes.iter().map(|e| Value::from(e.as_str()));
+                        content.insert("exclude", Value::Array(PhpArray::list(list)));
+                    }
                 }
                 if !tag.exclude_self() {
-                    // `$content['exclude_self'] = false` on the tag name
-                    // (a string) is PHP's `TypeError`.
-                    let Value::Array(mut map) = content else {
-                        return Err(Error::new(
-                            ErrorKind::Other("TypeError".to_string()),
-                            "Cannot access offset of type string on string",
-                        ));
-                    };
-                    map.insert("exclude_self", Value::Bool(false));
-                    content = Value::Array(map);
+                    content.insert("exclude_self", Value::Bool(false));
                 }
 
                 return Ok(tagged(
@@ -502,7 +481,11 @@ impl<'a> YamlDumper<'a> {
                     } else {
                         "tagged_locator"
                     },
-                    content,
+                    if content.len() == 1 {
+                        tag_name
+                    } else {
+                        Value::Array(content)
+                    },
                 ));
             }
 
@@ -580,6 +563,12 @@ impl<'a> YamlDumper<'a> {
             )));
         }
 
+        if let Value::String(string) = value
+            && string.as_bytes().starts_with(b"@")
+        {
+            return self.resolve(Value::String(escape_at(string)));
+        }
+
         self.resolve(value.clone())
     }
 
@@ -593,9 +582,7 @@ impl<'a> YamlDumper<'a> {
             } else if let Value::String(s) = value
                 && s.as_bytes().starts_with(b"@")
             {
-                let mut out = b"@".to_vec();
-                out.extend_from_slice(s.as_bytes());
-                Value::String(PhpString::from(out))
+                Value::String(escape_at(s))
             } else {
                 value.clone()
             };
@@ -615,6 +602,13 @@ impl DumperInterface for YamlDumper<'_> {
     fn dump(&mut self, _options: &PhpArray) -> Result<PhpString> {
         self.dump_yaml()
     }
+}
+
+/// `'@'.$value`: a string that is not a reference.
+fn escape_at(value: &PhpString) -> PhpString {
+    let mut out = b"@".to_vec();
+    out.extend_from_slice(value.as_bytes());
+    PhpString::from(out)
 }
 
 /// `$value[$key]` of a parsed document, or null.

@@ -13,7 +13,7 @@ use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::smtp::esmtp_transport::EsmtpTransport;
 use symfony_mailer::{EnvelopeRef, SentMessage, SharedMessage};
 
-use super::add_mandrill_headers;
+use super::{add_mandrill_headers, add_tracking_headers};
 
 const CLASS: &str =
     "Symfony\\Component\\Mailer\\Bridge\\Mailchimp\\Transport\\MandrillSmtpTransport";
@@ -42,7 +42,8 @@ impl MandrillSmtpTransport {
             None,
             None,
         )
-        .with_class(CLASS);
+        .with_class(CLASS)
+        .with_tracking_headers(add_tracking_headers);
         esmtp.set_require_tls(true);
         esmtp.set_username(username);
         esmtp.set_password(password);

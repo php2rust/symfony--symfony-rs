@@ -23,6 +23,7 @@ use std::fmt::Write as _;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 
 use crate::exception::{ConsoleError, Result};
 use crate::formatter::output_formatter::OutputFormatter;
@@ -41,6 +42,7 @@ use crate::output::output::{OUTPUT_NORMAL, OUTPUT_RAW, Output, OutputInterface, 
 use crate::output::shared_output::{SharedOutput, SharedOutputRef};
 use crate::output::trimmed_buffer_output::TrimmedBufferOutput;
 use crate::php::sprintf_s;
+use crate::question::choice_question::to_string;
 use crate::question::question::{Callback, Question};
 use crate::terminal::Terminal;
 
@@ -79,6 +81,8 @@ pub struct SymfonyStyle<'a> {
     progress_bar: Option<ProgressBar>,
     /// What the style's progress bars wrote and the output does not have yet.
     progress_buffer: Option<Arc<Mutex<Output<Pending>>>>,
+    /// `$dispatcher`.
+    dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
 }
 
 /// The bytes a style's progress bar wrote.
@@ -164,7 +168,19 @@ impl<'a> SymfonyStyle<'a> {
             table_section: None,
             progress_bar: None,
             progress_buffer: None,
+            dispatcher: None,
         })
+    }
+
+    /// `new SymfonyStyle($input, $output, $dispatcher)`: the answers to
+    /// questions with constraints are validated through the dispatcher.
+    #[must_use]
+    pub fn with_dispatcher(
+        mut self,
+        dispatcher: Option<Arc<dyn EventDispatcherInterface>>,
+    ) -> Self {
+        self.dispatcher = dispatcher;
+        self
     }
 
     /// The input the style was made with.
@@ -211,10 +227,7 @@ impl<'a> SymfonyStyle<'a> {
 
     fn heading(&mut self, message: &str, underline: &str) -> Result<()> {
         self.auto_prepend_block()?;
-        let width = Helper::width(&Helper::remove_decoration(
-            self.output.get_formatter(),
-            message,
-        )?);
+        let width = self.get_longest_line_width(message)?;
         self.writeln_all(
             &[
                 format!(
@@ -228,10 +241,24 @@ impl<'a> SymfonyStyle<'a> {
         self.new_line(1)
     }
 
+    /// `getLongestLineWidth($message)`.
+    fn get_longest_line_width(&mut self, message: &str) -> Result<usize> {
+        let text = Helper::remove_decoration(self.output.get_formatter(), message)?;
+        Ok(text
+            .replace("\r\n", "\n")
+            .split(['\r', '\n'])
+            .map(Helper::width)
+            .max()
+            .unwrap_or(0))
+    }
+
     /// `listing($elements)`.
     pub fn listing(&mut self, elements: &[&str]) -> Result<()> {
         self.auto_prepend_text()?;
-        let elements: Vec<String> = elements.iter().map(|e| format!(" * {e}")).collect();
+        let elements: Vec<String> = elements
+            .iter()
+            .map(|element| format!(" * {}", indent_next_lines(element)))
+            .collect();
         self.writeln_all(&elements, OUTPUT_NORMAL)?;
         self.new_line(1)
     }
@@ -516,9 +543,23 @@ impl<'a> SymfonyStyle<'a> {
                     );
                 }
             }
-            if let Some(flipped) = Key::from_value(&default).and_then(|k| values.get(&k)) {
-                default = flipped.clone();
+            if matches!(default, Value::Float(_)) {
+                default = Value::String(to_string(&default)?);
             }
+            // isset($values[$default]) ? $values[$default] : $default
+            let flipped = |value: &Value| {
+                Key::from_value(value)
+                    .and_then(|key| values.get(&key))
+                    .cloned()
+            };
+            let key = flipped(&default).unwrap_or(default);
+            default = match flipped(&key) {
+                Some(_) => Key::from_value(&key)
+                    .and_then(|key| choices.get(&key))
+                    .cloned()
+                    .unwrap_or_default(),
+                None => key,
+            };
         }
 
         let mut question_choice = Question::choice(question, choices, default)?;
@@ -535,7 +576,7 @@ impl<'a> SymfonyStyle<'a> {
 
         // $this->questionHelper ??= new SymfonyQuestionHelper(): it keeps
         // no state between questions
-        let question_helper = SymfonyQuestionHelper::new();
+        let question_helper = SymfonyQuestionHelper::with_dispatcher(self.dispatcher.clone());
 
         let input = self.input;
         let answer = question_helper.ask(input, self, question)?;
@@ -590,14 +631,14 @@ impl<'a> SymfonyStyle<'a> {
     /// `getErrorStyle()`: a new style on the error output of a
     /// `ConsoleOutputInterface`, on the same output otherwise.
     pub fn get_error_style(self) -> Result<Self> {
-        let (input, output) = (self.input, self.output);
+        let (input, output, dispatcher) = (self.input, self.output, self.dispatcher);
         if output.has_error_output() {
             let error_output = output
                 .get_error_output()
                 .ok_or_else(|| ConsoleError::Runtime("The error output went away.".to_owned()))?;
-            return SymfonyStyle::new(input, error_output);
+            return Ok(SymfonyStyle::new(input, error_output)?.with_dispatcher(dispatcher));
         }
-        SymfonyStyle::new(input, output)
+        Ok(SymfonyStyle::new(input, output)?.with_dispatcher(dispatcher))
     }
 
     /// `$io = new SymfonyStyle($input, $output); $errorIo =
@@ -1061,4 +1102,27 @@ impl StyleInterface for SymfonyStyle<'_> {
     fn warning(&mut self, messages: &[&str]) -> Result<()> {
         SymfonyStyle::warning(self, messages)
     }
+}
+
+/// The item of a `listing()` with its next lines indented. When they are
+/// all indented already, the item is kept as it is.
+fn indent_next_lines(element: &str) -> String {
+    // \S after the line break, and not the end of the item
+    let is_space = |c: u8| matches!(c, b' ' | b'\t' | b'\n' | b'\r' | 0x0b | 0x0c);
+    let mut lines = element.split('\n');
+    let first = lines.next().unwrap_or_default().to_owned();
+    if !lines
+        .clone()
+        .any(|line| line.as_bytes().first().is_some_and(|&c| !is_space(c)))
+    {
+        return element.to_owned();
+    }
+    lines.fold(first, |mut text, line| {
+        text.push('\n');
+        if !line.is_empty() && !line.starts_with('\r') {
+            text.push_str("   ");
+        }
+        text.push_str(line);
+        text
+    })
 }

@@ -177,6 +177,34 @@ impl JsonManifestVersionStrategy {
             Some(value) => return string_return(value).map(Some),
         }
 
+        let (mut file, mut fragment) = split_before(path, b'#');
+        let mut query = None;
+        if !is_set(&data, file)
+            && let (name, Some(rest)) = split_before(path, b'?')
+        {
+            // search in the full path, as the name of the file can contain a "#"
+            file = name;
+            let (own_query, own_fragment) = split_before(&rest[1..], b'#');
+            query = Some(own_query);
+            fragment = own_fragment;
+        }
+
+        if let Some(value) = data
+            .get(&Key::from_bytes(file))
+            .filter(|value| !value.is_null())
+        {
+            let value = string_return(value)?;
+            let (url, url_fragment) = split_before(&value, b'#');
+            let mut url = url.to_vec();
+            if let Some(query) = query {
+                url.push(if url.contains(&b'?') { b'&' } else { b'?' });
+                url.extend_from_slice(query);
+            }
+            url.extend_from_slice(fragment.or(url_fragment).unwrap_or_default());
+
+            return Ok(Some(url));
+        }
+
         if self.strict_mode {
             let mut message = format!(
                 r#"Asset "{}" not found in manifest "{}"."#,
@@ -209,6 +237,20 @@ impl VersionStrategyInterface for JsonManifestVersionStrategy {
             _ => path.to_vec(),
         })
     }
+}
+
+/// `text` before the first `delimiter`, and the rest from it on.
+fn split_before(text: &[u8], delimiter: u8) -> (&[u8], Option<&[u8]>) {
+    match text.iter().position(|&b| b == delimiter) {
+        Some(pos) => (&text[..pos], Some(&text[pos..])),
+        None => (text, None),
+    }
+}
+
+/// `isset($this->manifestData[$file])`.
+fn is_set(data: &PhpArray, file: &[u8]) -> bool {
+    data.get(&Key::from_bytes(file))
+        .is_some_and(|value| !value.is_null())
 }
 
 /// A manifest value as the `?string` return type: a string, or a scalar

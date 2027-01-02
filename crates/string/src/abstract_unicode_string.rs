@@ -724,15 +724,27 @@ pub(crate) fn from_code_points<S: AbstractString>(codes: &[i64]) -> Result<S> {
 
 /// `camel()`.
 pub(crate) fn camel<S: AbstractString>(s: &S) -> Result<S> {
-    let words =
-        Regex::new(b"/[^\\pL0-9]++/u", "preg_replace")?.replace(s.as_bytes(), b" ", None)?;
+    // a letter keeps its combining marks; the other marks, like the variation selector of an emoji, are separators
+    // (upstream skips the first alternative with (*SKIP)(*F); here the callback keeps it)
+    let words = Regex::new(b"/(\\pL\\pM*+)|[^\\pL0-9]++/u", "preg_replace")?.replace_callback(
+        s.as_bytes(),
+        None,
+        |m| {
+            Ok(m.get(1)
+                .copied()
+                .flatten()
+                .filter(|letter| !letter.is_empty())
+                .unwrap_or(b" ")
+                .to_vec())
+        },
+    )?;
     let words = String::from_utf8(words).unwrap_or_default();
     let mut parts = words.trim_matches(' ').split(' ');
     let first = parts.next().unwrap_or_default();
 
     // the first word starts lowercased unless an uppercase letter follows (XMLHttpRequest, iPhone), the other ones start uppercased
     let mut chars = first.chars();
-    let mut out = if Regex::new(b"/^.\\p{Lu}/u", "preg_match")?
+    let mut out = if Regex::new(b"/^.\\pM*+\\p{Lu}/u", "preg_match")?
         .first(first.as_bytes(), 0)?
         .is_some()
     {
@@ -901,24 +913,41 @@ pub(crate) fn reverse<S: AbstractString>(s: &S) -> S {
 /// `snake()`.
 pub(crate) fn snake<S: AbstractString>(s: &S) -> Result<S> {
     let camel = s.camel()?;
-    let first = Regex::new(b"/(\\p{Lu})(?=\\p{Lu}\\p{Ll})/u", "preg_replace")?.replace(
-        camel.as_bytes(),
-        b"\\1_",
-        None,
-    )?;
-    let second = Regex::new(b"/([\\p{Ll}0-9])(\\p{Lu})/u", "preg_replace")?
+    let first = Regex::new(
+        b"/(\\p{Lu}\\pM*+)(?=\\p{Lu}\\pM*+\\p{Ll})/u",
+        "preg_replace",
+    )?
+    .replace(camel.as_bytes(), b"\\1_", None)?;
+    let second = Regex::new(b"/([\\p{Ll}0-9]\\pM*+)(\\p{Lu})/u", "preg_replace")?
         .replace(&first, b"\\1_\\2", None)?;
     Ok(s.with_string(mb::strtolower(utf8(&second)?).into_bytes()))
 }
 
 /// `title($allWords)`.
 pub(crate) fn title<S: AbstractString>(s: &S, all_words: bool) -> Result<S> {
-    let limit = if all_words { None } else { Some(1) };
-    let out = Regex::new(b"/\\b./u", "preg_replace_callback")?.replace_callback(
+    let mut converted = false;
+    // As with MB_CASE_TITLE, a combining mark or an apostrophe inside a word doesn't start a new one: "don't" gives "Don't"
+    let out = Regex::new(
+        // (upstream skips the first alternative with (*SKIP)(*F); here the callback keeps it)
+        // \w and \b are spelled out as PCRE2 10.44 reads them under /u: php-regex counts every mark as \w
+        b"/((?<=\\pL)\\pM++[\\p{L}\\p{N}\\p{Mn}\\p{Pc}]?)|(?<![\\p{L}\\p{M}]['\\x{2019}])(?:(?<![\\p{L}\\p{N}\\p{Mn}\\p{Pc}])(?=[\\p{L}\\p{N}\\p{Mn}\\p{Pc}])|(?<=[\\p{L}\\p{N}\\p{Mn}\\p{Pc}])(?![\\p{L}\\p{N}\\p{Mn}\\p{Pc}]))./u",
+        "preg_replace_callback",
+    )?
+    .replace_callback(
         s.as_bytes(),
-        limit,
+        None,
         |m| {
-            let c = std::str::from_utf8(m[0].unwrap_or_default()).unwrap_or_default();
+            let matched = m[0].unwrap_or_default();
+            let skipped = m
+                .get(1)
+                .copied()
+                .flatten()
+                .is_some_and(|part| !part.is_empty());
+            if skipped || (converted && !all_words) {
+                return Ok(matched.to_vec());
+            }
+            converted = true;
+            let c = std::str::from_utf8(matched).unwrap_or_default();
             Ok(c.chars()
                 .map(mb::title_char)
                 .collect::<String>()
@@ -1023,15 +1052,13 @@ pub(crate) fn width(string: &str, ignore_ansi_decoration: bool) -> usize {
     if s.contains('\r') {
         s = s.replace("\r\n", "\n").replace('\r', "\n");
     }
-    if !ignore_ansi_decoration {
-        s.retain(|c| !is_cc(c));
-    }
+
     let mut width = 0;
     for line in s.split('\n') {
         let line = if ignore_ansi_decoration {
             remove_ansi(line)
         } else {
-            line.to_owned()
+            line.replace(is_cc, "")
         };
         let line_width = wcswidth(&line);
         if line_width > width as i64 {

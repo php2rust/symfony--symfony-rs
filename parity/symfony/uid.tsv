@@ -1,4 +1,4 @@
-# symfony/uid at 980a866e9a9c5259235525251f1a427d102e4359: upstream test	method	status	rust test
+# symfony/uid at 038d04a73270d2c6bffcb2e0c976ca47c3c68358: upstream test	method	status	rust test
 Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testComplete	ported	crates/uid/tests/command/generate_ulid_command_test.rs::testComplete
 Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testCount	ported	crates/uid/tests/command/generate_ulid_command_test.rs::testCount
 Tests/Command/GenerateUlidCommandTest.php	GenerateUlidCommandTest::testDefaults	ported	crates/uid/tests/command/generate_ulid_command_test.rs::testDefaults
@@ -115,6 +115,7 @@ Tests/Uuid47TransformerTest.php	Uuid47TransformerTest::testEncodeReturnType	port
 Tests/Uuid47TransformerTest.php	Uuid47TransformerTest::testLongSecretIsSha256TruncatedTo16Bytes	ported	crates/uid/tests/uuid47_transformer_test.rs::testLongSecretIsSha256TruncatedTo16Bytes
 Tests/Uuid47TransformerTest.php	Uuid47TransformerTest::testRandomBitsPreserved	ported	crates/uid/tests/uuid47_transformer_test.rs::testRandomBitsPreserved
 Tests/Uuid47TransformerTest.php	Uuid47TransformerTest::testRoundTrip	ported	crates/uid/tests/uuid47_transformer_test.rs::testRoundTrip
+Tests/Uuid47TransformerTest.php	Uuid47TransformerTest::testTransformMarksSecretAsSensitive	n/a: reads a PHP attribute (#[\SensitiveParameter]) by reflection; the Rust function has no stack trace with arguments	
 Tests/UuidTest.php	UuidTest::testBase58	ported	crates/uid/tests/uuid_test.rs::testBase58
 Tests/UuidTest.php	UuidTest::testBinary	ported	crates/uid/tests/uuid_test.rs::testBinary
 Tests/UuidTest.php	UuidTest::testCompare	ported	crates/uid/tests/uuid_test.rs::testCompare
@@ -136,6 +137,8 @@ Tests/UuidTest.php	UuidTest::testFromRfc4122InvalidFormat	ported	crates/uid/test
 Tests/UuidTest.php	UuidTest::testFromStringBase58Padding	ported	crates/uid/tests/uuid_test.rs::testFromStringBase58Padding
 Tests/UuidTest.php	UuidTest::testFromStringOnExtendedClassReturnsStatic	ported	crates/uid/tests/uuid_test.rs::testFromStringOnExtendedClassReturnsStatic
 Tests/UuidTest.php	UuidTest::testFromUlid	ported	crates/uid/tests/uuid_test.rs::testFromUlid
+Tests/UuidTest.php	UuidTest::testGenerateAfterTheLargestTimestamp	ported	crates/uid/tests/uuid_test.rs::testGenerateAfterTheLargestTimestamp
+Tests/UuidTest.php	UuidTest::testGenerateAtTheLargestTimestamp	ported	crates/uid/tests/uuid_test.rs::testGenerateAtTheLargestTimestamp
 Tests/UuidTest.php	UuidTest::testGenerateBeforeUnixEpoch	ported	crates/uid/tests/uuid_test.rs::testGenerateBeforeUnixEpoch
 Tests/UuidTest.php	UuidTest::testGetDateTime	ported	crates/uid/tests/uuid_test.rs::testGetDateTime
 Tests/UuidTest.php	UuidTest::testHashable	ported	crates/uid/tests/uuid_test.rs::testHashable

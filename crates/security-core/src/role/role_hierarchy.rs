@@ -124,14 +124,20 @@ impl RoleHierarchy {
 
     /// `getParentRoleNames($roles)`.
     pub fn get_parent_role_names(&self, roles: &[String]) -> Vec<String> {
+        let reachable_roles;
+        let map = if self.role_placeholders_patterns.is_empty() {
+            &self.map
+        } else {
+            reachable_roles = self.get_reachable_roles_of_hierarchy();
+            &reachable_roles
+        };
         let mut parent_roles = Vec::new();
 
         for role in roles {
             add(&mut parent_roles, role);
 
-            for (parent, children) in &self.map {
-                // a placeholder is a pattern, not a role anyone can hold
-                if children.contains(role) && !self.is_placeholder(parent) {
+            for (parent, children) in map {
+                if children.contains(role) {
                     add(&mut parent_roles, parent);
                 }
             }
@@ -164,6 +170,26 @@ impl RoleHierarchy {
             })
             .map(|(placeholder, _)| placeholder.clone())
             .collect()
+    }
+
+    /// `getReachableRolesOfHierarchy()`: the roles that each role named in
+    /// the hierarchy reaches, placeholders included.
+    ///
+    /// The placeholders themselves are left out: they are patterns, not
+    /// roles anyone can hold.
+    fn get_reachable_roles_of_hierarchy(&self) -> Vec<(String, Vec<String>)> {
+        let mut map: Vec<(String, Vec<String>)> = Vec::new();
+
+        for (main, roles) in &self.map {
+            for role in std::iter::once(main).chain(roles) {
+                if !self.is_placeholder(role) && !map.iter().any(|(known, _)| known == role) {
+                    let reachable = self.get_reachable_role_names(std::slice::from_ref(role));
+                    map.push((role.clone(), reachable));
+                }
+            }
+        }
+
+        map
     }
 
     /// `addRolesMatchingPlaceholders($reachableRoles)`: adds the roles the

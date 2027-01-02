@@ -389,7 +389,13 @@ pub fn register_php_fixtures(loader: &PhpFileLoader, fixtures: &str) {
                     .add("foo", "/foo")?
                     .add("bar", php_array!["en" => "/bar"])?;
 
-                routes.add("baz", php_array!["en" => "/baz"])?;
+                let collection = routes.add("baz", php_array!["en" => "/baz"])?;
+                collection
+                    .add(
+                        "with_default_path",
+                        php_array!["en" => "/hello", "fr" => "/bonjour", 0 => "/hi"],
+                    )?
+                    .controller("hello")?;
 
                 routes
                     .import("php_dsl_sub_i18n.php", None, false, &none())?

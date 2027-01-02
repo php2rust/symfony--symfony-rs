@@ -10,7 +10,7 @@ use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
 use symfony_notifier::transport::http_support::{
-    array, array_filter, at, get, request, status_code, text, to_array,
+    array, at, get, request, status_code, text, to_array, without_empty,
 };
 use symfony_notifier::transport::{
     AbstractTransport, SharedHttpClient, http_client, supports_with_options,
@@ -126,7 +126,7 @@ impl MessageMediaTransport {
                     "json",
                     Value::Array(array([(
                         "messages",
-                        Value::Array(PhpArray::list([Value::Array(array_filter(&options))])),
+                        Value::Array(PhpArray::list([Value::Array(without_empty(&options))])),
                     )])),
                 ),
             ]),

@@ -21,7 +21,8 @@ use php2rs_rustfony_http_foundation::php::{
     UPLOAD_ERR_CANT_WRITE, UPLOAD_ERR_EXTENSION, UPLOAD_ERR_FORM_SIZE, UPLOAD_ERR_INI_SIZE,
     UPLOAD_ERR_NO_FILE, UPLOAD_ERR_NO_TMP_DIR, UPLOAD_ERR_OK, UPLOAD_ERR_PARTIAL,
 };
-use php2rs_rustfony_http_foundation::uploaded_file::UploadedFile;
+use php2rs_rustfony_http_foundation::uploaded_file::{UploadedFile, max_filesize};
+use rstest::rstest;
 
 use crate::files;
 
@@ -378,6 +379,20 @@ fn testGetMaxFilesize() {
         panic!("not an int: {size:?}");
     };
     assert!(size > 0);
+}
+
+#[rstest]
+#[case::unlimited_post_size("-1", "2M", 2 * 1024 * 1024)]
+#[case::unlimited_upload_size("1M", "-1", 1024 * 1024)]
+#[case::both_unlimited("-1", "-1", i64::MAX)]
+#[case::both_disabled("0", "0", i64::MAX)]
+fn testGetMaxFilesizeWithUnlimitedSettings(
+    #[case] post_max_size: &str,
+    #[case] upload_max_filesize: &str,
+    #[case] expected: i64,
+) {
+    let size = max_filesize(post_max_size.as_bytes(), upload_max_filesize.as_bytes());
+    assert_eq!(Number::Int(expected), size);
 }
 
 #[test]

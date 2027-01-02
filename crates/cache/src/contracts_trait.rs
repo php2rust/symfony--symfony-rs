@@ -11,7 +11,7 @@
 //!
 //! Upstream: symfony/cache Traits/ContractsTrait.php Internal/ChainAdapterCallback.php
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
@@ -156,18 +156,29 @@ impl std::fmt::Debug for WrapperContext<'_> {
 #[derive(Debug)]
 pub struct ChainAdapterCallback {
     save: Cell<bool>,
+    item: RefCell<Option<CacheItem>>,
 }
 
 impl ChainAdapterCallback {
     pub(crate) const fn new() -> Self {
         Self {
             save: Cell::new(true),
+            item: RefCell::new(None),
         }
     }
 
     /// `$this->save`.
     pub const fn save(&self) -> bool {
         self.save.get()
+    }
+
+    /// `$this->item`: the item that the callback computed.
+    pub fn item(&self) -> Option<CacheItem> {
+        self.item.borrow().clone()
+    }
+
+    pub(crate) fn set_item(&self, item: &CacheItem) {
+        *self.item.borrow_mut() = Some(item.clone());
     }
 
     pub(crate) fn set_save(&self, save: bool) {

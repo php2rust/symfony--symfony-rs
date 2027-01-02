@@ -2,9 +2,11 @@
 //! a command's standard input, output and error (`proc_open()`).
 //!
 //! The command runs as PHP's `proc_open()` runs a string: `/bin/sh -c`.
-//! The output and the error are read by a thread each, so that
-//! `hasPendingData()` and the non-blocking read of the error right after
-//! the start need no `stream_select()` on a pipe.
+//! The output of an interactive command is read by a thread, so that
+//! `hasPendingData()` needs no `stream_select()` on a pipe. The error, and
+//! the output of another command, go to a temporary file, as upstream: a
+//! full pipe cannot stop the command while the message is written. Without
+//! a temporary file, threads read the pipes.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -12,10 +14,10 @@
 
 use std::any::Any;
 use std::fmt;
-use std::io::{self, Read, Write};
+use std::fs::File;
+use std::io::{self, Read, Seek as _, Write};
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::mpsc::{self, Receiver, TryRecvError};
-use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::{self, JoinHandle};
 
 use super::abstract_stream::{AbstractStream, Stream, StreamIo};
@@ -90,20 +92,47 @@ impl StreamIo for ProcessIo {
     }
 }
 
-/// The running command (`$this->stream`, the process resource) and the
-/// error read so far (`$this->err`).
+/// `$this->err`.
+enum ErrorOutput {
+    /// The temporary file, also the output of a command that is not
+    /// interactive.
+    File(File),
+    /// The pipe, read by a thread.
+    Pipe(JoinHandle<Vec<u8>>),
+}
+
+impl ErrorOutput {
+    /// What the command wrote, when it is done.
+    fn contents(self) -> Vec<u8> {
+        match self {
+            Self::File(mut file) => {
+                let mut contents = Vec::new();
+                // an error that cannot be read is an empty one
+                let _ = file.rewind().and_then(|()| file.read_to_end(&mut contents));
+                contents
+            }
+            Self::Pipe(reader) => reader.join().unwrap_or_default(),
+        }
+    }
+}
+
+/// The running command (`$this->stream`, the process resource).
 struct Process {
     child: Child,
-    stderr: Arc<Mutex<Vec<u8>>>,
-    stderr_reader: JoinHandle<()>,
+    error: ErrorOutput,
 }
 
 /// `final class ProcessStream extends AbstractStream`.
 #[derive(Default)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "upstream's $interactive and the switch of a test"
+)]
 pub struct ProcessStream {
     base: AbstractStream,
     command: String,
     interactive: bool,
+    without_temporary_file: bool,
     process: Option<Process>,
 }
 
@@ -137,51 +166,63 @@ impl ProcessStream {
         self.interactive = interactive;
     }
 
+    /// As when `tmpfile()` gives `false`: the error is read from a pipe.
+    #[doc(hidden)]
+    pub fn set_without_temporary_file(&mut self) {
+        self.without_temporary_file = true;
+    }
+
     /// Whether the process resource (`$this->stream`) is set.
     pub fn is_running(&self) -> bool {
         self.process.is_some()
     }
 
     fn spawn(&self) -> io::Result<(Process, ProcessIo)> {
+        let file = if self.without_temporary_file {
+            None
+        } else {
+            tempfile::tempfile().ok()
+        };
+        // only an interactive command needs a pipe for its SMTP replies
+        let stdout = match &file {
+            Some(file) if !self.interactive => Stdio::from(file.try_clone()?),
+            _ => Stdio::piped(),
+        };
+        let stderr = match &file {
+            Some(file) => Stdio::from(file.try_clone()?),
+            None => Stdio::piped(),
+        };
         let mut child = Command::new("/bin/sh")
             .arg("-c")
             .arg(&self.command)
             .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
+            .stdout(stdout)
+            .stderr(stderr)
             .spawn()?;
         let stdin = child.stdin.take();
-        let mut stdout = child.stdout.take().ok_or(io::ErrorKind::BrokenPipe)?;
-        let mut stderr_pipe = child.stderr.take().ok_or(io::ErrorKind::BrokenPipe)?;
         let (sender, receiver) = mpsc::channel();
-        thread::spawn(move || {
-            let mut chunk = [0; 8_192];
-            while let Ok(count) = stdout.read(&mut chunk) {
-                if count == 0 || sender.send(chunk[..count].to_vec()).is_err() {
-                    break;
+        if let Some(mut stdout) = child.stdout.take() {
+            thread::spawn(move || {
+                let mut chunk = [0; 8_192];
+                while let Ok(count) = stdout.read(&mut chunk) {
+                    if count == 0 || sender.send(chunk[..count].to_vec()).is_err() {
+                        break;
+                    }
                 }
-            }
-        });
-        let stderr = Arc::new(Mutex::new(Vec::new()));
-        let buffer = stderr.clone();
-        let stderr_reader = thread::spawn(move || {
-            let mut chunk = [0; 8_192];
-            while let Ok(count) = stderr_pipe.read(&mut chunk) {
-                if count == 0 {
-                    break;
+            });
+        }
+        let error = match (file, child.stderr.take()) {
+            (Some(file), _) => ErrorOutput::File(file),
+            (None, stderr) => ErrorOutput::Pipe(thread::spawn(move || {
+                let mut contents = Vec::new();
+                if let Some(mut stderr) = stderr {
+                    let _ = stderr.read_to_end(&mut contents);
                 }
-                buffer
-                    .lock()
-                    .unwrap_or_else(PoisonError::into_inner)
-                    .extend_from_slice(&chunk[..count]);
-            }
-        });
+                contents
+            })),
+        };
         Ok((
-            Process {
-                child,
-                stderr,
-                stderr_reader,
-            },
+            Process { child, error },
             ProcessIo {
                 stdin,
                 stdout: receiver,
@@ -201,20 +242,8 @@ impl Stream for ProcessStream {
         let (process, io) = self
             .spawn()
             .map_err(|error| Error::transport(format!("Process could not be started: {error}")))?;
-        // stream_get_contents() of the non-blocking error pipe
-        let error = process
-            .stderr
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clone();
         self.process = Some(process);
         self.base.set_io(Box::new(io));
-        if !error.is_empty() && error != b"0" {
-            return Err(Error::transport(format!(
-                "Process could not be started: {}",
-                String::from_utf8_lossy(&error)
-            )));
-        }
         Ok(())
     }
 
@@ -233,18 +262,13 @@ impl Stream for ProcessStream {
                 }
                 _ => Vec::new(),
             };
-            let _ = process.stderr_reader.join();
-            let err = process
-                .stderr
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .clone();
             let code = process
                 .child
                 .wait()
                 .ok()
                 .and_then(|status| status.code())
                 .unwrap_or(-1);
+            let err = process.error.contents();
             if code != 0 {
                 message = Some(format!(
                     "Process failed with exit code {code}: {}{}",

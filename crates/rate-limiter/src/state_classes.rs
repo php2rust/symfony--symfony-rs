@@ -203,6 +203,9 @@ pub(crate) fn key_bytes(key: &Key) -> Vec<u8> {
     key.bytes().into_owned()
 }
 
+/// The largest count `pack('N')` keeps (`0xFFFFFFFF`).
+pub(crate) const MAX_PACKED: i64 = 0xffff_ffff;
+
 /// `pack('N', $n)`: a 32-bit big-endian unsigned integer.
 pub(crate) fn pack_n(value: i64) -> [u8; 4] {
     #[expect(

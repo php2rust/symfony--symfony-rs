@@ -8,6 +8,7 @@
 //!
 //! Upstream: symfony/string Slugger/AsciiSlugger.php
 
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
@@ -21,6 +22,7 @@ use crate::UnicodeString;
 use crate::abstract_string::{AbstractString, Replacement};
 use crate::abstract_unicode_string::AsciiRule;
 use crate::exception::{Error, Result};
+use crate::preg::Regex;
 
 const LOCALE_TO_TRANSLITERATOR_ID: [(&str, &str); 27] = [
     ("am", "Amharic-Latin"),
@@ -261,27 +263,37 @@ impl SluggerInterface for AsciiSlugger {
             }));
         }
 
+        let mut string = Cow::Borrowed(string);
         if let SymbolsMap::Closure(symbols_map) = &self.symbols_map {
             // If the symbols map is passed as a closure, there is no need to fallback to the parent locale
             // as the closure can just provide substitutions for all locales of interest.
-            let symbols_map = Arc::clone(symbols_map);
-            let locale = locale.map(str::to_owned);
-            transliterator.insert(
-                0,
-                AsciiRule::closure(move |s| symbols_map(s, locale.as_deref())),
-            );
+            string = Cow::Owned(symbols_map(&string, locale));
         }
 
-        let mut unicode_string = UnicodeString::new(string).ascii(&transliterator)?;
-
-        if let SymbolsMap::Map(maps) = &self.symbols_map {
+        let map = if let SymbolsMap::Map(maps) = &self.symbols_map {
             let find = |key: &str| maps.iter().find(|(l, _)| l == key).map(|(_, map)| map);
-            let map = find(locale.unwrap_or_default())
-                .or_else(|| parent_locale(locale).and_then(|parent| find(&parent)));
-            for (char, replace) in map.into_iter().flatten() {
+            find(locale.unwrap_or_default())
+                .or_else(|| parent_locale(locale).and_then(|parent| find(&parent)))
+        } else {
+            None
+        };
+
+        let mut unicode_string = UnicodeString::new(&string);
+
+        // Non-ASCII symbols must be replaced before ascii() transliterates them; letters are left to ascii()
+        let symbol = Regex::new(b"/[^\\x00-\\x7F\\p{L}\\p{Mn}\\p{Mc}]/u", "preg_match")?;
+        for (char, replace) in map.into_iter().flatten() {
+            if symbol.first(char.as_bytes(), 0)?.is_some() {
                 unicode_string =
                     unicode_string.replace(char.as_bytes(), format!(" {replace} ").as_bytes())?;
             }
+        }
+
+        unicode_string = unicode_string.ascii(&transliterator)?;
+
+        for (char, replace) in map.into_iter().flatten() {
+            unicode_string =
+                unicode_string.replace(char.as_bytes(), format!(" {replace} ").as_bytes())?;
         }
 
         unicode_string

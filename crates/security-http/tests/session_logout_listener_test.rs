@@ -12,10 +12,25 @@ use crate::native_session::SavePath;
 #[test]
 fn testOnLogoutIfHasNoSession() {
     // Without a session, `getSession()` would throw.
-    let session_logout_listener = SessionLogoutListener;
+    let session_logout_listener = SessionLogoutListener::default();
     session_logout_listener
         .on_logout(&LogoutEvent::new(request(), None))
         .unwrap();
+}
+
+#[test]
+fn testOnLogoutMigratesTheSessionWhenItIsNotInvalidated() {
+    let session = RecordingSession::new();
+
+    let request = request_with_session(session.clone());
+
+    let session_logout_listener = SessionLogoutListener::new(false);
+    session_logout_listener
+        .on_logout(&LogoutEvent::new(request, None))
+        .unwrap();
+
+    assert_eq!(0, *session.invalidations.lock().unwrap());
+    assert_eq!(vec![true], *session.migrations.lock().unwrap());
 }
 
 #[test]
@@ -24,7 +39,7 @@ fn testOnLogoutIfHasSession() {
 
     let request = request_with_session(session.clone());
 
-    let session_logout_listener = SessionLogoutListener;
+    let session_logout_listener = SessionLogoutListener::default();
     session_logout_listener
         .on_logout(&LogoutEvent::new(request, None))
         .unwrap();
@@ -56,7 +71,7 @@ fn testOnLogoutDestroysASessionThatWasSaved() {
             .unwrap();
     });
 
-    SessionLogoutListener
+    SessionLogoutListener::default()
         .on_logout(&LogoutEvent::new(request, None))
         .unwrap();
 

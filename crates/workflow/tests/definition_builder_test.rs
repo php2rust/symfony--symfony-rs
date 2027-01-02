@@ -5,8 +5,9 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{Key, Value};
-use php2rs_rustfony_workflow::DefinitionBuilder;
 use php2rs_rustfony_workflow::metadata::{InMemoryMetadataStore, MetadataStoreInterface};
+use php2rs_rustfony_workflow::{DefinitionBuilder, InitialPlaces};
+use rstest::rstest;
 
 use crate::workflow_builder::{range, transition};
 
@@ -16,6 +17,20 @@ fn testSetInitialPlaces() {
     builder.set_initial_places("b");
     let definition = builder.build().unwrap();
     assert_eq!(definition.get_initial_places(), ["b"]);
+}
+
+#[rstest]
+#[case("draft".into(), &["draft"])]
+#[case(vec!["draft", "copyedit"].into(), &["draft", "copyedit"])]
+fn testSetInitialPlacesBeforeAddingPlaces(
+    #[case] initial_places: InitialPlaces,
+    #[case] expected: &[&str],
+) {
+    let mut builder = DefinitionBuilder::default();
+    builder.set_initial_places(initial_places);
+    builder.add_places(["review", "draft", "copyedit"]);
+    let definition = builder.build().unwrap();
+    assert_eq!(expected, definition.get_initial_places());
 }
 
 #[test]

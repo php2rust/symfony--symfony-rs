@@ -140,6 +140,14 @@ impl From<symfony_routing::controller::redirect_controller::Error> for Error {
             Redirect::HttpStatus(status) => {
                 Self::Http(HttpException::new(status, HttpArgs::default()))
             }
+            Redirect::Http(status, e) => Self::Http(HttpException::new(
+                status,
+                HttpArgs {
+                    message: e.message().into(),
+                    previous: Some(Arc::new(e)),
+                    ..HttpArgs::default()
+                },
+            )),
             Redirect::Runtime(message) => Self::Runtime(message),
             Redirect::Router(error) => Self::DependencyInjection(error),
             Redirect::HttpFoundation(error) => Self::HttpFoundation(error),

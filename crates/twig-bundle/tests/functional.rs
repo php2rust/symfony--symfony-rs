@@ -48,7 +48,9 @@ use symfony_dependency_injection::service_object::ServiceObject;
 use symfony_framework_bundle::FrameworkBundle;
 use symfony_framework_bundle::dependency_injection::configuration::Platform;
 use symfony_http_kernel::kernel::{AppKernel, Kernel, KernelSubclass};
-use symfony_twig_bridge::service::{ExtensionObject, register_templates};
+use symfony_twig_bridge::service::{
+    CallableKind, CallableObject, ExtensionObject, register_templates,
+};
 use twig::TwigCallable;
 use twig::extension::attribute::AttributeExtension;
 use twig::interpreter::functions::missing;
@@ -92,12 +94,21 @@ const RUNTIME_EXTENSION: &str =
 
 /// `new class extends AttributeExtensionKernel { ... }` of
 /// `testExtensionWithAttributes`.
-const ANONYMOUS_KERNEL: &str = "Symfony\\Bundle\\TwigBundle\\Tests\\Functional\\AttributeExtensionKernel@anonymous\0/work/oracle/recorders/twig_bundle_functional_kernel.php:126$0";
+const ANONYMOUS_KERNEL: &str = "Symfony\\Bundle\\TwigBundle\\Tests\\Functional\\AttributeExtensionKernel@anonymous\0/work/oracle/recorders/twig_bundle_functional_kernel.php:129$0";
 
 /// The anonymous kernel of `testExtensionClassWithAttributes`.
-const EXTENSION_CLASS_KERNEL: &str = "Symfony\\Bundle\\TwigBundle\\Tests\\Functional\\AttributeExtensionKernel@anonymous\0/work/oracle/recorders/twig_bundle_functional_kernel.php:166$1";
+const EXTENSION_CLASS_KERNEL: &str = "Symfony\\Bundle\\TwigBundle\\Tests\\Functional\\AttributeExtensionKernel@anonymous\0/work/oracle/recorders/twig_bundle_functional_kernel.php:169$1";
+
+/// The anonymous kernel of `testExtensionClassWithAttributesAndOtherFeatures`.
+const OTHER_FEATURES_KERNEL: &str = "Symfony\\Bundle\\TwigBundle\\Tests\\Functional\\AttributeExtensionKernel@anonymous\0/work/oracle/recorders/twig_bundle_functional_kernel.php:187$2";
 const EXTENSION_CLASS: &str =
     "Symfony\\Bundle\\TwigBundle\\Tests\\Functional\\ExtensionClassWithAttributes";
+
+/// The classes of `testExtensionClassWithAttributesAndOtherFeatures`.
+const EXTENSION_WITH_GLOBALS: &str =
+    "Symfony\\Bundle\\TwigBundle\\Tests\\Functional\\ExtensionClassWithAttributesAndGlobals";
+const EXTENSION_WITH_METHODS: &str =
+    "Symfony\\Bundle\\TwigBundle\\Tests\\Functional\\ExtensionClassWithAttributesAndMethods";
 
 /// The extension classes of `LazyExtensionTest`, in [`NAMESPACE`].
 const LAZY_EXTENSIONS: [&str; 3] = [
@@ -116,6 +127,7 @@ pub enum Test {
     NoTemplatingEntry,
     AttributeExtension,
     ExtensionClass,
+    OtherFeatures,
     FormThemesWarmup,
     LazyExtension,
     /// With the routing file.
@@ -250,9 +262,58 @@ fn classes(root: &str, instances: &Arc<AtomicUsize>) -> ClassRegistry {
             })
             .into_value())
     }));
+    register_extensions_with_other_features(&mut registry);
     register_lazy_extensions(&mut registry, instances);
     symfony_framework_bundle::moved_classes::register_aliases(&mut registry);
     registry
+}
+
+/// `ExtensionClassWithAttributesAndGlobals` and
+/// `ExtensionClassWithAttributesAndMethods`.
+fn register_extensions_with_other_features(registry: &mut ClassRegistry) {
+    registry.add_implementation(
+        ClassMetadata::class(EXTENSION_WITH_GLOBALS).with_constructor(|_| {
+            Ok(ServiceObject::new(EXTENSION_WITH_GLOBALS)
+                .implements("Twig\\Extension\\ExtensionInterface")
+                .implements("Twig\\Extension\\GlobalsInterface")
+                .method("getGlobals", |_, _| {
+                    Ok(Value::from(php_array! { "shop" => "Acme" }))
+                })
+                .method("formatPrice", |_, arguments| {
+                    let Some(Value::Int(cents)) = arguments.first() else {
+                        panic!("formatPrice(): {arguments:?}");
+                    };
+                    let euros = f64::from(i32::try_from(*cents).expect("cents")) / 100.0;
+                    Ok(Value::from(format!("{euros:.2} EUR")))
+                })
+                .into_value())
+        }),
+    );
+    registry.add_implementation(
+        ClassMetadata::class(EXTENSION_WITH_METHODS).with_constructor(|_| {
+            Ok(ServiceObject::new(EXTENSION_WITH_METHODS)
+                .implements("Twig\\Extension\\ExtensionInterface")
+                .method("getFunctions", |_, _| {
+                    let closure = ServiceObject::new("Closure")
+                        .method("__invoke", |_, _| Ok(Value::from("foo")))
+                        .into_value();
+                    let function = CallableObject::construct(
+                        CallableKind::Function,
+                        &[Value::from("foo"), closure],
+                    )
+                    .expect("new TwigFunction()");
+                    Ok(Value::from(php_array![function]))
+                })
+                .method("bar", |_, arguments| {
+                    let value = arguments.first().and_then(Value::to_php_string);
+                    let value = value.unwrap_or_default();
+                    Ok(Value::from(PhpString::from(
+                        value.as_bytes().to_ascii_lowercase(),
+                    )))
+                })
+                .into_value())
+        }),
+    );
 }
 
 /// The classes of the installs under `root`.
@@ -286,6 +347,7 @@ fn register_lazy_extensions(registry: &mut ClassRegistry, instances: &Arc<Atomic
                     return Ok(crate::lazy_extension_test::extension(&class, &dependency));
                 }
                 Ok(ServiceObject::new(class.as_str())
+                    .implements("Twig\\Extension\\ExtensionInterface")
                     .method("getValue", move |_, _| {
                         symfony_dependency_injection::service_object::call_method(
                             &dependency,
@@ -370,7 +432,9 @@ impl TestKernel {
             Test::EmptyApp => return format!("{}/EmptyAppKernel", self.tmp()),
             Test::NoTemplatingEntry => return format!("{}/NoTemplatingEntryKernel", self.tmp()),
             Test::MovedClasses => return format!("{}/sf_twig_moved_classes", self.tmp()),
-            Test::AttributeExtension | Test::ExtensionClass => "AttributeExtension",
+            Test::AttributeExtension | Test::ExtensionClass | Test::OtherFeatures => {
+                "AttributeExtension"
+            }
             Test::FormThemesWarmup => "FormThemesWarmup",
             Test::LazyExtension => "LazyExtension",
             Test::TemplateRoute(_) => "TemplateRoute",
@@ -449,6 +513,7 @@ impl KernelSubclass for TestKernel {
             // registry names it.
             Test::AttributeExtension => ANONYMOUS_KERNEL,
             Test::ExtensionClass => EXTENSION_CLASS_KERNEL,
+            Test::OtherFeatures => OTHER_FEATURES_KERNEL,
             Test::FormThemesWarmup => {
                 "Symfony\\Bundle\\TwigBundle\\Tests\\Functional\\FormThemesWarmupKernel"
             }
@@ -548,6 +613,17 @@ impl KernelSubclass for TestKernel {
                 container.set_parameter("kernel.secret", "secret")?;
                 container
                     .register(EXTENSION_CLASS, Some(EXTENSION_CLASS))?
+                    .set_autoconfigured(true);
+                container.set_alias("twig_test", "twig")?.set_public(true);
+            }
+            Test::OtherFeatures => {
+                container.set_parameter("kernel.secret", "secret")?;
+                container
+                    .register(EXTENSION_WITH_GLOBALS, Some(EXTENSION_WITH_GLOBALS))?
+                    .set_autoconfigured(true);
+                container
+                    .register(EXTENSION_WITH_METHODS, Some(EXTENSION_WITH_METHODS))?
+                    .set_lazy(true)
                     .set_autoconfigured(true);
                 container.set_alias("twig_test", "twig")?.set_public(true);
             }
@@ -836,6 +912,37 @@ fn attribute_extension_test_extension_class_with_attributes() {
         assert_eq!(Value::from("foo is fun"), content);
         assert_eq!(expected, "foo is fun");
         assert_eq!(expected, render(&twig, r#"{{ "foo"|fun }}"#).as_str());
+    });
+}
+
+/// `AttributeExtensionTest::testExtensionClassWithAttributesAndOtherFeatures`
+#[test]
+fn attribute_extension_test_extension_class_with_attributes_and_other_features() {
+    let expected = &DATA["tests"]["AttributeExtensionTest"]["extension_other_features"];
+    with_kernel(Test::OtherFeatures, "other-features", |kernel| {
+        kernel.boot().expect("boot");
+        let twig = service(kernel, "twig_test");
+        let render = |template: &str| {
+            let template =
+                call(&twig, "createTemplate", &[Value::from(template)]).expect("createTemplate");
+            let content = call(&template, "render", &[]).expect("render");
+            let content = content.to_php_string().expect("a string");
+            content.to_string_lossy().into_owned()
+        };
+
+        assert_eq!("Acme: 10.00 EUR", render("{{ shop }}: {{ price(1000) }}"));
+        assert_eq!(expected["globals"], "Acme: 10.00 EUR");
+        assert_eq!("foo bar", render("{{ foo() }} {{ \"BAR\"|bar }}"));
+        assert_eq!(expected["methods"], "foo bar");
+
+        let extension = call(
+            &twig,
+            "getExtension",
+            &[Value::from(EXTENSION_WITH_GLOBALS)],
+        )
+        .expect("getExtension(ExtensionClassWithAttributesAndGlobals::class)");
+        assert_eq!(EXTENSION_WITH_GLOBALS, class_of(&extension));
+        assert_eq!(expected["extension"], EXTENSION_WITH_GLOBALS);
     });
 }
 

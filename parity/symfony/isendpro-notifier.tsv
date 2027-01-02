@@ -1,4 +1,4 @@
-# symfony/isendpro-notifier at ea7f05b9e55e680ff5b9790a07e4f2ef1b2a6335: upstream test	method	status	rust test
+# symfony/isendpro-notifier at 7441af8986e9a064d471d0f0db983f641127f289: upstream test	method	status	rust test
 Tests/IsendproTransportFactoryTest.php	IsendproTransportFactoryTest::testCreate	ported	crates/isendpro-notifier/tests/isendpro_transport_factory_test.rs::testCreate
 Tests/IsendproTransportFactoryTest.php	IsendproTransportFactoryTest::testIncompleteDsnException	ported	crates/isendpro-notifier/tests/isendpro_transport_factory_test.rs::testIncompleteDsnException
 Tests/IsendproTransportFactoryTest.php	IsendproTransportFactoryTest::testSupports	ported	crates/isendpro-notifier/tests/isendpro_transport_factory_test.rs::testSupports

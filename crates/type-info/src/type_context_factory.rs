@@ -10,8 +10,9 @@
 //! Upstream: symfony/type-info TypeContext/TypeContextFactory.php
 
 use std::collections::{HashMap, HashSet, VecDeque};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 
+use php2rs_compatibility_tools::regex::Pcre;
 use php2rs_compatibility_tools::value::Thrown;
 use phpdoc_parser::ParserConfig;
 use phpdoc_parser::ast::php_doc::{PhpDocNode, PhpDocTagValueNode};
@@ -453,7 +454,11 @@ impl TypeContextFactory {
 
             let imported_from_type = string_type_resolver
                 .resolve_string(&value.imported_from.to_string(), Some(type_context))?;
-            let imported_from = match &imported_from_type {
+            let imported_from_type = match &imported_from_type {
+                Type::Collection(collection) => collection.get_wrapped_type(),
+                other => other,
+            };
+            let imported_from = match imported_from_type {
                 Type::Object(t) => t.get_class_name().to_owned(),
                 Type::Enum(t) => t.get_class_name().to_owned(),
                 Type::BackedEnum(t) => t.get_class_name().to_owned(),
@@ -783,53 +788,52 @@ fn class_uses(class_name: &str, depth: usize) -> Vec<(String, String)> {
     uses
 }
 
-/// The use statements of a PHP file, as `collectUses()` reads them line
-/// by line: alias to class name, in file order. For a converter, at
-/// build time.
+/// The comments of a PHP file, as `collectUses()` removes them.
+static COMMENTS: LazyLock<Option<Pcre>> =
+    LazyLock::new(|| Pcre::new(br"~/\*.*?\*/|(?://|#(?!\[))\N*+~s").ok());
+
+/// The use statements of classes.
+static IMPORTS: LazyLock<Option<Pcre>> =
+    LazyLock::new(|| Pcre::new(br"/^use\s++(?!(?:function|const)\s)([^;(]++);/m").ok());
+
+/// The first declaration of a class, interface, trait or enum.
+static DECLARATION: LazyLock<Option<Pcre>> = LazyLock::new(|| {
+    Pcre::new(
+        br"/^\s*(?:(?:abstract|final|readonly)\s+)*(?:class|interface|trait|enum)\s+[A-Za-z_\x80-\xff]/mi",
+    )
+    .ok()
+});
+
+/// The use statements of a PHP file, as `collectUses()` reads them: alias
+/// to class name, in file order. For a converter, at build time.
+///
+/// PHP reads the lines up to the first line of the class, which this
+/// function does not know: it reads up to the first declaration of the
+/// file.
 pub fn collect_uses(source: &str) -> Vec<(String, String)> {
-    let mut uses = Vec::new();
-    let mut in_use_section = false;
-    let mut in_grouped_use = false;
-    let mut group_prefix = String::new();
-    for line in file_lines(source) {
-        let trimmed = line.trim_matches([' ', '\t']);
-        if in_grouped_use {
-            parse_grouped_use_members(trimmed, &group_prefix, &mut uses);
-            if trimmed.contains('}') {
-                in_grouped_use = false;
-            }
-            continue;
-        }
-        if line.starts_with("use ") {
-            in_use_section = true;
-            let body = trimmed.get(4..).unwrap_or_default();
-            if let Some(brace) = body.find('{') {
-                body[..brace].clone_into(&mut group_prefix);
-                in_grouped_use = !body.contains('}');
-                let segment = body[brace..].trim_matches([' ', '\t', '\r', '\n', '{', '}', ';']);
-                parse_grouped_use_members(segment, &group_prefix, &mut uses);
-            } else {
-                let (name, alias) = split_as(body.trim_end_matches(';'));
-                insert_use(&mut uses, name, alias);
-            }
-        } else if in_use_section {
-            break;
-        }
-    }
-    uses
+    collect_imports(source.as_bytes()).unwrap_or_default()
 }
 
-/// `file($fileName, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES)`:
-/// the lines without their `\n` or `\r\n`, empty ones left out (a lone
-/// `\r` is no line end).
-fn file_lines(source: &str) -> impl Iterator<Item = &str> {
-    source
-        .split_inclusive('\n')
-        .map(|line| match line.strip_suffix('\n') {
-            Some(line) => line.strip_suffix('\r').unwrap_or(line),
-            None => line,
-        })
-        .filter(|line| !line.is_empty())
+fn collect_imports(source: &[u8]) -> Option<Vec<(String, String)>> {
+    // imports come before the class, and comments can be written anywhere
+    // around them
+    let code = COMMENTS.as_ref()?.replace(source, b"").ok()?;
+    let declarations = DECLARATION.as_ref()?.captures_all(&code).ok()?;
+    let end = declarations
+        .first()
+        .and_then(|groups| groups.first().copied().flatten())
+        .map_or(code.len(), |(start, _)| start);
+
+    let mut uses = Vec::new();
+    for groups in IMPORTS.as_ref()?.captures_all(&code[..end]).ok()? {
+        let Some((start, end)) = groups.get(1).copied().flatten() else {
+            continue;
+        };
+        let import = String::from_utf8_lossy(&code[start..end]);
+        let (prefix, members) = import.split_once('{').unwrap_or(("", &import));
+        parse_grouped_use_members(members, prefix.trim(), &mut uses);
+    }
+    Some(uses)
 }
 
 /// `preg_split('/\s+as\s+/', $use, 2)`.

@@ -8,6 +8,7 @@
 use std::fmt::Debug;
 
 use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::value::PhpArray;
 
 use crate::exception::Result;
 
@@ -37,6 +38,29 @@ pub trait CheckpointInterface: Send + Sync + Debug {
     ///
     /// A `RuntimeException` when the cache cannot save the state.
     fn save(&self, time: &DateTimeImmutable, index: i64) -> Result<()>;
+
+    /// `Checkpoint::progress()`: what was done at `time()` when some
+    /// messages might be left, by recurring message id: true when nothing
+    /// is left, or the number of messages already sent. Upstream has it
+    /// on the final class `Checkpoint` only, the one its generator takes.
+    fn progress(&self) -> Option<PhpArray> {
+        None
+    }
+
+    /// `Checkpoint::save($time, $index, $progress)`; a checkpoint that
+    /// keeps no progress saves the time and the index.
+    ///
+    /// # Errors
+    ///
+    /// As [`save()`](Self::save).
+    fn save_progress(
+        &self,
+        time: &DateTimeImmutable,
+        index: i64,
+        _progress: Option<&PhpArray>,
+    ) -> Result<()> {
+        self.save(time, index)
+    }
 
     /// `release($now, $nextTime)`.
     ///

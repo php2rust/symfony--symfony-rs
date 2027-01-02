@@ -221,21 +221,24 @@ macro_rules! decorated_client_applies_its_default_options {
 }
 
 /// `testDecoratedClientAppliesItsDefaultMaxRedirects()` of the same
-/// decorators.
+/// decorators: `$log($url, $options)` is logged for each request, and
+/// `$expected` has the five logs.
 macro_rules! decorated_client_applies_its_default_max_redirects {
-    ($decorate:path) => {{
+    ($decorate:path, $log:path, $expected:expr) => {{
         use php2rs_compatibility_tools::value::{PhpArray, php_array};
         use php2rs_rustfony_http_client::{HttpClientInterface as _, ScopingHttpClient};
 
         use crate::http_client_test_case::request;
         use crate::recorder::{recorder, redirect_to};
 
+
         const URL: &str = "https://104.26.14.6/";
+        let [first, second, third, fourth, fifth] = $expected;
 
         let max = |max_redirects: i64| php_array!["max_redirects" => max_redirects];
         let mock = |max_redirects| {
             let (requests, client) =
-                recorder(|_, _| (), |_, _, _| redirect_to("https://104.26.14.7/"));
+                recorder($log, |_, _, _| redirect_to("https://104.26.14.7/"));
             (requests, client.with_options(max(max_redirects)).unwrap())
         };
 
@@ -243,25 +246,30 @@ macro_rules! decorated_client_applies_its_default_max_redirects {
         let client = $decorate(client);
         let response = request(&client, "GET", URL, PhpArray::new());
         assert_eq!(302, response.get_status_code().unwrap());
-        assert_eq!(1, requests.lock().unwrap().len());
+        assert_eq!(first, *requests.lock().unwrap());
 
         let (requests, client) = mock(0);
         let client = $decorate(ScopingHttpClient::for_base_uri(client, URL, max(2), None).unwrap());
         let response = request(&client, "GET", URL, PhpArray::new());
         assert_eq!(302, response.get_status_code().unwrap());
-        assert_eq!(3, requests.lock().unwrap().len());
+        assert_eq!(second, *requests.lock().unwrap());
 
         let (requests, client) = mock(0);
         let client = $decorate(client).with_options(max(1)).unwrap();
         let response = request(&client, "GET", URL, PhpArray::new());
         assert_eq!(302, response.get_status_code().unwrap());
-        assert_eq!(2, requests.lock().unwrap().len());
+        assert_eq!(third, *requests.lock().unwrap());
 
         let (requests, client) = mock(3);
         let client = $decorate(client);
         let response = request(&client, "GET", URL, max(1));
         assert_eq!(302, response.get_status_code().unwrap());
-        assert_eq!(2, requests.lock().unwrap().len());
+        assert_eq!(fourth, *requests.lock().unwrap());
+
+        requests.lock().unwrap().clear();
+        let response = request(&client, "GET", URL, PhpArray::new());
+        assert_eq!(302, response.get_status_code().unwrap());
+        assert_eq!(fifth, *requests.lock().unwrap());
     }};
 }
 

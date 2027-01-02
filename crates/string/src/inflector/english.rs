@@ -21,6 +21,11 @@ type Map = (&'static [u8], usize, bool, bool, &'static [&'static str]);
 ///
 /// See <http://english-zone.com/spelling/plurals.html>
 const PLURAL_MAP: &[Map] = &[
+    // First entry: plural suffix, reversed
+    // Second entry: length of plural suffix
+    // Third entry: Whether the suffix may succeed a vowel
+    // Fourth entry: Whether the suffix may succeed a consonant
+    // Fifth entry: singular suffix, normal
     // insignias (insigne), insignia (insigne)
     (b"saingisni", 9, true, true, &["insigne"]),
     (b"aingisni", 8, true, true, &["insigne"]),
@@ -54,6 +59,8 @@ const PLURAL_MAP: &[Map] = &[
     (b"ea", 2, true, true, &["a"]),
     // services (service)
     (b"secivres", 8, true, true, &["service"]),
+    // dice (die)
+    (b"ecid", 4, false, false, &["die"]),
     // mice (mouse), lice (louse)
     (b"eci", 3, false, true, &["ouse"]),
     // geese (goose)
@@ -90,10 +97,25 @@ const PLURAL_MAP: &[Map] = &[
     (b"hteet", 5, true, true, &["tooth"]),
     // news (news)
     (b"swen", 4, true, true, &["news"]),
+    // nurseries (nursery)
+    (b"seiresrun", 9, true, true, &["nursery"]),
+    // miseries (misery), but not bmiSeries (bmiSeries)
+    (b"seiresim", 8, false, false, &["misery"]),
+    // brasseries (brasserie), patisseries (patisserie), rotisseries (rotisserie)
+    (b"seiressarb", 10, true, true, &["brasserie"]),
+    (b"seiressitap", 11, true, true, &["patisserie"]),
+    (b"seiressitor", 11, true, true, &["rotisserie"]),
     // series (series)
     (b"seires", 6, true, true, &["series"]),
-    // babies (baby)
-    (b"sei", 3, false, true, &["y"]),
+    // dies (die), lies (lie), pies (pie), ties (tie)
+    (b"seid", 4, false, false, &["die"]),
+    (b"seil", 4, false, false, &["lie"]),
+    (b"seip", 4, false, false, &["pie"]),
+    (b"seit", 4, false, false, &["tie"]),
+    // colloquies (colloquy), soliloquies (soliloquy)
+    (b"seiuq", 5, true, true, &["quy"]),
+    // babies (baby), hoodies (hoodie)
+    (b"sei", 3, false, true, &["y", "ie"]),
     // accesses (access), addresses (address), kisses (kiss)
     (b"sess", 4, true, false, &["ss"]),
     // statuses (status)
@@ -123,8 +145,8 @@ const PLURAL_MAP: &[Map] = &[
     (b"sev", 3, true, true, &["f", "ve", "ff"]),
     // axes (axis), axes (ax), axes (axe)
     (b"sexa", 4, false, false, &["ax", "axe", "axis"]),
-    // indexes (index), matrixes (matrix)
-    (b"sex", 3, true, false, &["x"]),
+    // indexes (index), matrixes (matrix), lynxes (lynx), sphinxes (sphinx)
+    (b"sex", 3, true, true, &["x"]),
     // quizzes (quiz)
     (b"sezz", 4, true, false, &["z"]),
     // bureaus (bureau)
@@ -155,6 +177,11 @@ const PLURAL_MAP: &[Map] = &[
 ///
 /// See <http://english-zone.com/spelling/plurals.html>
 const SINGULAR_MAP: &[Map] = &[
+    // First entry: singular suffix, reversed
+    // Second entry: length of singular suffix
+    // Third entry: Whether the suffix may succeed a vowel
+    // Fourth entry: Whether the suffix may succeed a consonant
+    // Fifth entry: plural suffix, normal
     // passerby (passersby)
     (b"ybressap", 8, true, true, &["passersby"]),
     // insigne (insignia, insignias)
@@ -215,6 +242,14 @@ const SINGULAR_MAP: &[Map] = &[
     (b"murouq", 6, true, true, &["quora", "quorums"]),
     // bacteria (bacterium), curricula (curriculum), media (medium), memoranda (memorandum), phenomena (phenomenon), strata (stratum)
     (b"mu", 2, true, true, &["a"]),
+    // Germans (German), but not edgermen (edgerman)
+    (b"namreg", 6, false, false, &["germans"]),
+    // humans (human), ottomans (ottoman), Romans (Roman), shamans (shaman), talismans (talisman)
+    (b"namuh", 5, true, true, &["humans"]),
+    (b"namotto", 7, true, true, &["ottomans"]),
+    (b"namor", 5, true, true, &["romans"]),
+    (b"namahs", 6, true, true, &["shamans"]),
+    (b"namsilat", 8, true, true, &["talismans"]),
     // men (man), women (woman)
     (b"nam", 3, true, true, &["men"]),
     // people (person)
@@ -227,6 +262,15 @@ const SINGULAR_MAP: &[Map] = &[
     (b"ohce", 4, true, true, &["echoes"]),
     // heroes (hero)
     (b"oreh", 4, true, true, &["heroes"]),
+    // potatoes (potato), tomatoes (tomato)
+    (b"otatop", 6, true, true, &["potatoes"]),
+    (b"otamot", 6, true, true, &["tomatoes"]),
+    // vetoes (veto)
+    (b"otev", 4, true, true, &["vetoes"]),
+    // torpedoes (torpedo)
+    (b"odeprot", 7, true, true, &["torpedoes"]),
+    // embargoes (embargo)
+    (b"ograbme", 7, true, true, &["embargoes"]),
     // atlases (atlas)
     (b"salta", 5, true, true, &["atlases"]),
     // aliases (alias)
@@ -255,10 +299,14 @@ const SINGULAR_MAP: &[Map] = &[
     (b"sutcep", 6, true, true, &["pectuses"]),
     // nexuses (nexus)
     (b"suxen", 5, false, false, &["nexuses"]),
+    // genera, genuses (genus)
+    (b"suneg", 5, true, true, &["genera", "genuses"]),
     // fungi (fungus), alumni (alumnus), syllabi (syllabus), radii (radius)
     (b"su", 2, true, true, &["i"]),
     // news (news)
     (b"swen", 4, true, true, &["news"]),
+    // biases (bias), gases (gas), lenses (lens)
+    (b"s", 1, true, true, &["ses"]),
     // feet (foot)
     (b"toof", 4, true, true, &["feet"]),
     // chateaux (chateau), bureaus (bureau)
@@ -273,8 +321,18 @@ const SINGULAR_MAP: &[Map] = &[
     (b"xaf", 3, true, true, &["faxes", "faxxes"]),
     // boxes (box)
     (b"xo", 2, false, true, &["oxes"]),
-    // indexes (index), matrixes (matrix), appendices (appendix)
-    (b"x", 1, true, false, &["ces", "xes"]),
+    // vertices (vertex), vortices (vortex)
+    (b"xetr", 4, true, true, &["rtices", "rtexes"]),
+    // prefixes (prefix), suffixes (suffix)
+    (b"xif", 3, true, true, &["fixes"]),
+    // mixes (mix)
+    (b"xim", 3, true, true, &["mixes"]),
+    // matrices (matrix), appendices (appendix)
+    (b"xi", 2, true, true, &["ices", "ixes"]),
+    // taxes (tax), complexes (complex), lynxes (lynx), sphinxes (sphinx)
+    (b"x", 1, true, true, &["xes"]),
+    // colloquies (colloquy), soliloquies (soliloquy)
+    (b"yuq", 3, true, true, &["quies"]),
     // babies (baby)
     (b"y", 1, false, true, &["ies"]),
     // quizzes (quiz)

@@ -34,6 +34,24 @@ pub(crate) fn client_error(e: &HttpClientException) -> Error {
     Error::thrown(Thrown::new(e.class(), e.message().clone(), e.code()))
 }
 
+/// What a failed validation request gives: no message and no previous
+/// exception that shows the ticket of the URL.
+fn validation_error(e: &HttpClientException) -> Error {
+    if e.is_a("Symfony\\Contracts\\HttpClient\\Exception\\HttpExceptionInterface") {
+        let status_code = e
+            .response()
+            .and_then(|response| response.get_status_code().ok())
+            .unwrap_or_else(|| e.code());
+        return authentication(format!(
+            "The CAS validation request failed with the HTTP status code {status_code}."
+        ));
+    }
+    if e.is_a("Symfony\\Contracts\\HttpClient\\Exception\\TransportExceptionInterface") {
+        return authentication("The CAS validation request failed.");
+    }
+    client_error(e)
+}
+
 /// What the request threw (`SuspiciousOperationException`, ...), passed on
 /// as it is.
 fn request_error(e: &HttpError) -> Error {
@@ -166,7 +184,7 @@ impl AccessTokenHandlerInterface for Cas2Handler {
             .client
             .request("GET", &url, options)
             .and_then(|response| response.get_content(true))
-            .map_err(|e| client_error(&e))?;
+            .map_err(|e| validation_error(&e))?;
 
         // `new \SimpleXMLElement($content, 0, false, $this->prefix, true)`.
         let document = load_xml(content.as_bytes(), LoadOptions::default())

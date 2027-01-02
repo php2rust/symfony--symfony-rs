@@ -123,6 +123,15 @@ impl MicrosoftTeamsTransport {
         let status_code = response
             .get_status_code()
             .map_err(|error| unreachable(error, &response))?;
+        let content = if 202 == status_code {
+            String::new()
+        } else {
+            response
+                .get_content(false)
+                .map_err(|error| unreachable(error, &response))?
+                .to_string_lossy()
+                .into_owned()
+        };
 
         let headers = response
             .get_headers(false)
@@ -136,18 +145,15 @@ impl MicrosoftTeamsTransport {
             request_id => Some(symfony_notifier::transport::http_support::text(&request_id)),
         };
 
-        if !matches!(status_code, 200 | 202) {
-            let error_message = response
-                .get_content(false)
-                .map_err(|error| unreachable(error, &response))?;
-
+        if !matches!(status_code, 200 | 202)
+            || content.contains("Microsoft Teams endpoint returned HTTP error 429")
+        {
             let original_content = message.subject();
 
             return Err(Error::http_transport(
                 format!(
-                    "Unable to post the Microsoft Teams message: \"{original_content}\" ({} : \"{}\").",
-                    request_id.as_deref().unwrap_or_default(),
-                    error_message.to_string_lossy()
+                    "Unable to post the Microsoft Teams message: \"{original_content}\" ({} : \"{content}\").",
+                    request_id.as_deref().unwrap_or_default()
                 ),
                 &response,
             ));

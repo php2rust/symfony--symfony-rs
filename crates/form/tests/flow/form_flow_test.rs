@@ -9,27 +9,35 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo};
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use php2rs_rustfony_form::callable::Callable;
 use php2rs_rustfony_form::exception::Error;
+use php2rs_rustfony_form::extension::core::types::text_type;
 use php2rs_rustfony_form::extension::validator::validator_extension::validator_extension;
 use php2rs_rustfony_form::flow::button_flow::ButtonFlow;
 use php2rs_rustfony_form::flow::data_storage::{
     DataStorageInterface, DataStorageObject, DataStorageRef, InMemoryDataStorage,
 };
 use php2rs_rustfony_form::flow::form_flow::FormFlow;
+use php2rs_rustfony_form::flow::form_flow_builder::FormFlowBuilder;
 use php2rs_rustfony_form::flow::form_flow_cursor::FormFlowCursor;
-use php2rs_rustfony_form::flow::types::{next_flow_type, previous_flow_type};
+use php2rs_rustfony_form::flow::types::{
+    form_flow_type, next_flow_type, previous_flow_type, reset_flow_type,
+};
+use php2rs_rustfony_form::form_builder_interface::BuilderChild;
 use php2rs_rustfony_form::form_error::FormError;
 use php2rs_rustfony_form::form_factory_interface::FormFactoryRef;
 use php2rs_rustfony_form::form_interface::{FormRef, form_of};
 use php2rs_rustfony_form::forms;
+use symfony_php_classes::UserClass;
 use symfony_validator::mapping::factory::MetadataFactoryInterface;
 use symfony_validator::mapping::factory::lazy_loading_metadata_factory::LazyLoadingMetadataFactory;
 use symfony_validator::mapping::loader::AttributeLoader;
 use symfony_validator::validation;
 
 use crate::common::{assert_exception, property};
+use crate::fixtures::classes;
 use crate::fixtures::flow::{
     self, Data, FirstStepSkippedType, GroupingStepsFlowType, LastStepSkippedType,
     NestedStepsFlowType, OrderType, SkippedParentStepsFlowType, UserSignUpType,
@@ -2293,5 +2301,76 @@ fn testFirstStepSkippedHidesPreviousButton() -> Result {
         Value::Bool(true),
         at(&vars, &["steps", "step2", "is_current_step"])
     );
+    Ok(())
+}
+
+#[test]
+fn testResetActionKeepsTheInitialData() -> Result {
+    let factory = set_up()?;
+    let data = Data::user_sign_up();
+    set(&data, "firstName", "John");
+    set(&data, "worker", true);
+    let data_storage: DataStorageRef = Arc::new(InMemoryDataStorage::new("user_sign_up"));
+
+    let form = create(
+        &factory,
+        UserSignUpType::CLASS,
+        data,
+        with_storage(&data_storage),
+    )?;
+    form.submit(
+        Value::from(arr![
+            "personal" => arr!["firstName" => "Jane"],
+            "navigator" => arr!["reset" => ""],
+        ]),
+        true,
+    )?;
+
+    assert!(form.is_valid()?);
+
+    let data = flow(&form).get_step_form()?.get_view_data()?;
+
+    assert_eq!(Value::from("John"), property(&data, "firstName"));
+    assert_eq!(Value::Bool(true), property(&data, "worker"));
+    Ok(())
+}
+
+#[test]
+fn testResetActionWithNonNullableProperties() -> Result {
+    let class = "NonNullableStepData@anonymous";
+    let text = |name: &str, default: &str| {
+        PropertyInfo::new(name)
+            .typed("string")
+            .default_value(Value::from(default))
+    };
+    classes::declare(
+        UserClass::new(
+            ClassInfo::new(class)
+                .property(text("name", ""))
+                .property(text("currentStep", "name")),
+        ),
+        &[],
+    );
+    let data = classes::new(class, PhpArray::new());
+
+    let builder = set_up()?.create_builder(
+        form_flow_type::CLASS,
+        data,
+        arr!["data_class" => class, "step_property_path" => "currentStep"],
+    )?;
+    FormFlowBuilder::of(builder.as_ref())
+        .ok_or("no flow builder")?
+        .add_step("name", Some(text_type::CLASS), PhpArray::new(), None, 0)?;
+    builder.add(
+        BuilderChild::from("reset"),
+        Some(reset_flow_type::CLASS),
+        PhpArray::new(),
+    )?;
+    let form = builder.get_form()?;
+
+    form.submit(Value::from(arr!["name" => "Jane", "reset" => ""]), true)?;
+
+    assert!(form.is_valid()?);
+    assert!(button(&clicked(&form)).is_reset_action());
     Ok(())
 }

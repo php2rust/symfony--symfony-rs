@@ -17,9 +17,8 @@ use crate::definition::builder::expr_builder::{Expr, ExprRef, ExprType};
 #[derive(Clone, Default)]
 pub(crate) struct NormalizationBuilder {
     pub(crate) before: Vec<Expr>,
-    /// What `getNode()` read from the expressions' `allowedTypes`; `None`
-    /// where PHP reads a closure's (undefined) property as null.
-    pub(crate) declared_types: Vec<Option<ExprType>>,
+    /// The types that the expressions accept, `any` for a closure.
+    pub(crate) declared_types: Vec<ExprType>,
     pub(crate) remappings: Vec<(PhpString, PhpString)>,
 }
 
@@ -42,11 +41,8 @@ impl NormalizationBuilder {
     }
 
     /// `before($closure)`.
-    #[allow(
-        dead_code,
-        reason = "upstream's protected API; no caller in Config yet"
-    )]
     pub(crate) fn before_closure(&mut self, closure: Closure) {
         self.before.push(Expr::Closure(closure));
+        self.declared_types.push(ExprType::Any);
     }
 }

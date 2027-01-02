@@ -5,9 +5,9 @@
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Value, php_array};
 use php2rs_rustfony_messenger::container::ServiceMap;
-use php2rs_rustfony_messenger::exception::{Result, thrown};
+use php2rs_rustfony_messenger::exception::{DelayedMessageHandlingException, Result, thrown};
 use php2rs_rustfony_messenger::execution::{WorkerFactory, WorkerServices};
 use php2rs_rustfony_messenger::handler::{BatchHandler, HandlerDescriptor, HandlersLocator, Job};
 use php2rs_rustfony_messenger::middleware::{
@@ -27,6 +27,10 @@ use crate::support::{
     CHILD_DUMMY_MESSAGE, DUMMY_MESSAGE, DummyStamp, SECOND_MESSAGE, THIRD_MESSAGE,
 };
 
+/// `UnionTypeTwoMessage`: its dispatch ends with the failure of a delayed
+/// message.
+pub const UNION_TYPE_TWO_MESSAGE: &str =
+    "Symfony\\Component\\Messenger\\Tests\\Fixtures\\UnionTypeTwoMessage";
 const CONNECT_STAMP: &str = "Symfony\\Component\\Messenger\\Tests\\Fixtures\\App\\ConnectStamp";
 const FAILING_RESET_STAMP: &str =
     "Symfony\\Component\\Messenger\\Tests\\Fixtures\\App\\FailingResetStamp";
@@ -202,6 +206,14 @@ impl MiddlewareInterface for StampingMiddleware {
     }
 }
 
+/// A handler with the alias `succeeds`.
+fn succeeds(result: &'static str) -> HandlerDescriptor {
+    HandlerDescriptor::closure(
+        move |_| Ok(Value::from(result)),
+        php_array!["alias" => "succeeds"],
+    )
+}
+
 struct BatchHandlingMiddleware {
     log: Arc<Mutex<Vec<String>>>,
     middleware: HandleMessageMiddleware,
@@ -213,18 +225,25 @@ impl BatchHandlingMiddleware {
         let mut second = PhpArray::new();
         second.insert("alias", Value::from("second"));
         let handlers = vec![
-            (DUMMY_MESSAGE, handler(PhpArray::new())),
-            (CHILD_DUMMY_MESSAGE, handler(second)),
+            (DUMMY_MESSAGE, vec![handler(PhpArray::new())]),
+            (CHILD_DUMMY_MESSAGE, vec![handler(second)]),
             (
                 SECOND_MESSAGE,
-                HandlerDescriptor::closure(
-                    |_| Err(thrown("RuntimeException", "Expected handler failure.")),
-                    PhpArray::new(),
-                ),
+                vec![
+                    succeeds("second"),
+                    HandlerDescriptor::closure(
+                        |_| Err(thrown("RuntimeException", "Expected handler failure.")),
+                        PhpArray::new(),
+                    ),
+                ],
             ),
+            (UNION_TYPE_TWO_MESSAGE, vec![succeeds("two")]),
             (
                 THIRD_MESSAGE,
-                HandlerDescriptor::closure(|_| Ok(Value::from("third")), PhpArray::new()),
+                vec![HandlerDescriptor::closure(
+                    |_| Ok(Value::from("third")),
+                    PhpArray::new(),
+                )],
             ),
         ];
         Self {
@@ -233,7 +252,7 @@ impl BatchHandlingMiddleware {
                 Arc::new(HandlersLocator::new(
                     handlers
                         .into_iter()
-                        .map(|(class, descriptor)| (class.to_owned(), vec![descriptor]))
+                        .map(|(class, descriptors)| (class.to_owned(), descriptors))
                         .collect(),
                 )),
                 false,
@@ -257,7 +276,16 @@ impl MiddlewareInterface for BatchHandlingMiddleware {
         let result = self.middleware.handle(envelope, stack);
         self.log.lock().unwrap().push(format!("end {name}"));
 
-        result
+        match result {
+            Ok(envelope) if name == UNION_TYPE_TWO_MESSAGE => {
+                Err(DelayedMessageHandlingException::from_list(
+                    vec![thrown("RuntimeException", "Expected delayed failure.")],
+                    Some(envelope),
+                )
+                .into_throwable())
+            }
+            result => result,
+        }
     }
 }
 

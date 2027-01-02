@@ -7,6 +7,7 @@
 use std::any::Any;
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::intl_format::NumberFormatter;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_options_resolver::{DefaultValue, OptionClosure, OptionsResolver};
 
@@ -119,7 +120,11 @@ fn add_children(
         if widget == "integer" {
             child_form.add_model_transformer(
                 Arc::new(ReversedTransformer::new(Arc::new(
-                    IntegerToLocalizedStringTransformer::default(),
+                    IntegerToLocalizedStringTransformer::new(
+                        Some(false),
+                        Some(NumberFormatter::ROUND_DOWN),
+                        Some("en"),
+                    ),
                 ))),
                 false,
             )?;

@@ -7,8 +7,8 @@ use php2rs_rustfony_object_mapper::exception::Result;
 use php2rs_rustfony_object_mapper::metadata::{ClassMetadata, ClassMetadataFactoryInterface};
 
 use super::{class_factory, without_constructor};
-use crate::declared::fixture;
-use crate::object_mapper_test::{fx, s};
+use crate::declared::{case, fixture};
+use crate::object_mapper_test::{assert_same, fx, s};
 
 const VIEW: &str = "ClassMap\\CostRequestWithSourceAndAutoMappedView";
 
@@ -81,6 +81,24 @@ fn testRequiredConstructorParameterWithoutDefault() -> Result<()> {
     assert!(!parameter(&metadata, "name").has_default);
     assert_eq!(1, metadata.required_constructor_parameters);
     assert!(!parameter(&metadata, "name").read_only);
+    Ok(())
+}
+
+#[test]
+fn testObjectsCreatedByDefaultValuesAreNotPartOfTheMetadata() -> Result<()> {
+    let order = fx("NewInInitializer\\Order", &[s("order")]);
+    let metadata = class_factory().create(&fx("NewInInitializer\\OrderInput", &[]), &order)?;
+
+    for name in ["options", "history"] {
+        assert!(parameter(&metadata, name).default_creates_object, "{name}");
+        assert!(parameter(&metadata, name).default.is_null(), "{name}");
+    }
+    let status = parameter(&metadata, "status");
+    assert!(!status.default_creates_object);
+    assert_same(
+        &case("NewInInitializer\\OrderStatus", "Pending"),
+        &status.default,
+    );
     Ok(())
 }
 

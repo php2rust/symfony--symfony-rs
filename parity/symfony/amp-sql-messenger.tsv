@@ -1,4 +1,4 @@
-# symfony/amp-sql-messenger at caf13cd76668067f4fcd9055fc77a3904baa8f4c: upstream test	method	status	rust test
+# symfony/amp-sql-messenger at 2baafa6a25fd9da0d8685bbc8489cf85800cc3f0: upstream test	method	status	rust test
 Tests/Transport/AmpSqlDatabaseIntegrationTest.php	AmpSqlDatabaseIntegrationTest::testConcurrentConsumersDoNotClaimTheSameMessages	ported	crates/amp-sql-messenger/tests/transport/amp_sql_database_integration_test.rs::testConcurrentConsumersDoNotClaimTheSameMessages
 Tests/Transport/AmpSqlDatabaseIntegrationTest.php	AmpSqlDatabaseIntegrationTest::testPostgresUsesTheIndexToSkipTheDelayedMessages	ported	crates/amp-sql-messenger/tests/transport/amp_sql_database_integration_test.rs::testPostgresUsesTheIndexToSkipTheDelayedMessages
 Tests/Transport/AmpSqlDatabaseIntegrationTest.php	AmpSqlDatabaseIntegrationTest::testSendBatch	ported	crates/amp-sql-messenger/tests/transport/amp_sql_database_integration_test.rs::testSendBatch
@@ -20,6 +20,7 @@ Tests/Transport/AmpSqlTransportTest.php	AmpSqlTransportTest::testBinarySerialize
 Tests/Transport/AmpSqlTransportTest.php	AmpSqlTransportTest::testConcurrentConsumersClaimMessageOnlyOnce	ported	crates/amp-sql-messenger/tests/transport/amp_sql_transport_test.rs::testConcurrentConsumersClaimMessageOnlyOnce
 Tests/Transport/AmpSqlTransportTest.php	AmpSqlTransportTest::testDelayedDelivery	ported	crates/amp-sql-messenger/tests/transport/amp_sql_transport_test.rs::testDelayedDelivery
 Tests/Transport/AmpSqlTransportTest.php	AmpSqlTransportTest::testKeepaliveExtendsClaim	ported	crates/amp-sql-messenger/tests/transport/amp_sql_transport_test.rs::testKeepaliveExtendsClaim
+Tests/Transport/AmpSqlTransportTest.php	AmpSqlTransportTest::testKeepaliveFromASignalHandler	n/a: the port has no fibers and no event loop; a keepalive runs at once	
 Tests/Transport/AmpSqlTransportTest.php	AmpSqlTransportTest::testListingDoesNotListAgainTheMessagesReceivedDuringTheListing	ported	crates/amp-sql-messenger/tests/transport/amp_sql_transport_test.rs::testListingDoesNotListAgainTheMessagesReceivedDuringTheListing
 Tests/Transport/AmpSqlTransportTest.php	AmpSqlTransportTest::testListingDoesNotListTheMessagesSentDuringTheListing	ported	crates/amp-sql-messenger/tests/transport/amp_sql_transport_test.rs::testListingDoesNotListTheMessagesSentDuringTheListing
 Tests/Transport/AmpSqlTransportTest.php	AmpSqlTransportTest::testListingEndsWhenEachListedMessageIsSentAgain	ported	crates/amp-sql-messenger/tests/transport/amp_sql_transport_test.rs::testListingEndsWhenEachListedMessageIsSentAgain

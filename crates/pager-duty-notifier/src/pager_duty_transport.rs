@@ -10,7 +10,7 @@ use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, PushMessage, SentMessage, SharedMessage};
 use symfony_notifier::transport::http_support::{
-    array, at, get, request, status_code, text, to_array,
+    array, at, content, request, status_code, text, to_array,
 };
 use symfony_notifier::transport::{
     AbstractTransport, SharedHttpClient, http_client, supports_with_options,
@@ -111,17 +111,17 @@ impl PagerDutyTransport {
 
         let status_code = status_code(&response, "Could not reach the remote PagerDuty server.")?;
 
-        let result = to_array(&response)?;
-
         if 202 != status_code {
             return Err(Error::http_transport(
                 format!(
                     "Unable to post the PagerDuty message: \"{}\".",
-                    text(get(at(&result, "error"), "message"))
+                    content(&response)?
                 ),
                 &response,
             ));
         }
+
+        let result = to_array(&response)?;
 
         let sent_message = SentMessage::new(message.clone(), self.dsn_string(), PhpArray::new());
         let message_id = match at(&result, "dedup_key") {

@@ -1,6 +1,7 @@
-# symfony/pushy-notifier at ab330b18ee234fa02c6c284c4c8e2a859a2e3b1c: upstream test	method	status	rust test
+# symfony/pushy-notifier at 8db86465a5e643da22fcf90d037f2fdbc04c6d15: upstream test	method	status	rust test
 Tests/PushyOptionsTest.php	PushyOptionsTest::testCollapseKeyTooLong	ported	crates/pushy-notifier/tests/pushy_options_test.rs::testCollapseKeyTooLong
 Tests/PushyOptionsTest.php	PushyOptionsTest::testPushyOptions	ported	crates/pushy-notifier/tests/pushy_options_test.rs::testPushyOptions
+Tests/PushyOptionsTest.php	PushyOptionsTest::testRecipientIdWithMultipleDevices	ported	crates/pushy-notifier/tests/pushy_options_test.rs::testRecipientIdWithMultipleDevices
 Tests/PushyOptionsTest.php	PushyOptionsTest::testScheduleBoundFollowsClockMockWithoutTheClockComponent	n/a: ClassExistsMock hides the Clock component at run time; in Rust the crate always has it	
 Tests/PushyOptionsTest.php	PushyOptionsTest::testScheduleBoundFollowsTheGivenClock	ported	crates/pushy-notifier/tests/pushy_options_test.rs::testScheduleBoundFollowsTheGivenClock
 Tests/PushyOptionsTest.php	PushyOptionsTest::testScheduleBoundFollowsTheGlobalClock	ported	crates/pushy-notifier/tests/pushy_options_test.rs::testScheduleBoundFollowsTheGlobalClock
@@ -9,6 +10,7 @@ Tests/PushyOptionsTest.php	PushyOptionsTest::testTimeToLiveTooBig	ported	crates/
 Tests/PushyTransportFactoryTest.php	PushyTransportFactoryTest::testCreate	ported	crates/pushy-notifier/tests/pushy_transport_factory_test.rs::testCreate
 Tests/PushyTransportFactoryTest.php	PushyTransportFactoryTest::testSupports	ported	crates/pushy-notifier/tests/pushy_transport_factory_test.rs::testSupports
 Tests/PushyTransportFactoryTest.php	PushyTransportFactoryTest::testUnsupportedSchemeException	ported	crates/pushy-notifier/tests/pushy_transport_factory_test.rs::testUnsupportedSchemeException
+Tests/PushyTransportTest.php	PushyTransportTest::testAcceptedPushyMessageWithoutResponseBuffering	ported	crates/pushy-notifier/tests/pushy_transport_test.rs::testAcceptedPushyMessageWithoutResponseBuffering
 Tests/PushyTransportTest.php	PushyTransportTest::testCanSetCustomHost	ported	crates/pushy-notifier/tests/pushy_transport_test.rs::testCanSetCustomHost
 Tests/PushyTransportTest.php	PushyTransportTest::testCanSetCustomHostAndPort	ported	crates/pushy-notifier/tests/pushy_transport_test.rs::testCanSetCustomHostAndPort
 Tests/PushyTransportTest.php	PushyTransportTest::testCanSetCustomPort	ported	crates/pushy-notifier/tests/pushy_transport_test.rs::testCanSetCustomPort

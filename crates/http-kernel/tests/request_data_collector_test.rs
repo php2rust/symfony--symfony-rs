@@ -661,7 +661,13 @@ fn testItHidesPassword(mut response: Response) {
 #[case::application_json_upper("application/JSON", true)]
 #[case::application_hal_json("application/hal+json", true)]
 #[case::application_xml_json("application/xml+json", true)]
+#[case::json_charset("application/json; charset=utf-8", true)]
+#[case::problem_json_charset("application/problem+json;charset=UTF-8", true)]
+#[case::vendor_json("application/vnd.api+json", true)]
+#[case::merge_patch_json("application/merge-patch+json", true)]
 #[case::application_xml("application/xml", false)]
+#[case::jsonp("application/jsonp", false)]
+#[case::json_seq("application/json-seq", false)]
 #[case::empty("", false)]
 fn testIsJson(
     request: RequestHandle,
@@ -679,6 +685,29 @@ fn testIsJson(
     collect(&mut c, &request, &mut response);
 
     assert_eq!(expected, c.is_json_request());
+}
+
+#[rstest]
+fn testIsJsonWithoutContentType(mut response: Response) {
+    let request = Request::create_with(
+        "/",
+        Create {
+            method: Some(PhpString::from("POST")),
+            content: Content::from("{\"foo\": \"bar\"}"),
+            ..Create::default()
+        },
+    )
+    .unwrap();
+    let request = Handle::new(request);
+    request.with_mut(|r| r.headers_mut().remove("Content-Type"));
+
+    let mut c = RequestDataCollector::default();
+    collect(&mut c, &request, &mut response);
+
+    let before = c.is_json_request();
+    c.late_collect();
+
+    assert_eq!((false, false), (before, c.is_json_request()));
 }
 
 #[rstest]
@@ -1079,6 +1108,25 @@ fn request_with_session() -> RequestHandle {
         r.get_session().unwrap().start().unwrap();
     });
     request
+}
+
+#[rstest]
+fn testItDoesNotCreateTheSessionOfARequestThatDoesNotUseIt(
+    request: RequestHandle,
+    response: Response,
+) {
+    request.with_mut(|r| r.set_session_factory(Arc::new(|_| Ok(Some(Arc::new(session()))))));
+
+    let event = ResponseEvent::new(
+        kernel(),
+        request.clone(),
+        MAIN_REQUEST,
+        Handle::new(response),
+        None,
+    );
+    RequestDataCollector::default().on_kernel_response(&event);
+
+    assert!(!request.with(|r| r.has_session(true)));
 }
 
 #[test]

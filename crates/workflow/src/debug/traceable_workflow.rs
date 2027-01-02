@@ -45,7 +45,7 @@ pub struct CallError {
 pub struct Call {
     /// `'method'`.
     pub method: &'static str,
-    /// `'duration'`: the stopwatch event's duration, in milliseconds.
+    /// `'duration'`: the duration of the event's last period, in milliseconds.
     pub duration: Number,
     /// `'args'`.
     pub args: Vec<Value>,
@@ -146,7 +146,8 @@ impl TraceableWorkflow {
             .stopwatch
             .stop(&s_method)
             .map_err(|e| Error::thrown(Thrown::new("LogicException", e.to_string(), 0)))?
-            .get_duration();
+            .get_last_period()
+            .map_or(Number::Int(0), |period| period.get_duration());
         let outcome = match &result {
             Ok(value) => Ok(record(value)),
             Err(error) => Err(CallError {

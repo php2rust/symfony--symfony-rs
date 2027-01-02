@@ -1,4 +1,4 @@
-//! TranslationLintCommandTest.php at symfony/translation v8.2.2. Names and
+//! TranslationLintCommandTest.php at symfony/translation v8.2.3. Names and
 //! assertions are PHPUnit's; the messages are PHP 8.4's (the
 //! `\PHP_VERSION_ID < 80500` branch). The terminal is 120 columns wide: the
 //! upstream expected text wraps there.

@@ -1,4 +1,4 @@
-# symfony/http-kernel at 11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164: upstream file	classes	code lines	status	rust files
+# symfony/http-kernel at 51bbbde0bc6db7e8546d60fadaf89b58d6cd2142: upstream file	classes	code lines	status	rust files
 Attribute/AsController.php	AsController	5	ported	crates/http-kernel/src/controller_resolver.rs
 Attribute/AsControllerAttributeListener.php	AsControllerAttributeListener	18	ported	crates/http-kernel/src/as_controller_attribute_listener.rs
 Attribute/AsTargetedValueResolver.php	AsTargetedValueResolver	8	ported	crates/http-kernel/src/attribute/as_targeted_value_resolver.rs
@@ -36,15 +36,15 @@ Command/ExpressionLintCommand.php	ExpressionLintCommand	60	ported	crates/http-ke
 Config/FileLocator.php	FileLocator	9	ported	crates/http-kernel/src/config/file_locator.rs
 Controller/ArgumentResolver.php	ArgumentResolver	111	ported	crates/http-kernel/src/argument_resolver.rs
 Controller/ArgumentResolver/BackedEnumValueResolver.php	BackedEnumValueResolver	42	ported	crates/http-kernel/src/backed_enum_value_resolver.rs
-Controller/ArgumentResolver/DateTimeValueResolver.php	DateTimeValueResolver	87	ported	crates/http-kernel/src/date_time_value_resolver.rs
+Controller/ArgumentResolver/DateTimeValueResolver.php	DateTimeValueResolver	91	ported	crates/http-kernel/src/date_time_value_resolver.rs
 Controller/ArgumentResolver/DefaultValueResolver.php	DefaultValueResolver	17	ported	crates/http-kernel/src/value_resolver.rs
 Controller/ArgumentResolver/LockValueResolver.php	LockValueResolver	60	ported	crates/http-kernel/src/lock_value_resolver.rs
 Controller/ArgumentResolver/NotTaggedControllerValueResolver.php	NotTaggedControllerValueResolver	36	ported	crates/http-kernel/src/not_tagged_controller_value_resolver.rs
-Controller/ArgumentResolver/QueryParameterValueResolver.php	QueryParameterValueResolver	124	ported	crates/http-kernel/src/query_parameter_value_resolver.rs
+Controller/ArgumentResolver/QueryParameterValueResolver.php	QueryParameterValueResolver	128	ported	crates/http-kernel/src/query_parameter_value_resolver.rs
 Controller/ArgumentResolver/RateLimitValueResolver.php	RateLimitValueResolver	63	ported	crates/http-kernel/src/rate_limit_value_resolver.rs
 Controller/ArgumentResolver/RequestAttributeValueResolver.php	RequestAttributeValueResolver	53	ported	crates/http-kernel/src/value_resolver.rs
 Controller/ArgumentResolver/RequestHeaderValueResolver.php	RequestHeaderValueResolver	56	ported	crates/http-kernel/src/request_header_value_resolver.rs
-Controller/ArgumentResolver/RequestPayloadValueResolver.php	RequestPayloadValueResolver	337	ported	crates/http-kernel/src/request_payload_value_resolver.rs
+Controller/ArgumentResolver/RequestPayloadValueResolver.php	RequestPayloadValueResolver	354	ported	crates/http-kernel/src/request_payload_value_resolver.rs
 Controller/ArgumentResolver/RequestValueResolver.php	RequestValueResolver	21	ported	crates/http-kernel/src/value_resolver.rs
 Controller/ArgumentResolver/ServiceValueResolver.php	ServiceValueResolver	44	ported	crates/http-kernel/src/service_value_resolver.rs
 Controller/ArgumentResolver/SessionValueResolver.php	SessionValueResolver	22	ported	crates/http-kernel/src/value_resolver.rs
@@ -77,7 +77,7 @@ DataCollector/ExceptionDataCollector.php	ExceptionDataCollector	43	ported	crates
 DataCollector/LateDataCollectorInterface.php	LateDataCollectorInterface	5	ported	crates/http-kernel/src/data_collector/late_data_collector_interface.rs
 DataCollector/LoggerDataCollector.php	LoggerDataCollector	284	ported	crates/http-kernel/src/data_collector/logger_data_collector.rs
 DataCollector/MemoryDataCollector.php	MemoryDataCollector	63	ported	crates/http-kernel/src/data_collector/memory_data_collector.rs
-DataCollector/RequestDataCollector.php	RequestDataCollector	452	ported	crates/http-kernel/src/data_collector/request_data_collector.rs
+DataCollector/RequestDataCollector.php	RequestDataCollector	454	ported	crates/http-kernel/src/data_collector/request_data_collector.rs
 DataCollector/RouterDataCollector.php	RouterDataCollector	62	ported	crates/http-kernel/src/data_collector/router_data_collector.rs
 DataCollector/TimeDataCollector.php	TimeDataCollector	79	ported	crates/http-kernel/src/data_collector/time_data_collector.rs
 Debug/ErrorHandlerConfigurator.php	ErrorHandlerConfigurator	88	ported	crates/http-kernel/src/debug/error_handler_configurator.rs
@@ -101,7 +101,7 @@ DependencyInjection/ServicesResetterInterface.php	ServicesResetterInterface	9	po
 Event/ControllerArgumentsEvent.php	ControllerArgumentsEvent	76	ported	crates/http-kernel/src/event.rs
 Event/ControllerArgumentsMetadata.php	ControllerArgumentsMetadata	23	ported	crates/http-kernel/src/event.rs
 Event/ControllerAttributeEvent.php	ControllerAttributeEvent	47	ported	crates/http-kernel/src/controller_attribute_event.rs
-Event/ControllerEvent.php	ControllerEvent	102	ported	crates/http-kernel/src/event.rs crates/http-kernel/src/lib.rs
+Event/ControllerEvent.php	ControllerEvent	120	ported	crates/http-kernel/src/event.rs crates/http-kernel/src/lib.rs
 Event/ControllerMetadata.php	ControllerMetadata	25	ported	crates/http-kernel/src/event.rs
 Event/ExceptionEvent.php	ExceptionEvent	39	ported	crates/http-kernel/src/event.rs crates/http-kernel/src/lib.rs
 Event/FinishRequestEvent.php	FinishRequestEvent	14	ported	crates/http-kernel/src/event.rs
@@ -123,9 +123,9 @@ EventListener/IsSignatureValidAttributeListener.php	IsSignatureValidAttributeLis
 EventListener/KeyPlaceholderResolver.php	KeyPlaceholderResolver	49	ported	crates/http-kernel/src/key_placeholder_resolver.rs
 EventListener/LocaleAwareListener.php	LocaleAwareListener	96	ported	crates/http-kernel/src/locale_aware_listener.rs
 EventListener/LocaleListener.php	LocaleListener	61	ported	crates/http-kernel/src/locale_listener.rs
-EventListener/LockAttributeListener.php	LockAttributeListener	203	ported	crates/http-kernel/src/lock_attribute_listener.rs
+EventListener/LockAttributeListener.php	LockAttributeListener	205	ported	crates/http-kernel/src/lock_attribute_listener.rs
 EventListener/ProfilerListener.php	ProfilerListener	142	ported	crates/http-kernel/src/profiler_listener.rs
-EventListener/RateLimitAttributeListener.php	RateLimitAttributeListener	153	ported	crates/http-kernel/src/rate_limit_attribute_listener.rs
+EventListener/RateLimitAttributeListener.php	RateLimitAttributeListener	159	ported	crates/http-kernel/src/rate_limit_attribute_listener.rs
 EventListener/ResponseListener.php	ResponseListener	35	ported	crates/http-kernel/src/response_listener.rs
 EventListener/RouterListener.php	RouterListener	189	ported	crates/http-kernel/src/router_listener.rs
 EventListener/SerializeControllerResultAttributeListener.php	SerializeControllerResultAttributeListener	138	ported	crates/http-kernel/src/serialize_controller_result_attribute_listener.rs
@@ -178,11 +178,11 @@ Fragment/SsiFragmentRenderer.php	SsiFragmentRenderer	8	ported	crates/http-kernel
 HttpCache/AbstractSurrogate.php	AbstractSurrogate	114	ported	crates/http-kernel/src/http_cache/abstract_surrogate.rs
 HttpCache/CacheWasLockedException.php	CacheWasLockedException	4	ported	crates/http-kernel/src/http_cache/http_cache.rs
 HttpCache/Esi.php	Esi	62	ported	crates/http-kernel/src/http_cache/esi.rs
-HttpCache/HttpCache.php	HttpCache	503	ported	crates/http-kernel/src/http_cache/http_cache.rs
+HttpCache/HttpCache.php	HttpCache	519	ported	crates/http-kernel/src/http_cache/http_cache.rs
 HttpCache/ResponseCacheStrategy.php	ResponseCacheStrategy	168	ported	crates/http-kernel/src/http_cache/response_cache_strategy.rs
 HttpCache/ResponseCacheStrategyInterface.php	ResponseCacheStrategyInterface	7	ported	crates/http-kernel/src/http_cache/response_cache_strategy_interface.rs
 HttpCache/Ssi.php	Ssi	52	ported	crates/http-kernel/src/http_cache/ssi.rs
-HttpCache/Store.php	Store	320	ported	crates/http-kernel/src/http_cache/store.rs
+HttpCache/Store.php	Store	324	ported	crates/http-kernel/src/http_cache/store.rs
 HttpCache/StoreInterface.php	StoreInterface	14	ported	crates/http-kernel/src/http_cache/store_interface.rs
 HttpCache/SubRequestHandler.php	SubRequestHandler	55	ported	crates/http-kernel/src/http_cache/mod.rs crates/http-kernel/src/http_cache/sub_request_handler.rs
 HttpCache/SurrogateInterface.php	SurrogateInterface	15	ported	crates/http-kernel/src/http_cache/surrogate_interface.rs

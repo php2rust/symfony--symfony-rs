@@ -19,6 +19,7 @@ use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription, UndefinedMethod,
 };
 use symfony_expression_language::expression_language::ExpressionLanguage;
+use symfony_http_foundation::header_bag::HeaderValues;
 use symfony_http_foundation::ip_utils::anonymize;
 use symfony_http_foundation::request::Request;
 use symfony_rate_limiter::rate_limiter_factory_interface::RateLimiterFactoryInterface;
@@ -527,6 +528,30 @@ impl RateLimitAttributeListener {
             }
 
             response.set_private().map_err(foundation)?;
+
+            // Fields like CDN-Cache-Control replace Cache-Control for the caches they target (RFC 9213)
+            let cache_control = response.headers().get("Cache-Control", None);
+            let targeted: Vec<Key> = response
+                .headers()
+                .all_preserve_case()
+                .iter()
+                .map(|(name, _)| name.clone())
+                .filter(|name| {
+                    let name = name.bytes().to_ascii_lowercase();
+                    name.ends_with(b"-cache-control")
+                })
+                .collect();
+            for name in targeted {
+                response
+                    .headers_mut()
+                    .set(
+                        &name.bytes(),
+                        HeaderValues::One(cache_control.clone()),
+                        true,
+                    )
+                    .map_err(foundation)?;
+            }
+
             for (name, value) in headers {
                 response
                     .headers_mut()

@@ -17,7 +17,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_array};
 use php2rs_rustfony_browser_kit_http_browser::HttpBrowser;
 use rstest::rstest;
-use symfony_browser_kit::{AbstractBrowser, RequestOptions};
+use symfony_browser_kit::{AbstractBrowser, Cookie, RequestOptions};
 use symfony_http_client::contracts::{ResponseInterface, ResponseStream};
 use symfony_http_client::http_client_trait::BodyCallback;
 use symfony_http_client::{
@@ -823,4 +823,73 @@ fn testRequestAfterAFailedRedirectGetsTheDefaultCredentialsOfTheClient() {
     let (url, options) = sent.last().unwrap();
     assert_eq!(url, "http://example.org/");
     assert!(normalized_header(options, "authorization").is_some());
+}
+
+/// `provideServerCredentials()`.
+#[rstest]
+#[case::authorization("HTTP_AUTHORIZATION", "authorization")]
+#[case::cookie("HTTP_COOKIE", "cookie")]
+fn testRedirectToAnotherOriginDropsTheCredentialsOfTheBrowser(
+    #[case] server_parameter: &str,
+    #[case] header: &str,
+) {
+    let (mut browser, sent) = mock_browser(
+        &[
+            &["Location: http://example.org/a"],
+            &["Location: /b"],
+            &["Location: http://example.com/c"],
+        ],
+        PhpArray::new(),
+    );
+    browser.set_server_parameter(server_parameter, "foo");
+    get(&mut browser, "http://example.com/");
+    get(&mut browser, "http://example.org/");
+
+    let sent = sent.lock().unwrap_or_else(PoisonError::into_inner);
+    let credentials: Vec<(&str, bool)> = sent
+        .iter()
+        .map(|(url, options)| (url.as_str(), normalized_header(options, header).is_some()))
+        .collect();
+    assert_eq!(
+        credentials,
+        [
+            ("http://example.com/", true),
+            ("http://example.org/a", false),
+            ("http://example.org/b", false),
+            ("http://example.com/c", true),
+            ("http://example.org/", true),
+        ]
+    );
+}
+
+#[test]
+fn testRedirectToAnotherOriginSendsTheCookiesOfTheJarForThatOrigin() {
+    let (mut browser, sent) = mock_browser(&[&["Location: http://example.org/"]], PhpArray::new());
+    browser.set_server_parameter("HTTP_COOKIE", "foo=bar");
+    let cookie = Cookie::with(
+        "baz",
+        Some("qux"),
+        None,
+        Some("/"),
+        "example.org",
+        false,
+        true,
+        false,
+        None,
+    );
+    browser.get_cookie_jar().set(cookie.unwrap());
+    get(&mut browser, "http://example.com/");
+
+    let sent = sent.lock().unwrap_or_else(PoisonError::into_inner);
+    let cookies: Vec<(&str, Option<String>)> = sent
+        .iter()
+        .map(|(url, options)| (url.as_str(), normalized_header(options, "cookie")))
+        .collect();
+    assert_eq!(
+        cookies,
+        [
+            ("http://example.com/", Some("cookie: foo=bar".to_owned())),
+            ("http://example.org/", Some("cookie: baz=qux".to_owned())),
+        ]
+    );
 }

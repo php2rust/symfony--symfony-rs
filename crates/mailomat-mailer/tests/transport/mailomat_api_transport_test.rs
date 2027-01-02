@@ -8,7 +8,8 @@ use rstest::rstest;
 use symfony_http_client::mock_http_client::Returned;
 use symfony_mailer::SharedMessage;
 use symfony_mailer::test::api::{
-    at, callback_client, get, json_body, json_response, string_of, strings_of,
+    assert_error_without_message, assert_json, at, callback_client, envelope as api_envelope,
+    exchange, get, json_body, json_response, mail, path, string_of, strings_of, zero_names,
 };
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
@@ -209,4 +210,68 @@ fn testSendThrowsForErrorResponse() {
         .expect_err("an HttpTransportException");
     assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\HttpTransportException"));
     assert!(error.message().contains("Unable to send an email: You must specify either text or html; (from) Dieser Wert sollte nicht null sein.; (to[1].email) Dieser Wert sollte nicht leer sein.; (subject) Dieser Wert sollte nicht leer sein. (code 422)"));
+}
+
+#[test]
+fn testSendToTheRecipientsOfTheEnvelope() {
+    let mut email = mail("from@mailomat.swiss", &["to@mailomat.swiss"]);
+    email
+        .subject("Hello!")
+        .expect("subject")
+        .cc(["cc@mailomat.swiss"])
+        .expect("cc")
+        .bcc(["bcc@mailomat.swiss"])
+        .expect("bcc")
+        .text(Some(Body::from("Hello There!")), "utf-8")
+        .expect("text");
+
+    let body = exchange(
+        |client| transport(Some(client)),
+        email,
+        Some(&api_envelope(
+            "from@mailomat.swiss",
+            &[
+                "redirect@mailomat.swiss",
+                "cc@mailomat.swiss",
+                "bcc@mailomat.swiss",
+            ],
+        )),
+        ("{}", 200),
+    )
+    .body;
+
+    assert_json(
+        r#"[{"email":"redirect@mailomat.swiss"}]"#,
+        path(&body, "to"),
+    );
+    assert_json(r#"[{"email":"cc@mailomat.swiss"}]"#, path(&body, "cc"));
+    assert_json(r#"[{"email":"bcc@mailomat.swiss"}]"#, path(&body, "bcc"));
+}
+
+#[test]
+fn testSendThrowsForErrorResponseWithoutViolations() {
+    assert_error_without_message(
+        |client| transport(Some(client)),
+        r#"Unable to send an email: {"error":"Internal Server Error"} (code 500)."#,
+    );
+}
+
+#[test]
+fn testNamesEqualToZero() {
+    let body = exchange(
+        |client| transport(Some(client)),
+        zero_names(),
+        None,
+        ("{}", 200),
+    )
+    .body;
+
+    assert_json(
+        r#"{"email":"foo@example.com","name":"0"}"#,
+        path(&body, "from"),
+    );
+    assert_json(
+        r#"[{"email":"bar@example.com","name":"0"}]"#,
+        path(&body, "to"),
+    );
 }

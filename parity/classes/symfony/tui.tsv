@@ -1,7 +1,7 @@
-# symfony/tui at 948982c96d82beba9139819ad58058f9ea799fae: upstream file	classes	code lines	status	rust files
-Ansi/AnsiCodeTracker.php	AnsiCodeTracker	218	ported	crates/tui/src/ansi/ansi_code_tracker.rs
+# symfony/tui at b2e09f30ec218a67eca97db706cf9a4f4b6b88c1: upstream file	classes	code lines	status	rust files
+Ansi/AnsiCodeTracker.php	AnsiCodeTracker	235	ported	crates/tui/src/ansi/ansi_code_tracker.rs
 Ansi/AnsiUtils.php	AnsiUtils	572	ported	crates/tui/src/ansi/ansi_utils.rs
-Ansi/ScreenBufferHtmlRenderer.php	ScreenBufferHtmlRenderer	171	ported	crates/tui/src/ansi/screen_buffer_html_renderer.rs
+Ansi/ScreenBufferHtmlRenderer.php	ScreenBufferHtmlRenderer	160	ported	crates/tui/src/ansi/screen_buffer_html_renderer.rs
 Ansi/TextWrapper.php	TextWrapper	371	ported	crates/tui/src/ansi/text_wrapper.rs
 Event/AbstractEvent.php	AbstractEvent	14	ported	crates/tui/src/event/abstract_event.rs
 Event/CancelEvent.php	CancelEvent	4	ported	crates/tui/src/event/cancel_event.rs
@@ -27,7 +27,7 @@ Exception/LogicException.php	LogicException	4	ported	crates/tui/src/exception.rs
 Exception/OutOfBoundsException.php	OutOfBoundsException	4	ported	crates/tui/src/exception.rs
 Exception/RenderException.php	RenderException	24	ported	crates/tui/src/exception.rs
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/tui/src/exception.rs
-Focus/FocusManager.php	FocusManager	140	ported	crates/tui/src/focus/focus_manager.rs
+Focus/FocusManager.php	FocusManager	184	ported	crates/tui/src/focus/focus_manager.rs
 Input/Key.php	Key	95	ported	crates/tui/src/input/key.rs
 Input/KeyParser.php	KeyParser	924	ported	crates/tui/src/input/key_parser.rs
 Input/Keybindings.php	Keybindings	45	ported	crates/tui/src/input/keybindings.rs
@@ -39,8 +39,8 @@ Loop/PeriodicStepper.php	PeriodicStepper	53	ported	crates/tui/src/loop/periodic_
 Loop/TickRuntimeInterface.php	TickRuntimeInterface	6	ported	crates/tui/src/loop/tick_runtime_interface.rs
 Loop/TickScheduler.php	TickScheduler	59	ported	crates/tui/src/loop/tick_scheduler.rs
 Render/ArrayLineBuffer.php	ArrayLineBuffer	46	ported	crates/tui/src/render/array_line_buffer.rs
-Render/CellBuffer.php	CellBuffer	437	ported	crates/tui/src/render/cell_buffer.rs
-Render/ChromeApplier.php	ChromeApplier	147	ported	crates/tui/src/render/chrome_applier.rs
+Render/CellBuffer.php	CellBuffer	464	ported	crates/tui/src/render/cell_buffer.rs
+Render/ChromeApplier.php	ChromeApplier	150	ported	crates/tui/src/render/chrome_applier.rs
 Render/Compositor.php	Compositor	35	ported	crates/tui/src/render/compositor.rs
 Render/ConcatenatedLineBuffer.php	ConcatenatedLineBuffer	98	ported	crates/tui/src/render/concatenated_line_buffer.rs
 Render/Layer.php	Layer	13	ported	crates/tui/src/render/layer.rs
@@ -50,7 +50,7 @@ Render/LineBufferInterface.php	LineBufferInterface	8	ported	crates/tui/src/rende
 Render/PositionTracker.php	PositionTracker	112	ported	crates/tui/src/render/position_tracker.rs
 Render/RenderContext.php	RenderContext	54	ported	crates/tui/src/render/render_context.rs
 Render/RenderRequestorInterface.php	RenderRequestorInterface	6	ported	crates/tui/src/render/render_requestor_interface.rs
-Render/Renderer.php	Renderer	231	ported	crates/tui/src/render/renderer.rs
+Render/Renderer.php	Renderer	270	ported	crates/tui/src/render/renderer.rs
 Render/ScreenWriter.php	ScreenWriter	388	ported	crates/tui/src/render/screen_writer.rs
 Render/WidgetRect.php	WidgetRect	25	ported	crates/tui/src/render/widget_rect.rs
 Render/WidgetRendererInterface.php	WidgetRendererInterface	9	ported	crates/tui/src/render/widget_renderer_interface.rs
@@ -71,14 +71,14 @@ Style/VerticalAlign.php	VerticalAlign	7	ported	crates/tui/src/style/vertical_ali
 Terminal/ProgramStatus/ProgramBlockKind.php	ProgramBlockKind	7	ported	crates/tui/src/terminal/program_status/program_block_kind.rs
 Terminal/ProgramStatus/ProgramState.php	ProgramState	9	ported	crates/tui/src/terminal/program_status/program_state.rs
 Terminal/ProgramStatus/ProgramStatus.php	ProgramStatus	93	ported	crates/tui/src/terminal/program_status/program_status.rs
-Terminal/ScreenBuffer.php	ScreenBuffer	424	ported	crates/tui/src/terminal/screen_buffer.rs
+Terminal/ScreenBuffer.php	ScreenBuffer	434	ported	crates/tui/src/terminal/screen_buffer.rs
 Terminal/TeeTerminal.php	TeeTerminal	99	ported	crates/tui/src/terminal/tee_terminal.rs
 Terminal/Terminal.php	Terminal	277	ported	crates/tui/src/terminal/terminal.rs
 Terminal/TerminalEscapeTrait.php	TerminalEscapeTrait	47	ported	crates/tui/src/terminal/terminal_interface.rs
 Terminal/TerminalInterface.php	TerminalInterface	24	ported	crates/tui/src/terminal/terminal_interface.rs
 Terminal/VirtualTerminal.php	VirtualTerminal	94	ported	crates/tui/src/terminal/virtual_terminal.rs
-Tui.php	Tui	351	ported	crates/tui/src/tui.rs
-Widget/AbstractWidget.php	AbstractWidget	255	ported	crates/tui/src/widget/abstract_widget.rs
+Tui.php	Tui	358	ported	crates/tui/src/tui.rs
+Widget/AbstractWidget.php	AbstractWidget	258	ported	crates/tui/src/widget/abstract_widget.rs
 Widget/BracketedPasteTrait.php	BracketedPasteTrait	69	ported	crates/tui/src/widget/bracketed_paste_trait.rs
 Widget/CancellableLoaderWidget.php	CancellableLoaderWidget	47	ported	crates/tui/src/widget/cancellable_loader_widget.rs
 Widget/CollapsibleWidget.php	CollapsibleWidget	146	ported	crates/tui/src/widget/collapsible_widget.rs
@@ -97,7 +97,7 @@ Widget/KeyBindingWidget.php	KeyBindingWidget	171	ported	crates/tui/src/widget/ke
 Widget/KeybindingsTrait.php	KeybindingsTrait	51	ported	crates/tui/src/widget/keybindings_trait.rs
 Widget/LoaderWidget.php	LoaderWidget	167	ported	crates/tui/src/widget/loader_widget.rs
 Widget/Markdown/DarkTerminalTheme.php	DarkTerminalTheme	42	ported	crates/tui/src/widget/markdown/dark_terminal_theme.rs
-Widget/MarkdownWidget.php	MarkdownWidget	510	ported	crates/tui/src/widget/markdown_widget.rs
+Widget/MarkdownWidget.php	MarkdownWidget	513	ported	crates/tui/src/widget/markdown_widget.rs
 Widget/ParentInterface.php	ParentInterface	5	ported	crates/tui/src/widget/parent_interface.rs
 Widget/ProgressBarWidget.php	ProgressBarWidget	367	ported	crates/tui/src/widget/progress_bar_widget.rs
 Widget/QuitableTrait.php	QuitableTrait	23	ported	crates/tui/src/widget/quitable_trait.rs
@@ -107,8 +107,8 @@ Widget/SettingItem.php	SettingItem	53	ported	crates/tui/src/widget/setting_item.
 Widget/SettingsListWidget.php	SettingsListWidget	305	ported	crates/tui/src/widget/settings_list_widget.rs
 Widget/TabItem.php	TabItem	22	ported	crates/tui/src/widget/tab_item.rs
 Widget/TabPosition.php	TabPosition	8	ported	crates/tui/src/widget/tab_position.rs
-Widget/TabsWidget.php	TabsWidget	558	ported	crates/tui/src/widget/tabs_widget.rs
-Widget/TextWidget.php	TextWidget	64	ported	crates/tui/src/widget/text_widget.rs
+Widget/TabsWidget.php	TabsWidget	522	ported	crates/tui/src/widget/tabs_widget.rs
+Widget/TextWidget.php	TextWidget	66	ported	crates/tui/src/widget/text_widget.rs
 Widget/Util/KillRing.php	KillRing	67	ported	crates/tui/src/widget/util/kill_ring.rs
 Widget/Util/Line.php	Line	162	ported	crates/tui/src/widget/util/line.rs
 Widget/Util/StringUtils.php	StringUtils	39	ported	crates/tui/src/widget/util/string_utils.rs
@@ -116,4 +116,4 @@ Widget/Util/WordNavigator.php	WordNavigator	75	ported	crates/tui/src/widget/util
 Widget/VerticallyExpandableInterface.php	VerticallyExpandableInterface	6	ported	crates/tui/src/widget/vertically_expandable_interface.rs
 Widget/WidgetContainerInterface.php	WidgetContainerInterface	7	ported	crates/tui/src/widget/widget_container_interface.rs
 Widget/WidgetContext.php	WidgetContext	88	ported	crates/tui/src/widget/widget_context.rs
-Widget/WidgetTree.php	WidgetTree	65	ported	crates/tui/src/widget/widget_tree.rs
+Widget/WidgetTree.php	WidgetTree	88	ported	crates/tui/src/widget/widget_tree.rs

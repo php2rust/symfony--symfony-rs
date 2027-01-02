@@ -1,7 +1,7 @@
-# symfony/doctrine-messenger at c4079178f6fee82990e4c2ef848b8e15809bd235: upstream file	classes	code lines	status	rust files
-EventListener/PostgreSqlNotifyOnIdleListener.php	PostgreSqlNotifyOnIdleListener	147	ported	crates/doctrine-messenger/src/event_listener/postgre_sql_notify_on_idle_listener.rs
+# symfony/doctrine-messenger at c0a0d5a33b0727cf76c097cfe42b6b9a83c43883: upstream file	classes	code lines	status	rust files
+EventListener/PostgreSqlNotifyOnIdleListener.php	PostgreSqlNotifyOnIdleListener	184	ported	crates/doctrine-messenger/src/event_listener/postgre_sql_notify_on_idle_listener.rs
 Inbox/DoctrineInbox.php	DoctrineInbox	94	ported	crates/doctrine-messenger/src/inbox/doctrine_inbox.rs
-Transport/Connection.php	Connection	603	ported	crates/doctrine-messenger/src/transport/connection.rs
+Transport/Connection.php	Connection	621	ported	crates/doctrine-messenger/src/transport/connection.rs
 Transport/DoctrineReceivedStamp.php	DoctrineReceivedStamp	13	ported	crates/doctrine-messenger/src/transport/doctrine_received_stamp.rs
 Transport/DoctrineReceiver.php	DoctrineReceiver	156	ported	crates/doctrine-messenger/src/transport/doctrine_receiver.rs
 Transport/DoctrineSender.php	DoctrineSender	48	ported	crates/doctrine-messenger/src/transport/doctrine_sender.rs

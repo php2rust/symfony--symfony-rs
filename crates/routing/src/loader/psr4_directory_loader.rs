@@ -22,7 +22,7 @@ use symfony_config::loader::{
 };
 use symfony_dependency_injection::class_metadata::{ClassKind, ClassRegistry};
 
-use super::attribute_directory_loader::walk;
+use super::attribute_directory_loader::entries;
 use super::{cfg, collection_argument, string_of};
 use crate::exception::{Class, Error};
 use crate::route_collection::{RouteCollection, RouteCollectionObject};
@@ -140,7 +140,7 @@ impl Psr4DirectoryLoader {
         excluded: &PhpArray,
     ) -> Result<RouteCollection, ConfigError> {
         let mut collection = RouteCollection::new();
-        for (pathname, is_dir) in walk(directory, true) {
+        for (pathname, is_dir) in entries(directory) {
             let normalized: Vec<u8> = pathname
                 .iter()
                 .map(|&c| if c == b'\\' { b'/' } else { c })

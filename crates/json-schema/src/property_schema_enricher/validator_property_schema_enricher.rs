@@ -90,6 +90,16 @@ impl PropertySchemaEnricherInterface for ValidatorPropertySchemaEnricher {
                 .is_some_and(|constraint| !constraint.allow_null)
                 || constraint.is_a(NotNull::CLASS)
         });
+        let rejects_empty_string = constraints.iter().any(|constraint| {
+            constraint
+                .downcast_ref::<NotBlank>()
+                .is_some_and(|constraint| constraint.normalizer.is_none())
+                || constraint
+                    .downcast_ref::<Length>()
+                    .is_some_and(|constraint| {
+                        constraint.min.is_some_and(|min| min > 0) && constraint.normalizer.is_none()
+                    })
+        });
         let base = if rejects_null {
             DialectKeywords::without_null(&property.schema)
         } else {
@@ -103,6 +113,7 @@ impl PropertySchemaEnricherInterface for ValidatorPropertySchemaEnricher {
                 &base,
                 &config.dialect,
                 property.ty.as_ref(),
+                rejects_empty_string,
             );
             schema = intersect(schema, other);
         }
@@ -220,6 +231,7 @@ fn apply(
     schema: &PhpArray,
     dialect: &Dialect,
     ty: Option<&Type>,
+    rejects_empty_string: bool,
 ) -> PhpArray {
     if has_normalizer(constraint) {
         return schema.clone();
@@ -282,7 +294,29 @@ fn apply(
         return with(schema, "pattern", pattern);
     }
 
-    format_of(constraint).map_or_else(|| schema.clone(), |format| with(schema, "format", format))
+    format_of(constraint).map_or_else(
+        || schema.clone(),
+        |name| format(schema, name, dialect, rejects_empty_string),
+    )
+}
+
+/// `format($schema, $format, $dialect, $rejectsEmptyString)`: adds a
+/// format, which the validators only check on non-empty strings.
+fn format(
+    schema: &PhpArray,
+    format: &str,
+    dialect: &Dialect,
+    rejects_empty_string: bool,
+) -> PhpArray {
+    if rejects_empty_string {
+        with(schema, "format", format)
+    } else {
+        with(
+            schema,
+            "anyOf",
+            php_array![php_array!["format" => format], dialect.const_("".into())],
+        )
+    }
 }
 
 /// The `format` that a constraint checks.

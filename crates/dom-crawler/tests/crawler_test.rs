@@ -3331,3 +3331,68 @@ fn testAddXmlContentDoesNotParseDocumentsWithByteOrderMarksInKeywordsBeforeLibxm
         assert!(libxml_get_errors().is_empty(), "{name}");
     }
 }
+
+#[test]
+fn testAddHtmlContentWithUnclosedFormattingElements() {
+    let bold: Vec<String> = (0..400).map(|i| format!("<b id={i}>")).collect();
+    let html = format!("<p>{}{}", bold.concat(), "<p>x".repeat(1000));
+    let utf16: Vec<u8> = html.encode_utf16().flat_map(u16::to_le_bytes).collect();
+    let jis = html.replace("<b", "<\x1B(Bb");
+
+    let mut crawler = create_crawler(None, None, None);
+    crawler.add_html_content(html.as_bytes(), "UTF-8").unwrap();
+    assert_eq!(crawler.filter_xpath("//b").unwrap().count(), 400);
+
+    let mut crawler = create_crawler(None, None, None);
+    crawler.add_html_content(&utf16, "UTF-16LE").unwrap();
+    assert_eq!(crawler.filter_xpath("//b").unwrap().count(), 400);
+
+    let mut crawler = create_crawler(None, None, None);
+    let content = format!("<meta charset=\"ISO-2022-JP\">{jis}");
+    crawler.add_content(content.as_bytes(), None).unwrap();
+    assert_eq!(crawler.filter_xpath("//b").unwrap().count(), 400);
+}
+
+#[test]
+fn testAddHtmlContentKeepsFormattingElements() {
+    for (content, expected) in [
+        (
+            r#"<p><B class="a"><i title="<b>x</b>">y</i></B> <A href="/"><u>z</u></a><textarea><b></textarea><!-- <b> --><script>"</b>"</script></p>"#,
+            r#"<b class="a"><i title="&lt;b&gt;x&lt;/b&gt;">y</i></b> <a href="/"><u>z</u></a><textarea>&lt;b&gt;</textarea><!-- <b> --><script>"</b>"</script>"#,
+        ),
+        (
+            r#"<p><a href="1">x<a href="2">y</a>"#,
+            r#"<a href="1">x</a><a href="2">y</a>"#,
+        ),
+        ("<p><b c</strong></p>", r#"<b strong=""></b>"#),
+    ] {
+        let mut crawler = create_crawler(None, None, None);
+        crawler
+            .add_html_content(content.as_bytes(), "UTF-8")
+            .unwrap();
+        let paragraph = crawler.filter_xpath("//p").unwrap();
+        assert_eq!(paragraph.html(None).unwrap(), expected);
+    }
+}
+
+#[test]
+fn testFilterXPathWithCustomDefaultNamespaceInSubCrawler() {
+    let mut crawler = create_test_xml_crawler(None);
+    crawler.set_default_namespace_prefix("x");
+
+    let children = crawler.children(None).unwrap();
+    assert_eq!(
+        text(&children.filter_xpath("//x:id").unwrap()),
+        "tag:youtube.com,2008:video:kgZRZmEc9j4"
+    );
+    assert_eq!(crawler.filter_xpath("//x:entry").unwrap().count(), 1);
+}
+
+#[test]
+fn testFilterXPathWithCustomDefaultNamespaceSetAfterAQuery() {
+    let mut crawler = create_test_xml_crawler(None);
+    assert!(crawler.filter_xpath("//x:entry").is_err());
+
+    crawler.set_default_namespace_prefix("x");
+    assert_eq!(crawler.filter_xpath("//x:entry").unwrap().count(), 1);
+}

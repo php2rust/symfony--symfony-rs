@@ -1,5 +1,5 @@
 //! Tests/Dumper/YamlDumperTest.php at symfony/dependency-injection
-//! v8.2.2. The fixture containers are built in Rust
+//! v8.2.3. The fixture containers are built in Rust
 //! (support/containers.rs). Where upstream compares with a fixture file
 //! (`assertStringEqualsFile`) or parses both sides
 //! (`assertEqualYamlStructure`), the dump is compared byte for byte with
@@ -15,8 +15,7 @@
 //! with a note, when `upstream/` is not fetched.
 //!
 //! The tests after the upstream ones are extras: the recorder's "edge"
-//! container, and a tagged iterator with only `exclude_self: false`,
-//! where upstream fails with PHP's `TypeError`.
+//! container, and a tagged iterator with only `exclude_self: false`.
 //!
 //! Upstream: symfony/dependency-injection Tests/Dumper/YamlDumperTest.php
 #![allow(non_snake_case, clippy::unwrap_used, clippy::doc_markdown)]
@@ -25,11 +24,14 @@ use std::sync::Arc;
 
 use containers::*;
 use php2rs_compatibility_tools::value::vectors::phpunit_equals;
-use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use php2rs_rustfony_dependency_injection::argument::TaggedClassMapArgument;
 use php2rs_rustfony_dependency_injection::dumper::{DumperInterface, YamlDumper};
 use php2rs_rustfony_dependency_injection::loader::{YamlFileLoader, shared};
-use php2rs_rustfony_dependency_injection::{ContainerBuilder, InvalidBehavior, Reference};
+use php2rs_rustfony_dependency_injection::{
+    ContainerBuilder, Definition, InvalidBehavior, Reference,
+};
+use rstest::rstest;
 use symfony_config::FileLocator;
 use symfony_config::loader::LoaderInterface;
 
@@ -123,6 +125,72 @@ fn testDumpAutowireData() {
 #[test]
 fn testDumpDecoratedServices() {
     assert_recorded("yaml:container34", container34());
+}
+
+/// `assertStringEqualsGeneratedFile($file, $dumped)`.
+fn assert_equals_fixture(fixtures: &str, file: &str, container: &mut ContainerBuilder) {
+    assert_eq!(
+        std::fs::read_to_string(format!("{fixtures}/yaml/{file}")).unwrap(),
+        String::from_utf8_lossy(&dump(container))
+    );
+}
+
+#[rstest]
+#[case("services_dump_load_at_strings.yml")]
+#[case("services_dump_load_deprecated_alias.yml")]
+fn testDumpIsEqualToTheLoadedFile(#[case] file: &str) {
+    let Some(fixtures) = crate::loader_support::fixtures() else {
+        return;
+    };
+    let container = shared(ContainerBuilder::new());
+    let loader = YamlFileLoader::new(
+        container.clone(),
+        Arc::new(FileLocator::new([format!("{fixtures}/yaml")])),
+        None,
+        false,
+    );
+    loader.load(&Value::from(file), None).unwrap();
+
+    assert_equals_fixture(&fixtures, file, &mut container.lock().unwrap());
+}
+
+#[test]
+fn testInlineServicesInCallables() {
+    let Some(fixtures) = crate::loader_support::fixtures() else {
+        return;
+    };
+    let mut container = ContainerBuilder::new();
+    let factory = Definition::with_class("Class2");
+    factory.add_argument("bar");
+    container
+        .register("foo", Some("Class1"))
+        .unwrap()
+        .set_factory(Value::Array(php_array![factory, "create"]))
+        .set_configurator(Value::Array(php_array![
+            Definition::with_class("Class3"),
+            "configure"
+        ]));
+
+    assert_equals_fixture(&fixtures, "services_inline_callables.yml", &mut container);
+}
+
+#[test]
+fn testDumpAliasOfAliasKeepsItsOwnFlags() {
+    let dumped = dump(&mut aliases_of_aliases());
+
+    let expected = "    private_alias: '@foo'
+    public_alias:
+        alias: foo
+        public: true
+    deprecated_alias:
+        alias: foo
+        deprecated:
+            package: vendor/package
+            version: '1.1'
+            message: 'The \"%alias_id%\" alias is deprecated.'
+    alias_of_deprecated: '@foo'
+";
+    assert!(String::from_utf8_lossy(&dumped).contains(expected));
 }
 
 #[test]
@@ -260,15 +328,8 @@ fn edge_container_dumps_as_php_does() {
 }
 
 #[test]
-fn exclude_self_on_a_tag_name_fails_as_php_does() {
-    let mut container = exclude_self_on_tag_name();
-    let e = YamlDumper::new(&mut container)
-        .dump(&PhpArray::new())
-        .unwrap_err();
-    assert_eq!(
-        recorded("yaml:exclude_self_on_tag_name").unwrap_err(),
-        (e.class(), e.message())
-    );
+fn exclude_self_alone_dumps_as_php_does() {
+    assert_recorded("yaml:exclude_self_on_tag_name", exclude_self_on_tag_name());
 }
 
 #[test]

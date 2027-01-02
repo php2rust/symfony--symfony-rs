@@ -38,7 +38,7 @@ impl ClientOptions {
 /// `addDriverInfo($driverOptions)`: the name of the component in the
 /// driver's handshake, before a name that the application has set. The
 /// version of the Symfony package is the build part of the crate's
-/// `version` (`0.1.0+8.2.2`).
+/// `version` (`0.1.0+8.2.3`).
 pub fn add_driver_info(mut driver_options: PhpArray, name: &str, version: &str) -> PhpArray {
     let given = match driver_options.get(&"driver".into()) {
         None | Some(Value::Null) => PhpArray::new(),

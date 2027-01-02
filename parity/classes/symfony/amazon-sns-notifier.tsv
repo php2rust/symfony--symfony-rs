@@ -1,4 +1,4 @@
-# symfony/amazon-sns-notifier at 7d3b28587c8c37eaee13ec82308b2265c741ae5d: upstream file	classes	code lines	status	rust files
+# symfony/amazon-sns-notifier at 644965e5e62a054166eb77324c71acf8df39b9ef: upstream file	classes	code lines	status	rust files
 AmazonSnsOptions.php	AmazonSnsOptions	34	ported	crates/amazon-sns-notifier/src/amazon_sns_options.rs
 AmazonSnsTransport.php	AmazonSnsTransport	60	ported	crates/amazon-sns-notifier/src/amazon_sns_transport.rs
 AmazonSnsTransportFactory.php	AmazonSnsTransportFactory	37	ported	crates/amazon-sns-notifier/src/amazon_sns_transport_factory.rs

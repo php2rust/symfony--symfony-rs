@@ -137,3 +137,13 @@ fn testCollapseKeyTooLong() {
             .contains("Pushy notification collapse key cannot be longer than 32 characters.")
     );
 }
+
+#[test]
+fn testRecipientIdWithMultipleDevices() {
+    let options = PushyOptions::default().to(Value::Array(PhpArray::list([
+        Value::from("first"),
+        Value::from("second"),
+    ])));
+
+    assert_eq!(None, options.recipient_id());
+}

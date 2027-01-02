@@ -9,6 +9,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_http_client::mock_http_client::Returned;
 use symfony_http_client::response::{JsonMockResponse, MockResponse};
+use symfony_mime::part::Body;
 use symfony_mime::{Address, Email};
 
 use crate::exception::Result;
@@ -396,5 +397,129 @@ impl NativeTracking {
         assert_eq!(format!("{native}: {off}"), native_line(&email, native));
         assert_eq!(format!("{other}: {on}"), native_line(&email, other));
         assert!(!email.get_headers().has(TrackingHeader::NAME));
+    }
+}
+
+/// `(new Email())->from('foo@example.com')->to('bar@example.com')
+/// ->text('0')->html('0')`.
+///
+/// # Panics
+///
+/// When a body is refused (a bug of the port).
+#[must_use]
+#[expect(clippy::expect_used, reason = "test helper: a literal email")]
+pub fn zero_bodies() -> Email {
+    let mut email = mail("foo@example.com", &["bar@example.com"]);
+    email
+        .text(Some(Body::from("0")), "utf-8")
+        .expect("text")
+        .html(Some(Body::from("0")), "utf-8")
+        .expect("html");
+    email
+}
+
+/// `(new Email())->from(new Address('foo@example.com', '0'))
+/// ->to(new Address('bar@example.com', '0'))->text('foo')`.
+///
+/// # Panics
+///
+/// When an address is refused (a bug of the port).
+#[must_use]
+#[expect(clippy::expect_used, reason = "test helper: a literal email")]
+pub fn zero_names() -> Email {
+    let mut email = Email::new(None, None);
+    email
+        .from([Address::new("foo@example.com", "0").expect("an address")])
+        .expect("from")
+        .to([Address::new("bar@example.com", "0").expect("an address")])
+        .expect("to")
+        .text(Some(Body::from("foo")), "utf-8")
+        .expect("text");
+    email
+}
+
+/// The value is exactly `json_decode($expected, true)`.
+///
+/// # Panics
+///
+/// When it is not.
+#[track_caller]
+pub fn assert_json(expected: &str, actual: &Value) {
+    assert!(
+        array(expected).identical(actual),
+        "expected {expected}, got {actual:?}"
+    );
+}
+
+/// `testSendThrowsForErrorResponseWithoutMessage()`: the server answers
+/// `{"error":"Internal Server Error"}` with the status 500.
+///
+/// # Panics
+///
+/// When the transport does not throw `$message`.
+#[track_caller]
+#[expect(
+    clippy::expect_used,
+    reason = "test helper: an email that was sent fails the test"
+)]
+pub fn assert_error_without_message<T: TransportInterface>(
+    make: impl FnOnce(SharedHttpClient) -> T,
+    message: &str,
+) {
+    let mut email = mail("fabpot@symfony.com", &["saif.gmati@symfony.com"]);
+    email
+        .subject("Hello!")
+        .expect("subject")
+        .text(Some(Body::from("Hello There!")), "utf-8")
+        .expect("text");
+    let error = exchange(
+        make,
+        email,
+        None,
+        (r#"{"error":"Internal Server Error"}"#, 500),
+    )
+    .sent
+    .expect_err("an HttpTransportException");
+    assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\HttpTransportException"));
+    assert_eq!(message, error.message());
+}
+
+/// `testInlineAttachmentWithoutContentId()`: the content id that the
+/// attachment `$name`, embedded without one, has in the payload
+/// (`content_id` takes it from the body) is `expected`, or a generated one.
+///
+/// # Panics
+///
+/// When it is another one.
+#[track_caller]
+#[expect(clippy::expect_used, reason = "test helper: a literal email")]
+pub fn assert_inline_content_id<T: TransportInterface>(
+    make: impl FnOnce(SharedHttpClient) -> T,
+    content_id: impl FnOnce(&Value) -> String,
+    name: Option<&str>,
+    expected: Option<&str>,
+) {
+    let mut email = mail("fabpot@symfony.com", &["bob@symfony.com"]);
+    email
+        .subject("Hello!")
+        .expect("subject")
+        .html(
+            Some(Body::from(format!(
+                "<img src=\"cid:{}\">",
+                name.unwrap_or_default()
+            ))),
+            "utf-8",
+        )
+        .expect("html")
+        .embed("content", name.map(str::as_bytes), Some("image/png"))
+        .expect("an attachment");
+    let actual = content_id(&exchange(make, email, None, ("{}", 202)).body);
+    if let Some(expected) = expected {
+        assert_eq!(expected, actual);
+    } else {
+        // /^[0-9a-f]{32}@symfony$/D
+        let id = actual.strip_suffix("@symfony").expect("a generated id");
+        assert_eq!(32, id.len());
+        assert!(id.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f')));
     }
 }

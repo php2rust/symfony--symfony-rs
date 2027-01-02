@@ -22,6 +22,7 @@ use std::sync::{Arc, Mutex};
 
 use php2rs_compatibility_tools::value::object::StdClass;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use symfony_dom_crawler::{Crawler, CrawlerInput};
 use symfony_error_handler::FileLinkFormatter;
 use symfony_http_kernel::data_collector::LateDataCollectorInterface;
 use symfony_http_kernel::profiler::ProfiledCollector;
@@ -44,7 +45,7 @@ const FILE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/messenger_panel_t
 
 /// `new TraceableMessageBus(new MessageBus())`, with one dispatched
 /// `\stdClass`.
-fn dispatched() -> Arc<TraceableMessageBus> {
+pub fn dispatched() -> Arc<TraceableMessageBus> {
     let bus = Arc::new(TraceableMessageBus::new(
         Arc::new(MessageBus::new(Vec::new())),
         None,
@@ -56,9 +57,8 @@ fn dispatched() -> Arc<TraceableMessageBus> {
     bus
 }
 
-/// `renderPanel($bus)`, with `file` and `line` as the caller's; the
-/// spaces between tags are removed.
-fn render_panel(bus: Arc<TraceableMessageBus>, file: Value, line: Value) -> String {
+/// `renderPanel($bus)`, with `file` and `line` as the caller's.
+pub fn render_panel(bus: Arc<TraceableMessageBus>, file: Value, line: Value) -> String {
     let mut collector = MessengerDataCollector::new();
     collector.register_bus("messenger.bus.default", bus);
     LateDataCollectorInterface::late_collect(&mut collector);
@@ -118,23 +118,15 @@ fn render_panel(bus: Arc<TraceableMessageBus>, file: Value, line: Value) -> Stri
             php_array!["collector" => collector_value(shared_collector(boxed))],
         )
         .unwrap();
-    without_spaces_between_tags(&String::from_utf8(panel).unwrap())
+    String::from_utf8(panel).unwrap()
 }
 
-/// `preg_replace('/>\s+</', '><', $panel)`.
-fn without_spaces_between_tags(panel: &str) -> String {
-    let mut parts = panel.split('>');
-    let mut result = parts.next().unwrap_or_default().to_owned();
-    for part in parts {
-        result.push('>');
-        let trimmed = part.trim_start();
-        result.push_str(if trimmed.starts_with('<') {
-            trimmed
-        } else {
-            part
-        });
-    }
-    result
+/// `(new Crawler($panel))->filter('.message-bus-dispatch-caller')`.
+fn caller_cell(panel: &str) -> Crawler {
+    Crawler::new(Some(CrawlerInput::Content(panel.into())), None, None)
+        .unwrap()
+        .filter(".message-bus-dispatch-caller")
+        .unwrap()
 }
 
 #[test]
@@ -146,15 +138,20 @@ fn testPanelRendersTheCallerExcerpt() {
     let line = Value::Int(caller.line.unwrap().into());
     let panel = render_panel(bus, Value::from(FILE), line);
 
-    let title = format!("title=\"{FILE}\">messenger_panel_test.rs</");
-    assert!(panel.contains(&title));
-    assert!(panel.contains("<div class=\"trace\"><ol start="));
+    let caller = caller_cell(&panel);
+    let file = caller.filter("[title]").unwrap();
+
+    assert_eq!(Some(FILE.to_owned()), file.attr("title", None).unwrap());
+    assert_eq!("messenger_panel_test.rs", file.text(None, true).unwrap());
+    let selected = caller.filter(".trace .selected").unwrap();
+    assert!(selected.text(None, true).unwrap().contains("bus.dispatch("));
 }
 
 #[test]
 fn testPanelRendersACallerWithoutFile() {
     let panel = render_panel(dispatched(), Value::Null, Value::Null);
 
-    assert!(panel.contains("<td class=\"message-bus-dispatch-caller\">"));
-    assert!(panel.contains("<div class=\"trace\"></div>"));
+    let trace = caller_cell(&panel).filter(".trace").unwrap();
+
+    assert_eq!("", trace.text(None, true).unwrap());
 }

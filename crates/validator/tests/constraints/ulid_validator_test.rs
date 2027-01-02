@@ -88,6 +88,14 @@ fn testValidUlidAsBase58() -> Result<(), Error> {
 }
 
 #[test]
+fn testLargestBase58Ulid() -> Result<(), Error> {
+    assert_valid(
+        "YcVfxkQb6JRzqk5kF2tNLv",
+        &ulid(None, Some(Ulid::FORMAT_BASE_58)),
+    )
+}
+
+#[test]
 fn testValidUlidAsRfc4122() -> Result<(), Error> {
     assert_valid(
         "01912bf3-feff-fa6c-00f2-90d2f2e00564",
@@ -113,9 +121,10 @@ fn testInvalidUlid() -> Result<(), Error> {
 }
 
 /// `getInvalidBase58Ulids()`.
-const INVALID_BASE58_ULIDS: [(&str, &str); 4] = [
+const INVALID_BASE58_ULIDS: [(&str, &str); 5] = [
     ("1CCD2w4mK2m455S2BAXFh", Ulid::TOO_SHORT_ERROR),
     ("1CCD2w4mK2m455S2BAXFhttt", Ulid::TOO_LONG_ERROR),
+    ("YcVfxkQb6JRzqk5kF2tNLw", Ulid::TOO_LARGE_ERROR),
     ("1CCD2w4mK2m455S2BAXFhO", Ulid::INVALID_CHARACTERS_ERROR),
     ("not-even-ulid-like", Ulid::TOO_SHORT_ERROR),
 ];

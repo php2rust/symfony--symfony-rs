@@ -1,5 +1,5 @@
 //! Port of Symfony\Component\Security\Http\EventListener\SessionLogoutListener.php:
-//! invalidates the session on logout.
+//! invalidates or migrates the session on logout.
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -21,20 +21,34 @@ use crate::event::LogoutEvent;
 pub const CLASS: &str = "Symfony\\Component\\Security\\Http\\EventListener\\SessionLogoutListener";
 
 /// `class SessionLogoutListener implements EventSubscriberInterface`.
-#[derive(Debug, Default)]
-pub struct SessionLogoutListener;
+#[derive(Debug)]
+pub struct SessionLogoutListener {
+    invalidate: bool,
+}
+
+/// PHP's `$invalidate` default is `true`.
+impl Default for SessionLogoutListener {
+    fn default() -> Self {
+        Self::new(true)
+    }
+}
 
 fn http(e: symfony_http_foundation::exception::Error) -> KernelThrowable {
     Arc::new(e)
 }
 
 impl SessionLogoutListener {
+    /// `new SessionLogoutListener($invalidate)`: without it, the session
+    /// keeps its data and gets a new id.
+    pub const fn new(invalidate: bool) -> Self {
+        Self { invalidate }
+    }
+
     /// `onLogout($event)`.
     ///
     /// # Errors
     ///
     /// What the session throws.
-    #[expect(clippy::unused_self, reason = "upstream's instance method")]
     pub fn on_logout(&self, event: &LogoutEvent) -> Result<(), KernelThrowable> {
         let session = event.get_request().with_mut(|r| {
             if !r.has_session(false) {
@@ -52,7 +66,11 @@ impl SessionLogoutListener {
             session.start().map_err(http)?;
         }
 
-        session.invalidate(None).map_err(http)?;
+        if self.invalidate {
+            session.invalidate(None).map_err(http)?;
+        } else {
+            session.migrate(true, None).map_err(http)?;
+        }
 
         Ok(())
     }

@@ -5,7 +5,9 @@
 //! Upstream: symfony/property-access Tests/PropertyPathBuilderTest.php
 
 use php2rs_rustfony_property_access::exception::Class;
-use php2rs_rustfony_property_access::{Error, PathArg, PropertyPath, PropertyPathBuilder};
+use php2rs_rustfony_property_access::{
+    Error, PathArg, PropertyPath, PropertyPathBuilder, PropertyPathInterface,
+};
 
 const PREFIX: &str = "old1[old2].old3[old4][old5].old6";
 
@@ -49,6 +51,61 @@ fn testAppendIndex() {
     let path = path(&format!("{PREFIX}[new1]"));
 
     assert_eq!(Some(path), built(&builder));
+}
+
+fn builder(path: &str) -> PropertyPathBuilder {
+    PropertyPathBuilder::new(Some(PathArg::String(path))).unwrap()
+}
+
+#[test]
+fn testAppendNullSafeElements() {
+    let mut builder = builder("customer?.orders");
+    builder
+        .append(PathArg::String("[first?].address?.city"), 0, 0)
+        .unwrap();
+
+    assert_eq!(
+        Some(path("customer?.orders[first?].address?.city")),
+        built(&builder)
+    );
+}
+
+#[test]
+fn testReplaceWithNullSafeElements() {
+    let mut builder = builder("order.item.name");
+    builder
+        .replace(1, 1, PathArg::String("root.items?[first?].id"), 1, 2)
+        .unwrap();
+
+    assert_eq!(Some(path("order.items?[first?].name")), built(&builder));
+}
+
+/// `provideEscapedPaths()`.
+const ESCAPED_PATHS: [&str; 5] = [
+    r"first\.name.child",
+    r"first\[name].child",
+    r"first\.name?.child",
+    r"parent\\.child",
+    r"parent[key].first\.name",
+];
+
+#[test]
+fn testAppendEscapedElements() {
+    for escaped in ESCAPED_PATHS {
+        assert_eq!(Some(path(escaped)), built(&builder(escaped)));
+    }
+}
+
+#[test]
+fn testReplaceWithEscapedElements() {
+    for escaped in ESCAPED_PATHS {
+        let mut builder = builder("root.old");
+        builder
+            .replace(1, 1, PathArg::String(escaped), 0, 0)
+            .unwrap();
+
+        assert_eq!(Some(path(&format!("root.{escaped}"))), built(&builder));
+    }
 }
 
 #[test]
@@ -147,6 +204,29 @@ fn testReplaceByProperty() {
     let path = path("old1.new1.old3[old4][old5].old6");
 
     assert_eq!(Some(path), built(&builder));
+}
+
+#[test]
+fn testReplaceByPropertyEscapesIndexName() {
+    let mut builder = builder("data[unit.price]");
+    builder.replace_by_property(1, None).unwrap();
+
+    let path = built(&builder).unwrap();
+    assert_eq!(["data", "unit.price"], *path.get_elements().as_slice());
+    assert!(!path.is_index(1).unwrap());
+}
+
+#[test]
+fn testReplaceByPropertyWithEscapedName() {
+    let mut builder = builder("data[old]");
+    builder
+        .replace_by_property(1, Some(r"unit\.price"))
+        .unwrap();
+
+    assert_eq!(
+        ["data", "unit.price"],
+        *built(&builder).unwrap().get_elements().as_slice()
+    );
 }
 
 #[test]
@@ -295,6 +375,17 @@ fn testReplaceWithLongerPathKeepsOrder() {
     builder.replace(0, 1, PathArg::Path(&path_), 0, 0).unwrap();
 
     assert_eq!(Some(expected), built(&builder));
+}
+
+#[test]
+fn testRemoveAfterReplaceWithLongerPath() {
+    let mut builder = builder("old1.old2[old3]");
+    builder
+        .replace(1, 1, PathArg::Path(&path("new1.new2.new3.new4")), 0, 0)
+        .unwrap();
+    builder.remove(0, 1).unwrap();
+
+    assert_eq!(Some(path("new1.new2.new3.new4[old3]")), built(&builder));
 }
 
 #[test]

@@ -848,6 +848,18 @@ fn max_age_response(body: &str) -> ResponseHandle {
 }
 
 #[rstest]
+fn testDoesNotKeepRequestsInMemory(t: Test) {
+    let request = create("/");
+    t.store.write(&request, &max_age_response("test")).unwrap();
+    assert!(t.store.lookup(&request).unwrap().is_some());
+
+    let reference = request.downgrade();
+    drop(request);
+
+    assert!(reference.upgrade().is_none());
+}
+
+#[rstest]
 fn testQueryMethodCacheKeyIncludesBody(t: Test) {
     let response = max_age_response("test");
 

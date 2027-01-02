@@ -1,4 +1,4 @@
-# symfony/twilio-notifier at 76744546714d1f62865da55044090842fc75df98: upstream file	classes	code lines	status	rust files
+# symfony/twilio-notifier at 121d105d6a9dd49165c7fd1ada375bd63f8fb692: upstream file	classes	code lines	status	rust files
 TwilioOptions.php	TwilioOptions	22	ported	crates/twilio-notifier/src/twilio_options.rs
 TwilioTransport.php	TwilioTransport	69	ported	crates/twilio-notifier/src/twilio_transport.rs
 TwilioTransportFactory.php	TwilioTransportFactory	24	ported	crates/twilio-notifier/src/twilio_transport_factory.rs

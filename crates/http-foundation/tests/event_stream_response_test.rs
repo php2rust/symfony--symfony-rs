@@ -1,4 +1,4 @@
-//! EventStreamResponseTest.php at symfony/http-foundation v8.2.2. Names
+//! EventStreamResponseTest.php at symfony/http-foundation v8.2.3. Names
 //! and assertions are PHPUnit's.
 //!
 //! A PHP generator callback is a Rust callback returning its events as an
@@ -203,6 +203,15 @@ fn testStreamEventWith0Data() -> TestResult {
     let mut response = new(yields(vec![ServerEvent::data("0")]), None)?;
 
     assert_same_response_content("data: 0\n\n", &mut response)
+}
+
+#[test]
+fn testStreamEventWith0IdTypeAndComment() -> TestResult {
+    let zero = || Some(PhpString::from("0"));
+    let event = ServerEvent::new("foo", zero(), None, zero(), zero());
+    let mut response = new(yields(vec![event]), None)?;
+
+    assert_same_response_content(": 0\nid: 0\nevent: 0\ndata: foo\n\n", &mut response)
 }
 
 #[test]

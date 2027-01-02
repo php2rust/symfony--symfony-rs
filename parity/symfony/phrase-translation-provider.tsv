@@ -1,4 +1,4 @@
-# symfony/phrase-translation-provider at 9f3bec3a544666d137343b059d23417b1ee59d85: upstream test	method	status	rust test
+# symfony/phrase-translation-provider at 91e87488b37d12f18e31196e260c47214c874a1a: upstream test	method	status	rust test
 Tests/PhraseProviderFactoryTest.php	PhraseProviderFactoryTest::testCreate	ported	crates/phrase-translation-provider/tests/phrase_provider_factory_test.rs::testCreate
 Tests/PhraseProviderFactoryTest.php	PhraseProviderFactoryTest::testHttpClientConfig	ported	crates/phrase-translation-provider/tests/phrase_provider_factory_test.rs::testHttpClientConfig
 Tests/PhraseProviderFactoryTest.php	PhraseProviderFactoryTest::testIncompleteDsnException	ported	crates/phrase-translation-provider/tests/phrase_provider_factory_test.rs::testIncompleteDsnException
@@ -16,6 +16,7 @@ Tests/PhraseProviderTest.php	PhraseProviderTest::testInitLocalesPaginated	ported
 Tests/PhraseProviderTest.php	PhraseProviderTest::testRead	ported	crates/phrase-translation-provider/tests/phrase_provider_test.rs::testRead
 Tests/PhraseProviderTest.php	PhraseProviderTest::testReadCached	ported	crates/phrase-translation-provider/tests/phrase_provider_test.rs::testReadCached
 Tests/PhraseProviderTest.php	PhraseProviderTest::testReadDoesNotLoadLocalFiles	ported	crates/phrase-translation-provider/tests/phrase_provider_test.rs::testReadDoesNotLoadLocalFiles
+Tests/PhraseProviderTest.php	PhraseProviderTest::testReadDoesNotUseTheFallbackLocaleOfAnotherLocale	ported	crates/phrase-translation-provider/tests/phrase_provider_test.rs::testReadDoesNotUseTheFallbackLocaleOfAnotherLocale
 Tests/PhraseProviderTest.php	PhraseProviderTest::testReadFallbackLocale	ported	crates/phrase-translation-provider/tests/phrase_provider_test.rs::testReadFallbackLocale
 Tests/PhraseProviderTest.php	PhraseProviderTest::testReadFallbackLocaleWithACustomName	ported	crates/phrase-translation-provider/tests/phrase_provider_test.rs::testReadFallbackLocaleWithACustomName
 Tests/PhraseProviderTest.php	PhraseProviderTest::testReadLocaleFoundByItsNameOnly	ported	crates/phrase-translation-provider/tests/phrase_provider_test.rs::testReadLocaleFoundByItsNameOnly

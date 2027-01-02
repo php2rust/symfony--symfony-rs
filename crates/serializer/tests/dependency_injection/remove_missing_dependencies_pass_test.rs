@@ -19,6 +19,12 @@ fn create_container() -> ContainerBuilder {
     container
         .set_alias("serializer.property_accessor", "property_accessor")
         .unwrap();
+    container
+        .set_alias(
+            "error_renderer.serializer",
+            "error_handler.error_renderer.serializer",
+        )
+        .unwrap();
     for (id, priority, service) in [
         ("serializer.normalizer.object", -1000, "property_accessor"),
         (
@@ -93,4 +99,53 @@ fn testTheTranslatableNormalizerGoesWithTheTranslator() {
     process(&mut container);
 
     assert!(!container.has("serializer.normalizer.translatable"));
+}
+
+/// `(new RemoveMissingDependenciesPass())->process($container)`.
+fn process_alone(container: &mut ContainerBuilder) {
+    RemoveMissingDependenciesPass::new()
+        .process(container)
+        .unwrap();
+}
+
+#[test]
+fn testTheSerializerErrorRendererReplacesTheDefaultOne() {
+    let mut container = create_container();
+    container.register("error_renderer.default", None).unwrap();
+    container
+        .set_alias("error_renderer", "error_renderer.default")
+        .unwrap();
+
+    process_alone(&mut container);
+
+    assert_eq!(
+        "error_renderer.serializer",
+        container.get_alias("error_renderer").unwrap().to_string()
+    );
+}
+
+#[test]
+fn testACustomErrorRendererAliasIsKept() {
+    let mut container = create_container();
+    container.register("app.error_renderer", None).unwrap();
+    container
+        .set_alias("error_renderer", "app.error_renderer")
+        .unwrap();
+
+    process_alone(&mut container);
+
+    assert_eq!(
+        "app.error_renderer",
+        container.get_alias("error_renderer").unwrap().to_string()
+    );
+}
+
+#[test]
+fn testACustomErrorRendererServiceIsKept() {
+    let mut container = create_container();
+    container.register("error_renderer", None).unwrap();
+
+    process_alone(&mut container);
+
+    assert!(container.has_definition("error_renderer"));
 }

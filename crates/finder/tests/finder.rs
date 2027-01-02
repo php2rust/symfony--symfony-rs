@@ -251,6 +251,30 @@ fn testDepth() -> TestResult {
     let mut finder = build_finder();
     finder.depth("< 1")?.depth(">= 1")?;
     assert_iterator(Vec::new(), finder.r#in(tmp())?.get_iterator()?);
+
+    let mut finder = build_finder();
+    finder.depth("< 0")?;
+    assert_iterator(Vec::new(), finder.r#in(tmp())?.get_iterator()?);
+
+    let mut finder = build_finder();
+    finder.depth("> 0")?.depth(">= 0")?;
+    assert_iterator(
+        abs(&[
+            "foo/bar.tmp",
+            "qux/baz_100_1.py",
+            "qux/baz_1_2.py",
+            "toto/foo",
+        ]),
+        finder.r#in(tmp())?.get_iterator()?,
+    );
+
+    let mut finder = build_finder();
+    finder.depth("< 1")?.depth("< 5")?;
+    assert_iterator(abs(&depth0), finder.r#in(tmp())?.get_iterator()?);
+
+    let mut finder = build_finder();
+    finder.depth("== 0")?.depth("== 1")?;
+    assert_iterator(Vec::new(), finder.r#in(tmp())?.get_iterator()?);
     Ok(())
 }
 
@@ -1942,14 +1966,23 @@ fn testIgnoredAccessDeniedException() -> TestResult {
 
 #[test]
 fn testNormalizeDirKeepsTrailingSlashForStreamWrappers() {
-    assert_eq!(
-        b"s3://bucket/test_dir/".to_vec(),
-        Finder::normalize_dir(b"s3://bucket/test_dir")
-    );
-    assert_eq!(
-        b"sftp://host/test_dir/".to_vec(),
-        Finder::normalize_dir(b"sftp://host/test_dir")
-    );
+    for (expected, dir) in [
+        ("s3://bucket/test_dir/", "s3://bucket/test_dir"),
+        ("s3://bucket/test_dir/", "s3://bucket/test_dir/"),
+        ("sftp://host/test_dir/", "sftp://host/test_dir"),
+        ("s3://", "s3://"),
+        ("ftp://", "ftp://"),
+        ("file:///", "file:///"),
+        ("file:///", "file://////"),
+        ("file:///tmp/", "file:///tmp/"),
+        ("/", "/"),
+        ("/", "///"),
+    ] {
+        assert_eq!(
+            expected.as_bytes().to_vec(),
+            Finder::normalize_dir(dir.as_bytes())
+        );
+    }
     let dir = upstream_tests();
     assert_eq!(
         dir.as_bytes().to_vec(),

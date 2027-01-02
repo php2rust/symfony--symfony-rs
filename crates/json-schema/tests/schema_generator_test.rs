@@ -1276,6 +1276,7 @@ fn testNotBlankNormalizersDoNotRestrictTheRawStringLength(
     #[case] nullable_string: PhpArray,
 ) {
     let not_false = dialect.const_(false.into());
+    let empty = dialect.const_("".into());
     let definition = at(
         create()
             .generate(
@@ -1291,7 +1292,7 @@ fn testNotBlankNormalizersDoNotRestrictTheRawStringLength(
         &["NormalizedNotBlank"],
     );
     assert_same_schema(
-        php_array!["label" => php_array!["type" => "string"], "requiredLabel" => php_array!["type" => "string"], "optionalLabel" => nullable_string, "confirmed" => php_array!["type" => "boolean", "not" => not_false], "tags" => php_array!["type" => "array", "items" => php_array!["type" => "string"], "minItems" => 1], "reference" => php_array!["type" => "string", "minLength" => 1], "code" => php_array!["type" => "string", "minLength" => 2]],
+        php_array!["label" => php_array!["type" => "string"], "requiredLabel" => php_array!["type" => "string"], "optionalLabel" => nullable_string, "confirmed" => php_array!["type" => "boolean", "not" => not_false], "tags" => php_array!["type" => "array", "items" => php_array!["type" => "string"], "minItems" => 1], "reference" => php_array!["type" => "string", "minLength" => 1], "code" => php_array!["type" => "string", "minLength" => 2], "contact" => php_array!["type" => "string", "anyOf" => php_array![php_array!["format" => "email"], empty]]],
         at(&definition, &["properties"]),
     );
     assert_same(
@@ -1301,7 +1302,8 @@ fn testNotBlankNormalizersDoNotRestrictTheRawStringLength(
             "confirmed",
             "tags",
             "reference",
-            "code"
+            "code",
+            "contact"
         ],
         at(&definition, &["required"]),
     );

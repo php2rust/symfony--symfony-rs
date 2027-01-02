@@ -1048,3 +1048,36 @@ fn testPassLabelToView() -> Result<(), Error> {
 fn testPassMultipartFalseToView() -> Result<(), Error> {
     base::test_pass_multipart_false_to_view(&CASE)
 }
+
+#[test]
+fn testPrototypesReferenceTheForm() -> Result<(), Error> {
+    collection_types::register();
+    let builder = base::factory().create_named_builder(
+        "parent",
+        base::FORM_TYPE,
+        Value::Null,
+        arr!["form_attr" => true],
+    )?;
+    base::add(
+        &builder,
+        "children",
+        CASE.tested_type,
+        CASE.options(&arr!["allow_add" => true]),
+    )?;
+    let view = builder.get_form()?.create_view(None)?;
+
+    let prototypes = base::child(&view, "children").var("prototypes");
+    for name in ["text", "number"] {
+        let prototype = prototypes
+            .as_array()
+            .and_then(|prototypes| prototypes.get(&Key::from(name)))
+            .and_then(view_of)
+            .expect("a prototype");
+        let attr = prototype.var("attr");
+        let form = attr
+            .as_array()
+            .and_then(|attr| attr.get(&Key::from("form")));
+        assert_eq!(Some(&Value::from("form_parent")), form, "{name}");
+    }
+    Ok(())
+}

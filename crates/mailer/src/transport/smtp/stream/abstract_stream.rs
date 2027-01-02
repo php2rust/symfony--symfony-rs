@@ -261,10 +261,8 @@ impl AbstractStream {
                 }
                 Err(error) if error.kind() == ErrorKind::Interrupted => {}
                 Err(error) => {
-                    // upstream's sprintf() takes the description and the
-                    // last error as one argument
                     return Err(Error::transport(format!(
-                        "Unable to read from connection to \"{description}fgets(): {}\": ",
+                        "Unable to read from connection to \"{description}\": fgets(): {}",
                         error_text(&error)
                     )));
                 }

@@ -1,5 +1,5 @@
 //! ResponseTest.php and its base ResponseTestCase.php at
-//! symfony/http-foundation v8.2.2. Names and assertions are PHPUnit's.
+//! symfony/http-foundation v8.2.3. Names and assertions are PHPUnit's.
 //! The class is `time-sensitive`: each test runs on a mocked clock.
 //!
 //! PHP objects are handles; a Rust value is owned. Where a test keeps a
@@ -375,6 +375,74 @@ fn testIsNotModifiedReadsAsctimeDatesAsUtc() -> TestResult {
     );
 
     assert!(response.is_not_modified(&mut request)?);
+    Ok(())
+}
+
+fn etags(request: &Request) -> Vec<String> {
+    let etags = request.get_etags();
+    etags
+        .iter()
+        .map(|etag| etag.to_string_lossy().into_owned())
+        .collect()
+}
+
+#[test]
+fn testRepeatedIfNoneMatchHeaders() -> TestResult {
+    let _clock = clock();
+    let mut request = Request::default();
+    request.headers_mut().set(
+        b"If-None-Match",
+        vec!["\"old\"", "\"other\", \"current\""],
+        true,
+    )?;
+
+    assert_eq!(vec!["\"old\"", "\"other\"", "\"current\""], etags(&request));
+    let mut response = Response::default();
+    response.set_etag(Some(b"current"), false)?;
+    assert!(response.is_not_modified(&mut request)?);
+    Ok(())
+}
+
+#[test]
+fn testIfNoneMatchWithCommaInsideEtag() -> TestResult {
+    let _clock = clock();
+    let mut request = Request::default();
+    set_header(
+        &mut request,
+        "If-None-Match",
+        "\"old\", W/\"rev,42\", \"other\"",
+    );
+
+    assert_eq!(
+        vec!["\"old\"", "W/\"rev,42\"", "\"other\""],
+        etags(&request)
+    );
+    let mut response = Response::default();
+    response.set_etag(Some(b"rev,42"), false)?;
+    assert!(response.is_not_modified(&mut request)?);
+    Ok(())
+}
+
+#[test]
+fn testIfNoneMatchTakesPrecedenceWithoutResponseEtag() -> TestResult {
+    let _clock = clock();
+    let mut request = Request::default();
+    set_header(&mut request, "If-None-Match", "\"old\"");
+    set_header(
+        &mut request,
+        "If-Modified-Since",
+        "Sun, 25 Aug 2013 19:33:31 GMT",
+    );
+
+    let mut response = new_response("updated", 200, []);
+    set(
+        &mut response,
+        "Last-Modified",
+        "Sun, 25 Aug 2013 18:33:31 GMT",
+    );
+
+    assert!(!response.is_not_modified(&mut request)?);
+    assert_eq!(s("updated").as_ref(), response.get_content());
     Ok(())
 }
 
@@ -913,6 +981,19 @@ fn testGetSetProtocolVersion() {
     response.set_protocol_version("1.1");
 
     assert_eq!(&PhpString::from("1.1"), response.get_protocol_version());
+}
+
+#[test]
+fn testGetVaryIgnoresEmptyElements() {
+    let _clock = clock();
+    let mut response = Response::default();
+    set(
+        &mut response,
+        "Vary",
+        vec![" Accept-Encoding, ", "", ", Origin "],
+    );
+
+    assert_eq!(vec!["Accept-Encoding", "Origin"], vary(&response));
 }
 
 #[test]
@@ -1527,6 +1608,15 @@ fn testIsInformational() {
 }
 
 #[test]
+fn testIsRedirectComparesNumericLocationsAsStrings() {
+    let _clock = clock();
+    let response = new_response("", 302, [("Location", "01")]);
+
+    assert!(response.is_redirect(Some(b"01")));
+    assert!(!response.is_redirect(Some(b"1")));
+}
+
+#[test]
 fn testIsRedirectRedirection() {
     let _clock = clock();
     for code in [301, 302, 303, 307] {
@@ -1785,10 +1875,10 @@ fn testDirectHeadersWriteIsDeprecated() {
     );
 }
 
-/// `ResponseTestCase::testNoCacheControlHeaderOnAttachmentUsingHTTPSAndMSIE()`
+/// `ResponseTestCase::testPrivateCacheControlHeaderOnAttachmentUsingHTTPSAndMSIE()`
 /// with `provideResponse()` giving `new Response()`.
 #[test]
-fn testNoCacheControlHeaderOnAttachmentUsingHTTPSAndMSIE() -> TestResult {
+fn testPrivateCacheControlHeaderOnAttachmentUsingHTTPSAndMSIE() -> TestResult {
     let _clock = clock();
     let attachment = |request: &mut Request| -> Result<Response, Box<dyn std::error::Error>> {
         let mut response = Response::default();
@@ -1797,6 +1887,7 @@ fn testNoCacheControlHeaderOnAttachmentUsingHTTPSAndMSIE() -> TestResult {
             "Content-Disposition",
             "attachment; filename=\"fname.ext\"",
         );
+        set(&mut response, "Cache-Control", "no-store");
         response.prepare(request)?;
         Ok(response)
     };
@@ -1810,7 +1901,7 @@ fn testNoCacheControlHeaderOnAttachmentUsingHTTPSAndMSIE() -> TestResult {
     );
 
     let response = attachment(&mut request)?;
-    assert!(!response.headers().has("Cache-Control"));
+    assert_eq!(s("private"), response.headers().get("Cache-Control", None));
 
     // Check for IE 10 and HTTPS
     request.server_mut().set(

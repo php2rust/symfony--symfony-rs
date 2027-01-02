@@ -1,4 +1,4 @@
-//! GlobResourceTest.php at symfony/config v8.2.2. Names, `TestWith`
+//! GlobResourceTest.php at symfony/config v8.2.3. Names, `TestWith`
 //! cases and assertions are PHPUnit's. Upstream's Tests/Fixtures (which
 //! its tests write into) is a private copy per test;
 //! `iterator_to_array($resource)` is `get_iterator()`, whose paths are

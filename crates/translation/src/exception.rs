@@ -49,6 +49,8 @@ pub enum Class {
     /// `\ValueError`, an `\Error` (`mb_convert_encoding()` given an
     /// encoding it does not know).
     ValueError,
+    /// `\JsonException` (`json_encode()` of a message that is no UTF-8).
+    Json,
     /// `\TypeError`, an `\Error`.
     TypeError,
     /// `\Error` itself (a method called on `null`).
@@ -88,6 +90,7 @@ impl Class {
             }
             Self::Provider => "Symfony\\Component\\Translation\\Exception\\ProviderException",
             Self::ValueError => "ValueError",
+            Self::Json => "JsonException",
             Self::TypeError => "TypeError",
             Self::PhpError => "Error",
             Self::Refused => "(refused)",

@@ -6,18 +6,19 @@ use std::sync::{Arc, Mutex};
 use php2rs_compatibility_tools::value::{Value, php_array};
 use php2rs_rustfony_messenger::container::ServiceMap;
 use php2rs_rustfony_messenger::event_listener::{
-    AddErrorDetailsStampListener, SendFailedMessageForRetryListener,
-    SendFailedMessageToFailureTransportListener, StopWorkerOnMessageLimitListener,
+    AddErrorDetailsStampListener, ReleaseDeduplicationLockOnFailureListener,
+    SendFailedMessageForRetryListener, SendFailedMessageToFailureTransportListener,
+    StopWorkerOnMessageLimitListener,
 };
 use php2rs_rustfony_messenger::exception::{HandlerFailedException, Result, Throwable, thrown};
 use php2rs_rustfony_messenger::handler::HandlerDescriptor;
 use php2rs_rustfony_messenger::middleware::{
-    FailedMessageProcessingMiddleware, SendMessageMiddleware,
+    DeduplicateMiddleware, FailedMessageProcessingMiddleware, SendMessageMiddleware,
 };
 use php2rs_rustfony_messenger::retry::RetryStrategyInterface;
 use php2rs_rustfony_messenger::stamp::{
-    DelayStamp, ErrorDetailsStamp, OutboxStamp, RedeliveryStamp, SentToFailureTransportStamp,
-    Stamp, stamp,
+    DeduplicateStamp, DelayStamp, ErrorDetailsStamp, OutboxStamp, RedeliveryStamp,
+    SentToFailureTransportStamp, Stamp, stamp,
 };
 use php2rs_rustfony_messenger::transport::in_memory::InMemoryTransport;
 use php2rs_rustfony_messenger::transport::outbox_sender::OutboxSender;
@@ -34,6 +35,8 @@ use php2rs_rustfony_messenger::{BatchDispatcher, Envelope, MessageBus, MessageBu
 use rstest::rstest;
 use symfony_clock::MockClock;
 use symfony_event_dispatcher::EventDispatcher;
+use symfony_lock::LockFactory;
+use symfony_lock::store::InMemoryStore;
 
 use crate::harness::{
     FlakySender, in_memory, retry_strategy, run_worker, subscribe, texts, transport_id,
@@ -174,13 +177,18 @@ impl Test {
                 vec![],
             ),
         );
+        let lock_factory = LockFactory::new(Arc::new(InMemoryStore::new()));
+        subscribe(
+            &dispatcher,
+            ReleaseDeduplicationLockOnFailureListener::new(lock_factory.clone()),
+        );
         subscribe(
             &dispatcher,
             StopWorkerOnMessageLimitListener::new(1, None).unwrap(),
         );
 
         Self {
-            bus: create_bus(&senders, &handler, true),
+            bus: create_bus(&senders, &handler, Some(lock_factory)),
             clock,
             target,
             outbox,
@@ -224,7 +232,7 @@ impl Test {
 fn create_bus(
     senders: &Arc<LateSenders>,
     handler: &Arc<Handler>,
-    process_failed_messages: bool,
+    lock_factory: Option<LockFactory>,
 ) -> Arc<MessageBus> {
     let locator = SendersLocator::new(
         senders_map(&[(DUMMY_MESSAGE, &["orders"])]),
@@ -232,9 +240,15 @@ fn create_bus(
     );
     let send = SendMessageMiddleware::new(Arc::new(locator), None, true);
     let handle = handle_middleware(vec![(DUMMY_MESSAGE, vec![handler.descriptor()])]);
-    let bus = if process_failed_messages {
+    let bus = if let Some(lock_factory) = lock_factory {
         let failed = FailedMessageProcessingMiddleware::new(None);
-        MessageBus::new(vec![Arc::new(failed), Arc::new(send), handle])
+        let deduplicate = DeduplicateMiddleware::new(lock_factory);
+        MessageBus::new(vec![
+            Arc::new(failed),
+            Arc::new(deduplicate),
+            Arc::new(send),
+            handle,
+        ])
     } else {
         MessageBus::new(vec![Arc::new(send), handle])
     };
@@ -285,6 +299,64 @@ fn testMessagesAreStoredInTheOutboxThenForwardedToTheTarget() {
 
     assert_eq!(1, test.handler.calls());
     assert_eq!(0, get(&test.target).len());
+}
+
+impl Test {
+    fn dispatch_once(&self, only_deduplicate_in_queue: bool) {
+        self.dispatch(vec![stamp(DeduplicateStamp::with_options(
+            "key",
+            Some(300.0),
+            only_deduplicate_in_queue,
+        ))]);
+    }
+
+    /// `count($this->outbox->getSent())`.
+    fn stored(&self) -> usize {
+        self.outbox.get_sent().unwrap().len()
+    }
+}
+
+#[rstest]
+#[case(true)]
+#[case(false)]
+fn testMessagesStayDeduplicatedOnceForwardedToTheTarget(#[case] only_in_queue: bool) {
+    let test = Test::new();
+
+    test.dispatch_once(only_in_queue);
+    test.dispatch_once(only_in_queue);
+    assert_eq!(1, test.stored());
+
+    test.assert_worker_succeeds("outbox", &test.outbox);
+    test.dispatch_once(only_in_queue);
+    assert_eq!(
+        1,
+        test.stored(),
+        "the forwarded message is still in the target transport"
+    );
+
+    test.assert_worker_succeeds("orders", &test.target);
+    test.dispatch_once(only_in_queue);
+    assert_eq!(2, test.stored());
+}
+
+#[rstest]
+#[case(true)]
+#[case(false)]
+fn testMessagesAreNotDeduplicatedAnymoreOnceTheOutboxFailedToForwardThem(
+    #[case] only_in_queue: bool,
+) {
+    let test = Test::new();
+    *test.target_sender.failures.lock().unwrap() = 2;
+
+    test.dispatch_once(only_in_queue);
+    test.assert_worker_fails(TRANSPORT_EXCEPTION, "outbox", &test.outbox);
+    test.clock.sleep(2.0).unwrap();
+    test.assert_worker_fails(TRANSPORT_EXCEPTION, "outbox", &test.outbox);
+    assert_eq!(1, test.failed.get_sent().unwrap().len());
+
+    let stored = test.stored();
+    test.dispatch_once(only_in_queue);
+    assert_eq!(1 + stored, test.stored());
 }
 
 #[test]
@@ -468,7 +540,7 @@ fn assert_accepts_only_what_its_outbox_verified(
     let senders = Arc::new(LateSenders::default());
     senders.set("orders", Arc::new(orders));
     senders.set("outbox", Arc::clone(&test.outbox) as _);
-    test.bus = create_bus(&senders, &test.handler, false);
+    test.bus = create_bus(&senders, &test.handler, None);
 
     test.dispatch(vec![]);
     test.assert_worker_succeeds("outbox", &test.outbox);

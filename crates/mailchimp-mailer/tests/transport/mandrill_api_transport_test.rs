@@ -7,7 +7,8 @@ use php2rs_rustfony_mailchimp_mailer::transport::MandrillApiTransport;
 use rstest::rstest;
 use symfony_mailer::header::{MetadataHeader, TagHeader};
 use symfony_mailer::test::api::{
-    array, at, callback_client, get, json_body, path, template_email, tracked_email,
+    array, assert_error_without_message, at, callback_client, exchange, get, json_body, mail, path,
+    template_email, tracked_email,
 };
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
@@ -380,4 +381,54 @@ fn testTrackingHeaderControlsOpensAndClicksIndependently() {
 
     assert_eq!(&Value::Bool(true), path(&payload, "message.track_opens"));
     assert!(!has_key(path(&payload, "message"), "track_clicks"));
+}
+
+/// Sends an email to two recipients; Mandrill answers `results`.
+fn send_to_two(results: &str) -> symfony_mailer::Result<Option<symfony_mailer::SentMessage>> {
+    let mut email = mail("a@example.org", &["b@example.org", "c@example.org"]);
+    email
+        .text(Some(Body::from("Alert")), "utf-8")
+        .expect("text");
+    exchange(
+        |client| transport("KEY", Some(client)),
+        email,
+        None,
+        (results, 200),
+    )
+    .sent
+}
+
+#[test]
+fn testAllRecipientsRejected() {
+    let error = send_to_two(
+        r#"[{"_id":"first","status":"rejected","reject_reason":"unsigned"},{"_id":"second","status":"invalid"}]"#,
+    )
+    .expect_err("an HttpTransportException");
+
+    assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\HttpTransportException"));
+    assert_eq!(
+        "Unable to send an email: Mandrill rejected all recipients (unsigned, invalid).",
+        error.message()
+    );
+}
+
+#[rstest]
+#[case::queued(r#""status":"queued""#)]
+#[case::hard_bounce(r#""status":"rejected","reject_reason":"hard-bounce""#)]
+#[case::soft_bounce(r#""status":"rejected","reject_reason":"soft-bounce""#)]
+#[case::spam(r#""status":"rejected","reject_reason":"spam""#)]
+#[case::unsub(r#""status":"rejected","reject_reason":"unsub""#)]
+#[case::custom(r#""status":"rejected","reject_reason":"custom""#)]
+fn testPartialDeliveriesAndDenylistedRecipientsDoNotTriggerFailover(#[case] second: &str) {
+    let results = format!(r#"[{{"_id":"first","status":"invalid"}},{{"_id":"second",{second}}}]"#);
+
+    assert!(send_to_two(&results).expect("sent").is_some());
+}
+
+#[test]
+fn testSendThrowsForErrorResponseWithoutMessage() {
+    assert_error_without_message(
+        |client| transport("KEY", Some(client)),
+        r#"Unable to send an email: {"error":"Internal Server Error"} (code 500)."#,
+    );
 }

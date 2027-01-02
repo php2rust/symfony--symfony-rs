@@ -1,7 +1,7 @@
 [package]
 name = "php2rs-rustfony-loco-translation-provider"
 # This crate's own version, then the version of symfony/loco-translation-provider it ports.
-version = "0.1.0+8.2.0"
+version = "0.1.0+8.2.3"
 edition = "2024"
 license = "MIT"
 # Not published before the owner's decision.
@@ -22,6 +22,7 @@ path = "tests/main.rs"
 # The constructor of the factory's service for TranslationBundle.
 dependency-injection = [
     "dep:symfony-dependency-injection",
+    "symfony-http-client/data-collector",
     "symfony-http-client/dependency-injection",
     "symfony-translation/dependency-injection",
 ]

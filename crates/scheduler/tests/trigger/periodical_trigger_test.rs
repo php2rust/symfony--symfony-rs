@@ -264,24 +264,20 @@ fn testThrowsWhenIntervalDoesNotMoveTheRunDateForward(
 #[case::data_set_7(0, "2020-02-20T03:00:00+02:00", None)]
 #[case::data_set_8(1, "2020-02-20T02:59:59.999999Z", Some("2020-02-20T03:00:00Z"))]
 #[case::data_set_9(1, "2020-02-20T03:00:00Z", None)]
+#[case::from_equals_until_run_more_than_one_interval_before_from(2, "2020-02-20T01:40:00Z", None)]
+#[case::from_after_until_run_before_until(3, "2020-02-20T01:40:00Z", None)]
 fn testGetNextRunDateAgain(
     #[case] trigger_index: usize,
     #[case] last_run: &str,
     #[case] expected: Option<&str>,
 ) {
-    let trigger = if trigger_index == 0 {
-        trigger(
-            600,
-            date("2020-02-20T02:00:00+02:00"),
-            date("2020-02-20T03:00:00+02:00"),
-        )
-    } else {
-        trigger(
-            600,
-            date("2020-02-20T02:00:00Z"),
-            date("2020-02-20T03:01:00Z"),
-        )
-    };
+    let (from, until) = [
+        ("2020-02-20T02:00:00+02:00", "2020-02-20T03:00:00+02:00"),
+        ("2020-02-20T02:00:00Z", "2020-02-20T03:01:00Z"),
+        ("2020-02-20T02:00:00Z", "2020-02-20T02:00:00Z"),
+        ("2020-02-20T03:00:00Z", "2020-02-20T02:00:00Z"),
+    ][trigger_index];
+    let trigger = trigger(600, date(from), date(until));
     assert_eq!(
         expected.map(date),
         trigger.get_next_run_date(&date(last_run)).unwrap()
@@ -353,4 +349,165 @@ fn testRelativeDatesAreReadInTheDefaultTimezone() {
         date_default_timezone_get().get_name(),
         next_run.get_timezone().get_name()
     );
+}
+
+/// The next runs after `from`, one after the other, as `Y-m-d H:i:sP`;
+/// `None` ends the list.
+fn following_runs(
+    trigger: &PeriodicalTrigger,
+    from: &DateTimeImmutable,
+    count: usize,
+) -> Vec<Option<String>> {
+    let mut runs = Vec::new();
+    let mut run = from.clone();
+    for _ in 0..count {
+        let next = trigger.get_next_run_date(&run).unwrap();
+        runs.push(next.as_ref().map(|next| next.format("Y-m-d H:i:sP")));
+        let Some(next) = next else {
+            break;
+        };
+        run = next;
+    }
+    runs
+}
+
+fn expected_runs(expected: &[Option<&str>]) -> Vec<Option<String>> {
+    expected.iter().map(|run| run.map(str::to_owned)).collect()
+}
+
+#[rstest]
+#[case::iso("P1D".into())]
+#[case::text("1 day".into())]
+#[case::interval(interval("P1D").into())]
+fn testCalendarIntervalKeepsTheWallClockTimeAfterANonexistentTime(#[case] interval: Frequency) {
+    let from = date_in("2026-03-27 02:30:00", "Europe/Paris");
+    let trigger = PeriodicalTrigger::new(interval, Some((&from).into()), None).unwrap();
+
+    // 2026-03-29 02:30 does not exist in Europe/Paris: that run is moved to
+    // 03:30, the next ones are not
+    assert_eq!(
+        expected_runs(&[
+            Some("2026-03-28 02:30:00+01:00"),
+            Some("2026-03-29 03:30:00+02:00"),
+            Some("2026-03-30 02:30:00+02:00"),
+            Some("2026-03-31 02:30:00+02:00"),
+            Some("2026-04-01 02:30:00+02:00"),
+        ]),
+        following_runs(&trigger, &from, 5)
+    );
+}
+
+#[rstest]
+#[case::week_nonexistent_time("P1W", "2026-03-22 02:30:00", None, &[
+    Some("2026-03-29 03:30:00+02:00"),
+    Some("2026-04-05 02:30:00+02:00"),
+    Some("2026-04-12 02:30:00+02:00"),
+])]
+#[case::months_nonexistent_time("P3M", "2025-12-29 02:30:00", None, &[
+    Some("2026-03-29 03:30:00+02:00"),
+    Some("2026-06-29 02:30:00+02:00"),
+    Some("2026-09-29 02:30:00+02:00"),
+])]
+#[case::day_repeated_time_keeps_the_first_occurrence("P1D", "2026-10-24 02:30:00", None, &[
+    Some("2026-10-25 02:30:00+02:00"),
+    Some("2026-10-26 02:30:00+01:00"),
+])]
+#[case::week_repeated_time_keeps_the_first_occurrence("P1W", "2026-10-18 02:30:00", None, &[
+    Some("2026-10-25 02:30:00+02:00"),
+    Some("2026-11-01 02:30:00+01:00"),
+])]
+#[case::until_before_the_moved_run("P1D", "2026-03-27 02:30:00", Some("2026-03-29 03:00:00"), &[
+    Some("2026-03-28 02:30:00+01:00"),
+    None,
+])]
+#[case::until_inside_the_repeated_hour_after_the_first_occurrence(
+    "P1D", "2026-10-24 02:30:00", Some("2026-10-25 02:15:00+01:00"), &[
+    Some("2026-10-25 02:30:00+02:00"),
+    None,
+])]
+#[case::until_after_the_moved_run("P1D", "2026-03-27 02:30:00", Some("2026-03-29 03:31:00"), &[
+    Some("2026-03-28 02:30:00+01:00"),
+    Some("2026-03-29 03:30:00+02:00"),
+    None,
+])]
+fn testCalendarIntervalAcrossClockChanges(
+    #[case] interval: &str,
+    #[case] from: &str,
+    #[case] until: Option<&str>,
+    #[case] expected: &[Option<&str>],
+) {
+    let from = date_in(from, "Europe/Paris");
+    let until = until.map_or_else(
+        || date("3000-01-01"),
+        |until| date_in(until, "Europe/Paris"),
+    );
+    let trigger = trigger(interval, &from, until);
+
+    assert_eq!(
+        expected_runs(expected),
+        following_runs(&trigger, &from, expected.len())
+    );
+}
+
+#[test]
+fn testCalendarIntervalPreservesMicrosecondsDuringARepeatedHour() {
+    let from = date_in("2026-10-24 02:30:00.123456", "Europe/Paris");
+    let trigger = trigger("P1D", &from, date("2026-10-25 01:00:00 UTC"));
+
+    assert_eq!(
+        "2026-10-25 02:30:00.123456+02:00",
+        trigger
+            .get_next_run_date(&from)
+            .unwrap()
+            .unwrap()
+            .format("Y-m-d H:i:s.uP")
+    );
+}
+
+// Pacific/Apia skipped 2011-12-30: the runs of 12-30 and 12-31 are the same
+// instant
+#[rstest]
+#[case::start(
+    "2011-12-29 10:00:00",
+    "2011-12-29 10:00:00",
+    "2011-12-31 10:00:00+14:00"
+)]
+#[case::start_and_23_hours(
+    "2011-12-29 10:00:00",
+    "2011-12-31 09:00:00",
+    "2011-12-31 10:00:00+14:00"
+)]
+#[case::after_the_skipped_day(
+    "2011-12-29 10:00:00",
+    "2011-12-31 10:00:00+14:00",
+    "2012-01-01 10:00:00+14:00"
+)]
+#[case::years_later(
+    "2011-01-01 10:00:00",
+    "2026-01-01 10:00:00",
+    "2026-01-02 10:00:00+13:00"
+)]
+fn testCalendarIntervalWhenAWholeLocalDayDoesNotExist(
+    #[case] from: &str,
+    #[case] run: &str,
+    #[case] expected: &str,
+) {
+    let from = date_in(from, "Pacific/Apia");
+    let trigger = PeriodicalTrigger::new("P1D", Some((&from).into()), None).unwrap();
+
+    assert_eq!(
+        vec![Some(expected.to_owned())],
+        following_runs(&trigger, &date_in(run, "Pacific/Apia"), 1)
+    );
+}
+
+#[rstest]
+#[case::until_is_from("+0 day")]
+#[case::until_before_from("-1 day")]
+fn testNoRunWhenTheEndDateIsNotAfterTheStartDate(#[case] until: &str) {
+    let from = date_in("2026-03-27 02:30:00", "Europe/Paris");
+    let run = from.modify("-3 days").unwrap();
+    let trigger = trigger("P1D", &from, from.modify(until).unwrap());
+
+    assert_eq!(None, trigger.get_next_run_date(&run).unwrap());
 }

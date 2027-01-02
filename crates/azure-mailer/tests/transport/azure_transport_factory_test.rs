@@ -51,22 +51,27 @@ fn testSupports(#[case] dsn: Dsn, #[case] supports: bool) {
 }
 
 #[rstest]
-#[case::azure(dsn("azure", "default", Some(USER), Some(PASSWORD), None, &[]), None)]
+#[case::azure(dsn("azure", "default", Some(USER), Some(PASSWORD), None, &[]), None, None)]
 #[case::azure_host(
     dsn("azure", "ACS_RESOURCE_NAME", Some(USER), Some(PASSWORD), None, &[]),
-    Some("ACS_RESOURCE_NAME")
+    Some("ACS_RESOURCE_NAME"), None
 )]
-#[case::api(dsn("azure+api", "default", Some(USER), Some(PASSWORD), None, &[]), None)]
+#[case::api(dsn("azure+api", "default", Some(USER), Some(PASSWORD), None, &[]), None, None)]
 #[case::api_host(
     dsn("azure+api", "ACS_RESOURCE_NAME", Some(USER), Some(PASSWORD), None, &[]),
-    Some("ACS_RESOURCE_NAME")
+    Some("ACS_RESOURCE_NAME"), None
 )]
-fn testCreate(#[case] dsn: Dsn, #[case] host: Option<&str>) {
+#[case::api_host_port(
+    dsn("azure+api", "example.com", Some(USER), Some(PASSWORD), Some(8080), &[]),
+    Some("example.com"),
+    Some(8080)
+)]
+fn testCreate(#[case] dsn: Dsn, #[case] host: Option<&str>, #[case] port: Option<i64>) {
     let transport = AzureTransportFactoryTest
         .create::<AzureApiTransport>(&dsn)
         .expect("a transport")
         .expect("an AzureApiTransport");
-    assert_eq!(api_transport().set_host(host), *transport);
+    assert_eq!(api_transport().set_host(host).set_port(port), *transport);
 }
 
 #[rstest]

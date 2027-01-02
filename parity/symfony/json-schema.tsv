@@ -1,4 +1,4 @@
-# symfony/json-schema at 0155c8be3ad78ae890de348cd14e2c0a61e42813: upstream test	method	status	rust test
+# symfony/json-schema at b8954aaf6ac037abae0b062290c4c0c407cab6bc: upstream test	method	status	rust test
 Tests/ClassSchemaResolver/NativeClassSchemaResolverTest.php	NativeClassSchemaResolverTest::testDefaultContextSelectsTheFormat	ported	crates/json-schema/tests/class_schema_resolver/native_class_schema_resolver_test.rs::testDefaultContextSelectsTheFormat
 Tests/ConfigurationTest.php	ConfigurationTest::testClosureValidationGroupsAreRejected	n/a: the Rust type of the option does not accept a closure	
 Tests/ConfigurationTest.php	ConfigurationTest::testDefaults	ported	crates/json-schema/tests/configuration_test.rs::testDefaults

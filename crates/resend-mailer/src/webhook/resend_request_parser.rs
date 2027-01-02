@@ -8,12 +8,13 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpString, Value, base64, ops};
 use symfony_http_foundation::chain_request_matcher::ChainRequestMatcher;
-use symfony_http_foundation::header_bag::HeaderBag;
+use symfony_http_foundation::header_bag::{HeaderBag, ResponseHeaderBag};
 use symfony_http_foundation::request::{ContentValue, Request};
 use symfony_http_foundation::request_matcher::header_request_matcher::HeaderRequestMatcher;
 use symfony_http_foundation::request_matcher::is_json_request_matcher::IsJsonRequestMatcher;
 use symfony_http_foundation::request_matcher::method_request_matcher::MethodRequestMatcher;
 use symfony_http_foundation::request_matcher_interface::RequestMatcherInterface;
+use symfony_http_foundation::response::Response;
 use symfony_mailer::exception::Error as MailerError;
 use symfony_mailer::transport::api_support::get;
 use symfony_remote_event::PayloadConverterInterface;
@@ -137,6 +138,11 @@ impl AbstractRequestParser for ResendRequestParser {
                 "svix-signature",
             ])),
         ]))
+    }
+
+    /// Resend sends the events again when the status code is not 200.
+    fn create_successful_response(&self, _request: Option<&Request>) -> Result<Response> {
+        Ok(Response::new(Some(""), 200, ResponseHeaderBag::empty())?)
     }
 
     fn do_parse(&self, request: &mut Request, secret: &str) -> Result<Option<Parsed>> {

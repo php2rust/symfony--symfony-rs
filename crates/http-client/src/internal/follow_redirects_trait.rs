@@ -16,7 +16,7 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, Value, numeric, php_array
 
 use crate::callback::Callback;
 use crate::contracts::{Chunk, HttpClientInterface};
-use crate::exception::Result;
+use crate::exception::{Exception, Result};
 use crate::http_client_trait::{HttpClientTrait, flatten, normalize_headers};
 use crate::internal::generator::Generator;
 use crate::response::{AsyncContext, AsyncResponse, ChunkIter, Passthru};
@@ -50,7 +50,8 @@ pub struct Prepared {
 
 /// The start of `request()` of `NoPrivateNetworkHttpClient` and
 /// `DnsResolvingHttpClient`: the request checked with the decorator's
-/// default options, and the options to pass to the decorated client.
+/// default options, and the options to pass to the decorated client: the
+/// given ones and `needed_options`.
 ///
 /// # Errors
 ///
@@ -62,6 +63,7 @@ pub fn prepare(
     given_options: &PhpArray,
     default_options: &PhpArray,
     configured_options: &PhpArray,
+    needed_options: &[&str],
 ) -> Result<Prepared> {
     let (url, mut options) = trait_.prepare_request(
         Some(method.as_bytes()),
@@ -73,20 +75,14 @@ pub fn prepare(
     let url = url.unwrap_or_default();
 
     // Pass only the options given to this decorator and the ones it needs, so that the decorated client applies its default options to the others
-    let needed = [
-        "headers",
-        "normalized_headers",
-        "body",
-        "resolve",
-        "max_redirects",
-    ]
-    .map(Key::from);
     options = options
         .iter()
         .filter(|(name, _)| {
             given_options.contains_key(name)
                 || configured_options.contains_key(name)
-                || needed.contains(name)
+                || needed_options
+                    .iter()
+                    .any(|&needed| *name.bytes() == *needed.as_bytes())
         })
         .map(|(name, value)| (name.clone(), value.clone()))
         .collect();
@@ -189,6 +185,19 @@ fn get(array: &PhpArray, name: &str) -> Value {
     array.get(&Key::from(name)).cloned().unwrap_or(Value::Null)
 }
 
+/// Changes `$options['extra']` in place.
+pub(crate) fn edit_extra(options: &mut PhpArray, edit: impl FnOnce(&mut PhpArray)) {
+    if let Some(Value::Array(extra)) = options.get_mut(&Key::from("extra")) {
+        edit(extra);
+        return;
+    }
+    let mut extra = PhpArray::new();
+    edit(&mut extra);
+    if !extra.is_empty() {
+        options.insert("extra", Value::Array(extra));
+    }
+}
+
 /// `isset($options['normalized_headers'][$name])` for one of `names`.
 fn has_normalized_header(options: &PhpArray, names: &[&str]) -> bool {
     match get(options, "normalized_headers") {
@@ -277,6 +286,12 @@ pub fn follow_redirects<C: HttpClientInterface + 'static>(
     options.remove(&Key::from("query"));
     options.insert("max_redirects", Value::Int(0));
     let body_offset = body_offset(&options)?;
+    if body_offset.is_some() {
+        // Some transports can't rewind a stream, so the redirects of requests with a stream body are followed here
+        edit_extra(&mut options, |extra| {
+            extra.remove(&Key::from("pre_connect_max_redirects"));
+        });
+    }
     let parsed = parse(&url);
     let headers = get(&options, "headers");
     let mut redirect_headers = RedirectHeaders {
@@ -293,21 +308,16 @@ pub fn follow_redirects<C: HttpClientInterface + 'static>(
 
     let default_max_redirects: Arc<OnceLock<i64>> = Arc::default();
     if use_decorated_max_redirects {
-        // The decorated client tells which limit it sets by default, since it must not follow redirects itself
+        // The decorated client tells which limit it sets by default, since it gets "max_redirects: 0"
         let limit = Arc::clone(&default_max_redirects);
-        let mut extra = match get(&options, "extra") {
-            Value::Array(extra) => extra,
-            _ => PhpArray::new(),
-        };
-        extra.insert(
-            "on_default_max_redirects",
-            Callback::object(move |arguments: &[Value]| {
-                let max_redirects = arguments.first().map_or(0, numeric::int_cast);
-                limit.get_or_init(|| max_redirects);
-                Ok(Value::Null)
-            }),
-        );
-        options.insert("extra", Value::Array(extra));
+        let on_default = Callback::object(move |arguments: &[Value]| {
+            let max_redirects = arguments.first().map_or(0, numeric::int_cast);
+            limit.get_or_init(|| max_redirects);
+            Ok(Value::Null)
+        });
+        edit_extra(&mut options, |extra| {
+            extra.insert("on_default_max_redirects", on_default);
+        });
     }
 
     let state = Arc::new(Mutex::new(State {
@@ -333,6 +343,9 @@ pub fn follow_redirects<C: HttpClientInterface + 'static>(
             }
 
             let status_code = context.get_status_code();
+            // Redirects followed by the decorated client are returned as is
+            let is_followed =
+                0 < numeric::int_cast(&context.get_response().get_info(Some("redirect_count")));
             let redirect_url = match context.get_info(Some("redirect_url")) {
                 Value::Null => None,
                 url => Some(url.to_php_string().unwrap_or_default().as_bytes().to_vec()),
@@ -341,6 +354,7 @@ pub fn follow_redirects<C: HttpClientInterface + 'static>(
             let Some(url) = redirect_url.filter(|url| {
                 (300..400).contains(&status_code)
                     && 0 < max_redirects
+                    && !is_followed
                     && !(url.starts_with(b"http:")
                         && context
                             .get_info(Some("url"))
@@ -390,6 +404,15 @@ pub fn follow_redirects<C: HttpClientInterface + 'static>(
                 && let Value::Resource(body) = get(&st.options, "body")
             {
                 stream::fseek(&body, offset, 0)?;
+            } else if !matches!(get(&st.options, "body"), Value::Null | Value::String(_)) {
+                return Err(Exception::transport(
+                    [
+                        b"Cannot follow the redirect to \"".as_slice(),
+                        &url,
+                        b"\": the request body cannot be read again.",
+                    ]
+                    .concat(),
+                ));
             }
 
             // Authorization and Cookie headers MUST NOT follow except for the initial scheme, host and port
@@ -403,6 +426,12 @@ pub fn follow_redirects<C: HttpClientInterface + 'static>(
                 headers.no_auth.clone()
             };
             st.options.insert("headers", headers);
+
+            // Once a redirect is followed here, the next ones are followed here too
+            edit_extra(&mut st.options, |extra| {
+                extra.insert("pre_connect_max_redirects", Value::Int(0));
+                extra.remove(&Key::from("on_default_max_redirects"));
+            });
 
             st.redirect_count += 1;
             let redirect_count = st.redirect_count;

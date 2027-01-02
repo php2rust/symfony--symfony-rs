@@ -1,4 +1,4 @@
-# symfony/joli-notif-notifier at a5d901fd6d0f9bb4a58576eb0003ee02e24f19b7: upstream test	method	status	rust test
+# symfony/joli-notif-notifier at a6770a614e71df188867c10d82dde9a9367ac755: upstream test	method	status	rust test
 Tests/JoliNotifOptionsTest.php	JoliNotifOptionsTest::testNonExistExtraOption	ported	crates/joli-notif-notifier/tests/joli_notif_options_test.rs::testNonExistExtraOption
 Tests/JoliNotifOptionsTest.php	JoliNotifOptionsTest::testToArray	ported	crates/joli-notif-notifier/tests/joli_notif_options_test.rs::testToArray
 Tests/JoliNotifTransportFactoryTest.php	JoliNotifTransportFactoryTest::testCreate	ported	crates/joli-notif-notifier/tests/joli_notif_transport_factory_test.rs::testCreate

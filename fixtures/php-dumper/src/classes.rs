@@ -252,6 +252,56 @@ impl EnvProcessor for Rot13 {
     }
 }
 
+/// `PhpDumperTest_ConstructorSelfReference` (declared in `PhpDumperTest.php`).
+pub const CONSTRUCTOR_SELF_REFERENCE: &str = "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_ConstructorSelfReference";
+/// `EnvClosurePercentSignConsumer` (declared in `PhpDumperTest.php`).
+pub const ENV_CLOSURE_PERCENT_SIGN_CONSUMER: &str =
+    "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\EnvClosurePercentSignConsumer";
+
+fn constructor_self_reference(registry: &mut ClassRegistry) {
+    let create = |arguments: &PhpArray| {
+        Ok(ServiceObject::new(CONSTRUCTOR_SELF_REFERENCE)
+            .with_property("self", constructor_arg(arguments, 0))
+            .into_value())
+    };
+    let parameter = || vec![ParameterMetadata::new("self", Some("self"))];
+    registry.add_class(
+        ClassMetadata::class(CONSTRUCTOR_SELF_REFERENCE)
+            .with_method(MethodMetadata::public("__construct").with_parameters(parameter()))
+            .with_method(
+                MethodMetadata::public("create")
+                    .with_static(true)
+                    .with_parameters(parameter())
+                    .with_implementation(create),
+            )
+            .with_constructor(create),
+    );
+}
+
+fn env_closure_percent_sign_consumer(registry: &mut ClassRegistry) {
+    let parameter = |name: &str, type_: &str, arguments: PhpArray| {
+        let mut parameter = ParameterMetadata::new(name, Some(type_));
+        parameter.attributes.push(AttributeMetadata {
+            class: "Symfony\\Component\\DependencyInjection\\Attribute\\Autowire".to_owned(),
+            arguments,
+        });
+        parameter
+    };
+    registry.add_class(
+        ClassMetadata::class(ENV_CLOSURE_PERCENT_SIGN_CONSUMER)
+            .with_method(MethodMetadata::public("__construct").with_parameters(vec![
+                parameter("getFoo", "Closure", php_array!["env" => "FOO"]),
+                parameter("getTemplate", "Stringable", php_array!["100%%-%env(FOO)%"]),
+            ]))
+            .with_constructor(|arguments| {
+                Ok(ServiceObject::new(ENV_CLOSURE_PERCENT_SIGN_CONSUMER)
+                    .with_property("getFoo", constructor_arg(arguments, 0))
+                    .with_property("getTemplate", constructor_arg(arguments, 1))
+                    .into_value())
+            }),
+    );
+}
+
 /// `PhpDumperTest_ExpressionSelfReference*` (declared in `PhpDumperTest.php`).
 pub const EXPRESSION_SELF_REFERENCE: &str =
     "Symfony\\Component\\DependencyInjection\\Tests\\Dumper\\PhpDumperTest_ExpressionSelfReference";
@@ -1013,6 +1063,8 @@ pub fn register(registry: &mut ClassRegistry) {
     });
     others(registry);
     expression_self_reference(registry);
+    constructor_self_reference(registry);
+    env_closure_percent_sign_consumer(registry);
     wither_static_return_type(registry);
     lazy_closure_classes(registry);
     callable_adapter_consumer(registry);

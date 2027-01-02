@@ -10,9 +10,10 @@ use std::any::Any;
 use std::sync::{Arc, LazyLock};
 
 use php2rs_compatibility_tools::value::reflection::{
-    Binding, ClassInfo, MethodInfo, PropertyInfo, PropertyStore,
+    Binding, ClassInfo, MethodInfo, ParameterInfo, PropertyInfo, PropertyStore, Visibility, engine,
 };
-use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::spl::SplObjectStorage;
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, Thrown, Value};
 use php2rs_rustfony_form::callback_transformer::CallbackTransformer;
 use php2rs_rustfony_form::exception::Error;
 use php2rs_rustfony_form::extension::core::types::{
@@ -29,6 +30,7 @@ use php2rs_rustfony_form::form_registry::register_type;
 use php2rs_rustfony_form::form_type_interface::FormTypeInterface;
 use rstest::rstest;
 use symfony_options_resolver::OptionsResolver;
+use symfony_php_classes::{Body, This, UserClass};
 use symfony_type_info::class_table;
 use symfony_validator::constraint::ConstraintRef;
 use symfony_validator::constraint_violation::ViolationObject;
@@ -36,6 +38,7 @@ use symfony_validator::constraint_violation_list::ConstraintViolationList;
 use symfony_validator::constraints::Common;
 use symfony_validator::constraints::collection::{Collection, CollectionOptions, Field};
 use symfony_validator::constraints::composite::Nested;
+use symfony_validator::constraints::count::{Count, CountOptions};
 use symfony_validator::constraints::expression::{Expression, ExpressionOptions, ExpressionSource};
 use symfony_validator::constraints::group_sequence::GroupSequence;
 use symfony_validator::constraints::length::{Length, LengthOptions};
@@ -47,6 +50,8 @@ use symfony_validator::mapping::loader::static_method_loader::{self, StaticMetho
 use symfony_validator::validation;
 use symfony_validator::validator::recursive_validator::RecursiveValidator;
 use symfony_validator::validator::{ConstraintObject, ValidatorInterface};
+
+use crate::fixtures::classes;
 
 type Result<T = (), E = Box<dyn std::error::Error>> = std::result::Result<T, E>;
 
@@ -1268,5 +1273,393 @@ fn testSubmitFormChoiceInvalid() -> Result {
             .unwrap_or_else(|| panic!("error {i} has no origin"));
         assert!(Arc::ptr_eq(&form.get(child)?, &origin));
     }
+    Ok(())
+}
+
+const CUSTOMER_LIST: &str = test_class!("CustomerList");
+const VIP_CUSTOMER_LIST: &str = test_class!("VipCustomerList");
+const CUSTOMER_LIST_VALIDATED_BY_GETTER: &str = test_class!("CustomerListValidatedByGetter");
+const CUSTOMER_STORAGE: &str = test_class!("CustomerStorage");
+
+fn array_of(value: Value) -> PhpArray {
+    match value {
+        Value::Array(array) => array,
+        _ => PhpArray::new(),
+    }
+}
+
+/// `$this->$property[] = $entry;`.
+fn adder(property: &'static str) -> Body {
+    Body::rust(move |this, arguments| {
+        let mut entries = array_of(this.get(property)?);
+        entries
+            .push(arguments[0].clone())
+            .unwrap_or_else(|_| panic!("no free key"));
+        this.set(property, Value::Array(entries))?;
+        Ok(Value::Null)
+    })
+}
+
+/// `unset($this->$property[array_search($entry, $this->$property, true)]);`.
+fn remover(property: &'static str) -> Body {
+    Body::rust(move |this, arguments| {
+        let mut entries = array_of(this.get(property)?);
+        let key = entries
+            .iter()
+            .find(|(_, entry)| entry.identical(&arguments[0]))
+            .map(|(key, _)| key.clone());
+        if let Some(key) = key {
+            entries.remove(&key);
+        }
+        this.set(property, Value::Array(entries))?;
+        Ok(Value::Null)
+    })
+}
+
+/// `getCustomers()`, `addCustomer()` and `removeCustomer()`.
+fn with_customers(info: ClassInfo) -> ClassInfo {
+    let changes = |name: &str| {
+        MethodInfo::new(name)
+            .parameter(ParameterInfo::new("customer").typed(CUSTOMER))
+            .returns("void")
+    };
+    info.method(MethodInfo::new("getCustomers").returns("array"))
+        .method(changes("addCustomer"))
+        .method(changes("removeCustomer"))
+}
+
+/// `return array_values($this->customers);` and the changes of the array.
+fn with_customer_bodies(class: UserClass) -> UserClass {
+    class
+        .body(
+            "getCustomers",
+            Body::rust(|this, _| {
+                let customers = array_of(this.get("customers")?);
+                Ok(Value::Array(PhpArray::list(customers.values().cloned())))
+            }),
+        )
+        .body("addCustomer", adder("customers"))
+        .body("removeCustomer", remover("customers"))
+}
+
+fn private_array(name: &str) -> PropertyInfo {
+    PropertyInfo::new(name)
+        .typed("array")
+        .default_value(Value::Array(PhpArray::new()))
+        .visibility(Visibility::Private)
+}
+
+fn load_validator_metadata() -> MethodInfo {
+    let mut load = MethodInfo::new("loadValidatorMetadata");
+    load.binding = Binding::Static;
+    load
+}
+
+fn valid() -> ConstraintRef {
+    Arc::new(Valid::default())
+}
+
+fn declare_customer_lists() {
+    let group_change = |name: &str| {
+        MethodInfo::new(name)
+            .parameter(ParameterInfo::new("group").typed(CUSTOMER_LIST))
+            .returns("void")
+    };
+    let list = with_customers(
+        ClassInfo::new(CUSTOMER_LIST)
+            .property(private_array("customers"))
+            .property(private_array("groups"))
+            .method(load_validator_metadata()),
+    )
+    .method(MethodInfo::new("getGroups").returns("array"))
+    .method(group_change("addGroup"))
+    .method(group_change("removeGroup"));
+    let vip = ClassInfo::new(VIP_CUSTOMER_LIST)
+        .extends(&list)
+        .method(load_validator_metadata());
+    classes::declare(
+        with_customer_bodies(UserClass::new(list))
+            .body("getGroups", Body::rust(|this, _| this.get("groups")))
+            .body("addGroup", adder("groups"))
+            .body("removeGroup", remover("groups")),
+        &[],
+    );
+    static_method_loader::register(CUSTOMER_LIST, "loadValidatorMetadata", |metadata| {
+        metadata.add_property_constraint("customers", valid())?;
+        metadata.add_property_constraint("groups", valid())?;
+        Ok(())
+    });
+    classes::declare(UserClass::new(vip), &[]);
+    static_method_loader::register(VIP_CUSTOMER_LIST, "loadValidatorMetadata", |_| Ok(()));
+
+    classes::declare(
+        with_customer_bodies(UserClass::new(with_customers(
+            ClassInfo::new(CUSTOMER_LIST_VALIDATED_BY_GETTER)
+                .property(private_array("customers"))
+                .method(load_validator_metadata()),
+        ))),
+        &[],
+    );
+    static_method_loader::register(
+        CUSTOMER_LIST_VALIDATED_BY_GETTER,
+        "loadValidatorMetadata",
+        |metadata| {
+            let count = Count::new(CountOptions {
+                max: Some(9),
+                ..CountOptions::default()
+            })?;
+            metadata.add_property_constraint("customers", Arc::new(count))?;
+            metadata.add_getter_constraint("customers", valid())?;
+            Ok(())
+        },
+    );
+    declare_customer_storage();
+    register_type(CustomerListType::CLASS, || Arc::new(CustomerListType));
+}
+
+/// `CustomerStorage`, with its `\SplObjectStorage`.
+fn declare_customer_storage() {
+    fn storage<T>(
+        this: &This,
+        read: impl FnOnce(&SplObjectStorage) -> T,
+    ) -> std::result::Result<T, Thrown> {
+        let storage = this.get("customers")?;
+        Ok(read(
+            storage
+                .as_object()
+                .and_then(|object| object.downcast_ref::<SplObjectStorage>())
+                .unwrap_or_else(|| panic!("no storage")),
+        ))
+    }
+
+    classes::declare(
+        UserClass::new(
+            with_customers(
+                ClassInfo::new(CUSTOMER_STORAGE)
+                    .property(
+                        PropertyInfo::new("customers")
+                            .typed("SplObjectStorage")
+                            .visibility(Visibility::Private),
+                    )
+                    .method(load_validator_metadata()),
+            )
+            .method(MethodInfo::new("__construct")),
+        )
+        .body(
+            "__construct",
+            Body::rust(|this, _| {
+                this.set("customers", Value::new_object(SplObjectStorage::new()))?;
+                Ok(Value::Null)
+            }),
+        )
+        .body(
+            "getCustomers",
+            Body::rust(|this, _| {
+                let entries = storage(this, SplObjectStorage::entries)?;
+                Ok(Value::Array(PhpArray::list(
+                    entries
+                        .into_iter()
+                        .map(|(customer, _)| Value::Object(customer)),
+                )))
+            }),
+        )
+        .body(
+            "addCustomer",
+            Body::rust(|this, arguments| {
+                if let Value::Object(customer) = &arguments[0] {
+                    storage(this, |s| s.attach(customer.clone(), Value::Null))?;
+                }
+                Ok(Value::Null)
+            }),
+        )
+        .body(
+            "removeCustomer",
+            Body::rust(|this, arguments| {
+                if let Value::Object(customer) = &arguments[0] {
+                    storage(this, |s| s.detach(customer))?;
+                }
+                Ok(Value::Null)
+            }),
+        ),
+        &[],
+    );
+    static_method_loader::register(CUSTOMER_STORAGE, "loadValidatorMetadata", |metadata| {
+        metadata.add_property_constraint("customers", valid())?;
+        Ok(())
+    });
+}
+
+/// `CustomerListType`.
+#[derive(Debug)]
+struct CustomerListType;
+
+impl CustomerListType {
+    const CLASS: &'static str = test_class!("CustomerListType");
+}
+
+impl FormTypeInterface for CustomerListType {
+    fn class(&self) -> &'static str {
+        Self::CLASS
+    }
+
+    fn build_form(
+        &self,
+        builder: &dyn FormBuilderInterface,
+        _options: &PhpArray,
+    ) -> Result<(), Error> {
+        builder.add(
+            BuilderChild::from("customers"),
+            Some(collection_type::CLASS),
+            arr! {
+                "entry_type" => CustomerType::CLASS,
+                "allow_add" => true,
+                "by_reference" => false,
+            },
+        )?;
+        Ok(())
+    }
+
+    fn configure_options(&self, resolver: &OptionsResolver) -> Result<(), Error> {
+        data_class_default(resolver, CUSTOMER_LIST)
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+}
+
+/// The rows of `provideEntriesOfReindexedCollections()` for a class.
+#[rstest]
+#[case::gaps_between_new_entries(
+    &[],
+    false,
+    arr! { 1 => "a@example.com", 3 => "", 4 => "b@example.com", 7 => "" },
+    &["3", "7"]
+)]
+#[case::new_entry_after_a_removed_one(
+    &["a@example.com", "b@example.com"],
+    false,
+    arr! { 1 => "b@example.com", 5 => "" },
+    &["5"]
+)]
+#[case::entries_renamed_by_keep_as_list(
+    &["a@example.com", "b@example.com", "c@example.com"],
+    true,
+    arr! { 1 => "", 2 => "c@example.com", 3 => "" },
+    &["0", "2"]
+)]
+fn testErrorsStayOnTheirEntryWhenTheModelReindexesTheCollection(
+    #[values(CUSTOMER_LIST, VIP_CUSTOMER_LIST, CUSTOMER_LIST_VALIDATED_BY_GETTER)] class: &str,
+    #[case] existing_emails: &[&str],
+    #[case] keep_as_list: bool,
+    #[case] submitted_emails: PhpArray,
+    #[case] expected_names: &[&str],
+) -> Result {
+    assert_eq!(
+        *expected_names,
+        *names_of_invalid_entries(class, existing_emails, keep_as_list, &submitted_emails)?
+    );
+    Ok(())
+}
+
+/// The row "collection without string keys" of the same test.
+#[test]
+fn errors_stay_on_their_entry_in_a_collection_without_string_keys() -> Result {
+    let submitted = arr! { 2 => "", 5 => "b@example.com", 7 => "" };
+    let names = names_of_invalid_entries(CUSTOMER_STORAGE, &["a@example.com"], true, &submitted)?;
+    assert_eq!(["0", "2"], *names);
+    Ok(())
+}
+
+fn names_of_invalid_entries(
+    class: &str,
+    existing_emails: &[&str],
+    keep_as_list: bool,
+    submitted_emails: &PhpArray,
+) -> Result<Vec<String>> {
+    let t = set_up()?;
+    declare_customer_lists();
+    let data = classes::new(class, PhpArray::new());
+    for email in existing_emails {
+        let customer = Entity::object(&CUSTOMER_CLASS);
+        classes::set(&customer, "email", *email);
+        let object = data.as_object().ok_or("no object")?;
+        engine::call(object, "addCustomer", &[customer]).map_err(Error::php)?;
+    }
+
+    let builder = t
+        .form_factory
+        .create_builder(form_type::CLASS, data, PhpArray::new())?;
+    builder.add(
+        BuilderChild::from("customers"),
+        Some(collection_type::CLASS),
+        arr! {
+            "entry_type" => CustomerType::CLASS,
+            "allow_add" => true,
+            "allow_delete" => true,
+            "by_reference" => false,
+            "keep_as_list" => keep_as_list,
+        },
+    )?;
+    let form = builder.get_form()?;
+
+    let mut customers = PhpArray::new();
+    for (key, email) in submitted_emails.iter() {
+        customers.insert(key.clone(), Value::Array(arr! { "email" => email.clone() }));
+    }
+    form.submit(Value::Array(arr! { "customers" => customers }), true)?;
+
+    let mut names = Vec::new();
+    for item in &form.get_errors(true, true)? {
+        let origin = item
+            .error()
+            .and_then(|error| error.get_origin())
+            .ok_or("no origin")?;
+        assert_eq!("email", origin.get_name());
+        assert!(origin.get_data()?.is_null());
+        names.push(origin.get_parent().ok_or("no parent")?.get_name());
+    }
+    Ok(names)
+}
+
+#[test]
+fn testErrorsStayOnTheirEntryWhenTheModelReindexesNestedCollections() -> Result {
+    let t = set_up()?;
+    declare_customer_lists();
+    let builder = t.form_factory.create_builder(
+        form_type::CLASS,
+        classes::new(CUSTOMER_LIST, PhpArray::new()),
+        PhpArray::new(),
+    )?;
+    builder.add(
+        BuilderChild::from("groups"),
+        Some(collection_type::CLASS),
+        arr! {
+            "entry_type" => CustomerListType::CLASS,
+            "allow_add" => true,
+            "by_reference" => false,
+        },
+    )?;
+    let form = builder.get_form()?;
+
+    form.submit(
+        Value::Array(arr! { "groups" => arr! {
+            2 => arr! { "customers" => arr! { 4 => arr! { "email" => "a@example.com" } } },
+            5 => arr! { "customers" => arr! {
+                1 => arr! { "email" => "b@example.com" },
+                6 => arr! { "email" => "" },
+            } },
+        } }),
+        true,
+    )?;
+
+    assert_eq!(1, form.get_errors(true, true)?.count());
+    let email = form
+        .get("groups")?
+        .get("5")?
+        .get("customers")?
+        .get("6")?
+        .get("email")?;
+    assert_eq!(1, email.get_errors(false, true)?.count());
     Ok(())
 }

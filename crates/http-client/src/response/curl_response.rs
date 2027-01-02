@@ -33,7 +33,7 @@ use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 use std::time::Duration;
 
-use curl::easy::{Easy2, Handler, InfoType, ReadError, SeekResult, WriteError};
+use curl::easy::{Auth, Easy2, Handler, InfoType, ReadError, SeekResult, WriteError};
 use curl::multi::Easy2Handle;
 use php2rs_compatibility_tools::value::stream::{self, Resource};
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, clock};
@@ -224,9 +224,16 @@ impl CurlHandler {
     /// `parseHeaderLine()`.
     #[expect(clippy::too_many_lines, reason = "one PHP method")]
     fn parse_header_line(&mut self, data: &[u8]) -> bool {
-        if !data.ends_with(b"\r\n") {
+        if !data.ends_with(b"\n") {
             return false;
         }
+
+        // A single line feed is a valid line terminator too, see RFC 9112 section 2.2
+        let end = data
+            .iter()
+            .rposition(|b| !b"\r\n".contains(b))
+            .map_or(0, |last| last + 1);
+        let data = &[&data[..end], b"\r\n"].concat()[..];
 
         let wait_for = lock(&self.state).wait_for;
         if b'H' != wait_for[0] {
@@ -315,7 +322,7 @@ impl CurlHandler {
             let current = lock(&self.state).url.clone();
             match self
                 .resolve_redirect
-                .resolve(&current, &location, no_content)
+                .resolve(&current, &location, no_content, redirect_count)
             {
                 Err(e) => {
                     // Exceptions must be reported through the response, they cannot escape a curl callback
@@ -401,7 +408,9 @@ impl CurlHandler {
                 resource,
                 i64::try_from(length).unwrap_or(i64::MAX),
             )?
-            .map_or_else(Vec::new, |s| s.as_bytes().to_vec())),
+            .ok_or_else(|| Exception::transport("Failed to read the request body stream."))?
+            .as_bytes()
+            .to_vec()),
             Body::Callback { body, buffer, eof } => {
                 if !*eof && buffer.len() < length {
                     let data = if let Value::Object(object) = &*body
@@ -1143,6 +1152,18 @@ fn apply_plan(easy: &mut Easy2<CurlHandler>, plan: &RedirectPlan) -> Result<()> 
             list.append(&String::from_utf8_lossy(h)).map_err(fail)?;
         }
         easy.http_headers(list).map_err(fail)?;
+    }
+    if let Some(connect_to) = &plan.connect_to {
+        let mut list = curl::easy::List::new();
+        for entry in connect_to {
+            list.append(entry).map_err(fail)?;
+        }
+        easy.connect_to(list).map_err(fail)?;
+    }
+    if let Some(origin) = &easy.get_ref().ntlm_origin_key {
+        let mut auth = Auth::new();
+        auth.ntlm(*origin == plan.origin);
+        easy.http_auth(&auth).map_err(fail)?;
     }
     easy.proxy(&plan.proxy).map_err(fail)?;
     Ok(())

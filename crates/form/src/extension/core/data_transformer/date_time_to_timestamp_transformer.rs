@@ -32,35 +32,45 @@ impl DateTimeToTimestampTransformer {
     }
 }
 
-/// `(int) $value` of a numeric value (`setTimestamp(int $timestamp)`
-/// without strict types).
-fn timestamp(value: &Value) -> Option<i64> {
-    match value {
-        Value::Int(i) => Some(*i),
-        #[expect(
-            clippy::cast_possible_truncation,
-            reason = "PHP's float to int conversion truncates"
-        )]
-        Value::Float(f) if f.is_finite() => Some(f.trunc() as i64),
+/// `$value` as the `int $timestamp` of `setTimestamp()` (without strict
+/// types) when it is numeric.
+///
+/// # Errors
+///
+/// The `\TypeError` for a number that no integer can hold, as a
+/// `TransformationFailedException`.
+fn timestamp(value: &Value) -> Result<Option<i64>, Error> {
+    let number = match value {
+        Value::Int(i) => return Ok(Some(*i)),
+        Value::Float(f) => *f,
         Value::String(s)
             if php2rs_compatibility_tools::value::numeric::is_numeric(s.as_bytes()) =>
         {
-            let text = String::from_utf8_lossy(s.as_bytes());
+            let text = s.to_string_lossy();
             let text = text.trim();
-            text.parse::<i64>().ok().or_else(|| {
-                #[expect(
-                    clippy::cast_possible_truncation,
-                    reason = "PHP's float to int conversion truncates"
-                )]
-                text.parse::<f64>()
-                    .ok()
-                    .filter(|f| f.is_finite())
-                    .map(|f| f.trunc() as i64)
-            })
+            if let Ok(number) = text.parse() {
+                return Ok(Some(number));
+            }
+            text.parse().unwrap_or(f64::NAN)
         }
-        _ => None,
+        _ => return Ok(None),
+    };
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "PHP's float to int conversion truncates, and the range is checked"
+    )]
+    if (-TWO_POW_63..TWO_POW_63).contains(&number) {
+        Ok(Some(number.trunc() as i64))
+    } else {
+        Err(Error::transformation_failed(format!(
+            "DateTime::setTimestamp(): Argument #1 ($timestamp) must be of type int, {} given",
+            value.debug_type()
+        )))
     }
 }
+
+/// The first float above PHP's integers.
+const TWO_POW_63: f64 = 9_223_372_036_854_775_808.0;
 
 impl DataTransformerInterface for DateTimeToTimestampTransformer {
     fn transform(&self, date_time: &Value) -> Result<Value, Error> {
@@ -76,7 +86,7 @@ impl DataTransformerInterface for DateTimeToTimestampTransformer {
             return Ok(Value::Null);
         }
 
-        let Some(timestamp) = timestamp(value) else {
+        let Some(timestamp) = timestamp(value)? else {
             return Err(Error::transformation_failed("Expected a numeric."));
         };
 

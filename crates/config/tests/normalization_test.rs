@@ -1,4 +1,4 @@
-//! NormalizationTest.php at symfony/config v8.2.2. Names, providers and
+//! NormalizationTest.php at symfony/config v8.2.3. Names, providers and
 //! assertions are PHPUnit's; `assertSame()` is `identical()`.
 //!
 //! Upstream: symfony/config Tests/Definition/NormalizationTest.php

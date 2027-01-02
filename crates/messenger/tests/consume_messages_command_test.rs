@@ -653,8 +653,14 @@ fn testRunStopsWhenSignalWasReceivedBeforeTheWorkerWasCreated() {
     assert_eq!(1, receiver.gets());
 }
 
-#[test]
-fn testRunWithMemoryLimit() {
+/// `provideMemoryLimits()`.
+#[rstest]
+#[case::decimal_below_one_megabyte("0.5M", 524_288)]
+#[case::decimal_with_a_lowercase_unit("0.75m", 786_432)]
+#[case::decimal_above_one_megabyte("1.5M", 1_572_864)]
+#[case::octal("010K", 8_192)]
+#[case::hexadecimal("0x10K", 16_384)]
+fn testRunWithMemoryLimit(#[case] memory_limit: &str, #[case] expected_bytes: i64) {
     let receiver = StubReceiver::new(vec![dummy_bus_envelope()]);
 
     let bus = Arc::new(MockBus::default());
@@ -674,7 +680,7 @@ fn testRunWithMemoryLimit() {
         .execute(
             input(&[
                 ("receivers", names(&["dummy-receiver"])),
-                ("--memory-limit", Value::from("1.5M")),
+                ("--memory-limit", Value::from(memory_limit)),
             ]),
             ExecuteOptions::default(),
         )
@@ -687,12 +693,14 @@ fn testRunWithMemoryLimit() {
         "{display}"
     );
     assert!(
-        display.contains("The worker will automatically exit once it has exceeded 1.5M of memory"),
+        display.contains(&format!(
+            "The worker will automatically exit once it has exceeded {memory_limit} of memory"
+        )),
         "{display}"
     );
 
     let records = logger.records();
-    let expected = context([("limit", Value::Int(1_572_864))]);
+    let expected = context([("limit", Value::Int(expected_bytes))]);
     assert!(records[2].2.contains(&expected[0]), "{records:?}");
 }
 

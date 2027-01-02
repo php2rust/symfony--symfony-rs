@@ -123,6 +123,9 @@ fn with_guesser(class_metadata: Arc<Metadata>, test: impl FnOnce(&DoctrineOrmTyp
 #[case::datetimetz_immutable("datetimetz_immutable", "DateTimeType", php_array!["input" => "datetime_immutable"])]
 #[case::datetime("datetime", "DateTimeType", PhpArray::new())]
 #[case::datetimetz("datetimetz", "DateTimeType", PhpArray::new())]
+#[case::date_point("date_point", "DateTimeType", php_array!["input" => "date_point"])]
+#[case::day_point("day_point", "DateType", php_array!["input" => "date_point"])]
+#[case::time_point("time_point", "TimeType", php_array!["input" => "date_point"])]
 fn testTypeGuesser(#[case] r#type: &str, #[case] expected_type: &str, #[case] options: PhpArray) {
     let class_metadata = Arc::new(Metadata {
         type_of_field: Some(r#type.to_owned()),

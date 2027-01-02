@@ -1,4 +1,4 @@
-# symfony/message-bird-notifier at f03b4be9d5b8b4fa81bbe01ef4bb7ae89985de16: upstream test	method	status	rust test
+# symfony/message-bird-notifier at 036a3d9121b4823c2ca3b407f3bd0619b4d48d2d: upstream test	method	status	rust test
 Tests/MessageBirdOptionsTest.php	MessageBirdOptionsTest::testMessageBirdOptions	ported	crates/message-bird-notifier/tests/message_bird_options_test.rs::testMessageBirdOptions
 Tests/MessageBirdTransportFactoryTest.php	MessageBirdTransportFactoryTest::testCreate	ported	crates/message-bird-notifier/tests/message_bird_transport_factory_test.rs::testCreate
 Tests/MessageBirdTransportFactoryTest.php	MessageBirdTransportFactoryTest::testIncompleteDsnException	ported	crates/message-bird-notifier/tests/message_bird_transport_factory_test.rs::testIncompleteDsnException
@@ -8,6 +8,10 @@ Tests/MessageBirdTransportFactoryTest.php	MessageBirdTransportFactoryTest::testU
 Tests/MessageBirdTransportTest.php	MessageBirdTransportTest::testCanSetCustomHost	ported	crates/message-bird-notifier/tests/message_bird_transport_test.rs::testCanSetCustomHost
 Tests/MessageBirdTransportTest.php	MessageBirdTransportTest::testCanSetCustomHostAndPort	ported	crates/message-bird-notifier/tests/message_bird_transport_test.rs::testCanSetCustomHostAndPort
 Tests/MessageBirdTransportTest.php	MessageBirdTransportTest::testCanSetCustomPort	ported	crates/message-bird-notifier/tests/message_bird_transport_test.rs::testCanSetCustomPort
+Tests/MessageBirdTransportTest.php	MessageBirdTransportTest::testImmediateDeliveryFailure	ported	crates/message-bird-notifier/tests/message_bird_transport_test.rs::testImmediateDeliveryFailure
+Tests/MessageBirdTransportTest.php	MessageBirdTransportTest::testPartialDeliveryFailureIsNotReportedAsAFailure	ported	crates/message-bird-notifier/tests/message_bird_transport_test.rs::testPartialDeliveryFailureIsNotReportedAsAFailure
+Tests/MessageBirdTransportTest.php	MessageBirdTransportTest::testSendKeepsZeroOptionValues	ported	crates/message-bird-notifier/tests/message_bird_transport_test.rs::testSendKeepsZeroOptionValues
+Tests/MessageBirdTransportTest.php	MessageBirdTransportTest::testSendWithErrorWithoutDescription	ported	crates/message-bird-notifier/tests/message_bird_transport_test.rs::testSendWithErrorWithoutDescription
 Tests/MessageBirdTransportTest.php	MessageBirdTransportTest::testSupportedMessages	ported	crates/message-bird-notifier/tests/message_bird_transport_test.rs::testSupportedMessages
 Tests/MessageBirdTransportTest.php	MessageBirdTransportTest::testToString	ported	crates/message-bird-notifier/tests/message_bird_transport_test.rs::testToString
 Tests/MessageBirdTransportTest.php	MessageBirdTransportTest::testUnsupportedMessages	ported	crates/message-bird-notifier/tests/message_bird_transport_test.rs::testUnsupportedMessages

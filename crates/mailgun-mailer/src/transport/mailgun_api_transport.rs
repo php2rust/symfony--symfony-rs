@@ -17,7 +17,8 @@ use symfony_mailer::header::{MetadataHeader, TagHeader, TrackingHeader};
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
 use symfony_mailer::transport::abstract_transport::stringify_addresses;
 use symfony_mailer::transport::api_support::{
-    ResponseError, at, attachment_filename, json_or_throw, status_and_array, string, text,
+    ResponseError, at, attachment_filename, json_or_throw, message_or_content, status_and_array,
+    string, text,
 };
 use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
 use symfony_mailer::{
@@ -236,11 +237,9 @@ impl MailgunApiTransport {
         };
 
         if 200 != status_code {
+            let message = message_or_content(at(&result, "message"), &response)?;
             return Err(Error::http_transport(
-                format!(
-                    "Unable to send an email: {} (code {status_code}).",
-                    text(at(&result, "message"))
-                ),
+                format!("Unable to send an email: {message} (code {status_code})."),
                 response,
             ));
         }
@@ -317,11 +316,11 @@ impl MailgunApiTransport {
         if let Some(text) = email
             .get_text_body()
             .and_then(AbstractApiTransport::body_string)
-            .filter(|t| php2rs_compatibility_tools::value::string::truthy(t))
+            .filter(|text| !text.is_empty())
         {
             set(&mut payload, "text", FormValue::String(text));
         }
-        if let Some(html) = html.filter(|h| php2rs_compatibility_tools::value::string::truthy(h)) {
+        if let Some(html) = html.filter(|html| !html.is_empty()) {
             set(&mut payload, "html", FormValue::String(html));
         }
 

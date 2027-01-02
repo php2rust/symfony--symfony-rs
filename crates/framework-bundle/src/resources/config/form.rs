@@ -79,7 +79,8 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
         .set(Some("form.violation_mapper"), Some(VIOLATION_MAPPER))?
         .args(php_array![
             service("twig.form.renderer").ignore_on_invalid(),
-            service("translator").ignore_on_invalid()
+            service("translator").ignore_on_invalid(),
+            service("validator").ignore_on_invalid()
         ])?;
     services.alias(VIOLATION_MAPPER_INTERFACE, "form.violation_mapper")?;
     services
@@ -114,7 +115,11 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
         .args(php_array![service(
             "validator.mapping.class_metadata_factory"
         )])?
-        .tag("form.type_guesser", PhpArray::new())?;
+        .tag("form.type_guesser", PhpArray::new())?
+        .tag(
+            "container.remove_if_missing",
+            php_array!["service" => "validator"],
+        )?;
     services
         .set(
             Some("form.type_guesser.enum_type"),
@@ -266,7 +271,11 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
             service("twig.form.renderer").ignore_on_invalid(),
             service("translator").ignore_on_invalid()
         ])?
-        .tag("form.type_extension", PhpArray::new())?;
+        .tag("form.type_extension", PhpArray::new())?
+        .tag(
+            "container.remove_if_missing",
+            php_array!["service" => "validator"],
+        )?;
     services
         .set(
             Some("form.type_extension.bounds.validator"),

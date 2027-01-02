@@ -78,8 +78,21 @@ pub enum PayloadError {
     UnexpectedProperty { property: String, error: Throwable },
     /// The serializer's `InvalidArgumentException` (or a subclass).
     InvalidArgument(Throwable),
+    /// `NotNormalizableValueException`.
+    NotNormalizable(Throwable),
     /// Anything else.
     Other(Throwable),
+}
+
+/// What `NotNormalizableValueException::createForUnexpectedDataType()` takes
+/// for a value of another type; its message can be used for the user.
+#[derive(Debug, Clone)]
+pub struct UnexpectedData {
+    pub message: String,
+    pub data: Value,
+    pub expected_type: &'static str,
+    pub path: Option<String>,
+    pub previous: Option<Throwable>,
 }
 
 impl PayloadError {
@@ -91,6 +104,7 @@ impl PayloadError {
             | Self::NotEncodableValue(error)
             | Self::UnexpectedProperty { error, .. }
             | Self::InvalidArgument(error)
+            | Self::NotNormalizable(error)
             | Self::Other(error) => error.clone(),
         }
     }
@@ -128,6 +142,38 @@ pub trait PayloadSerializer: Send + Sync {
     /// $serializer->supportsDecoding($format)`.
     fn supports_decoding(&self, _format: &str) -> bool {
         false
+    }
+
+    /// `decode($data, $format, $context)`, or `None` when the serializer is
+    /// not a `DecoderInterface`.
+    ///
+    /// # Errors
+    ///
+    /// What the serializer throws.
+    fn decode(
+        &self,
+        _data: &PhpString,
+        _format: &str,
+        _context: &PhpArray,
+    ) -> Result<Option<Value>, PayloadError> {
+        Ok(None)
+    }
+
+    /// `new PartialDenormalizationException(null,
+    /// [NotNormalizableValueException::createForUnexpectedDataType(...)])`:
+    /// the exception classes are the serializer's.
+    fn unexpected_data_type(&self, error: UnexpectedData) -> PayloadError {
+        PayloadError::PartialDenormalization {
+            data: Value::Null,
+            errors: vec![NotNormalizableError {
+                message: PhpString::from(error.message),
+                path: error.path,
+                expected_types: Some(vec![error.expected_type.to_owned()]),
+                can_use_message_for_user: true,
+            }],
+            extra_attributes: None,
+            error: exception(PhpClass::UnexpectedValueException, ""),
+        }
     }
 
     /// The names in the native type of a class's property
@@ -543,9 +589,7 @@ impl RequestPayloadValueResolver {
             MapPayloadAttribute::RequestPayload(a) => {
                 self.map_request_payload(request, metadata, a)
             }
-            MapPayloadAttribute::UploadedFile(a) => {
-                Ok(Self::map_uploaded_file(request, metadata, a))
-            }
+            MapPayloadAttribute::UploadedFile(a) => self.map_uploaded_file(request, metadata, a),
         }
     }
 
@@ -787,38 +831,89 @@ impl RequestPayloadValueResolver {
                     Some(error),
                 )))
             }
+            Err(PayloadError::NotNormalizable(error)) if type_.ends_with("[]") => {
+                let decoded = self
+                    .serializer
+                    .decode(content, format, &deserialize_context)?;
+                Err(match decoded {
+                    None | Some(Value::Array(_)) => PayloadError::NotNormalizable(error),
+                    Some(data) => self.serializer.unexpected_data_type(UnexpectedData {
+                        message: format!(
+                            "Data expected to be of type \"array\" (\"{}\" given).",
+                            data.debug_type()
+                        ),
+                        data,
+                        expected_type: "array",
+                        path: None,
+                        previous: Some(error),
+                    }),
+                })
+            }
             other => other,
         }
     }
 
     /// `mapUploadedFile()`.
     fn map_uploaded_file(
+        &self,
         request: &RequestHandle,
         metadata: &ArgumentMetadata,
         attribute: &MapUploadedFile,
-    ) -> Value {
+    ) -> Result<Value, PayloadError> {
         let name = attribute
             .name
             .clone()
             .unwrap_or_else(|| metadata.get_name().to_owned());
         let files = request.with(|r| r.files().get(&name, Value::Null));
         if files.is_truthy() {
-            return if !matches!(files, Value::Array(_)) && metadata.is_variadic() {
-                Value::Array(PhpArray::list([files]))
-            } else {
-                files
+            let type_ = metadata.get_type().unwrap_or_default();
+            let is_list = matches!(type_, "array" | "iterable");
+            let Value::Array(items) = &files else {
+                return Ok(if metadata.is_variadic() || is_list {
+                    Value::Array(PhpArray::list([files]))
+                } else {
+                    files
+                });
             };
+
+            // is_a($argument->getType(), \SplFileInfo::class, true)
+            if [UPLOADED_FILE, FILE, "SplFileInfo"].contains(&type_) {
+                let name = metadata.get_name();
+                let unexpected = if metadata.is_variadic() {
+                    items
+                        .iter()
+                        .find(|(_, file)| matches!(file, Value::Array(_)))
+                        .map(|(key, file)| {
+                            let key = String::from_utf8_lossy(&key.bytes()).into_owned();
+                            (file, format!("{name}[{key}]"))
+                        })
+                } else {
+                    Some((&files, name.to_owned()))
+                };
+                if let Some((file, path)) = unexpected {
+                    return Err(self.serializer.unexpected_data_type(UnexpectedData {
+                        message: "Data expected to be of type \"file\" (\"array\" given)."
+                            .to_owned(),
+                        data: file.clone(),
+                        expected_type: "file",
+                        path: Some(path),
+                        previous: None,
+                    }));
+                }
+            }
+
+            return Ok(files);
         }
 
         if metadata.is_nullable() || metadata.has_default_value() {
-            return Value::Null;
+            return Ok(Value::Null);
         }
 
-        if Some("array") == metadata.get_type() {
+        Ok(if Some("array") == metadata.get_type() {
             Value::Array(PhpArray::new())
         } else {
             Value::Null
-        }
+        })
     }
 
     /// `resolveValidationGroups()`.
@@ -964,6 +1059,8 @@ fn check_format(format: &str, accept_formats: &[Value]) -> Result<(), PayloadErr
 }
 
 /// `UploadedFile::class`.
+const FILE: &str = "Symfony\\Component\\HttpFoundation\\File\\File";
+
 const UPLOADED_FILE: &str = "Symfony\\Component\\HttpFoundation\\File\\UploadedFile";
 
 /// `$file instanceof UploadedFile ? new UploadedFileReference($file) :

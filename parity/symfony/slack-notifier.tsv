@@ -1,8 +1,11 @@
-# symfony/slack-notifier at 3b7a733db4fff33edf54d3db8e2fe64894d32ba2: upstream test	method	status	rust test
+# symfony/slack-notifier at 943c61ce4201947cd67f79a2fcdc847ded1dda6f: upstream test	method	status	rust test
+Tests/Block/SlackActionsBlockTest.php	SlackActionsBlockTest::testButtonPreservesZeroValue	ported	crates/slack-notifier/tests/block/slack_actions_block_test.rs::testButtonPreservesZeroValue
 Tests/Block/SlackActionsBlockTest.php	SlackActionsBlockTest::testCanBeInstantiated	ported	crates/slack-notifier/tests/block/slack_actions_block_test.rs::testCanBeInstantiated
 Tests/Block/SlackActionsBlockTest.php	SlackActionsBlockTest::testThrowsWhenFieldsLimitReached	ported	crates/slack-notifier/tests/block/slack_actions_block_test.rs::testThrowsWhenFieldsLimitReached
 Tests/Block/SlackContextBlockTest.php	SlackContextBlockTest::testCanBeInstantiated	ported	crates/slack-notifier/tests/block/slack_context_block_test.rs::testCanBeInstantiated
 Tests/Block/SlackContextBlockTest.php	SlackContextBlockTest::testThrowsWhenElementsLimitReached	ported	crates/slack-notifier/tests/block/slack_context_block_test.rs::testThrowsWhenElementsLimitReached
+Tests/Block/SlackHeaderBlockTest.php	SlackHeaderBlockTest::testAcceptsMultibyteBlockIdUpToCharacterLimit	ported	crates/slack-notifier/tests/block/slack_header_block_test.rs::testAcceptsMultibyteBlockIdUpToCharacterLimit
+Tests/Block/SlackHeaderBlockTest.php	SlackHeaderBlockTest::testAcceptsMultibyteTextUpToCharacterLimit	ported	crates/slack-notifier/tests/block/slack_header_block_test.rs::testAcceptsMultibyteTextUpToCharacterLimit
 Tests/Block/SlackHeaderBlockTest.php	SlackHeaderBlockTest::testCanBeInstantiated	ported	crates/slack-notifier/tests/block/slack_header_block_test.rs::testCanBeInstantiated
 Tests/Block/SlackHeaderBlockTest.php	SlackHeaderBlockTest::testThrowsWhenBlockIdExceedsCharacterLimit	ported	crates/slack-notifier/tests/block/slack_header_block_test.rs::testThrowsWhenBlockIdExceedsCharacterLimit
 Tests/Block/SlackHeaderBlockTest.php	SlackHeaderBlockTest::testThrowsWhenTextExceedsCharacterLimit	ported	crates/slack-notifier/tests/block/slack_header_block_test.rs::testThrowsWhenTextExceedsCharacterLimit
@@ -17,6 +20,7 @@ Tests/SlackOptionsTest.php	SlackOptionsTest::testAddMaximumBlocks	ported	crates/
 Tests/SlackOptionsTest.php	SlackOptionsTest::testConstructThrowsWithTooManyBlocks	ported	crates/slack-notifier/tests/slack_options_test.rs::testConstructThrowsWithTooManyBlocks
 Tests/SlackOptionsTest.php	SlackOptionsTest::testConstructWithMaximumBlocks	ported	crates/slack-notifier/tests/slack_options_test.rs::testConstructWithMaximumBlocks
 Tests/SlackOptionsTest.php	SlackOptionsTest::testFromNotification	ported	crates/slack-notifier/tests/slack_options_test.rs::testFromNotification
+Tests/SlackOptionsTest.php	SlackOptionsTest::testFromNotificationTruncatesLongTexts	ported	crates/slack-notifier/tests/slack_options_test.rs::testFromNotificationTruncatesLongTexts
 Tests/SlackOptionsTest.php	SlackOptionsTest::testGetRecipientId	ported	crates/slack-notifier/tests/slack_options_test.rs::testGetRecipientId
 Tests/SlackOptionsTest.php	SlackOptionsTest::testSet	ported	crates/slack-notifier/tests/slack_options_test.rs::testSet
 Tests/SlackOptionsTest.php	SlackOptionsTest::testSetBlock	ported	crates/slack-notifier/tests/slack_options_test.rs::testSetBlock
@@ -30,6 +34,7 @@ Tests/SlackTransportTest.php	SlackTransportTest::testCanSetCustomHost	ported	cra
 Tests/SlackTransportTest.php	SlackTransportTest::testCanSetCustomHostAndPort	ported	crates/slack-notifier/tests/slack_transport_test.rs::testCanSetCustomHostAndPort
 Tests/SlackTransportTest.php	SlackTransportTest::testCanSetCustomPort	ported	crates/slack-notifier/tests/slack_transport_test.rs::testCanSetCustomPort
 Tests/SlackTransportTest.php	SlackTransportTest::testInstatiatingWithAnInvalidSlackTokenThrowsInvalidArgumentException	ported	crates/slack-notifier/tests/slack_transport_test.rs::testInstatiatingWithAnInvalidSlackTokenThrowsInvalidArgumentException
+Tests/SlackTransportTest.php	SlackTransportTest::testScheduleMessage	ported	crates/slack-notifier/tests/slack_transport_test.rs::testScheduleMessage
 Tests/SlackTransportTest.php	SlackTransportTest::testSendIncludesContentTypeWithCharset	ported	crates/slack-notifier/tests/slack_transport_test.rs::testSendIncludesContentTypeWithCharset
 Tests/SlackTransportTest.php	SlackTransportTest::testSendWith200ResponseButNotOk	ported	crates/slack-notifier/tests/slack_transport_test.rs::testSendWith200ResponseButNotOk
 Tests/SlackTransportTest.php	SlackTransportTest::testSendWithBooleanOptionValue	ported	crates/slack-notifier/tests/slack_transport_test.rs::testSendWithBooleanOptionValue

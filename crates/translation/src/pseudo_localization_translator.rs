@@ -30,6 +30,11 @@ use crate::message_catalogue::MessageCatalogue;
 
 /// `self::EXPANSION_CHARACTER`.
 const EXPANSION_CHARACTER: u8 = b'~';
+/// `self::VOID_ELEMENTS`.
+const VOID_ELEMENTS: [&str; 13] = [
+    "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track",
+    "wbr",
+];
 
 /// The options of `new PseudoLocalizationTranslator($translator,
 /// $options)`; `None` is a missing key (upstream's default).
@@ -258,7 +263,10 @@ impl PseudoLocalizationTranslator {
 
             self.parse_node(dom, child, parts);
 
-            parts.push((false, false, format!("</{name}>").into_bytes()));
+            // void elements have no end tag, and browsers read "</br>" as another "<br>"
+            if !VOID_ELEMENTS.contains(&&**name) {
+                parts.push((false, false, format!("</{name}>").into_bytes()));
+            }
         }
     }
 

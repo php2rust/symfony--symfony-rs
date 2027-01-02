@@ -1,5 +1,5 @@
 //! The tests of MockHttpClientTest.php at symfony/http-client
-//! 76286980ba2eb91cff4e7de054ddcae2de9bbf50: the class's own tests, and
+//! 020afd9d29ab335de99ba997346a900f8f983d5f: the class's own tests, and
 //! the ones it inherits from `HttpClientTestCase` (both the contracts' and
 //! http-client's) with the clients of its `getHttpClient()`: canned
 //! `MockResponse`s, a stub client for `testInformationalResponseStream`,
@@ -1601,4 +1601,83 @@ fn testWithOptionsKeepsAllValuesOfHeaders() {
         vec!["X-Bar: c", "X-Foo: a", "X-Foo: b", "Accept: */*"],
         strings(at(&options, "headers"))
     );
+}
+
+#[test]
+fn testNoPrivateNetworkLetsTheClientDropCredentialsOnRedirects() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkLetsTheClientDropCredentialsOnRedirects::<Mock>();
+}
+
+#[test]
+fn testNoPrivateNetworkSendsStreamBodiesAgainOnRedirects() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkSendsStreamBodiesAgainOnRedirects::<Mock>();
+}
+
+#[test]
+fn testNoPrivateNetworkBlocksRedirectsBeforeConnecting() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkBlocksRedirectsBeforeConnecting::<Mock>();
+}
+
+#[test]
+fn testNoPrivateNetworkChecksHostNamesBehindAProxy() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkChecksHostNamesBehindAProxy::<Mock>();
+}
+
+#[test]
+fn testBodyIsKeptWhenRedirectingNonPostRequests() {
+    let _guard = set_up();
+    own::testBodyIsKeptWhenRedirectingNonPostRequests::<Mock>();
+}
+
+#[test]
+fn testPreConnectIsCalled() {
+    let (calls, pre_connect) = own::pre_connect_calls();
+    let client = MockHttpClient::with_factory(ResponseFactory::None);
+    let options = || php_array!["extra" => php_array!["pre_connect" => pre_connect.clone()]];
+    let mut resolved = options();
+    resolved.insert(
+        "resolve",
+        Value::Array(php_array!["example.com" => "104.26.14.7"]),
+    );
+
+    case::request(&client, "GET", "https://104.26.14.6/foo", options());
+    case::request(&client, "GET", "http://example.com:8080/", resolved);
+    case::request(&client, "GET", "http://[2606:4700::6810:e06]/", options());
+
+    own::assert_calls(
+        &[
+            php_array!["104.26.14.6", "104.26.14.6", 443, "https://104.26.14.6/foo"],
+            php_array![
+                "104.26.14.7",
+                "example.com",
+                8080,
+                "http://example.com:8080/"
+            ],
+            php_array![
+                "2606:4700::6810:e06",
+                "[2606:4700::6810:e06]",
+                80,
+                "http://[2606:4700::6810:e06]/",
+            ],
+        ],
+        &calls,
+    );
+}
+
+#[test]
+fn testPreConnectCanRefuseTheRequest() {
+    let client = MockHttpClient::with_factory(ResponseFactory::callback(|_, _, _| {
+        panic!("The response factory must not be called.")
+    }));
+    let pre_connect = case::closure(|_| Err(Exception::transport("Blocked.")));
+
+    let options = php_array!["extra" => php_array!["pre_connect" => pre_connect]];
+    let Err(error) = client.request("GET", b"https://104.26.14.6/", options) else {
+        panic!("the request is refused");
+    };
+    assert_transport_error(&error, "Blocked.");
 }

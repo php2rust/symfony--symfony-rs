@@ -1,5 +1,5 @@
 //! The tests of AsyncDecoratorTraitTest.php at symfony/http-client
-//! 76286980ba2eb91cff4e7de054ddcae2de9bbf50: `NativeHttpClientTest`'s
+//! 020afd9d29ab335de99ba997346a900f8f983d5f: `NativeHttpClientTest`'s
 //! tests run through a decorator that uses `AsyncDecoratorTrait` (each
 //! response an `AsyncResponse` with a chunk passthru that yields every
 //! chunk), and the class's own tests of chunk passthrus.
@@ -24,6 +24,7 @@ use php2rs_rustfony_http_client::{
     Chunk, CurlHttpClient, Exception, HttpClientInterface, NativeHttpClient, Response,
     ResponseStream, RetryableHttpClient, async_decorator_trait,
 };
+use rstest::rstest;
 use symfony_http_client_contracts::test::test_http_server::TestHttpServer;
 
 use crate::http_client_test_case::{self as case, Harness, closure, expect_exception, set_up};
@@ -1488,6 +1489,7 @@ fn testUserinfoIsNotReported() {
 fn testConnectionClosedBeforeTheEndOfTheHeadersIsATransportError() {
     let _guard = set_up();
     native::connection_closed_before_the_end_of_the_headers::<Async>();
+    native::connection_closed_after_early_hints::<Async>();
 }
 
 #[test]
@@ -1530,4 +1532,107 @@ fn testCancelFromOnProgressEndsTheStream() {
     let curl = CurlHttpClient::default_client;
     cancel_from_on_progress_ends_the_stream(&AsyncDecorator::new(curl(), Some(yield_chunk())));
     cancel_from_on_progress_ends_the_stream(&RetryableHttpClient::new(curl(), None, 0, None));
+}
+
+#[test]
+fn testNoPrivateNetworkLetsTheClientDropCredentialsOnRedirects() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkLetsTheClientDropCredentialsOnRedirects::<Async>();
+}
+
+#[test]
+fn testNoPrivateNetworkSendsStreamBodiesAgainOnRedirects() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkSendsStreamBodiesAgainOnRedirects::<Async>();
+}
+
+#[test]
+fn testNoPrivateNetworkBlocksRedirectsBeforeConnecting() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkBlocksRedirectsBeforeConnecting::<Async>();
+}
+
+#[test]
+fn testNoPrivateNetworkChecksHostNamesBehindAProxy() {
+    let _guard = set_up();
+    own::testNoPrivateNetworkChecksHostNamesBehindAProxy::<Async>();
+}
+
+#[test]
+fn testBodyIsKeptWhenRedirectingNonPostRequests() {
+    let _guard = set_up();
+    own::testBodyIsKeptWhenRedirectingNonPostRequests::<Async>();
+}
+
+#[test]
+fn testPreConnect() {
+    let _guard = set_up();
+    own::testPreConnect::<Async>();
+}
+
+#[test]
+fn testPreConnectPreventsTheConnection() {
+    let _guard = set_up();
+    own::testPreConnectPreventsTheConnection::<Async>();
+}
+
+#[test]
+fn testPreConnectWithProxy() {
+    let _guard = set_up();
+    own::testPreConnectWithProxy::<Async>();
+}
+
+#[test]
+fn testPreConnectMaxRedirects() {
+    let _guard = set_up();
+    own::testPreConnectMaxRedirects::<Async>();
+}
+
+#[test]
+fn testPreConnectIsNotCalledForRedirectsThatAreNotFollowed() {
+    let _guard = set_up();
+    own::testPreConnectIsNotCalledForRedirectsThatAreNotFollowed::<Async>();
+}
+
+#[test]
+fn testStalledStreamAbortsUpload() {
+    let _guard = set_up();
+    native::aborted_upload::<Async>(native::stalled_stream());
+}
+
+#[test]
+fn testFailedBodyReadAbortsUpload() {
+    let _guard = set_up();
+    native::aborted_upload::<Async>(native::unreadable_stream());
+}
+
+#[test]
+fn testSeveralInformationalResponses() {
+    let _guard = set_up();
+    native::several_informational_responses::<Async>();
+}
+
+#[rstest]
+#[case(native::CHUNKED_BODIES[0])]
+#[case(native::CHUNKED_BODIES[1])]
+fn testChunkedBody(#[case] reply: &'static str) {
+    let _guard = set_up();
+    native::chunked_body::<Async>(reply);
+}
+
+#[rstest]
+#[case(native::NO_BODY[0])]
+#[case(native::NO_BODY[1])]
+#[case(native::NO_BODY[2])]
+fn testOnProgressIsCalledOnCompletionWhenNoBodyIsExpected(
+    #[case] reply: (&str, &'static str, i64),
+) {
+    let _guard = set_up();
+    native::on_progress_without_a_body::<Async>(reply);
+}
+
+#[test]
+fn testNoticeWhileSendingTheRequestIsATransportError() {
+    let _guard = set_up();
+    native::notice_while_sending_the_request();
 }

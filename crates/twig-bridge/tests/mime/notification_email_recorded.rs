@@ -10,10 +10,10 @@
 )]
 
 use std::rc::Rc;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use php2rs_compatibility_tools::regex::Pcre;
-use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 use rstest::rstest;
 use serde_json::Value as Json;
 use symfony_mime::html_to_text_converter::DefaultHtmlToTextConverter;
@@ -21,7 +21,7 @@ use symfony_mime::part::Body;
 use symfony_mime::{AnyMessage, BodyRendererInterface as _, Email};
 use symfony_twig_bridge::mime::{
     BodyRenderer, EnvironmentFn, NotificationEmail, NotificationEmailExt as _,
-    TemplatedEmailExt as _, email_templates,
+    TemplatedEmailExt as _, WrappedTemplatedEmail, email_templates,
 };
 use twig::Environment;
 use twig::loader::CompiledArrayLoader;
@@ -143,4 +143,33 @@ fn renders_as_php(#[case] name: &str) {
         assert_eq!(expected, actual);
     }
     assert_eq!(expected, html);
+}
+
+/// `NotificationEmailTest::testTextTemplateWithException`.
+#[test]
+fn testTextTemplateWithException() {
+    let mut email = NotificationEmail::create(None, None);
+    email
+        .content("Foo", false)
+        .unwrap()
+        .exception(&Thrown::new("Exception", "Bar", 0))
+        .unwrap();
+    let template = email.get_text_template().unwrap().unwrap();
+    let mut context = email.get_context().unwrap();
+    let twig = EnvironmentFn::new(environment);
+    let wrapped = WrappedTemplatedEmail::new(twig, Arc::new(Mutex::new(email)));
+    context.insert("email", Value::new_object(wrapped));
+
+    let text = environment()
+        .unwrap()
+        .render(template.as_bytes(), context)
+        .unwrap();
+
+    let text = String::from_utf8(text).unwrap();
+    let lines: Vec<&str> = text
+        .trim()
+        .lines()
+        .filter(|line| !line.is_empty())
+        .collect();
+    assert_eq!(vec!["Bar", "Foo", "Exception stack trace attached."], lines);
 }

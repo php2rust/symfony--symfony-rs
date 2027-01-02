@@ -1,5 +1,5 @@
 //! Tests/Argument/LazyClosureTest.php at symfony/dependency-injection
-//! v8.2.2. Names and assertions are PHPUnit's. `LazyClosure::getCode()`
+//! v8.2.3. Names and assertions are PHPUnit's. `LazyClosure::getCode()`
 //! is [`ContainerBuilder::lazy_closure`], which evaluates the code
 //! upstream writes; its checks are the same. The fixture interfaces are
 //! class metadata.

@@ -343,6 +343,30 @@ fn UriResolverTest_testResolver() {
             "http://localhost/",
             "http://localhost/foo/bar:1/baz",
         ),
+        ("//", "https://localhost/bar/", "//"),
+        ("//?q=1", "https://localhost/bar/", "//?q=1"),
+        (
+            "/foo/bar:123/baz",
+            "http://localhost/",
+            "http://localhost/foo/bar:123/baz",
+        ),
+        (
+            "/foo:65536/bar",
+            "http://localhost/",
+            "http://localhost/foo:65536/bar",
+        ),
+        (
+            "foo/bar:65536/baz",
+            "http://localhost/",
+            "http://localhost/foo/bar:65536/baz",
+        ),
+        (
+            "bar",
+            "http://localhost/foo/bar:123/baz",
+            "http://localhost/foo/bar:123/bar",
+        ),
+        ("foo:123/bar", "http://localhost/", "foo:123/bar"),
+        ("1foo:bar", "http://localhost/", "http://localhost/1foo:bar"),
     ];
     let fixed = [
         ("", "http://localhost/bar#foo", "http://localhost/bar"),

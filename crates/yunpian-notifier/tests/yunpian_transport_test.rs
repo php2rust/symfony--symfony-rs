@@ -3,10 +3,12 @@
 use php2rs_rustfony_yunpian_notifier::YunpianTransport;
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
-use symfony_notifier::test::http::mock_client;
+use symfony_notifier::test::http::{
+    assert_transport_exception, mock_client, mock_response, recording_client, responses_client,
+};
 use symfony_notifier::test::messages::{chat, dummy, sms, sms_with};
 use symfony_notifier::test::transport_test_case as test_case;
-use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
+use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient, TransportInterface};
 
 fn create_transport(client: Option<SharedHttpClient>) -> YunpianTransport {
     YunpianTransport::new("api_key", Some(client.unwrap_or_else(mock_client)), None).unwrap()
@@ -65,4 +67,43 @@ fn testSmsMessageWithFrom() {
         .unwrap_err();
     assert!(error.is_a("Symfony\\Component\\Notifier\\Exception\\InvalidArgumentException"));
     assert!(error.message().contains("The \"Symfony\\Component\\Notifier\\Bridge\\Yunpian\\YunpianTransport\" transport does not support \"from\" in \"Symfony\\Component\\Notifier\\Message\\SmsMessage\"."));
+}
+
+#[test]
+fn testGatewayFailureIsNotReportedAsASentSms() {
+    let client = responses_client(vec![mock_response(r#"{"message":"Unavailable"}"#, 503)]);
+
+    assert_transport_exception(
+        "",
+        &create_transport(Some(client)),
+        &sms("0600000000", "Hello"),
+    );
+}
+
+#[test]
+fn testProviderErrorIsKeptOnHttpErrors() {
+    let client = responses_client(vec![mock_response(
+        r#"{"http_status_code":400,"code":3,"msg":"Balance insufficient"}"#,
+        400,
+    )]);
+
+    assert_transport_exception(
+        "Unable to send SMS: \"Code: \"3\". Message: \"Balance insufficient\"\".",
+        &create_transport(Some(client)),
+        &sms("0600000000", "Hello"),
+    );
+}
+
+#[test]
+fn testSendUsesConfiguredHostAndPort() {
+    let (client, requests) = recording_client(|_, _, _| mock_response(r#"{"code":0}"#, 200));
+    let transport = create_transport(Some(client));
+    transport.set_host(Some("host.test")).set_port(Some(8080));
+
+    transport.send(&sms("0600000000", "test")).unwrap();
+
+    assert_eq!(
+        vec!["POST https://host.test:8080/v2/sms/single_send.json"],
+        requests.lines()
+    );
 }

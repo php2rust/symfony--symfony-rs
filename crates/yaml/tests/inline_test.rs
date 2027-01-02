@@ -1,4 +1,4 @@
-//! InlineTest.php at symfony/yaml 0125834befd5ec35e087c7b4df9d4181a4837149.
+//! InlineTest.php at symfony/yaml 3ea6ccdf20fb24765487c6e2dfc80c4b29121466.
 //! Names and assertions are PHPUnit's. Data-provider tests read the
 //! provider rows recorded from upstream (`tests/data/inline_test.json`,
 //! `scripts/record.sh yaml`), so they run on upstream's own data.
@@ -1348,6 +1348,120 @@ fn testParseQuotedPhpConstAndEnumKeysAsRegularKeys() -> TestResult {
     assert_eq!(
         value,
         parse(&dump(&value, Flags::NONE)?, Flags::PARSE_CONSTANT)?
+    );
+    Ok(())
+}
+
+#[test]
+fn testParseQuotedPhpTagArgumentFollowedByUnexpectedCharacters() -> TestResult {
+    for (_, args) in provider("testParseQuotedPhpTagArgumentFollowedByUnexpectedCharacters")? {
+        expect_message(
+            parse(&text(&args[0]), Flags::PARSE_CONSTANT | Flags::PARSE_OBJECT),
+            "Unexpected characters near \" bar\"",
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testParseQuotedScalarFollowedByZero() {
+    expect_message(
+        parse(r#""foo"0"#, Flags::NONE),
+        "Unexpected characters near \"0\"",
+    );
+}
+
+#[test]
+fn testParseScalarWithInvalidUnicodeEscapeShouldThrowException() {
+    for (value, escape) in [
+        (r#""\ud800""#, r"\ud800"),
+        (r#""\udfff""#, r"\udfff"),
+        (r#""\ude00\ud83d""#, r"\ude00"),
+        (r#""\ud83d\u0041""#, r"\ud83d"),
+        (r#""\ud83d\\ude00""#, r"\ud83d"),
+        (r#""\U0000D800""#, r"\U0000D800"),
+        (r#""\U00110000""#, r"\U00110000"),
+        (r#""\U00200041""#, r"\U00200041"),
+        (r#""\UFFFFFFFF""#, r"\UFFFFFFFF"),
+    ] {
+        expect_message(
+            parse(value, Flags::NONE),
+            &format!("Found invalid Unicode escape \"{escape}\"."),
+        );
+    }
+}
+
+#[test]
+fn testParseReferencesToStringsContainingAColon() -> TestResult {
+    for (name, args) in provider("testParseReferencesToStringsContainingAColon")? {
+        let mut references = References::new();
+        references.insert(Key::from("var"), Value::from("foo: bar"));
+        assert_eq!(
+            args[1],
+            parse_with(text(&args[0]).as_bytes(), Flags::NONE, &mut references)?,
+            "{name}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn testNonSpecificTagInMappingIsNotWrappedInTaggedValue() -> TestResult {
+    for (name, args) in provider("testNonSpecificTagInMappingIsNotWrappedInTaggedValue")? {
+        let flags = match args.get(2) {
+            Some(Value::Int(flags)) => Flags(u32::try_from(*flags)?),
+            _ => Flags::NONE,
+        };
+        assert_eq!(args[1], parse(&text(&args[0]), flags)?, "{name}");
+    }
+    Ok(())
+}
+
+/// The values of the tags in a collection, in order.
+fn tagged_values(value: &Value) -> Vec<Value> {
+    match value {
+        Value::Array(array) => array
+            .values()
+            .filter_map(tagged)
+            .map(|tag| tag.get_value().clone())
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+#[test]
+fn testTaggedScalarsInFlowSequence() -> TestResult {
+    let values = parse(
+        r#"[!number 5, !number "5", !flag false, !empty, !value null]"#,
+        Flags::PARSE_CUSTOM_TAGS,
+    )?;
+    assert_eq!(
+        vec![
+            Value::Int(5),
+            Value::from("5"),
+            Value::Bool(false),
+            Value::from(""),
+            Value::Null
+        ],
+        tagged_values(&values)
+    );
+    Ok(())
+}
+
+#[test]
+fn testTaggedScalarsInFlowMapping() -> TestResult {
+    let values = parse(
+        r#"{count: !number 0, enabled: !flag false, label: !text "false", other: !value null}"#,
+        Flags::PARSE_CUSTOM_TAGS,
+    )?;
+    assert_eq!(
+        vec![
+            Value::Int(0),
+            Value::Bool(false),
+            Value::from("false"),
+            Value::Null
+        ],
+        tagged_values(&values)
     );
     Ok(())
 }

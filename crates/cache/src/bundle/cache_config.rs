@@ -50,7 +50,11 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
     services
         .set(Some("cache.app.taggable"), Some(TAG_AWARE_ADAPTER))?
         .args(php_array![service("cache.app")])?
-        .tag("cache.taggable", php_array!["pool" => "cache.app"])?;
+        .tag("cache.taggable", php_array!["pool" => "cache.app"])?
+        .tag(
+            "kernel.reset",
+            php_array!["method" => "reset", "on_shutdown" => "flag"],
+        )?;
     services
         .set(Some("cache.system"), None)?
         .parent("cache.adapter.system")?

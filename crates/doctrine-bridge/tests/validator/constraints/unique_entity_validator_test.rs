@@ -1124,6 +1124,25 @@ fn testValidateDTOUniquenessWhenUpdatingEntity(mut case: Case) {
 }
 
 #[rstest]
+fn testValidateDTOUniquenessWhenTheParentOfTheEntityHasAPrivateIdentifier(mut case: Case) {
+    let constraint = UniqueEntity {
+        identifier_field_names: PhpArray::list([Value::from("id")]),
+        ..entity_class_constraint(fields(&["name"]), "Employee")
+    };
+
+    case.persist(&[&person("Employee", 1, "Foo")]);
+
+    let dto = fixture(
+        "UpdateEmployeeProfile",
+        &[("id", Value::Int(1)), ("name", Value::from("Foo"))],
+    );
+
+    case.validate(&dto, &constraint).unwrap();
+
+    case.test.assert_no_violation();
+}
+
+#[rstest]
 fn testValidateDTOUniquenessWhenUpdatingEntityWithTheSameValue(mut case: Case) {
     let constraint = UniqueEntity {
         identifier_field_names: PhpArray::list([Value::from("id1"), Value::from("id2")]),

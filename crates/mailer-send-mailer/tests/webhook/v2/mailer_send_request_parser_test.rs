@@ -90,6 +90,7 @@ impl AbstractRequestParserTestCase for MailerSendRequestParserTest {
 #[rstest]
 #[case::clicked("clicked.json")]
 #[case::clicked_unique("clicked_unique.json")]
+#[case::deferred("deferred.json")]
 #[case::delivered("delivered.json")]
 #[case::hard_bounced("hard_bounced.json")]
 #[case::opened("opened.json")]
@@ -98,6 +99,7 @@ impl AbstractRequestParserTestCase for MailerSendRequestParserTest {
 #[case::sent_email_key("sent_email_key.json")]
 #[case::soft_bounced("soft_bounced.json")]
 #[case::spam_complaint("spam_complaint.json")]
+#[case::suppressed("suppressed.json")]
 #[case::unsubscribed("unsubscribed.json")]
 fn testParse(#[case] name: &str) {
     let fixture = recorded_fixture(fixtures(), name);

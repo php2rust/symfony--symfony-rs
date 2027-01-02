@@ -1066,3 +1066,66 @@ fn testAPositionalDoubleDashIsSkipped() -> R {
     assert_eq!(params(vec![("name", s("foo"))]), input.get_arguments());
     Ok(())
 }
+
+#[test]
+fn testGetUnparsedTokensSkipFalseOptionsAndKeepEmptyValues() -> R {
+    let mut definition = def(vec![
+        arg("command", None, Value::Null)?,
+        InputOption::simple("flag", None, Some(VALUE_REQUIRED), "")?.into(),
+    ])?;
+    definition.set_ignore_extra_arguments(true);
+
+    let mut parameters = PhpArray::list(["docker", "compose"].map(Value::from));
+    for (name, value) in [
+        ("--flag", s("")),
+        ("--force", Value::Bool(false)),
+        ("-f", Value::Bool(false)),
+        ("--file", list(&["", "app.yaml"])),
+        ("-p", s("")),
+        ("--build", Value::Bool(true)),
+    ] {
+        parameters.insert(name, value);
+    }
+    let mut input = Input::array(parameters, None)?;
+    input.bind(definition)?;
+
+    assert_eq!(
+        [
+            "compose",
+            "--flag=",
+            "--file=",
+            "--file=app.yaml",
+            "-p",
+            "",
+            "--build"
+        ],
+        *input.get_unparsed_tokens()
+    );
+    Ok(())
+}
+
+#[test]
+fn testToStringSkipsFalseOptions() -> R {
+    let parameters = params(vec![
+        ("name", s("foo")),
+        ("--force", Value::Bool(false)),
+        ("-f", Value::Bool(false)),
+        ("--verbose", Value::Bool(true)),
+    ]);
+    assert_eq!(
+        "foo --verbose",
+        Input::array(parameters, None)?.to_php_string()
+    );
+    Ok(())
+}
+
+#[test]
+fn testToStringKeepsEmptyOptionValues() -> R {
+    let empty = escapeshellarg("");
+    let input = Input::array(params(vec![("--foo", s("")), ("-b", s(""))]), None)?;
+    assert_eq!(format!("--foo={empty} -b {empty}"), input.to_php_string());
+
+    let input = Input::array(params(vec![("--foo", list(&["", "bar"]))]), None)?;
+    assert_eq!(format!("--foo={empty} --foo=bar"), input.to_php_string());
+    Ok(())
+}

@@ -1,5 +1,5 @@
 //! HttpClientTraitTest.php at symfony/http-client
-//! 76286980ba2eb91cff4e7de054ddcae2de9bbf50. Names and assertions are
+//! 020afd9d29ab335de99ba997346a900f8f983d5f. Names and assertions are
 //! PHPUnit's; each data provider is a table, run case by case. The test
 //! class uses the trait, so `__CLASS__` is the test class.
 //!
@@ -12,6 +12,7 @@
 
 use std::fs;
 use std::net::{TcpStream, ToSocketAddrs};
+use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
 
 use md5::Md5;
@@ -1522,5 +1523,93 @@ fn testParseUrlWithInvalidQueryPairs(#[case] second: Value) {
     assert_invalid_argument(
         parse_url(b"http://example.com", &query, None),
         "Invalid value for option \"query\": item #1 of the list must be an array with a single name => value entry",
+    );
+}
+
+#[test]
+fn testNormalizeBodyAllowsRepeatedObjects() {
+    let item = StdClass::object(php_array!["id" => 42]);
+    let body = Value::Array(php_array!["a" => item.clone(), "b" => item]);
+
+    let body = normalize_body(body, &mut none()).unwrap();
+    assert!(s("a%5Bid%5D=42&b%5Bid%5D=42").identical(&body));
+}
+
+/// `$order->line = (object) ['order' => $order]`.
+#[derive(Debug, Default)]
+struct Order(OnceLock<Value>);
+
+impl PhpObject for Order {
+    fn class(&self) -> &'static str {
+        "stdClass"
+    }
+
+    fn properties(&self) -> PhpArray {
+        let line = self.0.get().cloned().unwrap_or(Value::Null);
+        php_array!["line" => line]
+    }
+}
+
+#[test]
+fn testNormalizeBodyRejectsCircularObjectReferences() {
+    let order = Arc::new(Order::default());
+    let object = Value::Object(Arc::clone(&order) as Arc<dyn PhpObject>);
+    order
+        .0
+        .set(StdClass::object(php_array!["order" => object.clone()]))
+        .unwrap();
+
+    let error =
+        normalize_body(Value::Array(php_array!["order" => object]), &mut none()).unwrap_err();
+    assert!(
+        error.is_a("Symfony\\Component\\HttpClient\\Exception\\InvalidArgumentException"),
+        "{error}"
+    );
+}
+
+#[test]
+fn testMultipartLengthAccountsForTheStreamOffset() {
+    let file = stream::fopen(b"php://memory", b"r+").unwrap().unwrap();
+    stream::fwrite(&file, b"skipped payload").unwrap();
+    stream::fseek(&file, 8, 0).unwrap();
+
+    let mut headers = PhpArray::new();
+    let body = Value::Array(php_array!["file" => Value::Resource(file)]);
+    let body = normalize_body(body, &mut headers).unwrap();
+    let callback = body
+        .as_object()
+        .and_then(|o| o.downcast_ref::<BodyCallback>())
+        .unwrap();
+    let mut result = Vec::new();
+    loop {
+        let data = callback.read(CHUNK_SIZE).unwrap();
+        if data.is_empty() {
+            break;
+        }
+        result.extend(data);
+    }
+
+    let result = String::from_utf8(result).unwrap();
+    assert!(result.contains("\r\n\r\npayload\r\n"), "{result}");
+    assert_eq!(
+        vec![format!("Content-Length: {}", result.len())],
+        strings(at(&headers, "content-length"))
+    );
+}
+
+#[test]
+fn testMultipartStreamThatWasNotRewound() {
+    let file = stream::fopen(b"php://memory", b"r+").unwrap().unwrap();
+    stream::fwrite(&file, b"payload").unwrap();
+
+    let body = Value::Array(php_array!["file" => Value::Resource(file)]);
+    let error = normalize_body(body, &mut PhpArray::new()).unwrap_err();
+    assert!(
+        error.is_a("Symfony\\Component\\HttpClient\\Exception\\TransportException"),
+        "{error}"
+    );
+    assert_eq!(
+        "Uploaded stream ended for body part \"file\".",
+        error.message().to_string()
     );
 }

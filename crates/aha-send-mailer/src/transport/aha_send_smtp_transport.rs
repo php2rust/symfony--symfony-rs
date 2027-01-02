@@ -48,11 +48,27 @@ impl AhaSendSmtpTransport {
             None,
         )
         .with_class(CLASS)
+        .with_tracking_headers(Self::add_tracking_headers)
         .with_message_id_parser(parse_message_id);
         esmtp.set_require_tls(true);
         esmtp.set_username(username);
         esmtp.set_password(password);
         Self { esmtp }
+    }
+
+    /// `addTrackingHeaders($headers)` (protected; public here for upstream's
+    /// `ReflectionMethod` tests): an explicit `AhaSend-Track-*` header wins over
+    /// the generic one.
+    ///
+    /// # Errors
+    ///
+    /// When a header cannot be added.
+    pub fn add_tracking_headers(headers: &mut Headers) -> symfony_mime::Result<()> {
+        TrackingHeader::replace_with_native(
+            headers,
+            ("AhaSend-Track-Opens", ["true", "false"]),
+            ("AhaSend-Track-Clicks", ["true", "false"]),
+        )
     }
 
     /// `addAhaSendHeaders($message)` (private; public here for upstream's
@@ -76,11 +92,6 @@ impl AhaSendSmtpTransport {
         for name in names {
             headers.remove(&name);
         }
-        TrackingHeader::replace_with_native(
-            headers,
-            ("AhaSend-Track-Opens", ["true", "false"]),
-            ("AhaSend-Track-Clicks", ["true", "false"]),
-        )?;
         if !tags.is_empty() {
             headers.add_text_header("AhaSend-Tags", tags.join(&b","[..]))?;
         }

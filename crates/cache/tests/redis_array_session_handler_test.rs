@@ -90,6 +90,12 @@ fn testUpdateTimestamp() {
 }
 
 #[test]
+fn testUpdateTimestampSucceedsForSessionDestroyedSinceRead() {
+    let Some(case) = set_up() else { return };
+    base::update_timestamp_succeeds_for_session_destroyed_since_read(&case);
+}
+
+#[test]
 fn testUpdateTimestampWithEmptyDataDestroysSession() {
     let Some(case) = set_up() else { return };
     base::update_timestamp_with_empty_data_destroys_session(&case);

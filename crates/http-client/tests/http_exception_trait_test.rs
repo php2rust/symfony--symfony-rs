@@ -1,5 +1,5 @@
 //! HttpExceptionTraitTest.php at symfony/http-client
-//! 76286980ba2eb91cff4e7de054ddcae2de9bbf50. PHPUnit's stub response is a
+//! 020afd9d29ab335de99ba997346a900f8f983d5f. PHPUnit's stub response is a
 //! small `ResponseInterface` here; `TestException` (a plain `\Exception`
 //! that uses the trait) is `Kind::Other("TestException")`.
 //!

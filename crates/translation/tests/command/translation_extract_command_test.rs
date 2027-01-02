@@ -14,6 +14,8 @@ use php2rs_rustfony_translation::command::translation_extract_command::{
     NoFillCatalogue, TranslationExtractCommand, filter_duplicate_trans_paths,
     remove_no_fill_translations,
 };
+use php2rs_rustfony_translation::reader::TranslationReaderInterface;
+use php2rs_rustfony_translation::{Error, MessageCatalogue};
 use rstest::{fixture, rstest};
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 
@@ -70,8 +72,26 @@ fn create_command(
     code_paths: Vec<String>,
     writer_messages: Option<Vec<&'static str>>,
 ) -> Extract {
+    create_command_with_reader(
+        dir,
+        extracted_messages,
+        StubReader::shared(PhpArray::new()),
+        trans_paths,
+        code_paths,
+        writer_messages,
+    )
+}
+
+/// `createCommandTester()` with `$loadedMessages`.
+fn create_command_with_reader(
+    dir: &TranslationDir,
+    extracted_messages: Vec<(&'static str, PhpArray)>,
+    loader: Arc<dyn TranslationReaderInterface>,
+    trans_paths: Vec<String>,
+    code_paths: Vec<String>,
+    writer_messages: Option<Vec<&'static str>>,
+) -> Extract {
     let extractor = StubExtractor::shared(extracted_messages);
-    let loader = StubReader::shared(PhpArray::new());
     let writer = StubWriter::new(&["xlf", "yml", "yaml"]);
 
     let kernel = TranslationKernel::new(TranslationKernel::default_map(dir.path()), Vec::new());
@@ -319,6 +339,43 @@ fn testWriteMessagesForSpecificDomain(dir: TranslationDir) {
     tester.execute(&php_array![
         "locale" => "en", "bundle" => "foo", "--force" => true, "--domain" => "mydomain",
     ]);
+    assert!(
+        tester
+            .display()
+            .contains("Translation files were successfully updated.")
+    );
+}
+
+/// The reader stub with the messages of more than one domain.
+struct LoadedMessages(Vec<(&'static str, PhpArray)>);
+
+impl TranslationReaderInterface for LoadedMessages {
+    fn read(&self, _directory: &[u8], catalogue: &MessageCatalogue) -> Result<(), Error> {
+        for (domain, messages) in &self.0 {
+            catalogue.add(messages, domain.as_bytes());
+        }
+        Ok(())
+    }
+}
+
+#[rstest]
+#[case::sort(php_array!["--sort" => "asc"])]
+#[case::domain(php_array!["--domain" => "messages"])]
+fn testWriteMessagesWithSameTextAsIntlIcuMessages(dir: TranslationDir, #[case] options: PhpArray) {
+    let mut tester = create_command_with_reader(
+        &dir,
+        Vec::new(),
+        Arc::new(LoadedMessages(vec![
+            ("messages", php_array!["foo" => "same"]),
+            ("messages+intl-icu", php_array!["bar" => "same"]),
+        ])),
+        Vec::new(),
+        Vec::new(),
+        Some(vec!["bar", "foo"]),
+    );
+    let mut input = php_array!["locale" => "en", "bundle" => "foo", "--force" => true];
+    input.union(&options);
+    tester.execute(&input);
     assert!(
         tester
             .display()

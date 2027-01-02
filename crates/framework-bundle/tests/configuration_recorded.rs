@@ -67,7 +67,7 @@ fn configuration(debug: bool) -> Configuration {
     // docUrl() asks Composer for the bundle's version.
     symfony_config::composer::set_installed_versions([(
         "symfony/framework-bundle",
-        Some("8.2.2.0"),
+        Some("8.2.3.0"),
     )]);
     Configuration::new(Some(debug), classes())
 }

@@ -58,6 +58,12 @@ pub trait StoreInterface: Send + Sync {
     /// `purge($url)`: whether a URL was purged from the cache.
     fn purge(&self, url: &[u8]) -> Result<bool, Throwable>;
 
+    /// `$store instanceof Store`: whether the body of a `QUERY` request is
+    /// part of the cache key, which the interface does not ask for.
+    fn is_keyed_by_body(&self) -> bool {
+        false
+    }
+
     /// `cleanup()`: releases the locks.
     fn cleanup(&self) -> Result<(), Throwable>;
 }

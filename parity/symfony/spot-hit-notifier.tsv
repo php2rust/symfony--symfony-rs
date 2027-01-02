@@ -1,4 +1,4 @@
-# symfony/spot-hit-notifier at e2f03f8b92c86e0f550da6873a67a615d8caa8aa: upstream test	method	status	rust test
+# symfony/spot-hit-notifier at 26f350241127d2241ae0fbab2d3328ac1c74f727: upstream test	method	status	rust test
 Tests/SpotHitTransportFactoryTest.php	SpotHitTransportFactoryTest::testCreate	ported	crates/spot-hit-notifier/tests/spot_hit_transport_factory_test.rs::testCreate
 Tests/SpotHitTransportFactoryTest.php	SpotHitTransportFactoryTest::testIncompleteDsnException	ported	crates/spot-hit-notifier/tests/spot_hit_transport_factory_test.rs::testIncompleteDsnException
 Tests/SpotHitTransportFactoryTest.php	SpotHitTransportFactoryTest::testSupports	ported	crates/spot-hit-notifier/tests/spot_hit_transport_factory_test.rs::testSupports

@@ -1,4 +1,4 @@
-# symfony/zulip-notifier at 39bc7e74346405f4dcbfa4319ddfccb972b6cd49: upstream test	method	status	rust test
+# symfony/zulip-notifier at 8560c7e6cb7ecfefd7471650215aef2a571fe0db: upstream test	method	status	rust test
 Tests/ZulipOptionsTest.php	ZulipOptionsTest::testZulipOptions	ported	crates/zulip-notifier/tests/zulip_options_test.rs::testZulipOptions
 Tests/ZulipOptionsTest.php	ZulipOptionsTest::testZulipOptionsChaining	ported	crates/zulip-notifier/tests/zulip_options_test.rs::testZulipOptionsChaining
 Tests/ZulipOptionsTest.php	ZulipOptionsTest::testZulipOptionsModification	ported	crates/zulip-notifier/tests/zulip_options_test.rs::testZulipOptionsModification

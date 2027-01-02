@@ -43,22 +43,22 @@ impl PseudoClassExtension {
     }
 
     pub fn translate_first_of_type(mut xpath: XPathExpr) -> Result<XPathExpr, Exception> {
-        if xpath.get_element() == b"*" {
+        if xpath.get_element_type() == b"*" {
             return Err(Exception::expression(
                 "\"*:first-of-type\" is not implemented.",
             ));
         }
-        xpath.add_star_prefix().and(b"position() = 1");
+        xpath.add_condition_of_type(b"position() = 1");
         Ok(xpath)
     }
 
     pub fn translate_last_of_type(mut xpath: XPathExpr) -> Result<XPathExpr, Exception> {
-        if xpath.get_element() == b"*" {
+        if xpath.get_element_type() == b"*" {
             return Err(Exception::expression(
                 "\"*:last-of-type\" is not implemented.",
             ));
         }
-        xpath.add_star_prefix().and(b"position() = last()");
+        xpath.add_condition_of_type(b"position() = last()");
         Ok(xpath)
     }
 
@@ -68,7 +68,7 @@ impl PseudoClassExtension {
     }
 
     pub fn translate_only_of_type(xpath: XPathExpr) -> XPathExpr {
-        let element = xpath.get_element().to_vec();
+        let element = xpath.get_element_type().to_vec();
         let condition = cat(&[
             b"count(preceding-sibling::",
             &element,

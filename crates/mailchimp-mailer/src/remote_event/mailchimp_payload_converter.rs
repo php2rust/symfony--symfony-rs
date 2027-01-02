@@ -92,7 +92,7 @@ impl PayloadConverterInterface for MailchimpPayloadConverter {
             }
         };
 
-        let ts = text(get(msg, "ts"));
+        let ts = text(at(payload, "ts"));
         let Ok(date) = DateTimeImmutable::create_from_format("U", &ts, None) else {
             return Err(Exception::new(
                 ExceptionClass::Parse,

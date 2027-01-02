@@ -1,4 +1,4 @@
-//! TranslationPullCommandTest.php at symfony/translation v8.2.2. Names and
+//! TranslationPullCommandTest.php at symfony/translation v8.2.3. Names and
 //! assertions are PHPUnit's; the provider is a recording mock
 //! (`translation_provider_test_case::MockProvider`).
 //!
@@ -13,6 +13,7 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use php2rs_rustfony_translation::command::translation_pull_command::TranslationPullCommand;
 use php2rs_rustfony_translation::dumper::xliff_file_dumper::XliffFileDumper;
 use php2rs_rustfony_translation::dumper::yaml_file_dumper::YamlFileDumper;
+use php2rs_rustfony_translation::provider::{ProviderInterface, TranslationProviderCollection};
 use php2rs_rustfony_translation::reader::TranslationReader;
 use php2rs_rustfony_translation::writer::TranslationWriter;
 use php2rs_rustfony_translation::{XliffFileLoader, YamlFileLoader};
@@ -800,5 +801,37 @@ fn testComplete(#[case] input: &[&str], #[case] expected_suggestions: &[&str]) -
     let command: SharedCommand = application.get("translation:pull")?;
     let tester = CommandCompletionTester::new(command);
     assert_eq!(expected_suggestions, tester.complete(input)?.as_slice());
+    Ok(())
+}
+
+#[test]
+fn testPullWithoutDomainDiscovery() -> R {
+    let t = TestCase::set_up();
+    let provider = MockProvider::new();
+    let collection = TranslationProviderCollection::new([(
+        Key::from("custom"),
+        Arc::clone(&provider) as Arc<dyn ProviderInterface>,
+    )]);
+    let command = TranslationPullCommand::command(
+        collection,
+        Arc::new(TranslationWriter::new()),
+        Arc::new(TranslationReader::new()),
+        "en",
+        vec![t.translations()],
+        &["en"],
+    )?;
+    let mut application = Application::default();
+    application.add_command(command)?;
+    let mut tester = CommandTester::new(application.find("translation:pull")?);
+
+    let input = [
+        (Key::from("provider"), Value::from("custom")),
+        (Key::from("--force"), Value::Bool(true)),
+    ];
+    assert_eq!(
+        0,
+        tester.execute(input.into_iter().collect(), ExecuteOptions::default())?
+    );
+    assert_read_once(&provider, &[], &["en"]);
     Ok(())
 }

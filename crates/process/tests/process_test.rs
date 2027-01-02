@@ -17,13 +17,15 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use php2rs_compatibility_tools::value::stream::{fclose, fopen, fwrite, rewind};
-use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::stream::{
+    CustomStream, Resource, fclose, fopen, fwrite, rewind,
+};
+use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
 #[cfg(unix)]
 use php2rs_rustfony_process::CHUNK_SIZE;
 use php2rs_rustfony_process::exception::Class;
 use php2rs_rustfony_process::process::{ERR, ITER_KEEP_OUTPUT, ITER_NON_BLOCKING, OUT};
-use php2rs_rustfony_process::{Error, Input, InputStream, Process, Status};
+use php2rs_rustfony_process::{Callback, Error, Input, InputStream, Process, Status};
 use rstest::rstest;
 
 use crate::support::{
@@ -197,6 +199,181 @@ fn testWaitUntilCanReturnFalse() {
     let p = get_process("echo foo");
     p.start().unwrap();
     assert!(!p.wait_until(Box::new(|_, _| Ok(false))).unwrap());
+}
+
+#[test]
+fn testWaitWithCallbackDoesNotRestartIterationAfterTermination() {
+    let p = get_process_for_code("exit(0);");
+    p.run().unwrap();
+
+    assert_eq!(0, p.wait_with(callback(|_, _| Ok(false))).unwrap());
+
+    let iterations = p.get_iterator(ITER_NON_BLOCKING).take(10).count();
+    assert!(
+        iterations < 10,
+        "The iterator should end once the process is terminated."
+    );
+}
+
+/// A callback that appends the output to `output`.
+fn append_to(output: &Arc<Mutex<String>>) -> Option<Callback> {
+    let output = Arc::clone(output);
+    callback(move |_, data| {
+        output
+            .lock()
+            .unwrap()
+            .push_str(&String::from_utf8_lossy(data));
+        Ok(false)
+    })
+}
+
+fn wait_for_file(marker: &Path) {
+    let limit = microtime() + 30.0;
+    while !marker.is_file() && microtime() < limit {
+        usleep(10000);
+    }
+    assert!(marker.is_file());
+}
+
+/// `start()` launches the process, iterates over the input, then reads the
+/// output: this input lets some output be written in between. Upstream
+/// yields an empty string first; PHP runs the code after it at once, and a
+/// Rust iterator does when its next value is asked for.
+fn input_until_file(marker: &Path) -> Input {
+    let marker = marker.to_owned();
+    Input::generator(std::iter::from_fn(move || {
+        wait_for_file(&marker);
+        // the thread that reads the pipes needs a moment to give the output
+        usleep(50_000);
+        None
+    }))
+}
+
+#[test]
+fn testWaitCallbackReceivesPendingOutput() {
+    let marker = temporary_name("sf_process_");
+    std::fs::write(&marker, "").unwrap();
+    let p = get_process_for_code_with(
+        "while (file_exists(getenv(\"MARKER\"))) { clearstatcache(); usleep(1000); } echo \"ready\"; touch(getenv(\"MARKER\"));",
+        None,
+        Some(env([("MARKER", marker.display().to_string().as_str())])),
+        None,
+        Some(60.0),
+    );
+    p.start().unwrap();
+    std::fs::remove_file(&marker).unwrap();
+    wait_for_file(&marker);
+
+    let output = shared::<String>();
+    p.wait_with(append_to(&output)).unwrap();
+    std::fs::remove_file(&marker).unwrap();
+
+    assert_eq!("ready", *output.lock().unwrap());
+}
+
+#[rstest]
+#[case::without(false)]
+#[case::with(true)]
+fn testCallbackReceivesOutputReadByStartOnce(#[case] start_with_callback: bool) {
+    let marker = temporary_name("sf_process_");
+    let output = shared::<String>();
+
+    let p = get_process_for_code_with(
+        "echo \"ready\"; touch(getenv(\"MARKER\"));",
+        None,
+        Some(env([("MARKER", marker.display().to_string().as_str())])),
+        Some(input_until_file(&marker)),
+        Some(60.0),
+    );
+    let start_callback = append_to(&output).filter(|_| start_with_callback);
+    p.start_with(start_callback, PhpArray::new()).unwrap();
+    wait_for_file(&marker);
+    p.wait_with(append_to(&output)).unwrap();
+    std::fs::remove_file(&marker).unwrap();
+
+    assert_eq!("ready", *output.lock().unwrap());
+}
+
+#[test]
+fn testWaitUntilSeesOutputReadByStart() {
+    let marker = temporary_name("sf_process_");
+    let p = get_process_for_code_with(
+        "echo \"ready\"; touch(getenv(\"MARKER\")); sleep(1);",
+        None,
+        Some(env([("MARKER", marker.display().to_string().as_str())])),
+        Some(input_until_file(&marker)),
+        Some(60.0),
+    );
+    let start_output = shared::<String>();
+    p.start_with(append_to(&start_output), PhpArray::new())
+        .unwrap();
+    wait_for_file(&marker);
+    assert_eq!("ready", *start_output.lock().unwrap());
+
+    let wait_until_output = shared::<String>();
+    let output = Arc::clone(&wait_until_output);
+    assert!(
+        p.wait_until(Box::new(move |_, data| {
+            let mut output = output.lock().unwrap();
+            output.push_str(&String::from_utf8_lossy(data));
+            Ok(output.contains("ready"))
+        }))
+        .unwrap()
+    );
+    assert_eq!("ready", *wait_until_output.lock().unwrap());
+    assert_eq!("ready", *start_output.lock().unwrap());
+    assert_eq!("ready", p.get_output().unwrap());
+
+    p.stop(10.0, None);
+    std::fs::remove_file(&marker).unwrap();
+}
+
+#[test]
+fn testWaitUntilAfterWaitDoesNotSeeOutputReadByStart() {
+    let marker = temporary_name("sf_process_");
+    let p = get_process_for_code_with(
+        "echo \"ready\"; touch(getenv(\"MARKER\"));",
+        None,
+        Some(env([("MARKER", marker.display().to_string().as_str())])),
+        Some(input_until_file(&marker)),
+        Some(60.0),
+    );
+    p.start().unwrap();
+    p.wait().unwrap();
+
+    assert_eq!("ready", p.get_output().unwrap());
+    assert!(!p.wait_until(Box::new(|_, _| Ok(true))).unwrap());
+
+    std::fs::remove_file(&marker).unwrap();
+}
+
+#[test]
+fn testStartCallbackSeesOutputReadByWaitUntil() {
+    let p = get_process_for_code(
+        "echo \"a\"; usleep(300000); echo \"b\"; usleep(300000); echo \"c\"; usleep(300000);",
+    );
+
+    let start_output = shared::<String>();
+    p.start_with(append_to(&start_output), PhpArray::new())
+        .unwrap();
+
+    let wait_until_output = shared::<String>();
+    let output = Arc::clone(&wait_until_output);
+    assert!(
+        p.wait_until(Box::new(move |_, data| {
+            let mut output = output.lock().unwrap();
+            output.push_str(&String::from_utf8_lossy(data));
+            Ok(output.contains('c'))
+        }))
+        .unwrap()
+    );
+    assert_eq!("abc", *wait_until_output.lock().unwrap());
+    assert_eq!("abc", *start_output.lock().unwrap());
+    assert_eq!("abc", p.get_incremental_output().unwrap());
+
+    p.wait().unwrap();
+    assert_eq!("abc", *start_output.lock().unwrap());
+    assert_eq!("abc", p.get_output().unwrap());
 }
 
 #[test]
@@ -1266,14 +1443,16 @@ fn testIdleTimeout() {
 #[test]
 fn testIdleTimeoutNotExceededWhenOutputIsSent() {
     let process = get_process_for_code("while (true) {echo 'foo '; usleep(1000);}");
-    process.set_timeout(Some(1.0)).unwrap();
     process.start().unwrap();
 
     while !process.get_output().unwrap().contains("foo") {
         usleep(1000);
     }
 
-    process.set_idle_timeout(Some(0.5)).unwrap();
+    // the general timeout ends just after the idle one, so that only a stall that starts in between can exceed the latter
+    let timeout = process.get_last_output_time().unwrap() - process.get_start_time().unwrap() + 1.1;
+    process.set_timeout(Some(timeout)).unwrap();
+    process.set_idle_timeout(Some(1.0)).unwrap();
 
     let error = process
         .wait()
@@ -1281,7 +1460,7 @@ fn testIdleTimeoutNotExceededWhenOutputIsSent() {
     assert_eq!(&Class::ProcessTimedOut, error.class());
     assert!(error.is_general_timeout(), "A general timeout is expected.");
     assert!(!error.is_idle_timeout(), "No idle timeout is expected.");
-    assert_eq!(Some(1.0), error.get_exceeded_timeout().unwrap());
+    assert_eq!(Some(timeout), error.get_exceeded_timeout().unwrap());
 }
 
 #[test]
@@ -1642,6 +1821,134 @@ fn testIteratorInput() {
     assert_eq!("pingpong", process.get_output().unwrap());
 }
 
+/// A stream that a PHP `current()` would open again on each call is opened
+/// once by a Rust iterator: what is left to test is the partial writes.
+#[test]
+fn testIteratorStreamIsNotReopenedAfterPartialWrites() {
+    let input = Input::iterator(
+        std::iter::once_with(|| {
+            let stream = fopen(b"php://memory", b"w+").unwrap().unwrap();
+            fwrite(&stream, "12345678".repeat(262_144).as_bytes()).unwrap();
+            rewind(&stream).unwrap();
+            Ok(Value::Resource(stream))
+        }),
+        "ArrayIterator",
+    );
+
+    let process = get_process_for_code_with(
+        "echo strlen(stream_get_contents(STDIN, 2097153));",
+        None,
+        None,
+        Some(input),
+        Some(60.0),
+    );
+    process.must_run().unwrap();
+
+    assert_eq!("2097152", process.get_output().unwrap());
+}
+
+#[test]
+fn testCheckingProcessStatusWhileReadingInputDoesNotSkipOrRepeatChunks() {
+    let checked = shared::<Option<Process>>();
+    let to_check = Arc::clone(&checked);
+    let input = Input::iterator(
+        ["a", "b", "c"].into_iter().map(move |value| {
+            let process = to_check.lock().unwrap().take();
+            if let Some(process) = process {
+                process.is_running();
+            }
+            Ok(Value::string(value))
+        }),
+        "ArrayIterator",
+    );
+    let process = get_process_for_code_with(
+        "stream_copy_to_stream(STDIN, STDOUT);",
+        None,
+        None,
+        Some(input),
+        Some(60.0),
+    );
+    *checked.lock().unwrap() = Some(process.clone());
+    process.must_run().unwrap();
+
+    assert_eq!("abc", process.get_output().unwrap());
+}
+
+/// PHP's stream filter that fails is a stream whose reads fail here.
+#[test]
+fn testInputReadFailureIsNotTreatedAsEndOfInput() {
+    struct FailedRead;
+
+    impl CustomStream for FailedRead {
+        fn read(&mut self, _length: usize) -> std::result::Result<Option<Vec<u8>>, Thrown> {
+            Ok(None)
+        }
+
+        fn write(&mut self, _data: &[u8]) -> std::result::Result<Option<i64>, Thrown> {
+            Ok(None)
+        }
+
+        fn eof(&mut self) -> std::result::Result<bool, Thrown> {
+            Ok(true)
+        }
+
+        fn tell(&mut self) -> Option<i64> {
+            None
+        }
+
+        fn seek(&mut self, _offset: i64, _whence: i64) -> std::result::Result<i64, Thrown> {
+            Ok(-1)
+        }
+
+        fn contents(
+            &mut self,
+            _length: Option<usize>,
+        ) -> std::result::Result<Option<Vec<u8>>, Thrown> {
+            Ok(None)
+        }
+
+        fn meta_data(&mut self) -> PhpArray {
+            PhpArray::new()
+        }
+    }
+
+    let stream = Resource::custom(FailedRead);
+
+    let process = get_process_for_code_with(
+        "stream_get_contents(STDIN);",
+        None,
+        None,
+        Some(Input::from(stream)),
+        Some(60.0),
+    );
+    assert_error(
+        process.run(),
+        Class::Runtime,
+        "Failed to read the process input stream.",
+    );
+}
+
+#[test]
+fn testUnreadableInputDoesNotPreventRunningTheProcess() {
+    let file = temporary_name("sf_process_");
+    let stream = fopen(file.display().to_string().as_bytes(), b"w")
+        .unwrap()
+        .unwrap();
+
+    let process = get_process_for_code_with(
+        "echo \"done\";",
+        None,
+        None,
+        Some(Input::from(stream.clone())),
+        Some(60.0),
+    );
+    process.run().unwrap();
+    fclose(&stream).unwrap();
+    std::fs::remove_file(&file).unwrap();
+
+    assert_eq!("done", process.get_output().unwrap());
+}
+
 #[test]
 fn testIteratorInputDoesNotWaitForOutput() {
     let writes = shared::<Vec<f64>>();
@@ -1757,6 +2064,70 @@ fn testInputStreamWithGenerator() {
 }
 
 #[test]
+fn testInputStreamClosedBeforeTheProcessStarts() {
+    let input = InputStream::new();
+    input.write(Some(Input::from("ping"))).unwrap();
+    input.write(Some(Input::from("pong"))).unwrap();
+    input.close();
+
+    let process = get_process_for_code_with(
+        "stream_copy_to_stream(STDIN, STDOUT);",
+        None,
+        None,
+        Some(Input::from(input)),
+        Some(10.0),
+    );
+    process.run().unwrap();
+
+    assert_eq!("pingpong", process.get_output().unwrap());
+}
+
+#[test]
+fn testInputStreamCanFeedAnotherProcess() {
+    let input = InputStream::new();
+
+    for data in ["ping", "pong"] {
+        let process = get_process_for_code_with(
+            "stream_copy_to_stream(STDIN, STDOUT);",
+            None,
+            None,
+            Some(Input::from(input.clone())),
+            Some(10.0),
+        );
+        process.start().unwrap();
+        input.write(Some(Input::from(data))).unwrap();
+        input.close();
+        process.wait().unwrap();
+
+        assert_eq!(data, process.get_output().unwrap());
+    }
+}
+
+#[test]
+fn testProcessExitsDuringInputCallback() {
+    let input = InputStream::new();
+    let process = get_process_for_code_with(
+        "echo \"done\";",
+        None,
+        None,
+        Some(Input::from(input.clone())),
+        Some(60.0),
+    );
+    input.write(Some(Input::from("ping"))).unwrap();
+    let running = process.clone();
+    input.on_empty(Some(Box::new(move |_| {
+        while running.is_running() {
+            usleep(1000);
+        }
+        Ok(None)
+    })));
+
+    process.must_run().unwrap();
+
+    assert_eq!("done", process.get_output().unwrap());
+}
+
+#[test]
 fn testInputStreamOnEmpty() {
     let i = Arc::new(AtomicUsize::new(0));
     let input = InputStream::new();
@@ -1811,8 +2182,11 @@ fn testTimeoutWhenInputStreamOnEmptyProvidesNoInput(#[case] on_empty: fn() -> Op
 
     let process = get_process_for_code("echo fread(STDIN, 4); fread(STDIN, 1);");
     process.set_input(Some(Input::from(input))).unwrap();
-    process.set_timeout(Some(0.5)).unwrap();
     process.start().unwrap();
+    process.wait_until(Box::new(|_, _| Ok(true))).unwrap();
+    // Don't count the time that the child took to start
+    let timeout = microtime() - process.get_start_time().unwrap() + 0.5;
+    process.set_timeout(Some(timeout)).unwrap();
 
     let error = process
         .wait()
@@ -1839,6 +2213,21 @@ fn testIteratorOutputComesInBoundedPiecesWhenWrittenFasterThanRead() {
     assert_eq!(8 << 20, total);
     // a piece stops growing once it reaches 1 MiB, the read that crosses that size can add up to one chunk
     assert!(max < (1 << 20) + CHUNK_SIZE, "{max}");
+}
+
+#[test]
+fn testReadingBothOutputsDoesNotConsumeTheIterator() {
+    let process = get_process_for_code("echo \"result\"; fwrite(STDERR, \"warning\");");
+    process.run().unwrap();
+
+    assert_eq!("result", process.get_output().unwrap());
+    assert_eq!("warning", process.get_error_output().unwrap());
+    let items = || -> Vec<_> { process.get_iterator(0).map(Result::unwrap).collect() };
+    assert_eq!(
+        vec![(OUT, b"result".to_vec()), (ERR, b"warning".to_vec())],
+        items()
+    );
+    assert_eq!(items(), []);
 }
 
 #[test]
@@ -2448,4 +2837,76 @@ fn testNotIgnoringSignal() {
     process.stop(0.2, None);
 
     assert_eq!(15, process.get_term_signal().unwrap()); // SIGTERM
+}
+
+#[cfg(unix)]
+#[test]
+fn testWaitDoesNotThrowWhenTheProcessDiesFromAnEarlierSignal() {
+    const SIGUSR1: i64 = 10;
+    const SIGUSR2: i64 = 12;
+
+    let input = InputStream::new();
+    let process = get_process_for_code(
+        "pcntl_sigprocmask(SIG_BLOCK, [SIGUSR2]); pcntl_signal(SIGUSR1, SIG_IGN); echo \"ready\"; fgets(STDIN); pcntl_sigprocmask(SIG_UNBLOCK, [SIGUSR2]); sleep(34);",
+    );
+    process.set_input(Some(Input::from(input.clone()))).unwrap();
+    process.start().unwrap();
+    process
+        .wait_until(Box::new(|_, output| {
+            Ok(String::from_utf8_lossy(output).contains("ready"))
+        }))
+        .unwrap();
+
+    process.signal(SIGUSR2).unwrap();
+    process.signal(SIGUSR1).unwrap();
+    input.write(Some(Input::from("\n"))).unwrap();
+    process.wait().unwrap();
+
+    assert_eq!(SIGUSR2, process.get_term_signal().unwrap());
+}
+
+/// The port reads the pipes with `poll()`, which has no limit like
+/// `FD_SETSIZE`.
+#[cfg(target_os = "linux")]
+#[test]
+fn testPipesWithHighFileDescriptors() {
+    let limits = std::fs::read_to_string("/proc/self/limits").unwrap();
+    let open_files = limits
+        .lines()
+        .find_map(|line| line.strip_prefix("Max open files"))
+        .and_then(|line| line.split_whitespace().next()?.parse().ok());
+    if open_files.is_some_and(|limit: u64| limit < 4096) {
+        // markTestSkipped('The open file limit is too low to allocate high file descriptors.')
+        return;
+    }
+    let _files: Vec<_> = (0..1024)
+        .map(|_| std::fs::File::open("/dev/null").unwrap())
+        .collect();
+
+    let input = "hello".repeat(30000);
+    let process = Process::with(
+        [
+            php_bin(),
+            "-r",
+            "stream_copy_to_stream(STDIN, STDOUT); fwrite(STDERR, str_repeat(\"e\", 131072));",
+        ],
+        None,
+        None,
+        Some(Input::from(input.as_str())),
+        Some(3.0),
+    )
+    .unwrap();
+
+    assert_eq!(0, process.run().unwrap());
+    assert_eq!(input, process.get_output().unwrap());
+    assert_eq!("e".repeat(131_072), process.get_error_output().unwrap());
+}
+
+#[test]
+fn testDestructUnstartedProcessWithCreateNewConsole() {
+    let process = Process::new([php_bin(), "-r", "echo \"ok\";"]);
+    process
+        .set_options(&env_values([("create_new_console", Value::Bool(true))]))
+        .unwrap();
+    drop(process);
 }

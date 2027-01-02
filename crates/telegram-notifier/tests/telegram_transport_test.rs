@@ -4,8 +4,8 @@ use std::fmt::Write as _;
 use std::sync::{Arc, Mutex, OnceLock};
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
-use php2rs_rustfony_telegram_notifier::reply::markup::InlineKeyboardMarkup;
 use php2rs_rustfony_telegram_notifier::reply::markup::button::InlineKeyboardButton;
+use php2rs_rustfony_telegram_notifier::reply::markup::{ForceReply, InlineKeyboardMarkup};
 use php2rs_rustfony_telegram_notifier::{TelegramOptions, TelegramTransport};
 use rstest::rstest;
 use symfony_http_client::http_client_trait::BodyCallback;
@@ -13,7 +13,8 @@ use symfony_http_client::mock_http_client::ResponseFactory;
 use symfony_http_client::{MockBody, MockHttpClient, MockResponse};
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{
-    Returned, callback_client, json_response, mock_client, mock_response, responses_client,
+    Requests, Returned, callback_client, json_response, mock_client, mock_response,
+    recording_client, responses_client,
 };
 use symfony_notifier::test::messages::{chat, chat_with, dummy, options, sms};
 use symfony_notifier::test::transport_test_case as test_case;
@@ -615,7 +616,7 @@ fn read_body(options: &PhpArray) -> Vec<u8> {
 }
 
 #[rstest]
-#[case::photo(TelegramOptions::default().upload_photo(fixture_file()).has_spoiler(true), "sendPhoto", "photo", &[("has_spoiler", Param::True), ("chat_id", Param::Text("testChannel")), ("parse_mode", Param::Text("MarkdownV2")), ("photo", Param::File), ("caption", Param::Text("testMessage"))])]
+#[case::photo(TelegramOptions::default().upload_photo(fixture_file()).has_spoiler(true).reply_markup(&ForceReply::new(true, false)), "sendPhoto", "photo", &[("has_spoiler", Param::True), ("reply_markup", Param::Text(r#"{"force_reply":true,"selective":false}"#)), ("chat_id", Param::Text("testChannel")), ("parse_mode", Param::Text("MarkdownV2")), ("photo", Param::File), ("caption", Param::Text("testMessage"))])]
 #[case::video(TelegramOptions::default().upload_video(fixture_file()), "sendVideo", "video", &[("chat_id", Param::Text("testChannel")), ("parse_mode", Param::Text("MarkdownV2")), ("video", Param::File), ("caption", Param::Text("testMessage"))])]
 #[case::animation(TelegramOptions::default().upload_animation(fixture_file()), "sendAnimation", "animation", &[("chat_id", Param::Text("testChannel")), ("parse_mode", Param::Text("MarkdownV2")), ("animation", Param::File), ("caption", Param::Text("testMessage"))])]
 #[case::audio(TelegramOptions::default().upload_audio(fixture_file()), "sendAudio", "audio", &[("chat_id", Param::Text("testChannel")), ("parse_mode", Param::Text("MarkdownV2")), ("audio", Param::File), ("caption", Param::Text("testMessage"))])]
@@ -866,4 +867,82 @@ fn testSendFailureDoesNotExposeCredentials(#[case] case: &str) {
         assert!(!e.to_string().contains("secretToken"), "{e}");
         current = e.source();
     }
+}
+
+/// Sends a message with options to `testChannel`, and gives the requests.
+fn send_recorded(subject: &str, telegram_options: Option<TelegramOptions>) -> Arc<Requests> {
+    let (client, requests) =
+        recording_client(|_, _, _| mock_response(r#"{"ok":true,"result":{"message_id":1}}"#, 200));
+    let transport = create_transport_with(Some(client), Some("testChannel"), false);
+    let message = match telegram_options {
+        Some(telegram_options) => chat_with(subject, options(telegram_options)),
+        None => chat(subject),
+    };
+
+    assert_sent(&transport, &message);
+
+    requests
+}
+
+#[test]
+fn testSendLocationOnTheZeroMeridianAndTheEquator() {
+    let requests = send_recorded("", Some(TelegramOptions::default().location(0.0, 0.0)));
+
+    assert!(requests.lines()[0].ends_with("/sendLocation"));
+    assert_equals_canonicalizing(
+        &json(
+            r#"{"latitude":0.0,"longitude":0.0,"chat_id":"testChannel","parse_mode":"MarkdownV2"}"#,
+        ),
+        &json_body(&requests.options()),
+    );
+}
+
+#[test]
+fn testSendVenueOnTheZeroMeridian() {
+    let requests = send_recorded(
+        "",
+        Some(TelegramOptions::default().venue(51.4769, 0.0, "Royal Observatory", "Greenwich")),
+    );
+
+    assert!(requests.lines()[0].ends_with("/sendVenue"));
+    assert_equals_canonicalizing(
+        &json(
+            r#"{"latitude":51.4769,"longitude":0.0,"title":"Royal Observatory","address":"Greenwich","chat_id":"testChannel","parse_mode":"MarkdownV2"}"#,
+        ),
+        &json_body(&requests.options()),
+    );
+}
+
+#[test]
+fn testSendMessageWithZeroAsText() {
+    let requests = send_recorded("0", None);
+
+    assert!(requests.lines()[0].ends_with("/sendMessage"));
+    assert!(Value::from("0").identical(&requests.json("text")));
+}
+
+#[test]
+fn testSendPhotoWithZeroAsCaption() {
+    let requests = send_recorded(
+        "0",
+        Some(TelegramOptions::default().photo("https://example.com/photo.png")),
+    );
+
+    assert!(requests.lines()[0].ends_with("/sendPhoto"));
+    assert!(Value::from("0").identical(&requests.json("caption")));
+}
+
+#[test]
+fn testSendMessageKeepsZeroAndFalseOptions() {
+    let requests = send_recorded(
+        "hello",
+        Some(
+            TelegramOptions::default()
+                .message_thread_id(0)
+                .disable_notification(false),
+        ),
+    );
+
+    assert!(Value::Int(0).identical(&requests.json("message_thread_id")));
+    assert!(Value::Bool(false).identical(&requests.json("disable_notification")));
 }

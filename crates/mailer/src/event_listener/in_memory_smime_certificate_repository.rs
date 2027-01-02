@@ -11,7 +11,7 @@ use crate::event_listener::SmimeCertificateRepositoryInterface;
 use crate::exception::Result;
 
 /// `final class InMemorySmimeCertificateRepository`: S/MIME certificates from a map
-/// of e-mail addresses to file paths.
+/// of e-mail addresses (the case does not matter) to file paths.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct InMemorySmimeCertificateRepository {
     certificates: HashMap<String, String>,
@@ -29,7 +29,7 @@ impl InMemorySmimeCertificateRepository {
         Self {
             certificates: certificates
                 .into_iter()
-                .map(|(email, path)| (email.into(), path.into()))
+                .map(|(email, path)| (email.into().to_ascii_lowercase(), path.into()))
                 .collect(),
         }
     }
@@ -37,6 +37,6 @@ impl InMemorySmimeCertificateRepository {
 
 impl SmimeCertificateRepositoryInterface for InMemorySmimeCertificateRepository {
     fn find_certificate_path_for(&self, email: &str) -> Result<Option<String>> {
-        Ok(self.certificates.get(email).cloned())
+        Ok(self.certificates.get(&email.to_ascii_lowercase()).cloned())
     }
 }

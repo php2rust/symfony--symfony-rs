@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony DoctrineBridge
 
-Private workspace crate: a port of `symfony/doctrine-bridge` v8.2.1
-(`f3b287df`), grown one part at a time. MIT; Symfony source and tests
+Private workspace crate: a port of `symfony/doctrine-bridge` v8.2.3
+(`c9376775`), grown one part at a time. MIT; Symfony source and tests
 copyright Fabien Potencier. Unofficial, not affiliated with or endorsed by
 Symfony.
 

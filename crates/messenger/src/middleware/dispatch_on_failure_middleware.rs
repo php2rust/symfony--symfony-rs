@@ -14,7 +14,7 @@ use psr_log::LoggerInterface;
 use super::{MiddlewareInterface, StackInterface};
 use crate::exception::Result;
 use crate::failure::FailureMessageDispatcher;
-use crate::stamp::ReceivedStamp;
+use crate::stamp::{BatchStamp, ReceivedStamp};
 use crate::{Envelope, MessageBusInterface};
 
 /// `DispatchOnFailureMiddleware` (final). It must run before
@@ -56,7 +56,7 @@ impl MiddlewareInterface for DispatchOnFailureMiddleware {
             return stack.next().handle(envelope, stack);
         }
 
-        stack
+        let returned_envelope = stack
             .next()
             .handle(envelope.clone(), stack)
             .inspect_err(|e| {
@@ -66,6 +66,19 @@ impl MiddlewareInterface for DispatchOnFailureMiddleware {
                     &envelope,
                     e,
                 );
-            })
+            })?;
+
+        if let Some(batch_stamp) = returned_envelope.last_of::<BatchStamp>(BatchStamp::CLASS) {
+            let bus = Arc::clone(&self.bus);
+            let logger = self.logger.clone();
+            batch_stamp.on_failure(move |e| {
+                if let Some(e) = e {
+                    FailureMessageDispatcher::dispatch(&*bus, logger.as_deref(), &envelope, e);
+                }
+                Ok(())
+            });
+        }
+
+        Ok(returned_envelope)
     }
 }

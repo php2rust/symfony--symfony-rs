@@ -15,6 +15,8 @@ use php2rs_rustfony_cache::psr16_cache::Psr16Cache;
 use php2rs_rustfony_cache::{ArrayAdapter, FilesystemAdapter, ResettableInterface};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
 use psr_simple_cache::{CacheInterface, Ttl};
+use rstest::rstest;
+use symfony_cache_contracts::NamespacedPoolInterface as _;
 
 use crate::adapter_test_case as cases;
 use crate::reset_adapters::ResetPool;
@@ -102,6 +104,11 @@ fn testErrorsDontInvalidate() {
 #[test]
 fn testNamespaces() {
     cases::test_namespaces::<Case>();
+}
+
+#[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    cases::test_delete_items_keeps_deferred_items_when_a_key_is_invalid::<Case>();
 }
 
 #[test]
@@ -204,4 +211,48 @@ fn testResetForwardsTheShutdownFlagToShutdownAwarePoolsOnly() {
     pool.reset_with(true);
 
     assert_eq!(vec![Vec::<bool>::new()], inner.resets());
+}
+
+#[rstest]
+#[case::no_namespace(b"")]
+#[case::namespace(b"app")]
+fn testSubNamespacesDoNotShareIdsWithOtherKeys(#[case] namespace: &[u8]) {
+    let psr16 = Psr16Cache::new(Arc::new(ArrayAdapter::new()));
+    let cache = Psr16Adapter::create(Arc::new(psr16), namespace, 0).unwrap();
+    let sub_namespace =
+        |cache: &Psr16Adapter, namespace: &[u8]| cache.with_sub_namespace(namespace).unwrap();
+    let is_hit = |cache: &Psr16Adapter, key: &[u8]| cache.get_item(key).unwrap().is_hit();
+    let save = |cache: &Psr16Adapter, key: &[u8], value: &str| {
+        let mut item = cache.get_item(key).unwrap();
+        item.set(Value::from(value));
+        cache.save(&item);
+    };
+    let sub = sub_namespace(&cache, b"a");
+    save(&sub, b"b_c", "foo");
+
+    assert!(is_hit(&sub, b"b_c"));
+    assert!(!is_hit(&cache, b"a_b_c"));
+    assert!(!is_hit(&cache, b".1.a_b_c"));
+    assert!(!is_hit(&sub_namespace(&cache, b"a_b"), b"c"));
+    assert!(!is_hit(&sub_namespace(&sub, b"b"), b"c"));
+
+    save(&sub, b".1.b_c", "bar");
+
+    assert!(!is_hit(&sub_namespace(&sub, b"b"), b"c"));
+    assert_eq!(Value::from("bar"), sub.get_item(b".1.b_c").unwrap().get());
+}
+
+#[test]
+fn testKeysWithoutSubNamespaceKeepTheirIds() {
+    let psr16 = Arc::new(Psr16Cache::new(Arc::new(ArrayAdapter::new())));
+    let cache = Psr16Adapter::create(psr16.clone(), b"app", 0).unwrap();
+
+    for key in ["a_b", ".a", "a.1.b"] {
+        let mut item = cache.get_item(key.as_bytes()).unwrap();
+        item.set(Value::from(key));
+        cache.save(&item);
+        let id = format!("app_{key}");
+        let stored = psr16.get(id.as_bytes(), Value::Null).unwrap();
+        assert_eq!(Value::from(key), stored);
+    }
 }

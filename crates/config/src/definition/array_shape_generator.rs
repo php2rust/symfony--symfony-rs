@@ -10,6 +10,7 @@ use php2rs_compatibility_tools::value::json::JsonFlags;
 use php2rs_compatibility_tools::value::{Key, PhpString, Value};
 
 use crate::definition::base_node::{BASE_NODE, Node};
+use crate::definition::builder::ExprType;
 use crate::definition::exception::{Class, Error};
 use crate::definition::scalar_node::defaults_to_null;
 use crate::definition::{
@@ -91,6 +92,13 @@ pub(crate) fn alias_type(node: &Node, resolve: Option<ResolveAlias<'_>>) -> Opti
     ))
 }
 
+/// Whether the normalization of the node accepts the type.
+fn normalizes(node: &Node, accepted: ExprType) -> bool {
+    node.get_normalized_types()
+        .iter()
+        .any(|t| t.as_bytes() == accepted.as_str().as_bytes())
+}
+
 /// The type of a node that holds no array.
 fn leaf_type(node: &Node) -> Result<Vec<u8>, Error> {
     let type_string: Vec<u8> = if node.is_instance_of(boolean_node::CLASS) {
@@ -114,6 +122,12 @@ fn leaf_type(node: &Node) -> Result<Vec<u8>, Error> {
     if type_string == b"mixed" {
         return Ok(type_string);
     }
+
+    let type_string = if node.is_base_node() && normalizes(node, ExprType::Array) {
+        [b"array|".as_slice(), &type_string].concat()
+    } else {
+        type_string
+    };
 
     let param = format!("|\\{PARAM_CONFIGURATOR}");
     if let Some(head) = type_string.strip_suffix(b"|null") {
@@ -167,8 +181,16 @@ fn do_generate_php_doc(
         return leaf_type(node);
     }
 
+    let can_be_unset = php::truthy(&node.get_attribute(b"can_be_unset", Value::Null));
+    let prefix: &[u8] = if can_be_unset && !normalizes(node, ExprType::Bool) {
+        b"false|"
+    } else {
+        b""
+    };
+
     if node.is_prototyped_array_node() {
-        return prototyped_array_type(node, nesting_level, resolve_alias);
+        let array_type = prototyped_array_type(node, nesting_level, resolve_alias)?;
+        return Ok([prefix, &array_type].concat());
     }
 
     let children = node.get_children()?;
@@ -177,13 +199,7 @@ fn do_generate_php_doc(
             .get_parent()
             .is_some_and(|p| p.is_prototyped_array_node())
     {
-        return Ok(
-            if node.has_default_value() && node.get_default_value()?.is_null() {
-                b"array<mixed>|null".to_vec()
-            } else {
-                b"array<mixed>".to_vec()
-            },
-        );
+        return Ok([prefix, &or_null(node, b"array<mixed>")?].concat());
     }
 
     let mut array_shape = b"array{".to_vec();
@@ -261,7 +277,7 @@ fn do_generate_php_doc(
 
     let mut parts = get_normalized_types(node, &[b"array", b"any"])?;
     parts.push(array_shape);
-    Ok(php::implode(b"|", parts))
+    Ok([prefix, &php::implode(b"|", parts)].concat())
 }
 
 /// `generateArrayShapeChildren()`.

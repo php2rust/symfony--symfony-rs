@@ -110,3 +110,11 @@ fn testExpirationIsNotTruncatedToTheSecond(#[from(connection)] case: Option<Case
     };
     redis::expiration_is_not_truncated_to_the_second(&case);
 }
+
+#[rstest]
+fn testExpiredPermitDoesNotExistBeforeCleanup(#[from(connection)] case: Option<Case>) {
+    let Some(case) = case else {
+        return;
+    };
+    redis::expired_permit_does_not_exist_before_cleanup(&case);
+}

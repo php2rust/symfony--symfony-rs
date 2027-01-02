@@ -1,4 +1,4 @@
-//! Session/SessionFactoryTest.php at symfony/http-foundation v8.2.2. Names
+//! Session/SessionFactoryTest.php at symfony/http-foundation v8.2.3. Names
 //! and assertions are PHPUnit's. `assertSame()` of objects compares the
 //! `Arc`s' addresses.
 //!

@@ -1,4 +1,4 @@
-# symfony/sms-biuras-notifier at 553628ba8d033c0de164551b84375ca150eebd26: upstream test	method	status	rust test
+# symfony/sms-biuras-notifier at 5207ebfc647745c49281140ae5dcadfda0476a52: upstream test	method	status	rust test
 Tests/SmsBiurasTransportFactoryTest.php	SmsBiurasTransportFactoryTest::testCreate	ported	crates/sms-biuras-notifier/tests/sms_biuras_transport_factory_test.rs::testCreate
 Tests/SmsBiurasTransportFactoryTest.php	SmsBiurasTransportFactoryTest::testIncompleteDsnException	ported	crates/sms-biuras-notifier/tests/sms_biuras_transport_factory_test.rs::testIncompleteDsnException
 Tests/SmsBiurasTransportFactoryTest.php	SmsBiurasTransportFactoryTest::testMissingRequiredOptionException	ported	crates/sms-biuras-notifier/tests/sms_biuras_transport_factory_test.rs::testMissingRequiredOptionException

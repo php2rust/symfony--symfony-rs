@@ -1,18 +1,18 @@
-# symfony/finder at 56d63a0e663c8369e06d3a53db022426afc9246a: upstream file	classes	code lines	status	rust files
+# symfony/finder at df0eafa2bb500673bbaf31f3ec1bc4a2f7c96752: upstream file	classes	code lines	status	rust files
 Comparator/Comparator.php	Comparator	33	ported	crates/finder/src/comparator/mod.rs
 Comparator/DateComparator.php	DateComparator	24	ported	crates/finder/src/comparator/date_comparator.rs
 Comparator/NumberComparator.php	NumberComparator	37	ported	crates/finder/src/comparator/number_comparator.rs
 Exception/AccessDeniedException.php	AccessDeniedException	4	ported	crates/finder/src/exception.rs
 Exception/DirectoryNotFoundException.php	DirectoryNotFoundException	4	ported	crates/finder/src/exception.rs
-Finder.php	Finder	383	ported	crates/finder/src/finder.rs crates/finder/src/object.rs
+Finder.php	Finder	381	ported	crates/finder/src/finder.rs crates/finder/src/object.rs
 Gitignore.php	Gitignore	113	ported	crates/finder/src/gitignore.rs
 Glob.php	Glob	127	ported	crates/finder/src/glob.rs
 Iterator/CustomFilterIterator.php	CustomFilterIterator	25	ported	crates/finder/src/iterator/custom_filter_iterator.rs
 Iterator/DateRangeFilterIterator.php	DateRangeFilterIterator	25	ported	crates/finder/src/iterator/date_range_filter_iterator.rs
-Iterator/DepthRangeFilterIterator.php	DepthRangeFilterIterator	15	ported	crates/finder/src/iterator/depth_range_filter_iterator.rs
+Iterator/DepthRangeFilterIterator.php	DepthRangeFilterIterator	18	ported	crates/finder/src/iterator/depth_range_filter_iterator.rs
 Iterator/ExcludeDirectoryFilterIterator.php	ExcludeDirectoryFilterIterator	79	ported	crates/finder/src/iterator/exclude_directory_filter_iterator.rs
 Iterator/FileTypeFilterIterator.php	FileTypeFilterIterator	22	ported	crates/finder/src/iterator/file_type_filter_iterator.rs
-Iterator/FilecontentFilterIterator.php	FilecontentFilterIterator	24	ported	crates/finder/src/iterator/filecontent_filter_iterator.rs
+Iterator/FilecontentFilterIterator.php	FilecontentFilterIterator	20	ported	crates/finder/src/iterator/filecontent_filter_iterator.rs
 Iterator/FilenameFilterIterator.php	FilenameFilterIterator	13	ported	crates/finder/src/iterator/filename_filter_iterator.rs
 Iterator/LazyIterator.php	LazyIterator	13	ported	crates/finder/src/iterator/lazy_iterator.rs
 Iterator/MultiplePcreFilterIterator.php	MultiplePcreFilterIterator	51	ported	crates/finder/src/iterator/multiple_pcre_filter_iterator.rs

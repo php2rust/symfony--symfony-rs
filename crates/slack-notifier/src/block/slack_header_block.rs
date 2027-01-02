@@ -24,9 +24,9 @@ impl SlackHeaderBlock {
     ///
     /// # Errors
     ///
-    /// `LengthException` when the text is longer than 150 bytes.
+    /// `LengthException` when the text is longer than 150 characters.
     pub fn new(text: &str) -> Result<Self> {
-        if text.len() > TEXT_LIMIT {
+        if text.chars().count() > TEXT_LIMIT {
             return Err(Error::new(
                 Class::Length,
                 format!("Maximum length for the text is {TEXT_LIMIT} characters."),
@@ -44,9 +44,9 @@ impl SlackHeaderBlock {
     ///
     /// # Errors
     ///
-    /// `LengthException` when the id is longer than 255 bytes.
+    /// `LengthException` when the id is longer than 255 characters.
     pub fn id(&mut self, id: &str) -> Result<&mut Self> {
-        if id.len() > ID_LIMIT {
+        if id.chars().count() > ID_LIMIT {
             return Err(Error::new(
                 Class::Length,
                 format!("Maximum length for the block id is {ID_LIMIT} characters."),

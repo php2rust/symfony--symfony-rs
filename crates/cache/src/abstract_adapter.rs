@@ -24,6 +24,7 @@ use indexmap::IndexMap;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
 use psr_log::LoggerInterface;
+use sha2::Digest as _;
 use symfony_cache_contracts::{CacheInterface, Callback, METADATA_EXPIRY, NamespacedPoolInterface};
 
 use crate::abstract_tag_aware_adapter::TagStorage;
@@ -69,13 +70,19 @@ pub trait Backend: Send + Sync + Sized {
 
     /// The key that an override of `getId()` gives before the parent's
     /// `getId()` (`DoctrineDbalAdapter` encodes some keys for
-    /// PostgreSQL); `None` keeps the key.
+    /// PostgreSQL, `Psr16Adapter` those that look like a sub-namespace); `None` keeps the key.
     ///
     /// # Errors
     ///
     /// What finding out the encoding throws.
     fn encode_key(&self, _key: &[u8]) -> Result<Option<Vec<u8>>, Throwable> {
         Ok(None)
+    }
+
+    /// The namespace that an override of `withSubNamespace()` gives to the
+    /// parent's (`Psr16Adapter`); `None` keeps it.
+    fn encode_sub_namespace(&self, _namespace: &[u8]) -> Option<Vec<u8>> {
+        None
     }
 
     /// The storage of an `AbstractTagAwareAdapter`, which stores the
@@ -144,6 +151,12 @@ pub(crate) fn bytes(text: &[u8]) -> Value {
 
 pub(crate) fn shown(text: &[u8]) -> String {
     String::from_utf8_lossy(text).into_owned()
+}
+
+/// `base64_encode(substr(hash('sha256', $text, true), 0, 16))`.
+fn short_hash(text: &[u8]) -> Vec<u8> {
+    let hash = sha2::Sha256::digest(text);
+    php2rs_compatibility_tools::value::base64::encode(&hash[..16]).into_bytes()
 }
 
 /// `mt_rand()`: a random integer in `[0, 2^31 - 1]`.
@@ -306,8 +319,15 @@ impl<B: Backend> AbstractAdapter<B> {
         Ok(version)
     }
 
-    /// `getId($key)`.
+    /// `getId($key)`. Errs for a key that an `AbstractTagAwareAdapter`
+    /// reserves for its tags.
     pub(crate) fn get_id(&self, state: &mut State, key: &[u8]) -> Result<Vec<u8>, Throwable> {
+        if self.is_reserved(key) {
+            return Err(Exception::invalid_argument(format!(
+                "Cache key \"{}\" is reserved to store tags.",
+                shown(key)
+            )));
+        }
         self.get_id_in(state, key, None)
     }
 
@@ -370,8 +390,8 @@ impl<B: Backend> AbstractAdapter<B> {
             if full.len() <= max {
                 return Ok(full);
             }
-            let hash = twox_hash::XxHash3_128::oneshot(key).to_be_bytes();
-            let mut id = php2rs_compatibility_tools::value::base64::encode(&hash).into_bytes();
+            // The hash must resist collisions, or two keys could share the same id
+            let mut id = short_hash(key);
             let cut = id.len().saturating_sub(state.namespace_version.len() + 2);
             id.truncate(cut);
             id.push(B::NS_SEPARATOR);
@@ -382,8 +402,7 @@ impl<B: Backend> AbstractAdapter<B> {
         if let Some(max) = self.backend.max_id_length()
             && namespace.len() > max
         {
-            let hash = twox_hash::XxHash3_128::oneshot(&namespace).to_be_bytes();
-            return Ok(php2rs_compatibility_tools::value::base64::encode(&hash).into_bytes());
+            return Ok(short_hash(&namespace));
         }
         Ok(namespace)
     }
@@ -469,6 +488,18 @@ impl<B: Backend> AbstractAdapter<B> {
         self.log(&message, vec![("key", bytes(key))], error);
     }
 
+    /// `$this->doDelete($expiredIds)` of `commit()`, whose error is logged.
+    pub(crate) fn delete_expired(&self, expired_ids: &[Vec<u8>]) -> bool {
+        self.backend.do_delete(expired_ids).unwrap_or_else(|e| {
+            self.log(
+                &format!("Failed to delete expired items: {e}"),
+                Vec::new(),
+                Some(&e),
+            );
+            false
+        })
+    }
+
     pub(crate) fn commit_locked(&self, state: &mut State) -> bool {
         if let Some(storage) = self.backend.tag_storage() {
             return self.commit_tagged(state, storage);
@@ -478,15 +509,8 @@ impl<B: Backend> AbstractAdapter<B> {
         let Ok((by_lifetime, expired_ids)) = self.merge_by_lifetime(state, deferred) else {
             return false;
         };
-        if !expired_ids.is_empty()
-            && let Err(e) = self.backend.do_delete(&expired_ids)
-        {
-            ok = false;
-            self.log(
-                &format!("Failed to delete expired items: {e}"),
-                Vec::new(),
-                Some(&e),
-            );
+        if !expired_ids.is_empty() {
+            ok = self.delete_expired(&expired_ids);
         }
         let mut retry: Vec<(i64, Vec<u8>, Packed)> = Vec::new();
         for (lifetime, values) in &by_lifetime {
@@ -541,9 +565,9 @@ impl<B: Backend> AbstractAdapter<B> {
     /// `clear($prefix)`.
     pub fn clear_with_prefix(&self, prefix: &[u8]) -> bool {
         let mut state = self.state();
-        state.deferred.clear();
         let mut cleared = state.versioning_is_enabled;
         let namespace_to_clear = if cleared {
+            state.deferred.clear();
             let root = state.root_namespace.clone();
             let mut version_to_clear = state.namespace_version.clone();
             if version_to_clear.is_empty()
@@ -584,6 +608,7 @@ impl<B: Backend> AbstractAdapter<B> {
             );
             return false;
         } else {
+            state.deferred.retain(|key, _| !key.starts_with(prefix));
             let mut namespace = state.namespace.clone();
             namespace.extend_from_slice(prefix);
             namespace
@@ -744,8 +769,8 @@ impl<B: Backend> CacheItemPoolInterface for AbstractAdapter<B> {
         for &key in keys {
             let id = self.get_id(&mut state, key)?;
             ids.insert(key.to_vec(), id);
-            state.deferred.shift_remove(key);
         }
+        state.deferred.retain(|key, _| !ids.contains_key(key));
         drop(state);
         if let Some(storage) = self.backend.tag_storage() {
             return Ok(self.delete_tagged(&ids, storage));
@@ -820,6 +845,10 @@ impl<B: Backend + 'static> crate::AdapterInterface for AbstractAdapter<B> {
         self.reset_with(shutdown);
     }
 
+    fn is_namespaced_pool(&self) -> bool {
+        true
+    }
+
     fn with_sub_namespace_pool(
         &self,
         namespace: &[u8],
@@ -871,7 +900,12 @@ impl<B: Backend> NamespacedPoolInterface for AbstractAdapter<B> {
     fn with_sub_namespace(&self, namespace: &[u8]) -> Result<Self, Throwable> {
         CacheItem::validate_key_bytes(namespace)?;
         let mut state = self.state().clone();
-        state.namespace.extend_from_slice(namespace);
+        state.ids.clear();
+        state.deferred.clear();
+        let encoded = self.backend.encode_sub_namespace(namespace);
+        state
+            .namespace
+            .extend_from_slice(encoded.as_deref().unwrap_or(namespace));
         state.namespace.push(B::NS_SEPARATOR);
         Ok(Self {
             backend: self.backend.duplicate(),

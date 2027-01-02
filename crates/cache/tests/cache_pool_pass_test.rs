@@ -14,6 +14,7 @@ use php2rs_compatibility_tools::value::vectors::phpunit_equals;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use php2rs_rustfony_cache::dependency_injection::{CachePoolPass, pool_of, register_classes};
 use psr_cache::CacheItemInterface;
+use rstest::rstest;
 use symfony_dependency_injection::class_metadata::ClassRegistry;
 use symfony_dependency_injection::compiler::{
     CompilerPassInterface, Pass, PassType, ResolveChildDefinitionsPass,
@@ -941,4 +942,74 @@ fn testProviderIsIgnoredByAdaptersThatTakeANamespaceFirst() {
             .argument(1)
             .unwrap()
     ));
+}
+
+/// `createTaggableContainer()`: a pool and its `TagAwareAdapter`.
+fn taggable_container(
+    adapter_class: &str,
+    wrapper_id: &str,
+    pool_id: &str,
+    public: bool,
+) -> ContainerBuilder {
+    let mut registry = ClassRegistry::new();
+    register_classes(&mut registry);
+    let mut container = app_container();
+    container.set_class_registry(Arc::new(registry));
+    container
+        .register("app.adapter", Some(adapter_class))
+        .unwrap()
+        .set_arguments(php_array!["", 0]);
+
+    let pool = Definition::child("app.adapter");
+    pool.add_tag("cache.pool", php_array!["name" => "app.pool"]);
+    container.set_definition(pool_id, pool).unwrap();
+
+    let wrapper = container
+        .register(wrapper_id, Some(TAG_AWARE_ADAPTER))
+        .unwrap();
+    wrapper.set_public(public);
+    wrapper.add_argument(Value::from(Reference::new(pool_id)));
+    wrapper.add_tag("cache.taggable", php_array!["pool" => "app.pool"]);
+    container
+}
+
+/// `provideNativelyTagAwarePools()`.
+#[rstest]
+#[case::pool_without_tags(".app.pool.taggable", "app.pool", false)]
+#[case::pool_with_tags("app.pool", ".app.pool.inner", true)]
+fn testNativelyTagAwarePoolIsNotWrapped(
+    #[case] wrapper_id: &str,
+    #[case] pool_id: &str,
+    #[case] public: bool,
+) {
+    let mut container =
+        taggable_container(FILESYSTEM_TAG_AWARE_ADAPTER, wrapper_id, pool_id, public);
+
+    process(&mut container).unwrap();
+
+    assert!(container.has_alias(wrapper_id));
+    let alias = container.get_alias(wrapper_id).unwrap();
+    assert_eq!(pool_id, alias.to_string());
+    assert_eq!(public, alias.is_public());
+    assert_eq!(
+        php_array![php_array!["pool" => "app.pool"]],
+        container
+            .get_definition(pool_id)
+            .unwrap()
+            .tag("cache.taggable")
+    );
+}
+
+#[test]
+fn testOtherPoolsAreStillWrapped() {
+    let mut container =
+        taggable_container(FILESYSTEM_ADAPTER, ".app.pool.taggable", "app.pool", false);
+
+    process(&mut container).unwrap();
+
+    assert!(!container.has_alias(".app.pool.taggable"));
+    let wrapper = container.get_definition(".app.pool.taggable").unwrap();
+    assert_eq!(Some(TAG_AWARE_ADAPTER.to_owned()), wrapper.class());
+    let pool = container.get_definition("app.pool").unwrap();
+    assert!(!pool.has_tag("cache.taggable"));
 }

@@ -1277,7 +1277,7 @@ impl JsonCrawler {
 
                 for operand in [left, right] {
                     if (operand.starts_with('@') || operand.starts_with('$'))
-                        && !is_singular_query(operand)
+                        && !is_singular_query(operand, true)
                     {
                         return Err(Error::json_crawler(
                             operand,
@@ -1344,7 +1344,7 @@ impl JsonCrawler {
         for arg in parse_comma_separated_values(matches.get(2).map_or("", String::as_str)) {
             if JsonPathTokenizer::SINGULAR_ARGUMENT_FUNCTIONS.contains(&function_name)
                 && (arg.starts_with('@') || arg.starts_with('$'))
-                && !is_singular_query(&arg)
+                && !is_singular_query(&arg, false)
             {
                 return Err(Error::json_crawler(
                     &arg,
@@ -1526,6 +1526,8 @@ impl JsonCrawler {
                     result.push(char);
                 }
                 b'.' if !in_char_class => result.extend_from_slice(br"[^\r\n]"),
+                // I-Regexp has no anchors
+                b'^' | b'$' if !in_char_class => result.extend_from_slice(&[b'\\', char]),
                 b'/' => result.extend_from_slice(br"\/"),
                 _ => result.push(char),
             }
@@ -1727,7 +1729,7 @@ fn find_operator_position(expr: &str, op: &str) -> Option<usize> {
 
 /// `isSingularQuery($expr)`: a leading "@" or "$" followed by name and
 /// index selectors only (RFC 9535, section 2.3.5.1).
-fn is_singular_query(expr: &str) -> bool {
+fn is_singular_query(expr: &str, is_operand: bool) -> bool {
     let expr = trim(expr);
     let bytes = expr.as_bytes();
     let length = bytes.len();
@@ -1790,12 +1792,15 @@ fn is_singular_query(expr: &str) -> bool {
             return false;
         }
 
-        let selector = trim(substr(expr, start, Some(i - start)));
+        let mut selector = substr(expr, start, Some(i - start));
+        if !is_operand {
+            selector = trim(selector);
+        }
         i += 1;
 
-        if !preg_match(pcre!(r"/^-?+\d++$/"), selector)
-            && !preg_match(pcre!(r"/^'(?:[^'\\]|\\.)*+'$/s"), selector)
-            && !preg_match(pcre!(r#"/^"(?:[^"\\]|\\.)*+"$/s"#), selector)
+        if !preg_match(pcre!(r"/^-?+\d++$/D"), selector)
+            && !preg_match(pcre!(r"/^'(?:[^'\\]|\\.)*+'$/sD"), selector)
+            && !preg_match(pcre!(r#"/^"(?:[^"\\]|\\.)*+"$/sD"#), selector)
         {
             return false;
         }

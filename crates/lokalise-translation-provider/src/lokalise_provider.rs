@@ -134,24 +134,6 @@ fn union(a: &PhpArray, b: &PhpArray) -> PhpArray {
     result
 }
 
-/// `array_merge($a, $b)`: string keys overwritten, integer keys renumbered.
-fn array_merge(a: &PhpArray, b: &PhpArray) -> PhpArray {
-    let mut merged = PhpArray::new();
-    for array in [a, b] {
-        for (key, value) in array.iter() {
-            match key {
-                Key::Int(_) => {
-                    let _ = merged.push(value.clone());
-                }
-                Key::Str(_) => {
-                    merged.insert(key.clone(), value.clone());
-                }
-            }
-        }
-    }
-    merged
-}
-
 /// `array_reduce($keys, fn ($carry, $keyItem) => $carry[$keyItem['key_name']['web']] = $keyItem['key_id'])`.
 fn key_ids(keys: &Value) -> KeyIds {
     let mut result = PhpArray::new();
@@ -339,14 +321,14 @@ impl LokaliseProvider {
     }
 
     /// Logs `"$message: \"$content\"."` for a failed response; a status of
-    /// 500 or more is a `ProviderException` with `"$message."`.
+    /// 429, or of 500 or more, is a `ProviderException` with `"$message."`.
     fn fail(&self, message: &str, response: &Response, status_code: i64) -> Result<()> {
         self.logger.error(
             &format!("{message}: \"{}\".", Self::content(response)?),
             Vec::new(),
         );
 
-        if status_code >= 500 {
+        if status_code == 429 || status_code >= 500 {
             return Err(provider_exception(format!("{message}."), response));
         }
 
@@ -512,7 +494,7 @@ impl LokaliseProvider {
                     Vec::new(),
                 );
 
-                if status_code >= 500 {
+                if status_code == 429 || status_code >= 500 {
                     return Err(provider_exception(
                         "Unable to create keys to Lokalise.".to_owned(),
                         &response,
@@ -640,7 +622,10 @@ impl LokaliseProvider {
             keys_total_count / LOKALISE_GET_KEYS_LIMIT
         };
         if page < pages {
-            result = array_merge(&result, &self.get_keys_ids(keys, domain, page + 1)?);
+            // array_replace()
+            for (key, id) in self.get_keys_ids(keys, domain, page + 1)?.iter() {
+                result.insert(key.clone(), id.clone());
+            }
         }
 
         Ok(result)
@@ -824,22 +809,27 @@ impl ProviderInterface for LokaliseProvider {
             .get_catalogue(Some(&self.default_locale))
             .map_err(|e| translation_error(&e))?;
 
-        let mut keys_ids = PhpArray::new();
+        let mut keys_ids = Vec::new();
 
         for domain in catalogue.get_domains().values().map(string) {
-            let keys_to_delete: Vec<Value> = catalogue
-                .all(Some(domain.as_bytes()))
-                .keys()
-                .map(key_value)
-                .collect();
+            let messages = catalogue.all(Some(domain.as_bytes()));
+            let keys_to_delete: Vec<Value> = messages.keys().map(key_value).collect();
 
             if keys_to_delete.is_empty() {
                 continue;
             }
 
-            keys_ids = union(
-                &keys_ids,
-                &self.get_keys_ids(&keys_to_delete, domain.as_bytes(), 1)?,
+            // Lokalise reads a comma as a separator: such a key is found
+            // among all the keys of the file.
+            let has_comma = keys_to_delete
+                .iter()
+                .any(|key| string(key).as_bytes().contains(&b','));
+            let filter: &[Value] = if has_comma { &[] } else { &keys_to_delete };
+            keys_ids.extend(
+                self.get_keys_ids(filter, domain.as_bytes(), 1)?
+                    .iter()
+                    .filter(|(key, _)| messages.contains_key(key))
+                    .map(|(_, id)| id.clone()),
             );
         }
 
@@ -850,7 +840,7 @@ impl ProviderInterface for LokaliseProvider {
         let response = self.request(
             "DELETE",
             b"keys",
-            json(object(vec![("keys", list(keys_ids.values().cloned()))])),
+            json(object(vec![("keys", list(keys_ids))])),
         )?;
 
         if Self::status(&response)? != 200 {

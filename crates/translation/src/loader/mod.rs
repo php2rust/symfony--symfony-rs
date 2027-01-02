@@ -33,3 +33,15 @@ pub use po_file_loader::PoFileLoader;
 pub use qt_file_loader::QtFileLoader;
 pub use xliff_file_loader::{LoaderInterface, XliffFileLoader};
 pub use yaml_file_loader::YamlFileLoader;
+
+/// `str_replace('|', '||', $text)`: a literal pipe in a plural form.
+fn double_pipes(text: &[u8]) -> Vec<u8> {
+    let mut doubled = Vec::with_capacity(text.len());
+    for &byte in text {
+        doubled.push(byte);
+        if byte == b'|' {
+            doubled.push(byte);
+        }
+    }
+    doubled
+}

@@ -1,4 +1,4 @@
-# symfony/twig-bridge at c466b3e1ea5ac09e330766bab2e60015a4b65c93: upstream file	classes	code lines	status	rust files
+# symfony/twig-bridge at 08dcc55123b3f061171e338d664b99b31b3041b6: upstream file	classes	code lines	status	rust files
 AppVariable.php	AppVariable	141	ported	crates/twig-bridge/src/app_variable.rs
 Attribute/Template.php	Template	12	ported	crates/twig-bridge/src/attribute/template.rs
 Command/DebugCommand.php	DebugCommand	473	ported	crates/twig-bridge/src/command/debug_command.rs
@@ -21,7 +21,7 @@ Extension/ImportMapExtension.php	ImportMapExtension	12	ported	crates/twig-bridge
 Extension/ImportMapRuntime.php	ImportMapRuntime	13	ported	crates/twig-bridge/src/extension/import_map_extension.rs
 Extension/LogoutUrlExtension.php	LogoutUrlExtension	43	ported	crates/twig-bridge/src/extension/logout_url_extension.rs crates/twig-bridge/src/extension/logout_url_extension/definition.rs
 Extension/PostFormRenderer.php	PostFormRenderer	29	ported	crates/twig-bridge/src/extension/post_form_renderer.rs
-Extension/ProfilerExtension.php	ProfilerExtension	31	ported	crates/twig-bridge/src/extension/profiler_extension.rs crates/twig-bridge/tests/handler_profiler_recorded.rs
+Extension/ProfilerExtension.php	ProfilerExtension	41	ported	crates/twig-bridge/src/extension/profiler_extension.rs crates/twig-bridge/tests/handler_profiler_recorded.rs
 Extension/RoutingExtension.php	RoutingExtension	44	ported	crates/twig-bridge/src/extension/routing_extension.rs
 Extension/SecurityExtension.php	SecurityExtension	162	ported	crates/twig-bridge/src/extension/security_extension.rs crates/twig-bridge/src/extension/security_extension/definition.rs
 Extension/SerializerExtension.php	SerializerExtension	13	ported	crates/twig-bridge/src/extension/serializer_extension.rs crates/twig-bridge/src/extension/serializer_extension/definition.rs
@@ -33,9 +33,9 @@ Extension/WorkflowExtension.php	WorkflowExtension	71	ported	crates/twig-bridge/s
 Extension/YamlExtension.php	YamlExtension	33	ported	crates/twig-bridge/src/extension/yaml_extension.rs
 Form/TwigRendererEngine.php	TwigRendererEngine	112	ported	crates/twig-bridge/src/form/twig_renderer_engine.rs
 Mime/BodyRenderer.php	BodyRenderer	57	ported	crates/twig-bridge/src/mime/body_renderer.rs
-Mime/NotificationEmail.php	NotificationEmail	185	ported	crates/twig-bridge/src/mime/notification_email.rs
+Mime/NotificationEmail.php	NotificationEmail	186	ported	crates/twig-bridge/src/mime/notification_email.rs
 Mime/TemplatedEmail.php	TemplatedEmail	71	ported	crates/twig-bridge/src/mime/templated_email.rs
-Mime/WrappedTemplatedEmail.php	WrappedTemplatedEmail	103	ported	crates/twig-bridge/src/mime/wrapped_templated_email.rs
+Mime/WrappedTemplatedEmail.php	WrappedTemplatedEmail	108	ported	crates/twig-bridge/src/mime/wrapped_templated_email.rs
 Node/DumpNode.php	DumpNode	74	ported	crates/twig-bridge/src/extension/dump_extension/definition.rs
 Node/FormThemeNode.php	FormThemeNode	27	ported	crates/twig-bridge/src/extension/form_extension/definition.rs
 Node/RenderBlockNode.php	RenderBlockNode	21	ported	crates/twig-bridge/src/extension/form_extension/definition.rs

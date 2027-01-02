@@ -1,4 +1,4 @@
-# symfony/type-info at 4fa285725e6920c2e86600018b34f78770759839: upstream file	classes	code lines	status	rust files
+# symfony/type-info at 3452f44fd719e6157add9530114f2c8123e4fef6: upstream file	classes	code lines	status	rust files
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/type-info/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/type-info/src/exception.rs
 Exception/LogicException.php	LogicException	4	ported	crates/type-info/src/exception.rs
@@ -21,16 +21,16 @@ Type/TemplateType.php	TemplateType	39	ported	crates/type-info/src/ty/template_ty
 Type/UnionType.php	UnionType	128	ported	crates/type-info/src/ty/mapping.rs crates/type-info/src/ty/mismatches.rs crates/type-info/src/ty/union_type.rs
 Type/WrappingTypeInterface.php	WrappingTypeInterface	7	ported	crates/type-info/src/ty.rs
 TypeContext/TypeContext.php	TypeContext	64	ported	crates/type-info/src/type_context.rs
-TypeContext/TypeContextFactory.php	TypeContextFactory	493	ported	crates/type-info/src/type_context_factory.rs
+TypeContext/TypeContextFactory.php	TypeContextFactory	472	ported	crates/type-info/src/type_context_factory.rs
 TypeFactoryTrait.php	TypeFactoryTrait	258	ported	crates/type-info/src/ty.rs
 TypeIdentifier.php	TypeIdentifier	35	ported	crates/type-info/src/type_identifier.rs
 TypeInfoBundle.php	TypeInfoBundle	60	ported	crates/type-info/src/bundle/mod.rs
 TypeMismatch.php	TypeMismatch	15	ported	crates/type-info/src/type_mismatch.rs
-TypeResolver/PhpDocAwareReflectionTypeResolver.php	PhpDocAwareReflectionTypeResolver	189	ported	crates/type-info/src/type_resolver/overridden_members.rs crates/type-info/src/type_resolver/php_doc_aware_reflection_type_resolver.rs
+TypeResolver/PhpDocAwareReflectionTypeResolver.php	PhpDocAwareReflectionTypeResolver	224	ported	crates/type-info/src/type_resolver/overridden_members.rs crates/type-info/src/type_resolver/php_doc_aware_reflection_type_resolver.rs
 TypeResolver/ReflectionParameterTypeResolver.php	ReflectionParameterTypeResolver	28	ported	crates/type-info/src/type_resolver/reflection_parameter_type_resolver.rs
 TypeResolver/ReflectionPropertyTypeResolver.php	ReflectionPropertyTypeResolver	26	ported	crates/type-info/src/type_resolver/reflection_property_type_resolver.rs
 TypeResolver/ReflectionReturnTypeResolver.php	ReflectionReturnTypeResolver	28	ported	crates/type-info/src/type_resolver/reflection_return_type_resolver.rs
 TypeResolver/ReflectionTypeResolver.php	ReflectionTypeResolver	60	ported	crates/type-info/src/type_resolver/reflection_type_resolver.rs
-TypeResolver/StringTypeResolver.php	StringTypeResolver	434	ported	crates/type-info/src/type_resolver/string_type_resolver.rs
+TypeResolver/StringTypeResolver.php	StringTypeResolver	437	ported	crates/type-info/src/type_resolver/string_type_resolver.rs
 TypeResolver/TypeResolver.php	TypeResolver	68	ported	crates/type-info/src/type_resolver.rs
 TypeResolver/TypeResolverInterface.php	TypeResolverInterface	8	ported	crates/type-info/src/type_resolver.rs

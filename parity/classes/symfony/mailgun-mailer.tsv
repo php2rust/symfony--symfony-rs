@@ -1,8 +1,8 @@
-# symfony/mailgun-mailer at c04a4c9aff77a9757d8b9c054b0f9a0932071249: upstream file	classes	code lines	status	rust files
+# symfony/mailgun-mailer at c3b527d11aebc511bf47a3852eff04efeb751b3e: upstream file	classes	code lines	status	rust files
 RemoteEvent/MailgunPayloadConverter.php	MailgunPayloadConverter	69	ported	crates/mailgun-mailer/src/remote_event/mailgun_payload_converter.rs
 Transport/MailgunApiTransport.php	MailgunApiTransport	169	ported	crates/mailgun-mailer/src/transport/mailgun_api_transport.rs
-Transport/MailgunHeadersTrait.php	MailgunHeadersTrait	45	ported	crates/mailgun-mailer/src/transport/mailgun_headers_trait.rs
+Transport/MailgunHeadersTrait.php	MailgunHeadersTrait	49	ported	crates/mailgun-mailer/src/transport/mailgun_headers_trait.rs
 Transport/MailgunHttpTransport.php	MailgunHttpTransport	67	ported	crates/mailgun-mailer/src/transport/mailgun_http_transport.rs
 Transport/MailgunSmtpTransport.php	MailgunSmtpTransport	15	ported	crates/mailgun-mailer/src/transport/mailgun_smtp_transport.rs
 Transport/MailgunTransportFactory.php	MailgunTransportFactory	31	ported	crates/mailgun-mailer/src/transport/mailgun_transport_factory.rs
-Webhook/MailgunRequestParser.php	MailgunRequestParser	59	ported	crates/mailgun-mailer/src/webhook/mailgun_request_parser.rs
+Webhook/MailgunRequestParser.php	MailgunRequestParser	64	ported	crates/mailgun-mailer/src/webhook/mailgun_request_parser.rs

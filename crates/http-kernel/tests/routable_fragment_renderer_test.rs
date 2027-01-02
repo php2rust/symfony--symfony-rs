@@ -1,4 +1,4 @@
-//! RoutableFragmentRendererTest.php at symfony/http-kernel v8.2.2, on
+//! RoutableFragmentRendererTest.php at symfony/http-kernel v8.2.3, on
 //! `RoutableFragmentRenderer::generate_fragment_uri`. Names and assertions
 //! are PHPUnit's; a data provider's sets run in one test, and `new Foo()`
 //! is an object of that class.

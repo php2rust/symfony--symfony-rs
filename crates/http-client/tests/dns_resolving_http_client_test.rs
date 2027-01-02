@@ -12,7 +12,8 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use php2rs_rustfony_http_client::uri_template_http_client::Expander;
 use php2rs_rustfony_http_client::{
     DnsResolver, DnsResolvingHttpClient, FactoryItem, HttpClientInterface, MockHttpClient,
-    MockResponse, ResponseFactory, Returned, ScopingHttpClient, UriTemplateHttpClient,
+    MockResponse, NoPrivateNetworkHttpClient, ResponseFactory, Returned, ScopingHttpClient,
+    UriTemplateHttpClient,
 };
 use rstest::rstest;
 
@@ -347,7 +348,14 @@ fn testDecoratedClientAppliesItsDefaultOptions() {
 
 #[test]
 fn testDecoratedClientAppliesItsDefaultMaxRedirects() {
-    decorated_client_applies_its_default_max_redirects!(unresolved);
+    fn log(_: &str, _: &PhpArray) {}
+
+    // Upstream counts the requests.
+    decorated_client_applies_its_default_max_redirects!(
+        unresolved,
+        log,
+        [1, 3, 2, 2, 4].map(|count| vec![(); count])
+    );
 }
 
 #[test]
@@ -479,4 +487,63 @@ fn testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly() {
 
     // Two calls with the client that knows the flag, one with the other
     assert_eq!(3, resets.load(Ordering::Relaxed));
+}
+
+#[test]
+fn testRedirectsAreFollowedHereInFrontOfNoPrivateNetworkHttpClient() {
+    let (requests, mock_client) = recorder(
+        |url, options| {
+            let option = |name| {
+                options
+                    .get(&Key::from(name))
+                    .cloned()
+                    .unwrap_or(Value::Null)
+            };
+            let max_redirects = match option("extra") {
+                Value::Array(extra) => extra
+                    .get(&Key::from("pre_connect_max_redirects"))
+                    .cloned()
+                    .unwrap_or(Value::Null),
+                _ => Value::Null,
+            };
+            php_array![
+                url,
+                option("max_redirects"),
+                max_redirects,
+                option("resolve")
+            ]
+        },
+        |number, _, _| {
+            if number == 1 {
+                redirect_to("http://other.example.com/")
+            } else {
+                recorder::ok()
+            }
+        },
+    );
+    let mock_client = mock_client
+        .with_options(php_array!["max_redirects" => 5])
+        .unwrap();
+    let client = DnsResolvingHttpClient::new(
+        NoPrivateNetworkHttpClient::new(mock_client, None, &[]),
+        |host: &[u8]| {
+            Some(if host == b"other.example.com" {
+                b"104.26.14.7".to_vec()
+            } else {
+                b"104.26.14.6".to_vec()
+            })
+        },
+    );
+
+    let response = request(&client, "GET", "http://example.com/", PhpArray::new());
+    assert_eq!("OK", response.get_content(true).unwrap().to_string());
+    let resolve = php_array!["example.com" => "104.26.14.6"];
+    let both = php_array!["example.com" => "104.26.14.6", "other.example.com" => "104.26.14.7"];
+    assert_eq!(
+        vec![
+            php_array!["http://example.com/", 0, Value::Null, resolve],
+            php_array!["http://other.example.com/", 0, 0, both],
+        ],
+        *requests.lock().unwrap()
+    );
 }

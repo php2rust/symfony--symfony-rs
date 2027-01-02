@@ -1681,3 +1681,22 @@ fn testAllowSafeElementsAfterDropElement() {
         sanitize(config, "<span>Hello</span> world")
     );
 }
+
+#[rstest]
+#[case::space_after(
+    r#"<a href="https://trusted.com/link ">Hello</a>"#,
+    r#"<a href="https://trusted.com/link">Hello</a>"#
+)]
+#[case::spaces_around(
+    "<a href=\"\n    https://trusted.com/a b\t\n\">Hello</a>",
+    r#"<a href="https://trusted.com/a%20b">Hello</a>"#
+)]
+#[case::image(r#"<img src=" /image.png">"#, r#"<img src="/image.png" />"#)]
+#[case::javascript(r#"<a href=" javascript:alert(1)">Hello</a>"#, "<a>Hello</a>")]
+fn testSpacesAroundUrlsAreStripped(#[case] html: &str, #[case] expected: &str) {
+    let config = HtmlSanitizerConfig::new()
+        .allow_element("a", ["href"])
+        .allow_element("img", ["src"])
+        .allow_relative_medias(true);
+    assert_eq!(expected, sanitize(config, html));
+}

@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Notifier
 
-Private workspace crate: a port of `symfony/notifier` v8.2.2
-(`4c083635`). MIT; Symfony source and tests copyright Fabien Potencier. No
+Private workspace crate: a port of `symfony/notifier` v8.2.3
+(`54861e06`). MIT; Symfony source and tests copyright Fabien Potencier. No
 PHP source code is used. Unofficial, not affiliated with or endorsed by
 Symfony or PHP.
 

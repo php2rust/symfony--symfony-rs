@@ -1,4 +1,4 @@
-//! TranslatorTest.php at symfony/translation v8.2.2. Names, data sets and
+//! TranslatorTest.php at symfony/translation v8.2.3. Names, data sets and
 //! assertions are PHPUnit's; the fixtures are upstream's, copied to
 //! tests/fixtures (the `.mo` one read from `upstream/`).
 //!

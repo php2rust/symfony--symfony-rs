@@ -157,7 +157,14 @@ pub fn test_shutdown_reset_closes_the_connection_created_from_a_dsn<C: PdoCase>(
 pub struct RecordingPdo {
     inner: AbstractConnectionMiddleware,
     pub queries: Mutex<Vec<String>>,
+    /// What runs before the next statement that starts with a text is
+    /// prepared.
+    pub before: Mutex<Option<Before>>,
+    /// `getAttribute(PDO::ATTR_SERVER_VERSION)`, when it is not SQLite's.
+    pub server_version: Mutex<Option<&'static str>>,
 }
+
+type Before = (&'static str, Box<dyn FnOnce() + Send>);
 
 impl RecordingPdo {
     /// `new class('sqlite:'.$path) extends \PDO`; `sqlite::memory:` without
@@ -172,6 +179,8 @@ impl RecordingPdo {
         Arc::new(Self {
             inner: AbstractConnectionMiddleware::new(sqlite),
             queries: Mutex::default(),
+            before: Mutex::default(),
+            server_version: Mutex::default(),
         })
     }
 }
@@ -182,6 +191,14 @@ impl DriverConnection for RecordingPdo {
         sql: &'a str,
     ) -> BoxFuture<'a, Result<Box<dyn Statement>, DbalException>> {
         self.queries.lock().unwrap().push(sql.to_owned());
+        let before = self
+            .before
+            .lock()
+            .unwrap()
+            .take_if(|(start, _)| sql.starts_with(*start));
+        if let Some((_, before)) = before {
+            before();
+        }
         self.inner.prepare(sql)
     }
 
@@ -217,6 +234,9 @@ impl DriverConnection for RecordingPdo {
     }
 
     fn get_server_version(&self) -> BoxFuture<'_, Result<String, DbalException>> {
+        if let Some(version) = *self.server_version.lock().unwrap() {
+            return Box::pin(async move { Ok(version.to_owned()) });
+        }
         self.inner.get_server_version()
     }
 
@@ -343,4 +363,97 @@ impl DriverConnection for PdoMock {
     fn get_native_connection(&self) -> NativeConnection {
         panic!("getNativeConnection()")
     }
+}
+
+/// The stub of a `\PDO` on whose database the table does not exist: its
+/// statements are prepared, and throw when they run (`testMissingTableIsNotReportedOnExecution`).
+#[derive(Clone, Copy)]
+pub struct MissingTable {
+    pub sql_state: &'static str,
+    pub code: i64,
+    pub message: &'static str,
+}
+
+impl MissingTable {
+    fn error(self) -> DbalException {
+        DbalException::driver(
+            DbalException::PDO_EXCEPTION,
+            self.message,
+            Some(self.sql_state.to_owned()),
+            self.code,
+        )
+    }
+}
+
+impl Statement for MissingTable {
+    fn bind_value(&mut self, _: &Key, _: Value, _: ParameterType) -> Result<(), DbalException> {
+        Ok(())
+    }
+
+    fn execute(&mut self) -> BoxFuture<'_, Result<Box<dyn DriverResult>, DbalException>> {
+        let error = self.error();
+        Box::pin(async move { Err(error) })
+    }
+}
+
+impl DriverConnection for MissingTable {
+    fn prepare<'a>(
+        &'a self,
+        _: &'a str,
+    ) -> BoxFuture<'a, Result<Box<dyn Statement>, DbalException>> {
+        Box::pin(async move { Ok(Box::new(*self) as Box<dyn Statement>) })
+    }
+
+    fn query<'a>(
+        &'a self,
+        _: &'a str,
+    ) -> BoxFuture<'a, Result<Box<dyn DriverResult>, DbalException>> {
+        Box::pin(async move { Err(self.error()) })
+    }
+
+    fn quote(&self, _: &[u8]) -> Result<PhpString, DbalException> {
+        panic!("quote()")
+    }
+
+    fn exec<'a>(&'a self, _: &'a str) -> BoxFuture<'a, Result<i64, DbalException>> {
+        Box::pin(async move { Err(self.error()) })
+    }
+
+    fn last_insert_id(&self) -> BoxFuture<'_, Result<Value, DbalException>> {
+        panic!("lastInsertId()")
+    }
+
+    fn begin_transaction(&self) -> BoxFuture<'_, Result<(), DbalException>> {
+        panic!("beginTransaction()")
+    }
+
+    fn commit(&self) -> BoxFuture<'_, Result<(), DbalException>> {
+        panic!("commit()")
+    }
+
+    fn roll_back(&self) -> BoxFuture<'_, Result<(), DbalException>> {
+        panic!("rollBack()")
+    }
+
+    fn get_server_version(&self) -> BoxFuture<'_, Result<String, DbalException>> {
+        Box::pin(async { Ok(String::new()) })
+    }
+
+    fn get_native_connection(&self) -> NativeConnection {
+        panic!("getNativeConnection()")
+    }
+}
+
+/// `testClearPreservesPrefixesWithDifferentCase`.
+pub fn clear_preserves_prefixes_with_different_case<C: Case>() {
+    let pool = create_cache_pool::<C>("testClearPreservesPrefixesWithDifferentCase");
+    for (key, value) in [(&b"shop.item"[..], 1), (b"SHOP.item", 2)] {
+        let mut item = pool.get_item(key).unwrap();
+        item.set(Value::Int(value));
+        pool.save(&item);
+    }
+
+    assert!(pool.clear_prefix(b"shop."));
+    assert!(!pool.has_item(b"shop.item").unwrap());
+    assert_eq!(Value::Int(2), pool.get_item(b"SHOP.item").unwrap().get());
 }

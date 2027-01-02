@@ -37,6 +37,12 @@ fn provide_html_patterns() -> Vec<(&'static str, Option<&'static str>, bool)> {
         // Unescape escaped delimiters
         ("/^[0-9]+\\/$/", Some("[0-9]+/"), true),
         ("#^[0-9]+\\#$#", Some("[0-9]+#"), true),
+        // An escaped $ is a literal character, not an anchor
+        ("/^[0-9]+\\$/", Some("[0-9]+\\$.*"), true),
+        ("/^[0-9]+\\$$/", Some("[0-9]+\\$"), true),
+        ("/[0-9]+\\$/", Some(".*[0-9]+\\$.*"), true),
+        // An escaped backslash does not escape the $ that follows it
+        ("/^[0-9]+\\\\$/", Some("[0-9]+\\\\"), true),
         // Cannot be converted
         ("/^[0-9]+$/i", None, true),
         // Inverse matches are simple, just wrap in

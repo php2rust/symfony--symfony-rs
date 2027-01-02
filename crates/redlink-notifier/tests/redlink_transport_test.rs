@@ -3,10 +3,12 @@
 use php2rs_rustfony_redlink_notifier::{RedlinkOptions, RedlinkTransport};
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
-use symfony_notifier::test::http::mock_client;
+use symfony_notifier::test::http::{
+    assert_transport_exception, mock_client, mock_response, responses_client,
+};
 use symfony_notifier::test::messages::{chat, dummy, options, push, sms, sms_with};
-use symfony_notifier::test::transport_test_case as test_case;
-use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient};
+use symfony_notifier::test::{TestOptions, transport_test_case as test_case};
+use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient, TransportInterface};
 
 fn create_transport(client: Option<SharedHttpClient>) -> RedlinkTransport {
     let transport = RedlinkTransport::new(
@@ -75,4 +77,30 @@ fn testCanSetCustomPort() {
 #[test]
 fn testCanSetCustomHostAndPort() {
     test_case::can_set_custom_host_and_port(&create_transport(None));
+}
+
+#[test]
+fn testMessageWithForeignOptionsIsNotSupported() {
+    let message = sms_with(
+        "+48123123123",
+        "Summary",
+        "",
+        Some(options(TestOptions::default())),
+    );
+
+    assert!(!create_transport(None).supports(&*message));
+}
+
+#[test]
+fn testSendPreservesPercentSignsInProviderErrors() {
+    let client = responses_client(vec![mock_response(
+        r#"{"errors":[{"message":"Quota used: 100%"}]}"#,
+        429,
+    )]);
+
+    assert_transport_exception(
+        "Quota used: 100%",
+        &create_transport(Some(client)),
+        &sms("0611223344", "Hello!"),
+    );
 }

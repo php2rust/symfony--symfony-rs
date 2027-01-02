@@ -1,4 +1,4 @@
-# symfony/sweego-mailer at 73f0c31843ef132b82fbf1bf2e08deae8ec30456: upstream file	classes	code lines	status	rust files
+# symfony/sweego-mailer at 803030476d32a877035dfdea71a740415e690f81: upstream file	classes	code lines	status	rust files
 RemoteEvent/SweegoPayloadConverter.php	SweegoPayloadConverter	38	ported	crates/sweego-mailer/src/remote_event/sweego_payload_converter.rs
 Transport/SweegoApiTransport.php	SweegoApiTransport	133	ported	crates/sweego-mailer/src/transport/sweego_api_transport.rs
 Transport/SweegoSmtpTransport.php	SweegoSmtpTransport	13	ported	crates/sweego-mailer/src/transport/sweego_smtp_transport.rs

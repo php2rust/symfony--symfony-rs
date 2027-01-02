@@ -109,7 +109,9 @@ fn pattern(pattern: &'static str) -> std::result::Result<Pcre, String> {
 static EVENT_STREAM: LazyLock<std::result::Result<Pcre, String>> =
     LazyLock::new(|| pattern("/^text\\/event-stream(;|$)/i"));
 static EVENT_SEPARATOR: LazyLock<std::result::Result<Pcre, String>> =
-    LazyLock::new(|| pattern("/((?:\\r\\n){2,}|\\r{2,}|\\n{2,})/"));
+    LazyLock::new(|| pattern("/((?:\\r?\\n[\\r\\n]|\\r\\r)[\\r\\n]*)/"));
+static EMPTY_ID: LazyLock<std::result::Result<Pcre, String>> =
+    LazyLock::new(|| pattern("/(?:^|[\\r\\n])id(?:: ?)?[\\r\\n]/"));
 static HAS_FIELD: LazyLock<std::result::Result<Pcre, String>> =
     LazyLock::new(|| pattern("/(?:^|\\r\\n|[\\r\\n])[^:\\r\\n]/"));
 
@@ -250,8 +252,8 @@ async fn on_chunk(
     let events = {
         let mut state = source.state();
         let buffer = state.buffer.get_or_insert_default();
-        // The buffer holds no end of event, so the next one starts in its last 3 bytes ("\r\n\r") at the earliest
-        let offset = buffer.len().saturating_sub(3);
+        // The buffer holds no end of event, so the next one starts in its last 2 bytes ("\r\n") at the earliest
+        let offset = buffer.len().saturating_sub(2);
         buffer.extend_from_slice(data.as_bytes());
 
         if end_of_event
@@ -276,9 +278,11 @@ async fn on_chunk(
             continue;
         }
 
+        let has_empty_id = preg_match(&EMPTY_ID, &text)?;
         let event = ServerSentEvent::new(text);
 
-        if !event.get_id().is_empty() {
+        // An empty id resets the cursor, while an event without an id keeps it.
+        if !event.get_id().is_empty() || has_empty_id {
             context.set_info("last_event_id", Value::String(event.get_id().into()))?;
             source.state().last_event_id = Some(event.get_id().to_vec());
         }
@@ -334,11 +338,15 @@ async fn on_transport_error(
         Value::Array(headers) => headers,
         _ => PhpArray::new(),
     };
-    headers.insert(
-        "Last-Event-ID",
-        last_event_id.map_or(Value::Null, |id| Value::String(id.into())),
-    );
-    options.insert("headers", Value::Array(headers));
+    if let Some(id) = last_event_id {
+        let id = if id.is_empty() {
+            Value::Null
+        } else {
+            Value::String(id.into())
+        };
+        headers.insert("Last-Event-ID", id);
+        options.insert("headers", Value::Array(headers));
+    }
     context.get_response().cancel();
     context.replace_request(&source.method, &source.url, options)?;
     if is_timeout {

@@ -5,11 +5,14 @@
 //! The XLIFF files are the crate's `resources/translations`, which are
 //! upstream's `Resources/translations`.
 
-use std::path::PathBuf;
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
 
 use php2rs_compatibility_tools::dom::{Document, LoadOptions, load_xml};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use php2rs_rustfony_security_core::translations::{CATALOGUES, DOMAIN};
-use symfony_translation::XliffUtils;
+use symfony_translation::{IdentityTranslator, XliffUtils};
+use symfony_translation_contracts::{LocaleAwareInterface as _, TranslatorInterface as _};
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
 
@@ -85,6 +88,60 @@ fn testNorwegianAlias() -> TestResult {
         nb == no,
         "The NO locale should be an alias for the NB variant of the Norwegian language."
     );
+    Ok(())
+}
+
+/// `new IdentityTranslator()` with the locale of the file's name.
+fn translator_of(path: &Path) -> IdentityTranslator {
+    let mut translator = IdentityTranslator::new();
+    let name = path
+        .file_stem()
+        .map_or_default(|name| name.to_string_lossy().into_owned());
+    translator.set_locale(name.strip_prefix("security.").unwrap_or(&name));
+    translator
+}
+
+/// `$translator->trans($id, ['%count%' => $count])`.
+fn trans(translator: &IdentityTranslator, id: &str, count: i64) -> Result<PhpString, Thrown> {
+    let mut parameters = PhpArray::new();
+    parameters.insert("%count%", Value::Int(count));
+    translator.trans(Some(id.as_bytes()), &parameters, None, None)
+}
+
+#[test]
+fn testPluralMessagesHaveAllTheFormsOfTheirLocale() -> TestResult {
+    let mut invalid_units: Vec<String> = Vec::new();
+
+    for path in provide_translation_files()? {
+        let translator = translator_of(&path);
+
+        let mut counts_by_form: HashMap<PhpString, i64> = HashMap::new();
+        for count in 0..200 {
+            counts_by_form
+                .entry(trans(&translator, "0|1|2|3|4|5", count)?)
+                .or_insert(count);
+        }
+
+        let document = load(&path)?;
+        for unit in document.get_elements_by_tag_name(document.root(), "trans-unit") {
+            // the sources have no plural, only the targets do
+            let target = document
+                .get_elements_by_tag_name(unit, "target")
+                .first()
+                .map_or_default(|&node| document.text_content(node));
+
+            if target.contains('|')
+                && counts_by_form
+                    .values()
+                    .any(|&count| trans(&translator, &target, count).is_err())
+            {
+                let id = document.get_attribute(unit, "id");
+                invalid_units.push(format!("{} #{id}", path.display()));
+            }
+        }
+    }
+
+    assert_eq!(invalid_units, Vec::<String>::new());
     Ok(())
 }
 

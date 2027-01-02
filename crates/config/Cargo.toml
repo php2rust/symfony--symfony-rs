@@ -1,7 +1,7 @@
 [package]
 name = "php2rs-rustfony-config"
 # This crate's own version, then the version of symfony/config it ports.
-version = "0.1.0+8.2.2"
+version = "0.1.0+8.2.3"
 edition = "2024"
 license = "MIT"
 # Not published before the owner's decision.
@@ -34,6 +34,8 @@ symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path =
 # dumpFile(), readFile() and chmod() for the caches, and parse_url()'s
 # scheme (FileLocator::isAbsolutePath()).
 symfony-filesystem = { package = "php2rs-rustfony-filesystem", version = "0.1.0", path = "../filesystem" }
+# XmlUtils::hasDocumentType().
+symfony-php-xml-document-type = { package = "php2rs-xml-document-type", version = "0.1.0", path = "../php-xml-document-type" }
 # hash('xxh128'): DirectoryResource::__toString(), GlobResource's hash
 # (PLAN.md stack row).
 twox-hash = { version = "2.1.5", default-features = false, features = ["xxhash3_128"] }

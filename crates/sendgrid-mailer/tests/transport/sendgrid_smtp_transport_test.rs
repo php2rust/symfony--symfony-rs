@@ -2,12 +2,20 @@
 //!
 //! Upstream: symfony/sendgrid-mailer Tests/Transport/SendgridSmtpTransportTest.php
 
+use std::sync::Arc;
+
 use php2rs_compatibility_tools::value::{Value, json};
 use php2rs_rustfony_sendgrid_mailer::header::SuppressionGroupHeader;
 use php2rs_rustfony_sendgrid_mailer::transport::SendgridSmtpTransport;
 use rstest::rstest;
+use symfony_event_dispatcher::{EventDispatcher, EventDispatcherInterface as _};
+use symfony_mailer::event_listener::MessageListener;
 use symfony_mailer::header::TrackingHeader;
-use symfony_mailer::test::api::{at, count_headers, get, has_key, path, tracked_email};
+use symfony_mailer::test::api::{at, count_headers, get, has_key, mail, path, tracked_email};
+use symfony_mailer::transport::TransportInterface;
+use symfony_mailer::transport::smtp::stream::{AbstractStream, Stream};
+use symfony_mailer::{Result, SharedMessage};
+use symfony_mime::header::{Header, Headers};
 use symfony_mime::part::Body;
 use symfony_mime::{Address, Email};
 
@@ -74,10 +82,11 @@ fn testSuppressionGroupHeader() {
     );
 }
 
-/// `json_decode()` of the `X-SMTPAPI` header that `addSendgridHeaders()`
-/// makes.
+/// `json_decode()` of the `X-SMTPAPI` header that `addSendgridHeaders()` and
+/// `addTrackingHeaders()` make.
 fn smtp_api(mut email: Email) -> Value {
     SendgridSmtpTransport::add_sendgrid_headers(email.get_headers_mut()).expect("headers");
+    SendgridSmtpTransport::add_tracking_headers(email.get_headers_mut()).expect("headers");
     assert_eq!(1, count_headers(&email, "X-SMTPAPI"));
     let json = email
         .get_headers()
@@ -92,7 +101,7 @@ fn smtp_api(mut email: Email) -> Value {
 fn testTrackingHeader() {
     for flag in [true, false] {
         let mut email = tracked_email(Some(flag), Some(flag));
-        SendgridSmtpTransport::add_sendgrid_headers(email.get_headers_mut()).expect("headers");
+        SendgridSmtpTransport::add_tracking_headers(email.get_headers_mut()).expect("headers");
         assert!(!email.get_headers().has("X-Track"));
 
         let payload = smtp_api(email);
@@ -156,4 +165,111 @@ fn testExplicitSmtpApiHeaderWinsOverTrackingHeader() {
         &Value::Int(0),
         path(&smtp_api(email), "filters.opentrack.settings.enable")
     );
+}
+
+/// `$headers->get('X-SMTPAPI')->getBody()`.
+fn smtp_api_body(headers: &Headers) -> String {
+    let Some(Header::Unstructured(header)) = headers.get("X-SMTPAPI") else {
+        panic!("an X-SMTPAPI header");
+    };
+    String::from_utf8_lossy(header.get_value()).into_owned()
+}
+
+#[test]
+fn testTrackingHeaderComposesWithExplicitSmtpApiHeader() {
+    let mut headers = Headers::default();
+    headers
+        .add_text_header(
+            "X-SMTPAPI",
+            r#"{"category":["news"],"sub":{},"filters":{"opentrack":{"settings":{"enable":1}}}}"#,
+        )
+        .expect("add")
+        .add(TrackingHeader::create(Some(false), Some(false)).expect("header"))
+        .expect("add");
+
+    SendgridSmtpTransport::add_tracking_headers(&mut headers).expect("headers");
+
+    assert_eq!(
+        r#"{"category":["news"],"sub":{},"filters":{"opentrack":{"settings":{"enable":1}},"clicktrack":{"settings":{"enable":0,"enable_text":false}}}}"#,
+        smtp_api_body(&headers)
+    );
+    assert!(!headers.has("X-Track"));
+}
+
+/// A server that accepts every command, in place of upstream's subclass
+/// with an empty `doSend()`.
+#[derive(Debug, Default)]
+struct AcceptingStream {
+    base: AbstractStream,
+    reply: &'static str,
+}
+
+impl Stream for AcceptingStream {
+    fn base(&mut self) -> &mut AbstractStream {
+        &mut self.base
+    }
+
+    fn initialize(&mut self) -> Result<()> {
+        self.reply = "220 localhost\r\n";
+        Ok(())
+    }
+
+    fn read_connection_description(&self) -> String {
+        "null".to_owned()
+    }
+
+    fn write(&mut self, bytes: &[u8], _debug: bool) -> Result<()> {
+        self.reply = if bytes == b"DATA\r\n" {
+            "354 Go\r\n"
+        } else {
+            "250 OK\r\n"
+        };
+        Ok(())
+    }
+
+    fn read_line(&mut self) -> Result<Vec<u8>> {
+        Ok(self.reply.into())
+    }
+
+    fn flush(&mut self) -> Result<()> {
+        Ok(())
+    }
+}
+
+#[test]
+fn testDefaultTrackingFlagsOfTheMessageListener() {
+    let mut defaults = Headers::default();
+    defaults
+        .add(TrackingHeader::create(Some(false), Some(false)).expect("header"))
+        .expect("add");
+    let listener = MessageListener::new(Some(defaults), None, &MessageListener::DEFAULT_RULES)
+        .expect("a listener");
+    let dispatcher = Arc::new(EventDispatcher::new());
+    dispatcher
+        .add_subscriber(Arc::new(listener))
+        .expect("subscribed");
+    let transport = SendgridSmtpTransport::new("ACCESS_KEY", Some(dispatcher), None, None);
+    transport.set_stream(Box::new(AcceptingStream::default()));
+    let mut email = mail("fabpot@symfony.com", &["kevin@symfony.com"]);
+    email
+        .text(Some(Body::from("Hello There!")), "utf-8")
+        .expect("text")
+        .get_headers_mut()
+        .add(SuppressionGroupHeader::create(1, &[1, 2]).expect("header"))
+        .expect("add");
+
+    let sent = transport
+        .send(&SharedMessage::new(email), None)
+        .expect("sent")
+        .expect("a message");
+
+    let (body, tracked) = sent
+        .get_original_message()
+        .with_headers(|headers| (smtp_api_body(headers), headers.has("X-Track")))
+        .expect("headers");
+    assert_eq!(
+        r#"{"asm":{"group_id":1,"groups_to_display":[1,2]},"filters":{"opentrack":{"settings":{"enable":0}},"clicktrack":{"settings":{"enable":0,"enable_text":false}}}}"#,
+        body
+    );
+    assert!(!tracked);
 }

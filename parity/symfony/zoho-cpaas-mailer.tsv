@@ -1,4 +1,4 @@
-# symfony/zoho-cpaas-mailer at a05003676741eec1294522af6ab96fb743b55809: upstream test	method	status	rust test
+# symfony/zoho-cpaas-mailer at 0eecf0f58f5797007eddd1e44a66db4f31b7635e: upstream test	method	status	rust test
 Tests/Transport/ZohoCpaasApiTransportTest.php	ZohoCpaasApiTransportTest::testPlainTextTrackingHeaderIsResolved	ported	crates/zoho-cpaas-mailer/tests/transport/zoho_cpaas_api_transport_test.rs::testPlainTextTrackingHeaderIsResolved
 Tests/Transport/ZohoCpaasApiTransportTest.php	ZohoCpaasApiTransportTest::testSend	ported	crates/zoho-cpaas-mailer/tests/transport/zoho_cpaas_api_transport_test.rs::testSend
 Tests/Transport/ZohoCpaasApiTransportTest.php	ZohoCpaasApiTransportTest::testSendAcceptsCreated	ported	crates/zoho-cpaas-mailer/tests/transport/zoho_cpaas_api_transport_test.rs::testSendAcceptsCreated

@@ -10,10 +10,14 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php2rs_compatibility_tools::value::reflection::{MethodInfo, ParameterKind, PropertyInfo};
+use php2rs_compatibility_tools::value::reflection::{
+    ClassInfo, MethodInfo, ParameterInfo, ParameterKind, PropertyInfo,
+};
 use php2rs_compatibility_tools::value::{Object, PhpArray};
 
-use crate::class_hierarchy::get_all_properties;
+use crate::class_hierarchy::{
+    get_all_properties, get_declared_class, get_property_from_hierarchy, named_type,
+};
 use crate::exception::Result;
 use crate::metadata::{
     ClassMetadata, ClassMetadataFactoryInterface, ConstructorParameterMetadata, Mapping,
@@ -52,13 +56,25 @@ impl ReflectionClassMetadataFactory {
                         .default
                         .clone()
                         .filter(|_| parameter.kind == ParameterKind::Optional);
+                    let default_creates_object = default.is_some()
+                        && php::created_default(&constructor.class, &parameter.name).is_some();
                     let metadata = ConstructorParameterMetadata {
                         has_default: default.is_some(),
-                        default: default.unwrap_or_default(),
+                        default_creates_object,
+                        // each mapped object needs its own instance of the
+                        // objects created by a default value
+                        default: default
+                            .filter(|_| !default_creates_object)
+                            .unwrap_or_default(),
                         read_only: php::property(&target_refl, &parameter.name)
                             .is_some_and(|property| property.is_readonly()),
                         variadic: parameter.kind == ParameterKind::Variadic,
                         promoted: php::is_promoted(&constructor.class, &parameter.name),
+                        property_of_the_same_type: has_property_of_the_same_type(
+                            &target_refl,
+                            parameter,
+                        ),
+                        class: get_declared_class(parameter.ty.as_ref(), &constructor.class),
                     };
                     (parameter.name.clone(), metadata)
                 })
@@ -119,6 +135,27 @@ impl ClassMetadataFactoryInterface for ReflectionClassMetadataFactory {
             .unwrap_or_else(PoisonError::into_inner)
             .insert(key, Arc::clone(&metadata));
         Ok(metadata)
+    }
+}
+
+/// Whether the target declares a property with the name and type of the
+/// parameter, or the nullable version of that type.
+fn has_property_of_the_same_type(target_refl: &ClassInfo, parameter: &ParameterInfo) -> bool {
+    let Some(parameter_type) = &parameter.ty else {
+        return false;
+    };
+    let Some(property) = get_property_from_hierarchy(target_refl, &parameter.name) else {
+        return false;
+    };
+    let Some(property_type) = &property.ty else {
+        return false;
+    };
+    match (named_type(parameter_type), named_type(property_type)) {
+        (Some(parameter_name), Some(property_name)) => {
+            parameter_name == property_name
+                && (!parameter_type.allows_null() || property_type.allows_null())
+        }
+        _ => parameter_type.to_string() == property_type.to_string(),
     }
 }
 

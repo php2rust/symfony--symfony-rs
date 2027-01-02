@@ -5,10 +5,10 @@
 //!
 //! Upstream: symfony/console Descriptor/TextDescriptor.php
 
+use php2rs_compatibility_tools::value::Value;
 use php2rs_compatibility_tools::value::json::{
     self, JSON_UNESCAPED_SLASHES, JSON_UNESCAPED_UNICODE,
 };
-use php2rs_compatibility_tools::value::{PhpArray, Value};
 
 use super::application_description::{ApplicationDescription, GLOBAL_NAMESPACE};
 use super::descriptor::{
@@ -173,31 +173,16 @@ fn format_default_value(default: &Value) -> String {
         return "INF".to_owned();
     }
 
-    let escape = |value: &Value| match value {
-        Value::String(s) => Value::from(OutputFormatter::escape(&s.to_string_lossy())),
-        other => other.clone(),
-    };
-    let default = match default {
-        Value::Array(array) => {
-            let mut escaped = PhpArray::new();
-            for (key, value) in array {
-                escaped.insert(key.clone(), escape(value));
-            }
-            Value::Array(escaped)
-        }
-        other => escape(other),
-    };
-
     // json_encode() returns false on failure, which str_replace() reads as ""
     let encoded = json::encode(
-        &default,
+        default,
         JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
         512,
     )
     .ok()
     .and_then(|e| e.json)
     .unwrap_or_default();
-    encoded.replace("\\\\", "\\")
+    OutputFormatter::escape(&encoded.replace("\\\\", "\\"))
 }
 
 /// `getCommandAliasesText($command)`.

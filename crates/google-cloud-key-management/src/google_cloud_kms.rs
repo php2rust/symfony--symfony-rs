@@ -22,7 +22,7 @@ use std::fmt;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, base64};
-use symfony_http_client::{HttpClientInterface, Response};
+use symfony_http_client::HttpClientInterface;
 use symfony_key_management::crypto::{hash_equals, random_bytes};
 use symfony_key_management::exception::{
     Result, decryption_failed, invalid_argument, key_not_found, runtime, text,
@@ -119,9 +119,9 @@ fn matches_checksum(bytes: &[u8], checksum: Option<&Value>) -> bool {
     hash_equals(crc32c(bytes).as_bytes(), checksum.as_bytes())
 }
 
-/// `isChecksumError($response)`: the server found that a checksum of the
+/// `isChecksumError($payload)`: the server found that a checksum of the
 /// request is wrong.
-fn is_checksum_error(response: &Response, status: i64) -> bool {
+fn is_checksum_error(payload: &PhpArray) -> bool {
     const FIELDS: [&[u8]; 3] = [
         b"plaintext_crc32c",
         b"ciphertext_crc32c",
@@ -138,10 +138,7 @@ fn is_checksum_error(response: &Response, status: i64) -> bool {
             })
     };
 
-    let Ok(payload) = read((response, status), false, FAILED, FAILED) else {
-        return false;
-    };
-    let Some(error) = at(&payload, &["error"]).and_then(Value::as_array) else {
+    let Some(error) = at(payload, &["error"]).and_then(Value::as_array) else {
         return false;
     };
     let is_invalid =
@@ -231,10 +228,18 @@ impl GoogleCloudKms {
             options.insert("json", Value::Array(body.clone()));
             send(&*self.client, "POST", path, options, UNREACHABLE)
         };
-        let (response, status) =
-            send_with_token(&*self.tokens, UNREACHABLE, send, |_, status| status == 401)?;
+        let (response, status) = send_with_token(&*self.tokens, UNREACHABLE, send, |_, status| {
+            Ok(status == 401)
+        })?;
 
-        if status == 400 && is_checksum_error(&response, status) {
+        let answer = (&response, status);
+        // The body of a 400 is read once: it tells whether a checksum
+        // failed, and an unbuffered response cannot be read twice.
+        let client_error = (status == 400)
+            .then(|| read(answer, false, FAILED, FAILED).ok())
+            .flatten();
+
+        if client_error.as_ref().is_some_and(is_checksum_error) {
             return if has_valid_checksums(body) {
                 Ok(None)
             } else {
@@ -249,9 +254,11 @@ impl GoogleCloudKms {
         if status == 404 {
             return Err(key_not_found(key_id, None));
         }
-        let answer = (&response, status);
         if status >= 300 {
-            let payload = read(answer, false, FAILED, FAILED)?;
+            let payload = match client_error {
+                Some(payload) => payload,
+                None => read(answer, false, FAILED, FAILED)?,
+            };
             let reason = at(&payload, &["error", "message"])
                 .or_else(|| at(&payload, &["error", "status"]))
                 .and_then(Value::as_string);

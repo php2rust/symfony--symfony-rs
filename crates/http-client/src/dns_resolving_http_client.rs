@@ -15,7 +15,7 @@ use crate::async_decorator_trait;
 use crate::contracts::{HttpClientInterface, Response, ResponseStream};
 use crate::exception::Result;
 use crate::http_client_trait::HttpClientTrait;
-use crate::internal::follow_redirects_trait::{OnRedirect, follow_redirects, prepare};
+use crate::internal::follow_redirects_trait::{OnRedirect, edit_extra, follow_redirects, prepare};
 
 const CLASS: &str = "Symfony\\Component\\HttpClient\\DnsResolvingHttpClient";
 
@@ -99,7 +99,18 @@ impl<C: HttpClientInterface + 'static> HttpClientInterface for DnsResolvingHttpC
             &options,
             &self.default_options,
             &self.configured_options,
+            &[
+                "headers",
+                "normalized_headers",
+                "body",
+                "resolve",
+                "max_redirects",
+            ],
         )?;
+        // Redirects must be followed here, so that the hosts they target are resolved
+        edit_extra(&mut prepared.options, |extra| {
+            extra.remove(&Key::from("pre_connect_max_redirects"));
+        });
 
         let resolver = Arc::clone(&self.resolver);
         let resolve: OnRedirect =

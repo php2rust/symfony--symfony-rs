@@ -43,6 +43,11 @@ pub trait AdapterInterface: CacheItemPoolInterface<Item = CacheItem> {
         false
     }
 
+    /// `$pool instanceof NamespacedPoolInterface`.
+    fn is_namespaced_pool(&self) -> bool {
+        self.with_sub_namespace_pool(b"x").is_some()
+    }
+
     /// `$pool->withSubNamespace($namespace)` when the pool implements
     /// `NamespacedPoolInterface`, else `None`.
     fn with_sub_namespace_pool(
@@ -141,6 +146,10 @@ impl AdapterInterface for SharedAdapter {
 
     fn is_shutdown_aware_pool(&self) -> bool {
         self.0.is_shutdown_aware_pool()
+    }
+
+    fn is_namespaced_pool(&self) -> bool {
+        self.0.is_namespaced_pool()
     }
 
     fn with_sub_namespace_pool(

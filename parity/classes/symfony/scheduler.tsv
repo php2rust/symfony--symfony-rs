@@ -1,4 +1,4 @@
-# symfony/scheduler at fff61ab08b04fed223ebc31eb44a681c5b0d9329: upstream file	classes	code lines	status	rust files
+# symfony/scheduler at 384fb7e09c57831155c82e419eba8e36fd9ebb13: upstream file	classes	code lines	status	rust files
 Attribute/AsCronTask.php	AsCronTask	17	ported	crates/scheduler/src/attribute/as_cron_task.rs
 Attribute/AsPeriodicTask.php	AsPeriodicTask	18	ported	crates/scheduler/src/attribute/as_periodic_task.rs
 Attribute/AsSchedule.php	AsSchedule	9	ported	crates/scheduler/src/attribute/as_schedule.rs
@@ -12,10 +12,10 @@ Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/scheduler/sr
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/scheduler/src/exception.rs
 Exception/LogicException.php	LogicException	4	ported	crates/scheduler/src/exception.rs
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/scheduler/src/exception.rs
-Generator/Checkpoint.php	Checkpoint	94	ported	crates/scheduler/src/generator/checkpoint.rs
+Generator/Checkpoint.php	Checkpoint	103	ported	crates/scheduler/src/generator/checkpoint.rs
 Generator/CheckpointInterface.php	CheckpointInterface	10	ported	crates/scheduler/src/generator/checkpoint_interface.rs
 Generator/MessageContext.php	MessageContext	13	ported	crates/scheduler/src/generator/message_context.rs
-Generator/MessageGenerator.php	MessageGenerator	117	ported	crates/scheduler/src/generator/message_generator.rs
+Generator/MessageGenerator.php	MessageGenerator	168	ported	crates/scheduler/src/generator/message_generator.rs
 Generator/MessageGeneratorInterface.php	MessageGeneratorInterface	5	ported	crates/scheduler/src/generator/message_generator_interface.rs
 Generator/TriggerHeap.php	TriggerHeap	13	ported	crates/scheduler/src/generator/trigger_heap.rs
 Messenger/ScheduledStamp.php	ScheduledStamp	16	ported	crates/scheduler/src/messenger/scheduled_stamp.rs
@@ -34,11 +34,11 @@ Trigger/AbstractDecoratedTrigger.php	AbstractDecoratedTrigger	30	ported	crates/s
 Trigger/CallbackMessageProvider.php	CallbackMessageProvider	22	ported	crates/scheduler/src/trigger/callback_message_provider.rs
 Trigger/CallbackTrigger.php	CallbackTrigger	19	ported	crates/scheduler/src/trigger/callback_trigger.rs
 Trigger/CronExpressionTrigger.php	CronExpressionTrigger	79	ported	crates/scheduler/src/trigger/cron_expression_trigger.rs
-Trigger/ExcludeTimeOfDayTrigger.php	ExcludeTimeOfDayTrigger	65	ported	crates/scheduler/src/trigger/exclude_time_of_day_trigger.rs
+Trigger/ExcludeTimeOfDayTrigger.php	ExcludeTimeOfDayTrigger	68	ported	crates/scheduler/src/trigger/exclude_time_of_day_trigger.rs
 Trigger/ExcludeTimeTrigger.php	ExcludeTimeTrigger	23	ported	crates/scheduler/src/trigger/exclude_time_trigger.rs
 Trigger/JitterTrigger.php	JitterTrigger	29	ported	crates/scheduler/src/trigger/jitter_trigger.rs
 Trigger/MessageProviderInterface.php	MessageProviderInterface	7	ported	crates/scheduler/src/trigger/message_provider_interface.rs
-Trigger/PeriodicalTrigger.php	PeriodicalTrigger	142	ported	crates/scheduler/src/trigger/periodical_trigger.rs
+Trigger/PeriodicalTrigger.php	PeriodicalTrigger	162	ported	crates/scheduler/src/trigger/periodical_trigger.rs
 Trigger/SerializedTrigger.php	SerializedTrigger	17	ported	crates/scheduler/src/trigger/serialized_trigger.rs
 Trigger/StatefulTriggerInterface.php	StatefulTriggerInterface	5	ported	crates/scheduler/src/trigger/stateful_trigger_interface.rs
 Trigger/StaticMessageProvider.php	StaticMessageProvider	23	ported	crates/scheduler/src/trigger/static_message_provider.rs

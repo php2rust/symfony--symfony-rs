@@ -6,7 +6,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # symfony-hashicorp-vault-key-management
 
-Port of `symfony/hashicorp-vault-key-management` v8.2.0 (`08dea433`): the client
+Port of `symfony/hashicorp-vault-key-management` v8.2.3 (`75fad903`): the client
 of the Transit secrets engine of HashiCorp Vault.
 
 MIT; Symfony source and tests copyright Fabien Potencier. No PHP source

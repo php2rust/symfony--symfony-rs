@@ -1,6 +1,6 @@
 //! PgpEncryptedPartTest.php, PgpSignedPartTest.php,
 //! PgpEncryptedInitializationPartTest.php, PgpEncryptedMessagePartTest.php,
-//! PgpKeyPartTest.php and PgpSignaturePartTest.php at symfony/mime v8.2.2.
+//! PgpKeyPartTest.php and PgpSignaturePartTest.php at symfony/mime v8.2.3.
 //!
 //! Upstream: symfony/mime Tests/Part/Multipart/PgpEncryptedPartTest.php Tests/Part/Multipart/PgpSignedPartTest.php Tests/Part/PgpEncryptedInitializationPartTest.php Tests/Part/PgpEncryptedMessagePartTest.php Tests/Part/PgpKeyPartTest.php Tests/Part/PgpSignaturePartTest.php
 

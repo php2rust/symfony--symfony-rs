@@ -13,6 +13,7 @@ pub struct XPathExpr {
     condition: Vec<u8>,
     /// The conditions added to `condition`: `) and (...)` each.
     next_conditions: Vec<Vec<u8>>,
+    name_test: Vec<u8>,
 }
 
 impl Default for XPathExpr {
@@ -28,6 +29,7 @@ impl XPathExpr {
             element: element.to_vec(),
             condition: condition.to_vec(),
             next_conditions: Vec::new(),
+            name_test: b"*".to_vec(),
         };
         if star_prefix {
             expr.add_star_prefix();
@@ -37,6 +39,28 @@ impl XPathExpr {
 
     pub fn get_element(&self) -> &[u8] {
         &self.element
+    }
+
+    /// The type of the element, also when [`Self::add_name_test`] moved it
+    /// to the condition.
+    pub fn get_element_type(&self) -> &[u8] {
+        if self.element == b"*" {
+            &self.name_test
+        } else {
+            &self.element
+        }
+    }
+
+    /// Adds a condition on `position()` and `last()` among the siblings of
+    /// the same type.
+    pub fn add_condition_of_type(&mut self, condition: &[u8]) -> &mut Self {
+        if self.element == b"*" && self.name_test != b"*" {
+            // after the name test, position() and last() would count the siblings of any type
+            let condition = Self::positions_to_siblings(condition, &self.name_test);
+            return self.and(&condition);
+        }
+
+        self.add_star_prefix().and(condition)
     }
 
     /// ANDs (or `operator`s) a condition onto the one there is.
@@ -92,7 +116,7 @@ impl XPathExpr {
                 cat(&[b"name() = ", &Translator::get_xpath_literal(&self.element)])
             };
             self.and(&test);
-            self.element = b"*".to_vec();
+            self.name_test = std::mem::replace(&mut self.element, b"*".to_vec());
         }
         self
     }
@@ -111,6 +135,7 @@ impl XPathExpr {
             self.path.extend_from_slice(&expr.path);
         }
         self.element.clone_from(&expr.element);
+        self.name_test.clone_from(&expr.name_test);
         self.condition.clone_from(&expr.condition);
         self.next_conditions.clone_from(&expr.next_conditions);
         self

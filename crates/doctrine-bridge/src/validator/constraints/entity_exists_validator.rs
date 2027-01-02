@@ -30,7 +30,9 @@ use super::EntityExists;
 use super::unique_entity_validator::{
     MAPPING_EXCEPTIONS, caused_by, definition, is_truthy, object_manager,
 };
-use crate::argument_resolver::entity_value_resolver::{is_conversion_exception, repository_object};
+use crate::argument_resolver::entity_value_resolver::{
+    is_conversion_exception, is_invalid_value, repository_object,
+};
 
 /// What the ORM repository throws for a method it does not have.
 const UNDEFINED_METHOD_EXCEPTIONS: [&str; 2] = [
@@ -105,7 +107,7 @@ impl ConstraintValidatorInterface for EntityExistsValidator {
                     .and_then(|repository| repository.find_one_by(&criteria))
                 {
                     Ok(entity) => Some(entity),
-                    Err(e) if is_conversion_exception(&e) => None,
+                    Err(e) if is_conversion_exception(&e) || is_invalid_value(&e) => None,
                     Err(e) => return Err(Error::php(e)),
                 }
             } else {

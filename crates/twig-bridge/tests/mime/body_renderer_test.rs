@@ -330,3 +330,26 @@ fn testImageReturnsDataPartContentId() {
 
     assert_eq!(cid, inline_parts[0].get_content_id().unwrap());
 }
+
+#[test]
+fn testRepeatedImageIsEmbeddedOnce() {
+    let email = prepare_email(
+        None,
+        Some(r#"<img src="{{ email.image("image.jpg") }}"><img src="{{ email.image("image.jpg") }}">"#),
+        PhpArray::new(),
+        None,
+        None,
+        None,
+    )
+    .unwrap();
+
+    let attachments = email.get_attachments();
+    assert_eq!(1, attachments.len());
+    let cid = attachments[0].clone().get_content_id().unwrap();
+    assert_eq!(
+        Some(format!(r#"<img src="cid:{cid}"><img src="cid:{cid}">"#)),
+        html_body(&email)
+    );
+    let text = String::from_utf8(email.to_string().unwrap()).unwrap();
+    assert_eq!(1, text.matches(&format!("Content-ID: <{cid}>")).count());
+}

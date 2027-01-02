@@ -38,14 +38,12 @@ impl KeyboardButton {
         self
     }
 
-    /// `requestPollType($type)`: upstream writes `request_contact.type`.
-    /// After `requestContact(true)`, PHP throws "Cannot use a scalar value
-    /// as an array"; here the boolean is replaced by the array.
+    /// `requestPollType($type)`.
     #[must_use]
     pub fn request_poll_type(mut self, r#type: &str) -> Self {
         set_nested(
             &mut self.options,
-            "request_contact",
+            "request_poll",
             "type",
             Value::from(r#type),
         );

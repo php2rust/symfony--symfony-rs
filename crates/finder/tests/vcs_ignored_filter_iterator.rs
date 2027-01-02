@@ -22,6 +22,7 @@ use common::fixture::{
 use common::{TestResult, provider, string, strings};
 use php2rs_compatibility_tools::value::Value;
 use php2rs_rustfony_finder::Finder;
+use php2rs_rustfony_finder::embedded::embed;
 use php2rs_rustfony_finder::iterator::VcsIgnoredFilterIterator;
 
 use crate::common;
@@ -403,6 +404,40 @@ fn testFinderDoesNotTraverseIgnoredDirectories() -> TestResult {
     let mut visited = visited.lock().unwrap().clone();
     visited.sort();
     assert_eq!(vec![".gitignore", "visible.txt"], visited);
+    Ok(())
+}
+
+/// The stream wrapper is the one of the embedded files, not `phar://`. The
+/// working directory belongs to all the tests, so it is not changed.
+#[test]
+fn testStreamWrapper() -> TestResult {
+    for (file, contents) in [
+        (".gitignore", "a.txt\n"),
+        ("a.txt", "a"),
+        ("b.txt", "b"),
+        ("nested/.gitignore", "b.txt\n"),
+        ("nested/a.txt", "a"),
+        ("nested/b.txt", "b"),
+        ("nested/c.txt", "c"),
+    ] {
+        embed(
+            &format!("acme/vcs-ignored-archive/{file}"),
+            contents.as_bytes(),
+        );
+    }
+
+    let mut finder = Finder::create();
+    finder
+        .files()
+        .r#in("vendor://acme/vcs-ignored-archive")?
+        .ignore_vcs_ignored(true)
+        .sort_by_name(false);
+
+    let mut names = Vec::new();
+    for file in finder.get_iterator()? {
+        names.push(String::from_utf8_lossy(file?.get_relative_pathname()).into_owned());
+    }
+    assert_eq!(vec!["b.txt", "nested/c.txt"], names);
     Ok(())
 }
 

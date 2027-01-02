@@ -6,8 +6,12 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_serializer::command::debug_command::DebugCommand;
-use php2rs_rustfony_serializer::mapping::factory::ClassMetadataFactory;
+use php2rs_rustfony_serializer::mapping::factory::{
+    ClassMetadataFactory, ClassMetadataFactoryInterface,
+};
 use php2rs_rustfony_serializer::mapping::loader::AttributeLoader;
+use php2rs_rustfony_serializer::mapping::{AttributeMetadata, ClassMetadata};
+use php2rs_rustfony_serializer::{ClassOrObject, Result};
 use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 
 use crate::{declared, fixtures};
@@ -17,10 +21,13 @@ use crate::{declared, fixtures};
 fn display(class: &str) -> String {
     declared::declare();
     fixtures::declare_dummy_classes();
-    let command = DebugCommand::command(Arc::new(ClassMetadataFactory::new(Arc::new(
-        AttributeLoader::default(),
-    ))))
-    .unwrap();
+    let factory = ClassMetadataFactory::new(Arc::new(AttributeLoader::default()));
+    display_of(Arc::new(factory), class)
+}
+
+/// The same with another metadata factory.
+fn display_of(factory: Arc<dyn ClassMetadataFactoryInterface>, class: &str) -> String {
+    let command = DebugCommand::command(factory).unwrap();
     let mut tester = CommandTester::new(command);
     let mut input = PhpArray::new();
     input.insert("class", Value::string(class));
@@ -126,4 +133,27 @@ fn testOutputWithInvalidClassArgument() {
         display("App\\NotFoundResource")
             .contains("[ERROR] Class \"App\\NotFoundResource\" was not found.")
     );
+}
+
+/// The stub factory: the metadata of `\stdClass` with a serialized name
+/// that looks like a style tag.
+struct TagFactory;
+
+impl ClassMetadataFactoryInterface for TagFactory {
+    fn get_metadata_for(&self, _: ClassOrObject<'_>) -> Result<Arc<ClassMetadata>> {
+        let mut attribute_metadata = AttributeMetadata::new("foo");
+        attribute_metadata.set_serialized_name(Some("<info>foo</info>".to_owned()));
+        let mut class_metadata = ClassMetadata::new("stdClass", None);
+        class_metadata.add_attribute_metadata(attribute_metadata);
+        Ok(Arc::new(class_metadata))
+    }
+
+    fn has_metadata_for(&self, _: ClassOrObject<'_>) -> bool {
+        false
+    }
+}
+
+#[test]
+fn testOutputKeepsTextThatLooksLikeStyleTags() {
+    assert!(display_of(Arc::new(TagFactory), "stdClass").contains("\"<info>foo</info>\""));
 }

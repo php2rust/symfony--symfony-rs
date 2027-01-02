@@ -1,4 +1,4 @@
-//! ConfigCacheTest.php at symfony/config v8.2.2. Names and assertions
+//! ConfigCacheTest.php at symfony/config v8.2.3. Names and assertions
 //! are PHPUnit's; a data provider's rows run in one Rust test. The tests
 //! that reset `SelfCheckingResourceChecker`'s shared answers (upstream does
 //! it through reflection) hold a lock, since Rust runs tests in parallel.

@@ -250,6 +250,14 @@ pub trait RedisClient: Send + Sync {
     /// What the client throws.
     fn raw_command(&self, key: &str, command: &str, args: &[Value]) -> RedisResult<Value>;
 
+    /// `eval($script, $args, $numKeys)`: the first `num_keys` arguments
+    /// are the keys.
+    ///
+    /// # Errors
+    ///
+    /// What the client throws.
+    fn eval(&self, script: &str, args: &[Value], num_keys: usize) -> RedisResult<Value>;
+
     /// `unlink(...$keys)`.
     ///
     /// # Errors

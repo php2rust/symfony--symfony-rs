@@ -7,7 +7,7 @@
 //! drives `stream()` over all the requests in flight.
 //!
 //! The values a promise or a callback gets are PHP objects, as in PHP: a
-//! response is a [`GuzzleResponseObject`], the `on_stats` statistics are a
+//! response is the value that [`guzzle::php::response_value()`] gives, the `on_stats` statistics are a
 //! [`TransferStatsObject`] and a `sink` stream is a [`StreamObject`].
 //! Guzzle's exceptions are `guzzle::exception::TransferException` objects;
 //! this component's exceptions are [`Exception`] objects.
@@ -17,8 +17,9 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
 use std::{fmt, fs, thread, time};
 
-use guzzle::TransferStats;
 use guzzle::exception::{NetworkClass, ResponseClass, TransferClass, TransferException};
+use guzzle::redirect_middleware::RedirectMiddleware;
+use guzzle::{TransferStats, php as guzzle_php};
 use guzzle_promises::exception::{Exception as PromiseException, from_thrown};
 use guzzle_promises::promise_interface::{PromiseInterface, PromiseRef, State, thunk};
 use guzzle_promises::{Promise, Throws, task_queue, utils as promise_utils};
@@ -85,6 +86,12 @@ mod curlopt {
     pub const DNS_USE_GLOBAL_CACHE: i64 = 91;
     pub const PROTOCOLS: i64 = 181;
     pub const REDIR_PROTOCOLS: i64 = 182;
+    pub const PROTOCOLS_STR: i64 = 10318;
+    pub const REDIR_PROTOCOLS_STR: i64 = 10319;
+    /// `CURLPROTO_HTTP`.
+    pub const PROTO_HTTP: i64 = 1;
+    /// `CURLPROTO_HTTPS`.
+    pub const PROTO_HTTPS: i64 = 2;
     pub const COOKIEFILE: i64 = 10031;
     pub const CURLINFO_REDIRECT_COUNT: i64 = 2_097_172;
     pub const HTTP09_ALLOWED: i64 = 285;
@@ -113,7 +120,7 @@ mod curlopt {
     pub const CONNECTTIMEOUT_MS: i64 = 156;
 
     /// The options `applyCurlOptions()` drops.
-    pub const BLOCKED: [i64; 35] = [
+    pub const BLOCKED: [i64; 37] = [
         HTTPAUTH,
         USERPWD,
         READDATA,
@@ -149,81 +156,10 @@ mod curlopt {
         CURLINFO_REDIRECT_COUNT,
         HTTP09_ALLOWED,
         HEADEROPT,
+        // Checked by send(), like the "protocols" option.
+        PROTOCOLS_STR,
+        REDIR_PROTOCOLS_STR,
     ];
-}
-
-/// A Guzzle response (`GuzzleHttp\Psr7\Response`) as a PHP object.
-pub struct GuzzleResponseObject(pub GuzzleResponse);
-
-impl fmt::Debug for GuzzleResponseObject {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_tuple("GuzzleResponseObject")
-            .field(&self.0.get_status_code())
-            .finish()
-    }
-}
-
-impl PhpObject for GuzzleResponseObject {
-    fn class(&self) -> &'static str {
-        GuzzleResponse::CLASS
-    }
-
-    fn properties(&self) -> PhpArray {
-        PhpArray::new()
-    }
-
-    fn instance_of(&self, class: &str) -> bool {
-        matches!(
-            class.trim_start_matches('\\'),
-            "Psr\\Http\\Message\\ResponseInterface" | "Psr\\Http\\Message\\MessageInterface"
-        )
-    }
-}
-
-impl GuzzleResponseObject {
-    /// The response a PHP object holds, if it is one.
-    pub fn of(value: &Value) -> Option<&GuzzleResponse> {
-        value
-            .as_object()?
-            .downcast_ref::<Self>()
-            .map(|object| &object.0)
-    }
-}
-
-/// A Guzzle request (`GuzzleHttp\Psr7\Request`) as a PHP object.
-pub struct GuzzleRequestObject(pub Request);
-
-impl fmt::Debug for GuzzleRequestObject {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("GuzzleRequestObject")
-    }
-}
-
-impl PhpObject for GuzzleRequestObject {
-    fn class(&self) -> &'static str {
-        "GuzzleHttp\\Psr7\\Request"
-    }
-
-    fn properties(&self) -> PhpArray {
-        PhpArray::new()
-    }
-
-    fn instance_of(&self, class: &str) -> bool {
-        matches!(
-            class.trim_start_matches('\\'),
-            "Psr\\Http\\Message\\RequestInterface" | "Psr\\Http\\Message\\MessageInterface"
-        )
-    }
-}
-
-impl GuzzleRequestObject {
-    /// The request a PHP object holds, if it is one.
-    pub fn of(value: &Value) -> Option<&Request> {
-        value
-            .as_object()?
-            .downcast_ref::<Self>()
-            .map(|object| &object.0)
-    }
 }
 
 /// A PSR-7 stream (`Psr\Http\Message\StreamInterface`) as a PHP object.
@@ -448,6 +384,12 @@ impl GuzzleHttpHandler {
         self.inner.invoke(request, options)
     }
 
+    /// The handler as a PHP callable: the `handler` option of Guzzle's
+    /// `Client` and the argument of `HandlerStack::create()`.
+    pub fn to_callable(&self) -> Value {
+        self.inner.to_callable(Inner::invoke)
+    }
+
     /// `tick($timeout)`: processes the available I/O and runs the queued
     /// tasks.
     ///
@@ -504,9 +446,67 @@ impl Inner {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
+    /// `$this->$method(...)` for a method that takes a request and
+    /// options.
+    fn to_callable(
+        self: &Arc<Self>,
+        method: fn(&Arc<Self>, &Request, &PhpArray) -> Throws<PromiseRef>,
+    ) -> Value {
+        let this = Arc::clone(self);
+        guzzle_php::callable(move |arguments| {
+            let (Some(request), Some(Value::Array(options))) = (
+                arguments.first().and_then(guzzle_php::as_request),
+                arguments.get(1),
+            ) else {
+                return Err(PromiseException::new(
+                    "TypeError",
+                    "GuzzleHttpHandler takes a RequestInterface and an array of options.",
+                )
+                .into_value());
+            };
+            Ok(method(&this, request, options)?.to_value())
+        })
+    }
+
     fn invoke(self: &Arc<Self>, request: &Request, options: &PhpArray) -> Throws<PromiseRef> {
+        if !needs_redirect_middleware(options) {
+            return self.send(request, options);
+        }
+        let middleware = RedirectMiddleware::new(self.to_callable(Self::send));
+        let result = middleware.invoke(&guzzle_php::request_value(request.clone()), options)?;
+        guzzle_promises::as_promise(&result).ok_or_else(|| {
+            PromiseException::new(
+                "TypeError",
+                "GuzzleHttpHandler::__invoke(): Return value must be of type GuzzleHttp\\Promise\\PromiseInterface",
+            )
+            .into_value()
+        })
+    }
+
+    fn send(self: &Arc<Self>, request: &Request, options: &PhpArray) -> Throws<PromiseRef> {
+        let is_redirect = isset(options, "__redirect_count").is_some();
+        if let Some(protocols) = get_protocols(options, is_redirect) {
+            let scheme = request.get_uri().get_scheme();
+            if !protocols.iter().any(|p| p.as_slice() == scheme.as_bytes()) {
+                let message = [
+                    b"The scheme \"".as_slice(),
+                    scheme.as_bytes(),
+                    b"\" is not allowed by the \"protocols\" or \"curl\" request options.",
+                ]
+                .concat();
+                return Err(TransferException::new(
+                    TransferClass::Request,
+                    message,
+                    request.clone(),
+                    0,
+                    None,
+                )
+                .into_value());
+            }
+        }
+
         // Guzzle's RedirectMiddleware follows redirects with new requests: credentials must go only to the origin of the first one
-        let origin = if isset(options, "__redirect_count").is_some() {
+        let origin = if is_redirect {
             self.redirect_origin(request)
         } else {
             Some(request.get_uri())
@@ -587,16 +587,7 @@ impl Inner {
         });
 
         if let Some(delay) = isset(&options, "delay") {
-            let pause = symfony_response.get_info(Some("pause_handler"));
-            if callback::is_callable(&pause) {
-                callback::call(&pause, &[Value::Float(float_cast(delay) / 1000.0)])
-                    .map_err(Exception::into_value)?;
-            } else {
-                let micros = float_to_int(float_cast(delay) * 1000.0);
-                if let Ok(micros) = u64::try_from(micros) {
-                    thread::sleep(time::Duration::from_micros(micros));
-                }
-            }
+            pause(&symfony_response, float_cast(delay))?;
         }
 
         Ok(promise)
@@ -743,7 +734,7 @@ impl Inner {
                 )
                 .map_err(|e| Caught::Other(thrown(e)))?
             };
-            let psr_value = Value::new_object(GuzzleResponseObject(psr_response.clone()));
+            let psr_value = guzzle_php::response_value(psr_response.clone());
             self.lock()
                 .psr7_responses
                 .push((Arc::clone(response), psr_value.clone()));
@@ -776,7 +767,7 @@ impl Inner {
         let content = chunk.get_content()?;
         if !content.as_bytes().is_empty()
             && let Some(psr_value) = self.psr7_response(response)
-            && let Some(psr_response) = GuzzleResponseObject::of(&psr_value)
+            && let Some(psr_response) = guzzle_php::as_response(&psr_value)
         {
             psr_response
                 .get_body()
@@ -811,7 +802,7 @@ impl Inner {
         let Some(psr_value) = self.take_psr7_response(response) else {
             return Ok(());
         };
-        let Some(psr_response) = GuzzleResponseObject::of(&psr_value) else {
+        let Some(psr_response) = guzzle_php::as_response(&psr_value) else {
             return Ok(());
         };
 
@@ -849,7 +840,7 @@ impl Inner {
                 ));
             }
 
-            let request = Value::new_object(GuzzleRequestObject(pending.request.clone()));
+            let request = guzzle_php::request_value(pending.request.clone());
             let e = callback::call(on_trailers, &[trailers, psr_value.clone(), request]).err()?;
             Some(create_request_exception(
                 "An error was encountered during the on_trailers event",
@@ -908,7 +899,7 @@ impl Inner {
         let e = e.into_value();
 
         let reason =
-            if let Some(psr_response) = psr_value.as_ref().and_then(GuzzleResponseObject::of) {
+            if let Some(psr_response) = psr_value.as_ref().and_then(guzzle_php::as_response) {
                 // Headers were already received: use RequestException so
                 // Guzzle middleware (e.g. retry) can distinguish a mid-stream
                 // failure from a connection-level one.
@@ -971,6 +962,10 @@ impl Inner {
         // The curl extension is always there: CurlHttpClient is ported.
         if let Some(Value::Array(curl)) = isset(guzzle_options, "curl") {
             apply_curl_options(curl, &mut options)?;
+        }
+
+        if needs_redirect_middleware(guzzle_options) {
+            options.insert("max_redirects", Value::Int(0));
         }
 
         Ok(options)
@@ -1340,6 +1335,90 @@ fn apply_redirects(guzzle_options: &PhpArray, options: &mut PhpArray) {
     }
 }
 
+/// The schemes that the client follows redirects to.
+const HTTP_SCHEMES: [&[u8]; 2] = [b"http", b"https"];
+
+/// `needsRedirectMiddleware($guzzleOptions)`: whether Guzzle's
+/// `RedirectMiddleware` should follow redirects, because Symfony cannot
+/// honor some of their options.
+fn needs_redirect_middleware(guzzle_options: &PhpArray) -> bool {
+    // without the option, the client follows redirects on its own
+    let allow_redirects = isset(guzzle_options, "allow_redirects");
+    if allow_redirects.is_some_and(|ar| !ar.is_truthy()) {
+        return false;
+    }
+    let lacks_scheme = |protocols: Option<Vec<Vec<u8>>>| {
+        protocols.is_some_and(|protocols| {
+            HTTP_SCHEMES
+                .iter()
+                .any(|scheme| !protocols.iter().any(|p| p == scheme))
+        })
+    };
+
+    if let Some(Value::Array(ar)) = allow_redirects
+        && (isset(ar, "on_redirect").is_some()
+            || ["strict", "referer", "track_redirects"]
+                .iter()
+                .any(|name| isset(ar, name).is_some_and(Value::is_truthy))
+            || lacks_scheme(isset(ar, "protocols").map(strings)))
+    {
+        return true;
+    }
+
+    lacks_scheme(get_protocols(guzzle_options, true))
+}
+
+/// The values of an array, as strings.
+fn strings(value: &Value) -> Vec<Vec<u8>> {
+    array_cast(value)
+        .values()
+        .map(|v| v.to_php_string().unwrap_or_default().as_bytes().to_vec())
+        .collect()
+}
+
+/// `getProtocols($guzzleOptions, $redirect)`: the schemes allowed by the
+/// `protocols` option and by `CURLOPT_PROTOCOLS(_STR)`, or `None` when none
+/// is set. `CURLOPT_REDIR_PROTOCOLS(_STR)` apply to redirects as well.
+fn get_protocols(guzzle_options: &PhpArray, redirect: bool) -> Option<Vec<Vec<u8>>> {
+    let defaults = || HTTP_SCHEMES.map(<[u8]>::to_vec).to_vec();
+    let mut protocols = isset(guzzle_options, "protocols").map(strings);
+    let Some(Value::Array(curl)) = isset(guzzle_options, "curl") else {
+        return protocols;
+    };
+    let names: &[(i64, i64)] = &[
+        (curlopt::PROTOCOLS_STR, curlopt::PROTOCOLS),
+        (curlopt::REDIR_PROTOCOLS_STR, curlopt::REDIR_PROTOCOLS),
+    ];
+    let option = |opt: i64| curl.get(&Key::Int(opt)).filter(|v| !v.is_null());
+
+    for (list, mask) in names.iter().take(if redirect { 2 } else { 1 }) {
+        if let Some(allowed) = option(*list) {
+            let allowed = allowed
+                .to_php_string()
+                .unwrap_or_default()
+                .as_bytes()
+                .to_ascii_lowercase();
+            if allowed != b"all" {
+                protocols
+                    .get_or_insert_with(defaults)
+                    .retain(|p| allowed.split(|&b| b == b',').any(|a| a == p));
+            }
+        }
+        if let Some(mask) = option(*mask) {
+            let mask = int_cast(mask);
+            protocols
+                .get_or_insert_with(defaults)
+                .retain(|protocol| match protocol.as_slice() {
+                    b"http" => 0 != mask & curlopt::PROTO_HTTP,
+                    b"https" => 0 != mask & curlopt::PROTO_HTTPS,
+                    _ => false,
+                });
+        }
+    }
+
+    protocols
+}
+
 /// `applyDecodeContent($guzzleOptions, $options)`: `true` or a string
 /// removes an explicit `Accept-Encoding`, so Symfony manages the header
 /// and decodes; `false` sends `Accept-Encoding: identity` unless one is
@@ -1462,4 +1541,15 @@ fn peer_fingerprint(pinned: &[u8]) -> Throws<Value> {
     let _ = pins.push(Value::String(rest.into()));
 
     Ok(Value::Array(php_array!["pin-sha256" => Value::Array(pins)]))
+}
+
+/// The `delay` option: pauses the request for `delay` milliseconds.
+fn pause(response: &Response, delay: f64) -> Throws<()> {
+    let pause = response.get_info(Some("pause_handler"));
+    if callback::is_callable(&pause) {
+        callback::call(&pause, &[Value::Float(delay / 1000.0)]).map_err(Exception::into_value)?;
+    } else if let Ok(micros) = u64::try_from(float_to_int(delay * 1000.0)) {
+        thread::sleep(time::Duration::from_micros(micros));
+    }
+    Ok(())
 }

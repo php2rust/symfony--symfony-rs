@@ -40,6 +40,7 @@ mod http_options_test;
 mod httplug_client_test;
 mod httplug_promise_test;
 mod json_mock_response_test;
+mod keep_alive_server;
 mod mock_http_client_test;
 mod mock_response_test;
 mod native_http_client_test;

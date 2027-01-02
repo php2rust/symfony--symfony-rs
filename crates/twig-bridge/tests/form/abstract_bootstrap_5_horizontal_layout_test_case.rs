@@ -240,7 +240,7 @@ pub fn testCheckboxRowWithHelp(c: &Case) {
             php_array!["label" => "foo", "help" => "really helpful text"],
         )
         .unwrap();
-    c.assert_matches_xpath(&html, "/div\n    [@class=\"mb-3 row\"]\n    [\n        ./div[@class=\"col-sm-2\" or @class=\"col-sm-10\"]\n        /following-sibling::div[@class=\"col-sm-2\" or @class=\"col-sm-10\"]\n        [\n            ./div\n                [@class=\"form-text mb-0 help-text\"]\n                [.=\"[trans]really helpful text[/trans]\"]\n        ]\n    ]\n", 1);
+    c.assert_matches_xpath(&html, "/div\n    [@class=\"mb-3 row\"]\n    [.//input[@aria-describedby=\"name_help\"]]\n    [\n        ./div[@class=\"col-sm-2\" or @class=\"col-sm-10\"]\n        /following-sibling::div[@class=\"col-sm-2\" or @class=\"col-sm-10\"]\n        [\n            ./div\n                [@class=\"form-text mb-0 help-text\"]\n                [.=\"[trans]really helpful text[/trans]\"]\n        ]\n    ]\n", 1);
 }
 
 pub fn testRadioRowWithHelp(c: &Case) {
@@ -259,7 +259,7 @@ pub fn testRadioRowWithHelp(c: &Case) {
             php_array!["label" => "foo", "help" => "really helpful text"],
         )
         .unwrap();
-    c.assert_matches_xpath(&html, "/div\n    [@class=\"mb-3 row\"]\n    [\n        ./div[@class=\"col-sm-2\" or @class=\"col-sm-10\"]\n        /following-sibling::div[@class=\"col-sm-2\" or @class=\"col-sm-10\"]\n        [\n            ./div\n                [@class=\"form-text mb-0 help-text\"]\n                [.=\"[trans]really helpful text[/trans]\"]\n        ]\n    ]\n", 1);
+    c.assert_matches_xpath(&html, "/div\n    [@class=\"mb-3 row\"]\n    [.//input[@aria-describedby=\"name_help\"]]\n    [\n        ./div[@class=\"col-sm-2\" or @class=\"col-sm-10\"]\n        /following-sibling::div[@class=\"col-sm-2\" or @class=\"col-sm-10\"]\n        [\n            ./div\n                [@class=\"form-text mb-0 help-text\"]\n                [.=\"[trans]really helpful text[/trans]\"]\n        ]\n    ]\n", 1);
 }
 
 pub fn testFileWithGroup(c: &Case) {

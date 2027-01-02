@@ -15,6 +15,9 @@ use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use psr_log::{ContextValue, LoggerInterface, NullLogger};
+use symfony_mime::AnyMessage;
+use symfony_mime::part::{Body, TextPart};
+use symfony_mime::raw_message::RawMessage;
 
 use crate::exception::{Error, Result};
 use crate::sent_message::SentMessage;
@@ -153,6 +156,15 @@ impl RoundRobinTransport {
             .collect()
     }
 
+    /// Sets the time at which the transport `index` failed (upstream's tests
+    /// set `$this->deadTransports` by reflection).
+    #[doc(hidden)]
+    pub fn set_dead_transport(&self, index: usize, time: f64) {
+        let mut state = self.lock();
+        state.dead.retain(|(i, _)| *i != index);
+        state.dead.push((index, time));
+    }
+
     fn lock(&self) -> std::sync::MutexGuard<'_, State> {
         self.state.lock().unwrap_or_else(PoisonError::into_inner)
     }
@@ -167,8 +179,10 @@ impl RoundRobinTransport {
             .unwrap_or(index)
     }
 
-    fn is_transport_dead(state: &State, index: usize) -> bool {
-        state.dead.iter().any(|(i, _)| *i == index)
+    /// `isTransportDead()`: the transport failed, or it was tried for the
+    /// message being sent.
+    fn is_transport_dead(state: &State, tried: &[usize], index: usize) -> bool {
+        tried.contains(&index) || state.dead.iter().any(|(i, _)| *i == index)
     }
 
     fn move_cursor(&self, cursor: i64) -> i64 {
@@ -202,20 +216,20 @@ impl RoundRobinTransport {
         clippy::cast_precision_loss,
         reason = "PHP compares the float microtime() with the int retry period"
     )]
-    fn round_robin_next(&self, state: &mut State) -> Option<usize> {
+    fn round_robin_next(&self, state: &mut State, tried: &[usize]) -> Option<usize> {
         if state.cursor == -1 {
             state.cursor = self.initial_cursor();
         }
         let mut cursor = state.cursor;
         loop {
             let index = self.object_index(usize::try_from(cursor).unwrap_or(0));
-            match state.dead.iter().position(|(i, _)| *i == index) {
-                None => break,
-                Some(position) => {
-                    if clock_microtime() - state.dead[position].1 > self.retry_period as f64 {
-                        state.dead.remove(position);
-                        break;
-                    }
+            if !tried.contains(&index) {
+                let Some(position) = state.dead.iter().position(|(i, _)| *i == index) else {
+                    break;
+                };
+                if clock_microtime() - state.dead[position].1 > self.retry_period as f64 {
+                    state.dead.remove(position);
+                    break;
                 }
             }
             cursor = self.move_cursor(cursor);
@@ -238,19 +252,55 @@ impl RoundRobinTransport {
             .try_for_each(|transport| transport.stop_connection())
     }
 
-    /// `getNextTransport()`.
-    fn next_transport(&self) -> Option<usize> {
+    /// `getNextTransport()`. `tried` is upstream's `$triedTransports`: the
+    /// transports already tried for the message being sent. A nested send
+    /// has its own list, which upstream restores after the nested send.
+    fn next_transport(&self, tried: &[usize]) -> Option<usize> {
         let mut state = self.lock();
         match self.kind {
-            Kind::RoundRobin => self.round_robin_next(&mut state),
+            Kind::RoundRobin => self.round_robin_next(&mut state, tried),
             Kind::Failover => {
                 let current = state.current;
-                if current.is_none_or(|c| Self::is_transport_dead(&state, self.object_index(c))) {
-                    state.current = self.round_robin_next(&mut state);
+                if current
+                    .is_none_or(|c| Self::is_transport_dead(&state, tried, self.object_index(c)))
+                {
+                    state.current = self.round_robin_next(&mut state, tried);
                 }
                 state.current
             }
         }
+    }
+}
+
+/// The message that each transport can read: a generator and a stream that
+/// is not seekable give their content only one time.
+fn replayable(message: &SharedMessage) -> Result<SharedMessage> {
+    let mut copy = message.lock().clone();
+    match &mut copy {
+        AnyMessage::Raw(raw) => return Ok(RawMessage::new(raw.to_string()?).into()),
+        AnyMessage::Email(email) => {
+            if let Some(text) = forward_body(email.get_text_body())? {
+                let charset = email.get_text_charset().unwrap_or("utf-8").to_owned();
+                email.text(Some(text), &charset)?;
+            }
+            if let Some(html) = forward_body(email.get_html_body())? {
+                let charset = email.get_html_charset().unwrap_or("utf-8").to_owned();
+                email.html(Some(html), &charset)?;
+            }
+        }
+        AnyMessage::Message(_) => {}
+    }
+    Ok(SharedMessage::new(copy))
+}
+
+/// The content of a body that is a stream that is not seekable.
+fn forward_body(body: Option<&Body>) -> Result<Option<Body>> {
+    match body {
+        Some(body @ Body::Stream(stream)) if !stream.is_seekable() => {
+            let part = TextPart::new(body.clone(), None, "plain", None)?;
+            Ok(Some(Body::String(part.get_body()?)))
+        }
+        _ => Ok(None),
     }
 }
 
@@ -260,8 +310,22 @@ impl TransportInterface for RoundRobinTransport {
         message: &SharedMessage,
         envelope: Option<&EnvelopeRef>,
     ) -> Result<Option<SentMessage>> {
+        let message = if self.transports.len() > 1 {
+            &replayable(message)?
+        } else {
+            message
+        };
         let mut exception: Option<Error> = None;
-        while let Some(index) = self.next_transport() {
+        let mut tried = Vec::new();
+
+        let mut next = self.next_transport(&tried);
+        if next.is_none() {
+            self.lock().dead.clear();
+            next = self.next_transport(&tried);
+        }
+
+        while let Some(index) = next {
+            tried.push(self.object_index(index));
             let transport = &self.transports[index];
             match transport.send(&message.clone_message(), envelope) {
                 Ok(sent) => return Ok(sent),
@@ -280,6 +344,8 @@ impl TransportInterface for RoundRobinTransport {
                         Some(entry) => entry.1 = now,
                         None => state.dead.push((index, now)),
                     }
+                    drop(state);
+                    next = self.next_transport(&tried);
                 }
                 Err(e) => return Err(e),
             }

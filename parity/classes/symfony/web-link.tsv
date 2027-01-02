@@ -1,4 +1,4 @@
-# symfony/web-link at 5a8a847d3f86ef695a46d10d3591c9eb0ba35dde: upstream file	classes	code lines	status	rust files
+# symfony/web-link at 8ecb8aea28722ee40a9accbb7e03477cafa3c018: upstream file	classes	code lines	status	rust files
 EventListener/AddLinkHeaderListener.php	AddLinkHeaderListener	38	ported	crates/web-link/src/event_listener/add_link_header_listener.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/web-link/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/web-link/src/exception.rs

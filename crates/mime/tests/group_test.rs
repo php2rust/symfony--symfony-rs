@@ -1,4 +1,4 @@
-//! GroupTest.php at symfony/mime v8.2.2.
+//! GroupTest.php at symfony/mime v8.2.3.
 //!
 //! Upstream: symfony/mime Tests/GroupTest.php
 

@@ -18,7 +18,7 @@ use crate::constraints::range::{is_date_time, value_is_numeric};
 fn is_number(value: &Value) -> bool {
     match value {
         Value::Int(_) | Value::Float(_) => true,
-        Value::Object(object) => ["GMP", "BcMath\\Number"]
+        Value::Object(object) => ["GMP", "BcMath\\Number", "Decimal\\Decimal"]
             .iter()
             .any(|class| object.class() == *class || object.instance_of(class)),
         _ => false,

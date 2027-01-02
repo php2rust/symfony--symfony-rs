@@ -17,12 +17,14 @@ use std::sync::atomic::Ordering;
 
 use php2rs_compatibility_tools::value::clock::sleep;
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
+use php2rs_rustfony_cache::exception::{Exception, Kind};
 use php2rs_rustfony_cache::tag_aware_adapter::TAGS_PREFIX;
 use php2rs_rustfony_cache::{
     AdapterInterface, ArrayAdapter, CacheItem, FilesystemAdapter, PruneableInterface,
     ResettableInterface, TagAwareAdapter, TagAwareAdapterInterface,
 };
 use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable, Ttl};
+use rstest::rstest;
 use symfony_cache_contracts::ItemInterface;
 
 use crate::adapter_test_case::{self as cases, Pool, create_cache_pool, time_sensitive};
@@ -124,6 +126,11 @@ fn testNamespaces() {
 }
 
 #[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    cases::test_delete_items_keeps_deferred_items_when_a_key_is_invalid::<Case>();
+}
+
+#[test]
 fn testDefaultLifeTime() {
     cases::test_default_life_time::<Case>();
 }
@@ -181,6 +188,11 @@ fn testRefreshAfterExpires() {
 #[test]
 fn testNamespacesAndTags() {
     tag_cases::test_namespaces_and_tags::<Case>();
+}
+
+#[test]
+fn testKeysCannotOverwriteTags() {
+    tag_cases::test_keys_cannot_overwrite_tags::<Case>();
 }
 
 #[test]
@@ -274,6 +286,90 @@ fn testInvalidateTagsWithArrayAdapter() {
 
 fn binary(bytes: &[u8]) -> Value {
     Value::String(PhpString::from(bytes.to_vec()))
+}
+
+/// PHP throws an `InvalidArgumentException` for the reserved key; the
+/// port's `save()` gives `false`.
+#[test]
+fn testKeysCannotOverwriteTagVersions() {
+    let inner = Arc::new(ArrayAdapter::new());
+    let pool = TagAwareAdapter::new(inner.clone(), None, Some(0.0));
+    let mut item = pool.get_item(b"foo").unwrap();
+    item.set(Value::from("Foo"));
+    pool.save(item.tag(&Value::from("bar")).unwrap());
+    let version = inner.get_item(&tag_id("bar")).unwrap().get();
+
+    let save_reserved = |value: Value| {
+        if let Ok(mut item) = pool.get_item(&tag_id("bar")) {
+            item.set(value);
+            assert!(!pool.save(&item));
+        }
+    };
+    save_reserved(Value::from("other"));
+    assert!(pool.get_item(b"foo").unwrap().is_hit());
+
+    pool.invalidate_tags(&[b"bar"]).unwrap();
+
+    save_reserved(version);
+    assert!(!pool.get_item(b"foo").unwrap().is_hit());
+}
+
+fn defer(pool: &TagAwareAdapter, key: &[u8], value: impl Into<Value>) {
+    let mut item = pool.get_item(key).unwrap();
+    item.set(value.into());
+    pool.save_deferred(&item);
+}
+
+#[test]
+fn testDeleteItemDiscardsTheDeferredItem() {
+    let pool = create_cache_pool::<Case>("testDeleteItemDiscardsTheDeferredItem");
+
+    let mut item = pool.get_item(b"foo").unwrap();
+    item.set(Value::from("bar"));
+    pool.save_deferred(item.tag(&Value::from("baz")).unwrap());
+    defer(&pool, b"other", "value");
+
+    assert!(pool.delete_item(b"foo").unwrap());
+    assert!(!pool.has_item(b"foo").unwrap());
+    assert!(pool.commit());
+    assert!(!pool.has_item(b"foo").unwrap());
+    assert!(!pool.get_item(b"foo").unwrap().is_hit());
+    assert_eq!(Value::from("value"), pool.get_item(b"other").unwrap().get());
+}
+
+#[test]
+fn testDeleteItemsDiscardsTheDeferredItems() {
+    let pool = create_cache_pool::<Case>("testDeleteItemsDiscardsTheDeferredItems");
+
+    defer(&pool, b"a", 1);
+    defer(&pool, b"b", 2);
+    defer(&pool, b"c", 3);
+
+    assert!(pool.delete_items(&[b"a", b"b"]).unwrap());
+    assert!(pool.commit());
+    assert!(!pool.has_item(b"a").unwrap());
+    assert!(!pool.has_item(b"b").unwrap());
+    assert!(pool.has_item(b"c").unwrap());
+}
+
+/// `provideInvalidKeys()`.
+#[rstest]
+#[case::invalid_for_the_pool(b"invalid{key")]
+#[case::reserved_for_tags(b"\0tags\0reserved")]
+fn testDeleteItemsKeepsTheDeferredItemsWhenAKeyIsInvalid(#[case] invalid_key: &[u8]) {
+    let pool = create_cache_pool::<Case>(&format!("invalid-key-{}", invalid_key.len()));
+
+    defer(&pool, b"foo", "bar");
+
+    let error = pool.delete_items(&[b"foo", invalid_key]).unwrap_err();
+    assert_eq!(
+        Kind::InvalidArgument,
+        Exception::of(&*error).expect("a cache exception").kind
+    );
+
+    assert!(pool.has_item(b"foo").unwrap());
+    assert!(pool.commit());
+    assert_eq!(Value::from("bar"), pool.get_item(b"foo").unwrap().get());
 }
 
 #[test]

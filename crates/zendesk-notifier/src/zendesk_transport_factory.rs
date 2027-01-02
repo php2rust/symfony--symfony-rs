@@ -57,6 +57,7 @@ impl ZendeskTransportFactory {
         )?;
         transport
             .set_host(Some(&host))
+            .set_port(dsn.get_port(None))
             .set_ssl(AbstractTransportFactory::get_ssl(dsn));
         Ok(transport)
     }

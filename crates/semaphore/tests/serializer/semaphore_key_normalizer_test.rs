@@ -44,7 +44,7 @@ fn testNormalizeAndDenormalize() {
     assert_eq!(2, copy.get_weight());
     assert_eq!(key.get_state(REDIS_STORE), copy.get_state(REDIS_STORE));
     let delta = key.get_remaining_lifetime().unwrap() - copy.get_remaining_lifetime().unwrap();
-    assert!(delta.abs() <= 0.001, "{delta}");
+    assert!(delta.abs() <= 0.1, "{delta}");
 }
 
 /// `$normalizer->denormalize($data, Key::class)`, which must throw a

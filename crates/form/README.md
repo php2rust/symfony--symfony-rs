@@ -6,7 +6,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Form
 
-Private workspace crate: a port of `symfony/form` v8.2.2 (`8e0f7429`),
+Private workspace crate: a port of `symfony/form` v8.2.3 (`e2281d34`),
 as installed by symfony/demo. It holds the exception classes, the data
 transformer interface and the transformers that need no intl, the
 `Util` classes, the choice lists with their loaders, views,

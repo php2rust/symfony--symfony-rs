@@ -12,7 +12,8 @@ use symfony_http_client::mock_http_client::Returned;
 use symfony_http_client::response::MockResponse;
 use symfony_mailer::header::{MetadataHeader, TagHeader, TrackingHeader};
 use symfony_mailer::test::api::{
-    at, callback_client, json_response, string_of, template_email, tracked_email,
+    assert_error_without_message, at, callback_client, json_response, string_of, template_email,
+    tracked_email, zero_bodies,
 };
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
@@ -582,4 +583,20 @@ fn testPlainTextTrackingHeaderIsResolved() {
 
     assert_eq!([Some("no".to_owned()), None], tracking(&mut email));
     assert!(field(&payload(&mut email), "h:X-Track").is_none());
+}
+
+#[test]
+fn testSendThrowsForErrorResponseWithoutMessage() {
+    assert_error_without_message(
+        |client| transport(Some("us"), Some(client)),
+        r#"Unable to send an email: {"error":"Internal Server Error"} (code 500)."#,
+    );
+}
+
+#[test]
+fn testBodiesEqualToZero() {
+    let payload = payload(&mut zero_bodies());
+
+    assert_eq!(Some("0".to_owned()), string_field(&payload, "text"));
+    assert_eq!(Some("0".to_owned()), string_field(&payload, "html"));
 }

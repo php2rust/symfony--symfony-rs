@@ -3,7 +3,9 @@
 use php2rs_rustfony_forty_six_elks_notifier::FortySixElksTransport;
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
-use symfony_notifier::test::http::{mock_client, mock_response, responses_client};
+use symfony_notifier::test::http::{
+    mock_client, mock_response, recording_client, responses_client,
+};
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
@@ -106,4 +108,15 @@ fn testExceptionIsThrownWhenSendFailed(
     let error = transport.send(&sms("+46701111111", "Hello!")).unwrap_err();
     assert!(error.is_a("Symfony\\Component\\Notifier\\Exception\\TransportException"));
     assert!(error.message().contains(expected_exception_message));
+}
+
+#[test]
+fn testSendMessageEqualToZero() {
+    let (client, requests) = recording_client(|_, _, _| mock_response(r#"{"id":"1"}"#, 200));
+
+    create_transport(Some(client))
+        .send(&sms("+33612345678", "0"))
+        .unwrap();
+
+    assert!(requests.body().contains("&message=0") || requests.body().starts_with("message=0"));
 }

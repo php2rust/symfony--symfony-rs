@@ -99,29 +99,38 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             AttributeExtension::CLASS,
             class.clone(),
             move || {
-                let mut metadata = class_metadata(classes.as_deref(), &class)
-                    .map_err(|e| twig::Error::logic(e.to_string()))?;
-                let functions = name_rust_functions(&mut metadata);
-                let static_methods = static_methods(classes.as_deref(), &metadata);
-                let mut extension = AttributeExtension::new(metadata)
-                    .with_named_functions(functions)
-                    .with_binding(move |callable, parameters| {
-                        let code = callable
-                            .callable()
-                            .and_then(|name| static_methods.get(name).cloned());
-                        with_method(callable, parameters, code)
-                    });
-                if classes
-                    .as_ref()
-                    .is_some_and(|classes| classes.is_a(&class, EXTENSION_INTERFACE))
-                {
-                    extension = extension.of_extension();
-                }
+                let extension = attribute_extension(classes.as_deref(), &class)?;
                 let extension: Rc<dyn Extension> = Rc::new(extension);
                 Ok(extension)
             },
         ))
     });
+}
+
+/// `new AttributeExtension($class)`, of a class of `classes`.
+pub(crate) fn attribute_extension(
+    classes: Option<&ClassRegistry>,
+    class: &str,
+) -> std::result::Result<AttributeExtension, twig::Error> {
+    let mut metadata =
+        class_metadata(classes, class).map_err(|e| twig::Error::logic(e.to_string()))?;
+    let functions = name_rust_functions(&mut metadata);
+    let static_methods = static_methods(classes, &metadata);
+    let extension = AttributeExtension::new(metadata)
+        .with_named_functions(functions)
+        .with_binding(move |callable, parameters| {
+            let code = callable
+                .callable()
+                .and_then(|name| static_methods.get(name).cloned());
+            with_method(callable, parameters, code)
+        });
+    Ok(
+        if classes.is_some_and(|classes| classes.is_a(class, EXTENSION_INTERFACE)) {
+            extension.of_extension()
+        } else {
+            extension
+        },
+    )
 }
 
 /// Gives the methods of an extension of the bridge the paths of their Rust

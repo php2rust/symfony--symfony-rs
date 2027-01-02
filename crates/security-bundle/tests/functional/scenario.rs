@@ -83,6 +83,8 @@ pub enum Step {
     /// `$client->request('GET', $loginLink->getUrl())` for the link of
     /// the last [`Step::LoginLink`].
     RequestLink,
+    /// [`Step::RequestLink`] with the query of the link at another path.
+    RequestLinkAt(&'static str),
     /// `$client->getCookieJar()->get($name)`: path, domain, secure,
     /// httpOnly and sameSite of the cookie, if the jar has it.
     JarCookie(&'static str),
@@ -588,6 +590,12 @@ pub fn run_with(
                     ),
                     Step::RequestLink => {
                         let url = login_link.clone().expect("a login link");
+                        request(client, "GET", &url, RequestOptions::default())
+                    }
+                    Step::RequestLinkAt(path) => {
+                        let link = login_link.as_deref().expect("a login link");
+                        let (_, query) = link.split_once('?').expect("a query");
+                        let url = format!("{path}?{query}");
                         request(client, "GET", &url, RequestOptions::default())
                     }
                     step @ (Step::Cookie(..)

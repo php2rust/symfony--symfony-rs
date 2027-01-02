@@ -335,8 +335,9 @@ impl AzureKeyVault {
             options.insert("json", Value::Array(body.clone()));
             send(&*self.client, "POST", path, options, UNREACHABLE)
         };
-        let (response, status) =
-            send_with_token(&*self.tokens, UNREACHABLE, send, |_, status| status == 401)?;
+        let (response, status) = send_with_token(&*self.tokens, UNREACHABLE, send, |_, status| {
+            Ok(status == 401)
+        })?;
 
         if is_decryption && matches!(status, 400 | 404) {
             return Err(decryption_failed(None));

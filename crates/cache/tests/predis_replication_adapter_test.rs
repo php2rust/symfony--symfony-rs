@@ -169,6 +169,14 @@ fn testNamespaces() {
     cases::test_namespaces::<Case>();
 }
 
+#[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    if skip() {
+        return;
+    }
+    cases::test_delete_items_keeps_deferred_items_when_a_key_is_invalid::<Case>();
+}
+
 /// `testClearWithPrefix()` of AbstractRedisAdapterTestCase.php.
 #[test]
 fn testClearWithPrefix() {

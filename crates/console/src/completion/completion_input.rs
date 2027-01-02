@@ -56,8 +56,27 @@ impl CompletionInput {
     }
 
     /// `bind($definition)`.
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one function, as upstream's bind() is"
+    )]
     pub fn bind(&mut self, definition: InputDefinition) -> Result<()> {
-        self.input.bind(definition)?;
+        self.input.bind(definition.clone())?;
+
+        if self.current_index + 1 < self.tokens.len() {
+            // the tokens after the cursor do not tell what is completed
+            let mut input = Self::from_tokens(
+                self.tokens[..=self.current_index].to_vec(),
+                self.current_index,
+            );
+            input.bind(definition)?;
+            self.completion_type = input.completion_type;
+            self.completion_name = input.completion_name;
+            self.completion_value = input.completion_value;
+
+            return Ok(());
+        }
+
         let relevant = self.relevant_token()?.to_owned();
         if relevant.starts_with('-') {
             // the current token is an input option: complete either option name or option value
@@ -69,7 +88,8 @@ impl CompletionInput {
                 self.completion_value = relevant.clone();
                 return Ok(());
             }
-            if let Some(option) = option.filter(InputOption::accept_value) {
+            let is_complete = self.is_cursor_free()? && has_attached_value(&relevant);
+            if let Some(option) = option.filter(|option| option.accept_value() && !is_complete) {
                 self.completion_type = TYPE_OPTION_VALUE;
                 self.completion_name = Some(option.get_name().to_owned());
                 self.completion_value = if !option_value.is_empty() && option_value != "0" {
@@ -90,6 +110,7 @@ impl CompletionInput {
         if let Some(previous) = previous
             && previous.starts_with('-')
             && !previous.trim_matches('-').is_empty()
+            && !has_attached_value(&previous)
         {
             // check if previous option accepted a value
             if let Some(option) = self
@@ -228,6 +249,16 @@ impl CompletionInput {
         }
         s.trim_end_matches([' ', '\t', '\n', '\r', '\0', '\x0B'])
             .to_owned()
+    }
+}
+
+/// `hasAttachedValue($optionToken)`: whether the option token contains its
+/// value (e.g. `--env=prod` or `-eprod`).
+fn has_attached_value(option_token: &str) -> bool {
+    if option_token.starts_with("--") {
+        option_token.contains('=')
+    } else {
+        option_token.len() > 2
     }
 }
 

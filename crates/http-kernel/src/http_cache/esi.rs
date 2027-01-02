@@ -10,7 +10,7 @@ use php2rs_compatibility_tools::value::PhpString;
 use symfony_http_foundation::request_stack::RequestHandle;
 
 use super::abstract_surrogate::{
-    AbstractSurrogate, foundation, mask_cdata_sections, match_error, pcre, runtime, split_capture,
+    AbstractSurrogate, foundation, mask_cdata_sections, match_error, pcre, split_capture,
     tag_options, unmask,
 };
 use super::response_cache_strategy::ResponseCacheStrategy;
@@ -143,14 +143,14 @@ impl SurrogateInterface for Esi {
 
         let boundary = AbstractSurrogate::generate_body_eval_boundary()?;
         let mut chunks = split_capture(
-            &pcre(r"#<esi\:include\s+(.*?)\s*(?:/|</esi\:include)>#")?,
+            &pcre(r"#(<esi\:include\s+(.*?)\s*(?:/|</esi\:include)>)#")?,
             &content,
         )?;
 
         let options_pattern = pcre(r#"/(src|onerror|alt)="([^"]*?)"/"#)?;
         let mut i = 1;
-        while i < chunks.len() {
-            let options = tag_options(&options_pattern, &chunks[i])?;
+        while i + 1 < chunks.len() {
+            let options = tag_options(&options_pattern, &chunks[i + 1])?;
             let option = |name: &[u8]| {
                 options
                     .iter()
@@ -158,23 +158,21 @@ impl SurrogateInterface for Esi {
                     .map(|(_, v)| v.clone())
             };
 
-            let Some(src) = option(b"src") else {
-                return Err(runtime(
-                    "Unable to process an ESI tag without a \"src\" attribute.",
-                ));
-            };
-
-            let mut chunk = boundary.as_bytes().to_vec();
-            chunk.extend_from_slice(&src);
-            chunk.push(b'\n');
-            chunk.extend(option(b"alt").unwrap_or_default());
-            chunk.push(b'\n');
-            if option(b"onerror").as_deref() == Some(b"continue") {
-                chunk.push(b'1');
+            // a tag without a readable "src" attribute, like one printed in a JSON string, is left as is
+            if let Some(src) = option(b"src") {
+                let mut chunk = boundary.as_bytes().to_vec();
+                chunk.extend_from_slice(&src);
+                chunk.push(b'\n');
+                chunk.extend(option(b"alt").unwrap_or_default());
+                chunk.push(b'\n');
+                if option(b"onerror").as_deref() == Some(b"continue") {
+                    chunk.push(b'1');
+                }
+                chunk.push(b'\n');
+                chunks[i] = chunk;
             }
-            chunk.push(b'\n');
-            chunks[i] = chunk;
-            i += 2;
+            chunks[i + 1].clear();
+            i += 3;
         }
         let mut content = boundary.as_bytes().to_vec();
         content.extend_from_slice(&unmask(&chunks.concat(), &sections));

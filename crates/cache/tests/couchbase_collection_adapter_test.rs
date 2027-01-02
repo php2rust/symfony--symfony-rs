@@ -199,6 +199,13 @@ fn testNamespaces() {
 }
 
 #[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    if available() {
+        cases::test_delete_items_keeps_deferred_items_when_a_key_is_invalid::<Case>();
+    }
+}
+
+#[test]
 fn testDefaultLifeTime() {
     if available() {
         cases::test_default_life_time::<Case>();

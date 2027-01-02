@@ -183,8 +183,8 @@ impl Transport {
         rate_limiter: Option<Arc<dyn RateLimiterFactoryInterface>>,
     ) -> Result<SharedTransport> {
         let transport = self.from_string(dsn)?;
-        if let (Some(rate_limiter), Some(base)) = (rate_limiter, transport.abstract_transport()) {
-            base.set_rate_limiter_factory(rate_limiter);
+        if let Some(rate_limiter) = rate_limiter {
+            transport.set_rate_limiter_factory(rate_limiter);
         }
         Ok(transport)
     }
@@ -217,9 +217,13 @@ impl Transport {
                         break;
                     }
                 }
-                let query = php2rs_compatibility_tools::value::vars::parse_str(
-                    dsn.get(offset + 1..).unwrap_or_default(),
-                );
+                // substr($dsn, $offset + 1, strcspn($dsn, ' )', $offset + 1))
+                let options = dsn.get(offset + 1..).unwrap_or_default();
+                let end = options
+                    .iter()
+                    .position(|b| matches!(b, b' ' | b')'))
+                    .unwrap_or(options.len());
+                let query = php2rs_compatibility_tools::value::vars::parse_str(&options[..end]);
                 let period = query
                     .get(&Key::from("retry_period"))
                     .cloned()

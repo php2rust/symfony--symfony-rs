@@ -6,7 +6,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Intl
 
-Private workspace crate: a port of `symfony/intl` v8.2.2 (`5e80f100`), as
+Private workspace crate: a port of `symfony/intl` v8.2.3 (`1d0a62ec`), as
 installed by symfony/demo. MIT; Symfony source, tests and data copyright
 Fabien Potencier, the data from the Unicode CLDR via ICU 79.1. No PHP
 source code is used. Unofficial, not affiliated with or endorsed by

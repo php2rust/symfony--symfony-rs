@@ -544,6 +544,13 @@ impl dyn Widget {
     pub fn attach(&self, parent: Option<&WidgetRef>, context: &Rc<WidgetContext>) {
         self.base().attach_state(parent, context);
 
+        if self.as_parent().is_some() {
+            // detach() unlinked the descendants from their parents, so their
+            // changes since then did not invalidate this widget
+            let revision = &self.base().render_revision;
+            revision.set(revision.get() + 1);
+        }
+
         if self.as_focusable().is_some()
             && let Some(this) = self.base().this()
         {

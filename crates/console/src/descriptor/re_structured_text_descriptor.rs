@@ -260,10 +260,7 @@ impl Descriptor for ReStructuredTextDescriptor {
         _: &DescribeOptions,
     ) -> Result<()> {
         let name = argument.get_name();
-        // `$name ?: '<none>'."\n".…`: the rest belongs to the `?:` fallback
-        if truthy(name) {
-            return write_rst(output, name);
-        }
+        let name = if truthy(name) { name } else { "<none>" };
         let description = argument.get_description();
         let description = if truthy(description) {
             format!("{}\n\n", replace_line_breaks(description, "\n"))
@@ -273,7 +270,7 @@ impl Descriptor for ReStructuredTextDescriptor {
         write_rst(
             output,
             &format!(
-                "<none>\n{}\n\n{description}- **Is required**: {}\n- **Is array**: {}\n- **Default**: ``{}``",
+                "{name}\n{}\n\n{description}- **Is required**: {}\n- **Is array**: {}\n- **Default**: ``{}``",
                 underline(PARAGRAPHS_CHAR, name),
                 yes_no(argument.is_required()),
                 yes_no(argument.is_array()),

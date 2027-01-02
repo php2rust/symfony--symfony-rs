@@ -5,7 +5,7 @@
 
 use std::sync::{Arc, MutexGuard};
 
-use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key as PhpKey, PhpArray, PhpString, Value};
 use php2rs_rustfony_lock::persisting_store_interface::{
     BlockingStoreInterface as _, PersistingStoreInterface as _,
 };
@@ -13,9 +13,15 @@ use php2rs_rustfony_lock::store::doctrine_dbal_mysql_store::DoctrineDbalMysqlSto
 use php2rs_rustfony_lock::store::doctrine_dbal_store::DbalConnOrUrl;
 use php2rs_rustfony_lock::store::in_memory_store;
 use php2rs_rustfony_lock::{Key, php};
+use php2rust_doctrine_dbal::cache::ArrayResult;
+use php2rust_doctrine_dbal::driver::BoxFuture;
+use php2rust_doctrine_dbal::platforms::{AbstractPlatform, MariaDBPlatform};
 use php2rust_doctrine_dbal::schema::DefaultSchemaManagerFactory;
 use php2rust_doctrine_dbal::tools::DsnParser;
-use php2rust_doctrine_dbal::{Configuration, Connection, DriverManager, ParameterTypes};
+use php2rust_doctrine_dbal::{
+    Configuration, Connection, ConnectionOverrides, DriverManager, Exception as DbalException,
+    ParameterTypes, Result as DbalResult,
+};
 
 use crate::support::method;
 use crate::{
@@ -113,6 +119,14 @@ fn testSaveWithDifferentKeysOnSameResources() {
         return;
     };
     base::save_with_different_keys_on_same_resources(&get_store(), CLASS);
+}
+
+#[test]
+fn testAnotherKeyCannotRefreshTheLock() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    base::another_key_cannot_refresh_the_lock(&get_store(), CLASS);
 }
 
 #[test]
@@ -495,4 +509,81 @@ fn testCloseKeepsAnInjectedConnection() {
     store.close();
 
     assert!(conn.is_connected());
+}
+
+#[test]
+fn testLockIsHeldOnThePrimaryServer() {
+    let Some(_guard) = setup() else {
+        return;
+    };
+    let conn = db::primary_read_replica_connection("pdo_mysql", &connection());
+    let store = store_on(&conn);
+
+    let key = Key::new(test_method("testLockIsHeldOnThePrimaryServer"));
+    store.save(&key).unwrap();
+    assert!(conn.is_connected_to_primary());
+
+    execute(&conn, "DO 1");
+    assert!(store.exists(&key).unwrap());
+
+    store.delete(&key).unwrap();
+    assert!(!store.exists(&key).unwrap());
+}
+
+/// `createStub(Connection::class)` of `testWaitAndSaveOnMariaDb`:
+/// `MariaDB` gives NULL when the timeout of `GET_LOCK()` is negative.
+struct MariaDbStub {
+    platform: MariaDBPlatform,
+}
+
+impl ConnectionOverrides for MariaDbStub {
+    fn execute_query<'c, 'a>(
+        &'a self,
+        connection: &'c Connection,
+        _sql: &'a str,
+        params: &'a PhpArray,
+        _types: &'a ParameterTypes,
+    ) -> Option<BoxFuture<'a, Result<DbalResult<'c>, DbalException>>>
+    where
+        'c: 'a,
+    {
+        let timeout = params.get(&PhpKey::from("timeout")).map_or(0, db::int);
+        let value = if timeout < 0 {
+            Value::Null
+        } else {
+            Value::Int(1)
+        };
+        let rows = ArrayResult::new(vec![PhpString::from("1")], vec![PhpArray::list([value])]);
+        Some(Box::pin(async move {
+            Ok(DbalResult::new(Box::new(rows), connection))
+        }))
+    }
+
+    fn get_database_platform<'a>(
+        &'a self,
+        _connection: &'a Connection,
+    ) -> Option<
+        BoxFuture<'a, Result<&'a (dyn AbstractPlatform + Send + Sync + 'static), DbalException>>,
+    > {
+        let platform: &(dyn AbstractPlatform + Send + Sync + 'static) = &self.platform;
+        Some(Box::pin(async move { Ok(platform) }))
+    }
+}
+
+#[test]
+fn testWaitAndSaveOnMariaDb() {
+    let conn = Arc::new(Connection::with_overrides(
+        PhpArray::new(),
+        Arc::new(php2rust_doctrine_dbal::driver::pdo_mysql::Driver),
+        None,
+        Arc::new(MariaDbStub {
+            platform: MariaDBPlatform::default(),
+        }),
+    ));
+
+    let store = store_on(&conn);
+    let key = Key::new(test_method("testWaitAndSaveOnMariaDb"));
+    store.wait_and_save(&key).unwrap();
+
+    assert!(store.exists(&key).unwrap());
 }

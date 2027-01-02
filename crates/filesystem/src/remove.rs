@@ -49,8 +49,10 @@ pub(crate) fn remove(files: Vec<Vec<u8>>) -> Result<(), Error> {
 }
 
 fn do_remove(native: &impl Native, files: Vec<Vec<u8>>, is_recursive: bool) -> Result<(), Error> {
-    for file in files.into_iter().rev() {
-        if fs::is_link(&file) {
+    for mut file in files.into_iter().rev() {
+        let link = rtrim_separators(&file);
+        if fs::is_link(link) {
+            file.truncate(link.len());
             // https://bugs.php.net/52176: on Windows a link to a
             // directory is removed with rmdir()
             let Boxed { value, warning } = php::unlink_boxed(&file);
@@ -75,6 +77,15 @@ fn do_remove(native: &impl Native, files: Vec<Vec<u8>>, is_recursive: bool) -> R
         }
     }
     Ok(())
+}
+
+/// `rtrim($file, '\\' === \DIRECTORY_SEPARATOR ? '/\\' : '/')`.
+fn rtrim_separators(file: &[u8]) -> &[u8] {
+    let end = file
+        .iter()
+        .rposition(|&c| c != b'/' && !(cfg!(windows) && c == b'\\'))
+        .map_or(0, |i| i + 1);
+    &file[..end]
 }
 
 fn failed(kind: &str, file: &[u8], reason: Option<String>) -> Error {

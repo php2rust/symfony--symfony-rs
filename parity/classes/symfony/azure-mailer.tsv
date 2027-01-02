@@ -1,5 +1,5 @@
-# symfony/azure-mailer at 03365c465c42b97c6fb218e2ff6274409bcb2cb4: upstream file	classes	code lines	status	rust files
+# symfony/azure-mailer at 57489a2914f4c01815787c53fde75ba3ba1226e6: upstream file	classes	code lines	status	rust files
 RemoteEvent/AzurePayloadConverter.php	AzurePayloadConverter	68	ported	crates/azure-mailer/src/remote_event/azure_payload_converter.rs
-Transport/AzureApiTransport.php	AzureApiTransport	190	ported	crates/azure-mailer/src/transport/azure_api_transport.rs
+Transport/AzureApiTransport.php	AzureApiTransport	194	ported	crates/azure-mailer/src/transport/azure_api_transport.rs
 Transport/AzureTransportFactory.php	AzureTransportFactory	25	ported	crates/azure-mailer/src/transport/azure_transport_factory.rs
 Webhook/AzureRequestParser.php	AzureRequestParser	54	ported	crates/azure-mailer/src/webhook/azure_request_parser.rs

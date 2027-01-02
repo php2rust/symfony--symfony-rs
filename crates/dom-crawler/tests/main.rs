@@ -11,6 +11,7 @@
 
 mod constraint_test;
 mod crawler_test;
+mod encodings_recorded;
 mod field_test;
 mod form_test;
 mod html5_recorded;

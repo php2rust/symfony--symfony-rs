@@ -1,4 +1,4 @@
-//! HtmlTranslatorTest.php at symfony/translation v8.2.2. Names and
+//! HtmlTranslatorTest.php at symfony/translation v8.2.3. Names and
 //! assertions are PHPUnit's; the providers' parameters and tags are written
 //! as JSON, where `{"$stringable": 1}` is upstream's object with a
 //! `__toString()` method and `{"$message": ..., "$p": ...}` a

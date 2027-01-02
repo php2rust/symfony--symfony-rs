@@ -36,6 +36,20 @@ fn recursive_construct(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown>
     Ok(Value::Null)
 }
 
+/// `ConstructorCallsDummy::__construct(public ?int $sortOrder = null, public string $name = 'default')`.
+#[expect(clippy::unnecessary_wraps, reason = "a method body returns a Result")]
+fn count_construct(_: &This<'_>, _: &[Value]) -> Result<Value, Thrown> {
+    CONSTRUCTED.set(CONSTRUCTED.get() + 1);
+    Ok(Value::Null)
+}
+
+/// `VariadicIntDummy::__construct(int ...$ints)`.
+fn variadic_int_construct(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
+    CONSTRUCTED.set(CONSTRUCTED.get() + 1);
+    this.set("ints", args[0].clone())?;
+    Ok(Value::Null)
+}
+
 /// `RecursiveVariadicConstructorDummy::__construct(string $name, self ...$children)`.
 fn recursive_variadic_construct(this: &This<'_>, args: &[Value]) -> Result<Value, Thrown> {
     CONSTRUCTED.set(CONSTRUCTED.get() + 1);
@@ -535,6 +549,13 @@ pub fn bodies() -> HashMap<String, RustBody> {
         ("DummyNestedUnionB", "__construct", count_nested_union),
         (
             "Fixtures\\RecursiveConstructorDummy",
+            "__construct",
+            recursive_construct,
+        ),
+        ("ConstructorCallsDummy", "__construct", count_construct),
+        ("VariadicIntDummy", "__construct", variadic_int_construct),
+        (
+            "Fixtures\\RecursiveListConstructorDummy",
             "__construct",
             recursive_construct,
         ),

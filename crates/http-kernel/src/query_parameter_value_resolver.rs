@@ -217,6 +217,17 @@ impl QueryParameterValueResolver {
         Ok((filter, enum_type))
     }
 
+    /// `isStaged()`: whether the value of the argument is left to the
+    /// resolvers that follow.
+    fn is_staged(&self, argument: &ArgumentMetadata) -> bool {
+        argument.get_type().is_some_and(|type_name| {
+            !argument.is_variadic()
+                && argument.has_class_type()
+                && self.uids.uid_class(type_name).is_none()
+                && self.backing_type(type_name).is_none()
+        })
+    }
+
     /// `$type::from()` of a backed enum's values and
     /// `$uidType::fromString()` of a uid's (`null` when not one).
     fn convert(
@@ -260,6 +271,15 @@ impl QueryParameterValueResolver {
                 _ => None,
             }
         })
+    }
+}
+
+/// `$argument->hasDefaultValue() ? $argument->getDefaultValue() : null`.
+pub(crate) fn missing_value(argument: &ArgumentMetadata) -> Result<Value, Throwable> {
+    if argument.has_default_value() {
+        argument.get_default_value()
+    } else {
+        Ok(Value::Null)
     }
 }
 
@@ -530,7 +550,12 @@ impl ValueResolverInterface for QueryParameterValueResolver {
             request.with(|r| r.query().all().get(&Key::from(name.clone())).cloned())
         else {
             if argument.is_nullable() || argument.has_default_value() {
-                return Ok(Vec::new());
+                // don't let the next resolvers look for a value elsewhere, as EntityValueResolver does with the "id" attribute
+                return if self.is_staged(argument) {
+                    Ok(vec![missing_value(argument)?])
+                } else {
+                    Ok(Vec::new())
+                };
             }
 
             return Err(HttpException::from_status_code(
@@ -579,10 +604,7 @@ impl ValueResolverInterface for QueryParameterValueResolver {
         let uid_type = type_name.and_then(|t| self.uids.uid_class(t));
 
         if let Some(type_name) = type_name
-            && uid_type.is_none()
-            && !argument.is_variadic()
-            && self.backing_type(type_name).is_none()
-            && argument.has_class_type()
+            && self.is_staged(argument)
         {
             if matches!(value, Value::Array(_)) {
                 return Err(invalid(validation_failed_code, &name_str));

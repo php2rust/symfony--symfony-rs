@@ -10,7 +10,7 @@ use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
 use symfony_notifier::transport::http_support::{
-    array, array_filter, at, get, nullable, request, status_code, str_or, text, to_array,
+    array, at, get, nullable, request, status_code, str_or, text, to_array, without_empty,
 };
 use symfony_notifier::transport::{AbstractTransport, SharedHttpClient, http_client};
 use symfony_notifier::{Error, Result};
@@ -113,7 +113,7 @@ impl ClickatellTransport {
             &endpoint,
             array([
                 ("headers", Value::Array(headers)),
-                ("json", Value::Array(array_filter(&options))),
+                ("json", Value::Array(without_empty(&options))),
             ]),
         )?;
 

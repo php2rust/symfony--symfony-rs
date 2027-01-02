@@ -1,4 +1,4 @@
-# symfony/pager-duty-notifier at 636239d56a25e9a3ac4ac68ad8e5d5d879486039: upstream test	method	status	rust test
+# symfony/pager-duty-notifier at 2f94cb56422956b4b97826a7e133642ca79050f0: upstream test	method	status	rust test
 Tests/PagerDutyOptionsTest.php	PagerDutyOptionsTest::testAttachCustomDetails	ported	crates/pager-duty-notifier/tests/pager_duty_options_test.rs::testAttachCustomDetails
 Tests/PagerDutyOptionsTest.php	PagerDutyOptionsTest::testDefaultTimestampFollowsClockMockWithoutTheClockComponent	n/a: ClassExistsMock hides the Clock component at run time; in Rust the crate always has it	
 Tests/PagerDutyOptionsTest.php	PagerDutyOptionsTest::testDefaultTimestampFollowsTheGivenClock	ported	crates/pager-duty-notifier/tests/pager_duty_options_test.rs::testDefaultTimestampFollowsTheGivenClock
@@ -12,6 +12,7 @@ Tests/PagerDutyTransportFactoryTest.php	PagerDutyTransportFactoryTest::testUnsup
 Tests/PagerDutyTransportTest.php	PagerDutyTransportTest::testCanSetCustomHost	ported	crates/pager-duty-notifier/tests/pager_duty_transport_test.rs::testCanSetCustomHost
 Tests/PagerDutyTransportTest.php	PagerDutyTransportTest::testCanSetCustomHostAndPort	ported	crates/pager-duty-notifier/tests/pager_duty_transport_test.rs::testCanSetCustomHostAndPort
 Tests/PagerDutyTransportTest.php	PagerDutyTransportTest::testCanSetCustomPort	ported	crates/pager-duty-notifier/tests/pager_duty_transport_test.rs::testCanSetCustomPort
+Tests/PagerDutyTransportTest.php	PagerDutyTransportTest::testSendWithErrorResponseThrows	ported	crates/pager-duty-notifier/tests/pager_duty_transport_test.rs::testSendWithErrorResponseThrows
 Tests/PagerDutyTransportTest.php	PagerDutyTransportTest::testSupportedMessages	ported	crates/pager-duty-notifier/tests/pager_duty_transport_test.rs::testSupportedMessages
 Tests/PagerDutyTransportTest.php	PagerDutyTransportTest::testToString	ported	crates/pager-duty-notifier/tests/pager_duty_transport_test.rs::testToString
 Tests/PagerDutyTransportTest.php	PagerDutyTransportTest::testUnsupportedMessages	ported	crates/pager-duty-notifier/tests/pager_duty_transport_test.rs::testUnsupportedMessages

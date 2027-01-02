@@ -8,6 +8,7 @@
 
 use std::io::{self, Write};
 use std::sync::{Mutex, OnceLock, PoisonError};
+use std::thread::sleep;
 use std::time::{Duration, Instant};
 
 use flate2::Compression;
@@ -36,6 +37,26 @@ fn inflate(request: &Request, output: &mut Output<'_>) -> io::Result<()> {
             let body = format!("{}0\r\n\r\n", "1\r\nx\r\n".repeat(100_000));
             return output.echo(body.as_bytes());
         }
+        b"/content-encoding" => {
+            let name = target.get(path.len() + 1..).unwrap_or_default();
+            output.header(&[b"Content-Encoding: ", name].concat(), true, 0);
+            return output.echo(&gzencode(b"foo")?);
+        }
+        b"/members" => {
+            output.header(b"Content-Encoding: gzip", true, 0);
+            return output.echo(&[gzencode(b"first ")?, gzencode(b"second ")?].concat());
+        }
+        b"/split-members" => {
+            output.header(b"Content-Encoding: gzip", true, 0);
+            let member = gzencode(b"second ")?;
+            output.echo(&[gzencode(b"first ")?.as_slice(), &member[..12]].concat())?;
+            output.flush()?;
+            sleep(Duration::from_millis(100));
+            output.echo(&member[12..])?;
+            output.flush()?;
+            sleep(Duration::from_millis(100));
+            return output.echo(&[0; 8]);
+        }
         b"/matrix-error" => output.http_response_code(500),
         b"/matrix" => {}
         _ => return Ok(()),
@@ -45,9 +66,14 @@ fn inflate(request: &Request, output: &mut Output<'_>) -> io::Result<()> {
 
     output.header(b"Content-Type: application/json", true, 0);
     output.header(b"Content-Encoding: gzip", true, 0);
+    output.echo(&gzencode(&body)?)
+}
+
+/// `gzencode($data)`.
+fn gzencode(data: &[u8]) -> io::Result<Vec<u8>> {
     let mut encoder = GzEncoder::new(Vec::new(), Compression::default());
-    encoder.write_all(&body)?;
-    output.echo(&encoder.finish()?)
+    encoder.write_all(data)?;
+    encoder.finish()
 }
 
 /// `setUpBeforeClass()`: the server, started once.
@@ -158,4 +184,32 @@ fn testManyTinyChunksAreReadInLinearTime() {
     assert!("x".repeat(100_000).as_bytes() == response.get_content(true).unwrap().as_bytes());
     // Upstream allows 4 seconds; this is a debug build.
     assert!(start.elapsed() < Duration::from_secs(10));
+}
+
+/// The content of `$client->request('GET', $this->url($path))`.
+fn assert_content(expected: &str, path: &str) {
+    for (name, create_client) in clients() {
+        let response = create_client().get(&url(path)).unwrap();
+        assert_eq!(
+            expected,
+            response.get_content(true).unwrap().to_string(),
+            "{name}"
+        );
+    }
+}
+
+#[test]
+#[expect(non_snake_case, reason = "upstream's test name")]
+fn testAllTheMembersOfAGzipBodyAreDecoded() {
+    let _guard = set_up();
+    assert_content("first second ", "/members");
+    assert_content("first second ", "/split-members");
+}
+
+#[test]
+#[expect(non_snake_case, reason = "upstream's test name")]
+fn testNamesOfTheGzipContentCoding() {
+    let _guard = set_up();
+    assert_content("foo", "/content-encoding?GZIP");
+    assert_content("foo", "/content-encoding?x-gzip");
 }

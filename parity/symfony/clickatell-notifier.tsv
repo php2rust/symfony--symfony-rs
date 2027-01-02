@@ -1,4 +1,4 @@
-# symfony/clickatell-notifier at e61ca5d9de20319792f0aacc51398d8afbdb0333: upstream test	method	status	rust test
+# symfony/clickatell-notifier at 395c958aa02b921034a0792c20e20bb730a76773: upstream test	method	status	rust test
 Tests/ClickatellTransportFactoryTest.php	ClickatellTransportFactoryTest::testCreate	ported	crates/clickatell-notifier/tests/clickatell_transport_factory_test.rs::testCreate
 Tests/ClickatellTransportFactoryTest.php	ClickatellTransportFactoryTest::testIncompleteDsnException	ported	crates/clickatell-notifier/tests/clickatell_transport_factory_test.rs::testIncompleteDsnException
 Tests/ClickatellTransportFactoryTest.php	ClickatellTransportFactoryTest::testSupports	ported	crates/clickatell-notifier/tests/clickatell_transport_factory_test.rs::testSupports
@@ -8,6 +8,7 @@ Tests/ClickatellTransportTest.php	ClickatellTransportTest::testCanSetCustomHostA
 Tests/ClickatellTransportTest.php	ClickatellTransportTest::testCanSetCustomPort	ported	crates/clickatell-notifier/tests/clickatell_transport_test.rs::testCanSetCustomPort
 Tests/ClickatellTransportTest.php	ClickatellTransportTest::testExceptionIsThrownWhenHttpSendFailed	ported	crates/clickatell-notifier/tests/clickatell_transport_test.rs::testExceptionIsThrownWhenHttpSendFailed
 Tests/ClickatellTransportTest.php	ClickatellTransportTest::testExceptionIsThrownWhenNonMessageIsSend	ported	crates/clickatell-notifier/tests/clickatell_transport_test.rs::testExceptionIsThrownWhenNonMessageIsSend
+Tests/ClickatellTransportTest.php	ClickatellTransportTest::testSendMessageEqualToZero	ported	crates/clickatell-notifier/tests/clickatell_transport_test.rs::testSendMessageEqualToZero
 Tests/ClickatellTransportTest.php	ClickatellTransportTest::testSupportedMessages	ported	crates/clickatell-notifier/tests/clickatell_transport_test.rs::testSupportedMessages
 Tests/ClickatellTransportTest.php	ClickatellTransportTest::testToString	ported	crates/clickatell-notifier/tests/clickatell_transport_test.rs::testToString
 Tests/ClickatellTransportTest.php	ClickatellTransportTest::testUnsupportedMessages	ported	crates/clickatell-notifier/tests/clickatell_transport_test.rs::testUnsupportedMessages

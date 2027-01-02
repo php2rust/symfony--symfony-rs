@@ -12,7 +12,7 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::PhpArray;
+use php2rs_compatibility_tools::value::{PhpArray, php_array};
 use php2rs_rustfony_cache::exception::Exception;
 use php2rs_rustfony_cache::php_redis::Redis;
 use php2rs_rustfony_cache::redis_trait::RedisConnection;
@@ -20,6 +20,7 @@ use php2rs_rustfony_cache::session::redis_session_handler;
 use php2rs_rustfony_cache::session::session_handler_factory::{
     Connection, Handler, create_handler,
 };
+use rstest::rstest;
 use symfony_http_foundation::session::storage::handler::{
     Ttl, session_handler_factory as hf_factory,
 };
@@ -87,4 +88,27 @@ fn testCredentialsAreNotExposedInTrace() {
             "{message}"
         );
     }
+}
+
+#[rstest]
+#[case::host("redis://localhost?prefix=foo&ttl=3600", "foo", 3600)]
+#[case::host_without_options("redis://localhost", "default", 60)]
+#[case::host_with_a_fragment("redis://localhost?ttl=3600&prefix=foo#bar", "foo", 3600)]
+#[case::socket("redis:///var/run/redis.sock?prefix=foo&ttl=3600", "foo", 3600)]
+#[case::socket_without_options("redis:///var/run/redis.sock", "default", 60)]
+#[case::socket_with_a_password("redis://pass@/var/run/redis.sock?prefix=foo&ttl=3600", "foo", 3600)]
+#[case::list_of_hosts("redis:?host[localhost]&prefix=foo&ttl=3600", "foo", 3600)]
+fn testOptionsOfRedisDsn(
+    #[case] connection: &str,
+    #[case] expected_prefix: &str,
+    #[case] expected_ttl: i64,
+) {
+    let options = php_array!["prefix" => "default", "ttl" => 60];
+    let handler = create_handler(dsn(connection), &options, None).unwrap();
+    let Handler::Redis(handler) = handler else {
+        panic!("not a RedisSessionHandler");
+    };
+
+    assert_eq!(expected_prefix.as_bytes(), handler.prefix());
+    assert!(matches!(handler.ttl(), Some(Ttl::Seconds(ttl)) if *ttl == expected_ttl));
 }

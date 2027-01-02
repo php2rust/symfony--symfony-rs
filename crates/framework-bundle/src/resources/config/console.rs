@@ -61,7 +61,7 @@ const SUGGEST_MISSING_PACKAGE_SUBSCRIBER: &str =
     "Symfony\\Bundle\\FrameworkBundle\\EventListener\\SuggestMissingPackageSubscriber";
 const VALIDATE_QUESTION_INPUT_LISTENER: &str =
     "Symfony\\Component\\Console\\EventListener\\ValidateQuestionInputListener";
-const XLIFF_LINT_COMMAND: &str = "Symfony\\Component\\Translation\\Command\\XliffLintCommand";
+const XLIFF_LINT_COMMAND: &str = "Symfony\\Bundle\\FrameworkBundle\\Command\\XliffLintCommand";
 const YAML_LINT_COMMAND: &str = "Symfony\\Bundle\\FrameworkBundle\\Command\\YamlLintCommand";
 const YAML_LINT_SCHEMA_RESOLVER: &str =
     "Symfony\\Bundle\\FrameworkBundle\\Command\\YamlLintSchemaResolver";
@@ -331,7 +331,8 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
         .args(php_array![
             service("filesystem"),
             service("error_renderer.html"),
-            service(ENTRYPOINT_LOOKUP_INTERFACE).null_on_invalid()
+            service(ENTRYPOINT_LOOKUP_INTERFACE).null_on_invalid(),
+            service("services_resetter")
         ])?
         .tag("console.command", PhpArray::new())?;
     services

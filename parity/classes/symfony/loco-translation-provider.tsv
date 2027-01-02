@@ -1,3 +1,3 @@
-# symfony/loco-translation-provider at 2b00ffd82e9b3a0084e193c5cfa38171ace573b2: upstream file	classes	code lines	status	rust files
+# symfony/loco-translation-provider at 3786b3b85171623b0882b93f492e7ccdf53f3279: upstream file	classes	code lines	status	rust files
 LocoProvider.php	LocoProvider	256	ported	crates/loco-translation-provider/src/loco_provider.rs
 LocoProviderFactory.php	LocoProviderFactory	57	ported	crates/loco-translation-provider/src/loco_provider_factory.rs

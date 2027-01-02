@@ -771,7 +771,7 @@ fn get_argument_nodes(
             argument_xml.set_attribute("type", "constant");
             argument_xml.append_text(&format_value(&argument));
         } else {
-            argument_xml.append_text(&string(&argument));
+            argument_xml.append_text(&format_parameter(&argument));
         }
 
         nodes.push(argument_xml);

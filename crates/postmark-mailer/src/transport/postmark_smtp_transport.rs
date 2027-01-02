@@ -50,7 +50,8 @@ impl PostmarkSmtpTransport {
             None,
             None,
         )
-        .with_class(CLASS);
+        .with_class(CLASS)
+        .with_tracking_headers(Self::add_tracking_headers);
         esmtp.set_require_tls(true);
         esmtp.set_username(id);
         esmtp.set_password(id);
@@ -65,6 +66,21 @@ impl PostmarkSmtpTransport {
     pub fn set_message_stream(mut self, message_stream: impl Into<String>) -> Self {
         self.message_stream = Some(message_stream.into());
         self
+    }
+
+    /// `addTrackingHeaders($headers)` (protected; public here for upstream's
+    /// `ReflectionMethod` tests): an explicit `X-PM-Track*` header wins over
+    /// the generic one.
+    ///
+    /// # Errors
+    ///
+    /// When a header cannot be added.
+    pub fn add_tracking_headers(headers: &mut Headers) -> symfony_mime::Result<()> {
+        TrackingHeader::replace_with_native(
+            headers,
+            ("X-PM-TrackOpens", ["true", "false"]),
+            ("X-PM-TrackLinks", ["HtmlAndText", "None"]),
+        )
     }
 
     /// `addPostmarkHeaders($message)` (private; public here for
@@ -112,12 +128,6 @@ impl PostmarkSmtpTransport {
                 }
             }
         }
-
-        TrackingHeader::replace_with_native(
-            headers,
-            ("X-PM-TrackOpens", ["true", "false"]),
-            ("X-PM-TrackLinks", ["HtmlAndText", "None"]),
-        )?;
 
         if let Some(message_stream) = &self.message_stream
             && !headers.has("X-PM-Message-Stream")

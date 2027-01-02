@@ -509,6 +509,20 @@ fn testExtractConstructorTypes() {
 }
 
 #[test]
+fn testExtractConstructorTypesWithUntypedParams() {
+    let class = fixture("ConstructorDummyWithUntypedParams");
+    let rows = || {
+        vec![
+            (class.clone(), "name", None),
+            (class.clone(), "flags", None),
+            (class.clone(), "tags", Some(list(Type::string()))),
+        ]
+    };
+    check_constructor_rows(rows());
+    check_rows(&extractor(), rows());
+}
+
+#[test]
 fn testExtractConstructorTypesReturnNullOnEmptyDocBlock() {
     let class = fixture("ConstructorDummyWithoutDocBlock");
     check_constructor_rows(
@@ -1236,6 +1250,27 @@ fn testInheritedTypes() {
             "addedNative",
             Some(items()),
         ),
+        // native type that fits the inherited type
+        (
+            fixture("PhpDocInheritance\\AddsNativeTypes"),
+            "collection",
+            Some(nullable(
+                Type::collection(
+                    obj("Traversable"),
+                    Some(fobj("PhpDocInheritance\\Item")),
+                    Some(Type::int()),
+                    IsList::No,
+                )
+                .unwrap(),
+            )),
+        ),
+        // native type more precise than mixed
+        (fixture("PhpDocInheritance\\AddsNativeTypes"), "id", None),
+        // native type more precise than the inherited types of the accessor
+        // and of the mutator
+        (fixture("PhpDocInheritance\\AddsNativeTypes"), "owner", None),
+        // native array more precise than an inherited iterable
+        (fixture("PhpDocInheritance\\AddsNativeTypes"), "lines", None),
         // docblock with a description only
         (
             fixture("PhpDocInheritance\\ChildDummy"),

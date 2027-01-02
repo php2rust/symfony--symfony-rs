@@ -512,6 +512,7 @@ fn testEmptyVariadic() {
 
 #[rstest]
 #[case::invalid_date("Invalid DateTime Format", None)]
+#[case::nonexistent_date("2021-02-29", None)]
 #[case::invalid_format("2012-07-21", Some("d.m.Y"))]
 #[case::invalid_ymd_format("2012-21-07", Some("Y-m-d"))]
 fn testRuntimeException(#[case] value: &str, #[case] format: Option<&str>) {
@@ -565,6 +566,13 @@ fn since(value: &str) -> Input {
     "2016-09-08 +1 hour",
     "2016-09-08 01:00:00.000000"
 )]
+#[case::midnight_of_the_next_day(
+    Class::Interface,
+    "2016-09-08 24:00",
+    "2016-09-09 00:00:00.000000"
+)]
+#[case::day_of_the_year(Class::Interface, "2016-060", "2016-02-29 00:00:00.000000")]
+#[case::last_day_of_a_month(Class::Interface, "last day of february", "2022-02-28 00:00:00.000000")]
 fn testRelativeDateWithClock(
     #[case] class: Class,
     #[case] value: &str,
@@ -794,4 +802,26 @@ fn testExplicitSourceDoesNotCrossFallBack() {
     ] {
         assert_eq!([Value::Null], *resolve_since(input, attribute, true));
     }
+}
+
+#[test]
+fn testInvalidFormatWithDatePoint() {
+    let parameter = created_at_parameter(DATE_POINT).with(MapDateTime::format("d.m.Y"));
+    let error = resolve(
+        &resolver(None),
+        "createdAt",
+        &created_at("2012-07-21"),
+        &parameter,
+        &invoke(),
+    )
+    .expect_err("RuntimeException");
+
+    assert_eq!("RuntimeException", error.class());
+    assert!(
+        error
+            .message()
+            .contains("Invalid date given for parameter \"$createdAt\"."),
+        "{}",
+        error.message()
+    );
 }

@@ -145,12 +145,12 @@ pub(super) fn configure(container: &ContainerConfigurator) -> Result<()> {
         .tag("monolog.logger", php_array!["channel" => "security"])?;
     services
         .set(Some("cache.security_token_verifier"), None)?
-        .parent("cache.system")?
+        .parent("cache.app")?
         .private()?
         .tag("cache.pool", PhpArray::new())?
         .tag(
             "container.remove_if_missing",
-            php_array!["service" => "cache.system"],
+            php_array!["service" => "cache.app"],
         )?;
 
     Ok(())

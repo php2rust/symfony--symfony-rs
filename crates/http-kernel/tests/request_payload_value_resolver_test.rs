@@ -19,7 +19,7 @@ use php2rs_rustfony_http_kernel::controller_attributes_listener::ControllerAttri
 use php2rs_rustfony_http_kernel::controller_metadata::ArgumentMetadata;
 use php2rs_rustfony_http_kernel::event::{ControllerArgumentsEvent, ControllerEvent};
 use php2rs_rustfony_http_kernel::exception::{
-    HttpException, PhpClass, PhpException, Throwable, instance_of,
+    HttpException, PhpClass, PhpException, Throwable, instance_of, message_of,
 };
 use php2rs_rustfony_http_kernel::http_kernel::KernelEvents;
 use php2rs_rustfony_http_kernel::map_payload_attribute::{MapQueryString, MapRequestPayload};
@@ -1236,6 +1236,84 @@ fn testRequestArrayDenormalization() {
     assert_eq!(
         (true, 1),
         (equal_lists(&[payload], &arguments), validator.calls().len())
+    );
+}
+
+/// `#[MapRequestPayload(type: RequestPayload::class)] array $prices`.
+fn prices_argument() -> ArgumentMetadata {
+    let attribute = MapRequestPayload {
+        type_: Some(class("RequestPayload")),
+        ..MapRequestPayload::default()
+    };
+    argument(
+        "prices",
+        Some("array"),
+        false,
+        None,
+        false,
+        attribute.object(),
+    )
+}
+
+#[rstest]
+#[case::null("application/json", "null")]
+#[case::int("application/json", "1")]
+#[case::string("application/json", "\"foo\"")]
+#[case::bool("application/json", "true")]
+#[case::xml("application/xml", "<response>foo</response>")]
+fn testRequestArrayDenormalizationWithNonArrayPayload(#[case] type_: &str, #[case] content: &str) {
+    let serializer = serializer(
+        vec![
+            Arc::new(ArrayDenormalizer::default()),
+            object_normalizer(false),
+        ],
+        vec![json(), Arc::new(XmlEncoder::default())],
+    );
+    let validator = MockValidator::valid();
+    let resolver = resolver(serializer, Some(validator.clone()));
+    let request = create(
+        "/",
+        "POST",
+        PhpArray::new(),
+        PhpArray::new(),
+        content_type(type_),
+        Some(content),
+    );
+
+    let error = run(&resolver, &request, &prices_argument()).unwrap_err();
+
+    assert_eq!(
+        (
+            Some(422),
+            Some("This value should be of type array.".to_owned()),
+            0
+        ),
+        (
+            validation_failed(&error).map(|(status, _)| status),
+            first_message(&error),
+            validator.calls().len()
+        )
+    );
+}
+
+#[test]
+fn testRequestArrayDenormalizationWithoutSupportingDenormalizer() {
+    let resolver = resolver(object_json_serializer(), None);
+    let request = post_json(Some(r#"[{"price": 50}]"#));
+
+    let error = run(&resolver, &request, &prices_argument()).unwrap_err();
+
+    let message = message_of(error.as_ref()).to_string_lossy().into_owned();
+    assert!(
+        error
+            .downcast_ref::<SerializerError>()
+            .is_some_and(|e| e
+                .is_a("Symfony\\Component\\Serializer\\Exception\\NotNormalizableValueException")),
+        "{message}"
+    );
+    assert!(
+        message.contains("no supporting normalizer found"),
+        "{message}"
     );
 }
 

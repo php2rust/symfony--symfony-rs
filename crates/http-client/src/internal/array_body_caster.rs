@@ -12,9 +12,10 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::stream::Resource;
+use php2rs_compatibility_tools::value::value::{Object, same_object};
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 
-use crate::exception::Result;
+use crate::exception::{Exception, Result};
 use crate::response::stream_wrapper::StreamWrapper;
 use crate::shared::ResponseValue;
 
@@ -27,16 +28,33 @@ pub type OnStream<'a> = dyn FnMut(Resource) -> Result<Value> + 'a;
 ///
 /// # Errors
 ///
-/// What `on_stream` or a response's `toStream()` raises.
+/// What `on_stream` or a response's `toStream()` raises, or an
+/// `InvalidArgumentException` for an object that contains itself.
 pub fn cast(body: &PhpArray, on_stream: &mut OnStream<'_>) -> Result<PhpArray> {
+    cast_array(body, on_stream, &mut Vec::new())
+}
+
+/// `cast($body, $onStream, $parents)`: `parents` are the objects that
+/// contain `body`.
+fn cast_array(
+    body: &PhpArray,
+    on_stream: &mut OnStream<'_>,
+    parents: &mut Vec<Object>,
+) -> Result<PhpArray> {
     body.iter()
-        .map(|(key, value)| Ok((key.clone(), cast_value(value, on_stream)?)))
+        .map(|(key, value)| Ok((key.clone(), cast_value(value, on_stream, parents)?)))
         .collect()
 }
 
-fn cast_value(value: &Value, on_stream: &mut OnStream<'_>) -> Result<Value> {
+fn cast_value(
+    value: &Value,
+    on_stream: &mut OnStream<'_>,
+    parents: &mut Vec<Object>,
+) -> Result<Value> {
     let object = match value {
-        Value::Array(children) => return cast(children, on_stream).map(Value::Array),
+        Value::Array(children) => {
+            return cast_array(children, on_stream, parents).map(Value::Array);
+        }
         Value::Resource(resource) => return on_stream(resource.clone()),
         Value::Object(object) => object,
         scalar => return Ok(scalar.clone()),
@@ -48,7 +66,16 @@ fn cast_value(value: &Value, on_stream: &mut OnStream<'_>) -> Result<Value> {
     }
     let vars = object.properties();
     if !vars.is_empty() {
-        return cast(&vars, on_stream).map(Value::Array);
+        if parents.iter().any(|parent| same_object(parent, object)) {
+            return Err(Exception::invalid_argument(format!(
+                "Circular reference to \"{}\" in the request body.",
+                object.class()
+            )));
+        }
+        parents.push(object.clone());
+        let vars = cast_array(&vars, on_stream, parents)?;
+        parents.pop();
+        return Ok(Value::Array(vars));
     }
     Ok(object
         .to_php_string()

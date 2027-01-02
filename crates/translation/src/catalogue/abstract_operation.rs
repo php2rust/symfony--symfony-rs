@@ -6,6 +6,7 @@
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
+use crate::translator_bag::array_diff_key;
 use crate::{Class, Error, INTL_DOMAIN_SUFFIX, MessageCatalogue};
 
 /// The three upstream *_BATCH constants.
@@ -233,10 +234,10 @@ impl AbstractOperation {
             }
             let result = self.get_result();
             let mut all_intl = result.all(Some(&intl));
-            let mut current = messages.clone();
-            for key in result.all(Some(&domain)).keys() {
-                current.remove(key);
-            }
+            let current = array_diff_key(
+                &array_diff_key(&result.all(Some(&domain)), &all_intl),
+                &messages,
+            );
             result.replace(&current, &domain);
             all_intl.union(&messages);
             result.replace(&all_intl, &intl);

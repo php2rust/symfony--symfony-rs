@@ -1,6 +1,6 @@
-# symfony/uid at 980a866e9a9c5259235525251f1a427d102e4359: upstream file	classes	code lines	status	rust files
+# symfony/uid at 038d04a73270d2c6bffcb2e0c976ca47c3c68358: upstream file	classes	code lines	status	rust files
 AbstractUid.php	AbstractUid	98	ported	crates/uid/src/abstract_uid.rs
-BinaryUtil.php	BinaryUtil	181	ported	crates/uid/src/binary_util.rs
+BinaryUtil.php	BinaryUtil	189	ported	crates/uid/src/binary_util.rs
 Command/GenerateUlidCommand.php	GenerateUlidCommand	91	ported	crates/uid/src/command/generate_ulid_command.rs
 Command/GenerateUuidCommand.php	GenerateUuidCommand	165	ported	crates/uid/src/command/generate_uuid_command.rs
 Command/InspectUlidCommand.php	InspectUlidCommand	49	ported	crates/uid/src/command/inspect_ulid_command.rs
@@ -25,7 +25,7 @@ TimeOrderedUidInterface.php	TimeOrderedUidInterface	5	ported	crates/uid/src/abst
 UidBundle.php	UidBundle	79	ported	crates/uid/src/bundle/mod.rs
 Ulid.php	Ulid	236	ported	crates/uid/src/generator.rs crates/uid/src/ulid.rs
 Uuid.php	Uuid	150	ported	crates/uid/src/uuid.rs
-Uuid47Transformer.php	Uuid47Transformer	44	ported	crates/uid/src/uuid47_transformer.rs
+Uuid47Transformer.php	Uuid47Transformer	39	ported	crates/uid/src/uuid47_transformer.rs
 UuidV1.php	UuidV1	70	ported	crates/uid/src/generator.rs crates/uid/src/uuid.rs
 UuidV3.php	UuidV3	9	ported	crates/uid/src/uuid.rs
 UuidV4.php	UuidV4	17	ported	crates/uid/src/generator.rs crates/uid/src/uuid.rs

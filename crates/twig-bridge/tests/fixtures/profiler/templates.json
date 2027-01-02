@@ -1,0 +1,5 @@
+{
+    "working": "foo",
+    "failing": "{% block content %}{{ foo }}{% endblock %}",
+    "parent": "{{ include(\"failing\") }}"
+}

@@ -10,8 +10,10 @@
 
 use std::io::Write as _;
 use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::time::{Duration, Instant};
 
 use psr_cache::Throwable;
+use sha2::Digest as _;
 use symfony_filesystem::php as fs;
 use symfony_finder::fs as finder;
 
@@ -95,10 +97,10 @@ impl FilesystemCommon {
     /// `getFile($id, $mkdir, $directory)`: in another directory than the
     /// pool's (`None`), which ends with a `/`.
     pub fn get_file_in(&self, id: &[u8], mkdir: bool, directory: Option<&[u8]>) -> Vec<u8> {
-        // Use xxh128 to favor speed over security, which is not an issue here
+        // The hash must resist collisions, or two ids could share the same file
         let mut input = self.class.as_bytes().to_vec();
         input.extend_from_slice(id);
-        let hash = twox_hash::XxHash3_128::oneshot(&input).to_be_bytes();
+        let hash = sha2::Sha256::digest(&input);
         let hash: Vec<u8> = php2rs_compatibility_tools::value::base64::encode(&hash)
             .into_bytes()
             .into_iter()
@@ -255,13 +257,23 @@ impl FilesystemCommon {
             Err(e) => return Err(failed(&tmp, &e)),
         };
         drop(suffix);
-        let written = handle.write_all(data);
+        let written = fwrite(&mut handle, data);
         drop(handle);
-        if let Err(e) = written {
-            let _ = fs::unlink(&tmp);
-            return Err(thrown(format!("fwrite(): {}", fs::reason(&e))));
+        match written {
+            Ok(written) if written == data.len() => {}
+            Ok(_) => {
+                let _ = fs::unlink(&tmp);
+                return Ok(false);
+            }
+            Err(message) => {
+                let _ = fs::unlink(&tmp);
+                return Err(thrown(message));
+            }
         }
-        if let Some(expires_at) = expires_at {
+        // On Windows, keep the current time: OPcache needs a new mtime to see the changes made by another process
+        if let Some(expires_at) = expires_at
+            && !cfg!(windows)
+        {
             let time = if expires_at == 0 {
                 php2rs_compatibility_tools::value::clock::time() + 31_556_952 // 1 year in seconds
             } else {
@@ -273,11 +285,26 @@ impl FilesystemCommon {
                 return Err(thrown(warning));
             }
         }
-        let renamed = fs::rename(&tmp, file);
-        if !renamed.value {
-            let _ = fs::unlink(&tmp);
+        let retry_until = Instant::now() + Duration::from_secs(1);
+        loop {
+            let renamed = fs::rename(&tmp, file);
+            let Some(warning) = renamed.warning else {
+                if !renamed.value {
+                    let _ = fs::unlink(&tmp);
+                }
+                return Ok(renamed.value);
+            };
+            if !cfg!(windows)
+                || Instant::now() > retry_until
+                || (!fs::is_writable(file) && finder::file_exists(file))
+            {
+                let _ = fs::unlink(&tmp);
+                return Err(thrown(warning));
+            }
+
+            // Windows refuses to replace a file while another process has it open: retry for 1s
+            std::thread::sleep(Duration::from_millis(10));
         }
-        Ok(renamed.value)
     }
 
     /// The error `doSave()` throws when a value failed and the directory
@@ -303,6 +330,28 @@ impl FilesystemCommon {
             tmp_suffix: Mutex::new(lock(&self.tmp_suffix).clone()),
         }
     }
+}
+
+/// `fwrite($handle, $data)`: the number of bytes written, or the message of
+/// PHP's notice for a write that failed.
+fn fwrite(handle: &mut std::fs::File, data: &[u8]) -> Result<usize, String> {
+    let mut written = 0;
+    while written < data.len() {
+        match handle.write(&data[written..]) {
+            Ok(0) => break,
+            Ok(count) => written += count,
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => {}
+            Err(e) => {
+                return Err(format!(
+                    "fwrite(): Write of {} bytes failed with errno={} {}",
+                    data.len() - written,
+                    e.raw_os_error().unwrap_or_default(),
+                    fs::reason(&e)
+                ));
+            }
+        }
+    }
+    Ok(written)
 }
 
 impl Drop for FilesystemCommon {

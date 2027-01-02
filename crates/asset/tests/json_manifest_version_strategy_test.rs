@@ -97,6 +97,101 @@ fn testApplyVersion() -> TestResult {
     Ok(())
 }
 
+fn assert_versions(
+    strategies: &[JsonManifestVersionStrategy],
+    versions: &[(&str, &str)],
+) -> TestResult {
+    for strategy in strategies {
+        for (path, expected) in versions {
+            assert_eq!(s(&strategy.apply_version(path.as_bytes())?), *expected);
+        }
+    }
+    Ok(())
+}
+
+/// `provideValidStrictStrategies()`.
+fn provide_valid_strict_strategies() -> Result<Vec<JsonManifestVersionStrategy>> {
+    provide_strategies("manifest-valid.json", true)
+}
+
+#[test]
+fn testApplyVersionKeepsTheFragment() -> TestResult {
+    assert_versions(
+        &provide_valid_strategies()?,
+        &[
+            ("css/styles.css#icon", "css/styles.555def.css#icon"),
+            ("css/other.css#icon", "css/other.css#icon"),
+        ],
+    )
+}
+
+#[test]
+fn testApplyVersionKeepsTheFragmentInStrictMode() -> TestResult {
+    assert_versions(
+        &provide_valid_strict_strategies()?,
+        &[("css/styles.css#icon", "css/styles.555def.css#icon")],
+    )
+}
+
+#[test]
+fn testApplyVersionPrefersAManifestKeyContainingAHash() -> TestResult {
+    assert_versions(
+        &provide_valid_strict_strategies()?,
+        &[("sprites/a#1.svg", "sprites/a%231.abc.svg")],
+    )
+}
+
+#[test]
+fn testApplyVersionKeepsTheQueryString() -> TestResult {
+    assert_versions(
+        &provide_valid_strategies()?,
+        &[
+            ("css/styles.css?x=1", "css/styles.555def.css?x=1"),
+            ("css/styles.css?x=1#icon", "css/styles.555def.css?x=1#icon"),
+            ("css/styles.css#icon?x", "css/styles.555def.css#icon?x"),
+            ("app.js?debug=1", "app.js?id=123abc&debug=1"),
+            ("css/other.css?x=1", "css/other.css?x=1"),
+        ],
+    )
+}
+
+#[test]
+fn testApplyVersionWithFragmentInManifest() -> TestResult {
+    assert_versions(
+        &provide_valid_strategies()?,
+        &[
+            ("icons.svg?dark=1", "icons.abc.svg?dark=1#home"),
+            ("map.svg?lang=en", "map.svg?v=3&lang=en#start"),
+            ("icons.svg#other", "icons.abc.svg#other"),
+            ("map.svg?lang=en#other", "map.svg?v=3&lang=en#other"),
+            ("sprites/a#1.svg?x=1", "sprites/a%231.abc.svg?x=1"),
+            (
+                "sprites/a#1.svg?x=1#other",
+                "sprites/a%231.abc.svg?x=1#other",
+            ),
+        ],
+    )
+}
+
+#[test]
+fn testApplyVersionKeepsTheQueryStringInStrictMode() -> TestResult {
+    assert_versions(
+        &provide_valid_strict_strategies()?,
+        &[("css/styles.css?x=1", "css/styles.555def.css?x=1")],
+    )
+}
+
+#[test]
+fn testApplyVersionPrefersAManifestKeyContainingAQueryString() -> TestResult {
+    assert_versions(
+        &provide_valid_strict_strategies()?,
+        &[
+            ("img.php?id=1", "img.1.abc.php"),
+            ("img.php?id=1#icon", "img.1.abc.php#icon"),
+        ],
+    )
+}
+
 #[test]
 fn testApplyVersionWhenKeyDoesNotExistInManifest() -> TestResult {
     for strategy in provide_valid_strategies()? {

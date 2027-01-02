@@ -17,7 +17,10 @@ use symfony_clock::ClockInterface;
 use symfony_event_dispatcher::{
     Callable, EventDispatcherInterface, EventObject, EventSubscriber, Subscription,
 };
-use symfony_messenger::event::{WorkerRunningEvent, WorkerStartedEvent};
+use symfony_messenger::event::{
+    WorkerMessageFailedEvent, WorkerMessageHandledEvent, WorkerMessageReceivedEvent,
+    WorkerRunningEvent, WorkerStartedEvent, WorkerTransportCoolingDownEvent,
+};
 use symfony_messenger::exception::{
     ExceptionClass, MessengerException, Result, Throwable, ThrowableError,
 };
@@ -36,6 +39,10 @@ struct State {
     sleep_cap_ms: Option<i64>,
     queue_names: Vec<String>,
     connection_lost: bool,
+    /// `$cooldownEnds` as Unix timestamps, by transport name; `None` when
+    /// the end is not known.
+    cooldown_ends: Vec<(String, Option<f64>)>,
+    pending_messages: i64,
 }
 
 /// Waits for a PostgreSQL NOTIFY while the worker is idle, instead of
@@ -68,12 +75,11 @@ fn to_timestamp(seconds: i64, microsecond: u32) -> f64 {
     seconds + f64::from(microsecond) / 1e6
 }
 
-/// The Unix timestamp and the microseconds of `$clock->now()`.
-fn timestamp_of(clock: &dyn ClockInterface) -> (i64, u32) {
-    let now = clock.now();
+/// The Unix timestamp and the microseconds of `$date`.
+fn timestamp_of(date: &symfony_clock::php::DateTimeImmutable) -> (i64, u32) {
     (
-        now.format("U").parse().unwrap_or_default(),
-        now.format("u").parse().unwrap_or_default(),
+        date.format("U").parse().unwrap_or_default(),
+        date.format("u").parse().unwrap_or_default(),
     )
 }
 
@@ -132,8 +138,10 @@ impl PostgreSqlNotifyOnIdleListener {
         let mut state = self.state();
         state.active_connection = None;
         state.connection_lost = false;
+        state.cooldown_ends = Vec::new();
         state.deadline = event.get_deadline();
         state.queue_names = Vec::new();
+        state.pending_messages = 0;
 
         let all_transport_names = event
             .get_worker()
@@ -177,6 +185,55 @@ impl PostgreSqlNotifyOnIdleListener {
         Ok(())
     }
 
+    /// `onMessageReceived($event)`.
+    pub fn on_message_received(&self, event: &mut WorkerMessageReceivedEvent) {
+        let mut state = self.state();
+        // the worker polls the transport again
+        state
+            .cooldown_ends
+            .retain(|(name, _)| name != event.get_receiver_name());
+
+        if event.should_handle(None) {
+            state.pending_messages += 1;
+        }
+    }
+
+    /// `onMessageSettled()`.
+    pub fn on_message_settled(&self) {
+        self.state().pending_messages -= 1;
+    }
+
+    /// `onTransportCoolingDown($event)`.
+    pub fn on_transport_cooling_down(&self, event: &WorkerTransportCoolingDownEvent) {
+        let name = event.get_transport_name();
+        let end = event.get_status().get_end().map(|end| {
+            let (seconds, microsecond) = timestamp_of(end);
+            to_timestamp(seconds, microsecond)
+        });
+        let mut state = self.state();
+        if let Some(entry) = state.cooldown_ends.iter_mut().find(|(key, _)| key == name) {
+            entry.1 = end;
+        } else {
+            state.cooldown_ends.push((name.to_owned(), end));
+        }
+    }
+
+    /// The time to wait, capped by the end of the cooldowns: no NOTIFY
+    /// tells about the messages that already wait in a transport the
+    /// worker skips. `None` when the worker must not wait.
+    fn cap_by_cooldowns(&self, mut timeout: f64, now: f64) -> Option<f64> {
+        let mut state = self.state();
+        for i in 0..state.cooldown_ends.len() {
+            let ms_until_end = (state.cooldown_ends[i].1? - now) * 1000.0;
+            if ms_until_end <= 0.0 {
+                state.cooldown_ends.remove(i);
+                return None;
+            }
+            timeout = timeout.min(ms_until_end);
+        }
+        Some(timeout)
+    }
+
     /// `onWorkerRunning($event)`.
     ///
     /// # Errors
@@ -188,6 +245,10 @@ impl PostgreSqlNotifyOnIdleListener {
             let Some(active_connection) = state.active_connection.clone() else {
                 return Ok(());
             };
+            // Messages that wait in a batch or that are handled in parallel need the worker to keep looping, to flush the batch or to acknowledge them
+            if 0 != state.pending_messages {
+                return Ok(());
+            }
             (
                 active_connection,
                 state.deadline,
@@ -218,6 +279,10 @@ impl PostgreSqlNotifyOnIdleListener {
                 return Ok(());
             }
         }
+
+        let Some(timeout) = self.cap_by_cooldowns(timeout, now) else {
+            return Ok(());
+        };
 
         let error = match self.wait(&active_connection, &queue_names, timeout, now, sleep_cap_ms) {
             Ok(notified) => {
@@ -313,7 +378,7 @@ impl PostgreSqlNotifyOnIdleListener {
         self.clock.as_ref().map_or_else(
             || now_ms() / 1000.0,
             |clock| {
-                let (seconds, microsecond) = timestamp_of(clock.as_ref());
+                let (seconds, microsecond) = timestamp_of(&clock.now());
                 to_timestamp(seconds, microsecond)
             },
         )
@@ -372,7 +437,7 @@ impl PostgreSqlNotifyOnIdleListener {
             .clock
             .as_ref()
             .map_or_else(crate::transport::connection::now_utc, |clock| {
-                let (seconds, microsecond) = timestamp_of(clock.as_ref());
+                let (seconds, microsecond) = timestamp_of(&clock.now());
                 DateTimeImmutable::from_timestamp(seconds, microsecond, utc())
             });
         let mut params = PhpArray::new();
@@ -428,6 +493,22 @@ impl Callable for PostgreSqlNotifyOnIdleListener {
                 Some(event) => into(self.on_worker_started(event)),
                 None => Ok(()),
             },
+            "onMessageReceived" => {
+                if let Some(event) = event.downcast_mut::<WorkerMessageReceivedEvent>() {
+                    self.on_message_received(event);
+                }
+                Ok(())
+            }
+            "onMessageSettled" => {
+                self.on_message_settled();
+                Ok(())
+            }
+            "onTransportCoolingDown" => {
+                if let Some(event) = event.downcast_mut::<WorkerTransportCoolingDownEvent>() {
+                    self.on_transport_cooling_down(event);
+                }
+                Ok(())
+            }
             "onWorkerRunning" => match event.downcast_mut::<WorkerRunningEvent>() {
                 Some(event) => into(self.on_worker_running(event)),
                 None => Ok(()),
@@ -447,9 +528,27 @@ impl EventSubscriber for PostgreSqlNotifyOnIdleListener {
                 WorkerStartedEvent::CLASS,
                 Subscription::Method("onWorkerStarted"),
             ),
+            // after the listeners that can skip the message
+            (
+                WorkerMessageReceivedEvent::CLASS,
+                Subscription::Prioritized("onMessageReceived", -1024),
+            ),
+            (
+                WorkerMessageHandledEvent::CLASS,
+                Subscription::Method("onMessageSettled"),
+            ),
+            (
+                WorkerMessageFailedEvent::CLASS,
+                Subscription::Method("onMessageSettled"),
+            ),
+            // before the listeners that stop the worker, so that they check their condition once the wait is over
             (
                 WorkerRunningEvent::CLASS,
-                Subscription::Method("onWorkerRunning"),
+                Subscription::Prioritized("onWorkerRunning", 1024),
+            ),
+            (
+                WorkerTransportCoolingDownEvent::CLASS,
+                Subscription::Method("onTransportCoolingDown"),
             ),
         ]
     }

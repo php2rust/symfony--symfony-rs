@@ -204,6 +204,18 @@ fn testReadScalar() {
         "{\"foo\": \"bar\"}",
         &Type::object(),
     );
+    for ty in [nullable(Type::object()), object_or_string()] {
+        let mut foo = PhpArray::new();
+        foo.insert("foo", s("bar"));
+        assert_read(
+            &reader,
+            &php2rs_compatibility_tools::value::object::StdClass::object(foo),
+            "{\"foo\": \"bar\"}",
+            &ty,
+        );
+    }
+    assert_read(&reader, &Value::Null, "null", &nullable(Type::object()));
+    assert_read(&reader, &s("baz"), "\"baz\"", &object_or_string());
     assert_read(
         &reader,
         &dummy_backed_enum("ONE"),
@@ -225,6 +237,10 @@ fn testRejectsUnknownPropertyWithInvalidUnicodeEscapeFromStream() {
         .unwrap();
     let error = try_prop(&read, "id").unwrap_err();
     assert!(error.is_a(UNEXPECTED_VALUE), "{error}");
+}
+
+fn object_or_string() -> Type {
+    Type::union(vec![Type::object(), Type::string()]).unwrap()
 }
 
 #[rstest]
@@ -429,6 +445,50 @@ fn testReadTypeWithUnsupportedCharacters() {
         &array(vec![("foo*/bar", Value::Int(1))]),
         "{\"foo*/bar\": 1}",
         &ty,
+    );
+}
+
+#[test]
+fn testReadEmptyArrayAsDictOrObject() {
+    let reader = reader("empty_array_as_dict_or_object", Vec::new());
+    let empty = || Value::Array(PhpArray::new());
+    assert_read(
+        &reader,
+        &array(vec![("a", empty())]),
+        "{\"a\": []}",
+        &dict(dict(Type::int())),
+    );
+    assert_read_with(
+        &reader,
+        |read| assert_eq!(empty(), prop(read, "dummies")),
+        "{\"dummies\": []}",
+        &object("DummyWithNestedDictDummies"),
+        &PhpArray::new(),
+    );
+    assert_read_with(
+        &reader,
+        |read| assert_eq!(Value::Int(1), prop(read, "id")),
+        "[]",
+        &object("ClassicDummy"),
+        &PhpArray::new(),
+    );
+    assert_read_with(
+        &reader,
+        |read| {
+            let Value::Array(read) = read else {
+                panic!("{read:?}");
+            };
+            assert_eq!(Value::Int(1), prop(read.get(&"a".into()).unwrap(), "id"));
+        },
+        "{\"a\": []}",
+        &dict(object("ClassicDummy")),
+        &PhpArray::new(),
+    );
+    assert_read(
+        &reader,
+        &values(vec![empty(), Value::Null]),
+        "[[], null]",
+        &list(nullable(dict(Type::int()))),
     );
 }
 
@@ -1487,12 +1547,12 @@ fn testReadStreamCollectionItemsWithoutCallingConstructor() {
 #[rstest]
 #[case("[1]", list(classic()), "Unexpected \"int\" value for \"{classic}\".")]
 #[case(
-    "[[]]",
+    "[[1]]",
     list(classic()),
     "Unexpected \"array\" value for \"{classic}\"."
 )]
 #[case(
-    "[{\"dummy\":[]}]",
+    "[{\"dummy\":[1]}]",
     list(object("DummyWithDummyAndDummies")),
     "Unexpected \"array\" value for \"{classic}\"."
 )]
@@ -1512,7 +1572,7 @@ fn testReadStreamCollectionItemsWithoutCallingConstructor() {
     "Unexpected \"array\" value for \"array<string, int>\"."
 )]
 #[case(
-    "[[]]",
+    "[[1]]",
     list(nullable(classic())),
     "Unexpected \"array\" value for \"{classic}|null\"."
 )]

@@ -1,10 +1,13 @@
-# symfony/pushover-notifier at ae00b2dd580c6c0ec97cfb1475fe5647f7133c47: upstream test	method	status	rust test
+# symfony/pushover-notifier at b8d6a2a7e682135de96e3c1c9986e15233784544: upstream test	method	status	rust test
+Tests/PushoverOptionsTest.php	PushoverOptionsTest::testInvalidSound	ported	crates/pushover-notifier/tests/pushover_options_test.rs::testInvalidSound
+Tests/PushoverOptionsTest.php	PushoverOptionsTest::testSound	ported	crates/pushover-notifier/tests/pushover_options_test.rs::testSound
 Tests/PushoverTransportFactoryTest.php	PushoverTransportFactoryTest::testCreate	ported	crates/pushover-notifier/tests/pushover_transport_factory_test.rs::testCreate
 Tests/PushoverTransportFactoryTest.php	PushoverTransportFactoryTest::testSupports	ported	crates/pushover-notifier/tests/pushover_transport_factory_test.rs::testSupports
 Tests/PushoverTransportFactoryTest.php	PushoverTransportFactoryTest::testUnsupportedSchemeException	ported	crates/pushover-notifier/tests/pushover_transport_factory_test.rs::testUnsupportedSchemeException
 Tests/PushoverTransportTest.php	PushoverTransportTest::testCanSetCustomHost	ported	crates/pushover-notifier/tests/pushover_transport_test.rs::testCanSetCustomHost
 Tests/PushoverTransportTest.php	PushoverTransportTest::testCanSetCustomHostAndPort	ported	crates/pushover-notifier/tests/pushover_transport_test.rs::testCanSetCustomHostAndPort
 Tests/PushoverTransportTest.php	PushoverTransportTest::testCanSetCustomPort	ported	crates/pushover-notifier/tests/pushover_transport_test.rs::testCanSetCustomPort
+Tests/PushoverTransportTest.php	PushoverTransportTest::testSendKeepsTitleOption	ported	crates/pushover-notifier/tests/pushover_transport_test.rs::testSendKeepsTitleOption
 Tests/PushoverTransportTest.php	PushoverTransportTest::testSendWithNotification	ported	crates/pushover-notifier/tests/pushover_transport_test.rs::testSendWithNotification
 Tests/PushoverTransportTest.php	PushoverTransportTest::testSendWithOptions	ported	crates/pushover-notifier/tests/pushover_transport_test.rs::testSendWithOptions
 Tests/PushoverTransportTest.php	PushoverTransportTest::testSupportedMessages	ported	crates/pushover-notifier/tests/pushover_transport_test.rs::testSupportedMessages

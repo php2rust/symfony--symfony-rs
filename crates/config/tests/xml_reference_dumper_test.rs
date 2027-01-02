@@ -1,11 +1,12 @@
-//! XmlReferenceDumperTest.php at symfony/config v8.2.2. Names and
+//! XmlReferenceDumperTest.php at symfony/config v8.2.3. Names and
 //! assertions are PHPUnit's; `PHP_EOL` is `"\n"`, so upstream's
 //! `str_replace("\n", PHP_EOL, ...)` leaves the strings as they are.
 //!
 //! Upstream: symfony/config Tests/Definition/Dumper/XmlReferenceDumperTest.php
 
-use common::TestResult;
 use common::configuration::ExampleConfiguration;
+use common::{TestResult, case, enums, fixture};
+use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use php2rs_rustfony_config::definition::builder::TreeBuilder;
 use php2rs_rustfony_config::definition::dumper::XmlReferenceDumper;
 
@@ -42,6 +43,91 @@ fn testNamespaceDumper() -> TestResult {
             Some(b"http://symfony.com/schema/dic/symfony")
         )?)
     );
+    Ok(())
+}
+
+#[track_caller]
+fn assert_string_contains_string(needle: &str, haystack: &str) {
+    assert!(
+        haystack.contains(needle),
+        "{haystack:?} does not contain {needle:?}"
+    );
+}
+
+fn proxies(names: [&str; 2]) -> Value {
+    Value::Array(PhpArray::list(names.map(Value::from)))
+}
+
+#[test]
+fn testDumpDefaultValues() -> TestResult {
+    let enums = enums();
+    let unit_cases: Vec<Value> = enums
+        .cases(&fixture("TestEnum"))
+        .ok_or("no TestEnum")?
+        .iter()
+        .cloned()
+        .map(Value::Object)
+        .collect();
+    let tree_builder = TreeBuilder::new("acme_root")?;
+    tree_builder
+        .get_root_node()
+        .children()
+        .enum_node("backed_enum")?
+        .enum_fqcn(&fixture("StringBackedTestEnum"), &enums)?
+        .default_value(case(&enums, "StringBackedTestEnum::Foo"))?
+        .end()
+        .enum_node("unit_enum")?
+        .values(unit_cases)?
+        .default_value(case(&enums, "TestEnum::Bar"))?
+        .end()
+        .variable_node("options")?
+        .default_value(Value::Array(
+            php_array!["debug" => true, "proxies" => proxies(["a", "b"])],
+        ))?
+        .example(Value::Array(php_array!["proxies" => proxies(["c", "d"])]))?
+        .end()
+        .array_node("features", None)?
+        .use_attribute_as_key("name", true)
+        .boolean_prototype()?
+        .default_true()?
+        .end()
+        .end()
+        .end();
+
+    let reference = text(&XmlReferenceDumper::new().dump_node(&tree_builder.build_tree()?, None)?);
+
+    assert_string_contains_string(" backed-enum=\"foo\"", &reference);
+    assert_string_contains_string(
+        " unit-enum=\"Symfony\\Component\\Config\\Tests\\Fixtures\\TestEnum::Bar\"",
+        &reference,
+    );
+    assert_string_contains_string(" options=\"true,a,b\"", &reference);
+    assert_string_contains_string("<!-- options: Example: c,d -->", &reference);
+    assert_string_contains_string(
+        "<features name=\"features name\">true</features>",
+        &reference,
+    );
+    Ok(())
+}
+
+#[test]
+fn testDumpExamplesThatAreFalsy() -> TestResult {
+    let tree_builder = TreeBuilder::new("acme_root")?;
+    tree_builder
+        .get_root_node()
+        .children()
+        .scalar_node("zero")?
+        .example("0")?
+        .end()
+        .scalar_node("empty")?
+        .example("")?
+        .end()
+        .end();
+
+    let reference = text(&XmlReferenceDumper::new().dump_node(&tree_builder.build_tree()?, None)?);
+
+    assert_string_contains_string("<!-- zero: Example: 0 -->", &reference);
+    assert_string_contains_string("<!-- empty: Example:  -->", &reference);
     Ok(())
 }
 

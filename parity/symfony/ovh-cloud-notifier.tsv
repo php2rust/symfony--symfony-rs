@@ -1,4 +1,4 @@
-# symfony/ovh-cloud-notifier at 96cf7f39a06bda9f38d0c7c47bf6b492fec2c54f: upstream test	method	status	rust test
+# symfony/ovh-cloud-notifier at d26d58f885a794010f3b703e781f9e195f1250a0: upstream test	method	status	rust test
 Tests/OvhCloudTransportFactoryTest.php	OvhCloudTransportFactoryTest::testCreate	ported	crates/ovh-cloud-notifier/tests/ovh_cloud_transport_factory_test.rs::testCreate
 Tests/OvhCloudTransportFactoryTest.php	OvhCloudTransportFactoryTest::testIncompleteDsnException	ported	crates/ovh-cloud-notifier/tests/ovh_cloud_transport_factory_test.rs::testIncompleteDsnException
 Tests/OvhCloudTransportFactoryTest.php	OvhCloudTransportFactoryTest::testMissingRequiredOptionException	ported	crates/ovh-cloud-notifier/tests/ovh_cloud_transport_factory_test.rs::testMissingRequiredOptionException

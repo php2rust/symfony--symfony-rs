@@ -117,7 +117,7 @@ foreach ($test::getHtmlShakespearTestData() as [$css]) {
     $bodies = simplexml_import_dom($document)->xpath('//body');
     $dom['testHtmlShakespear'][] = [typed_value($css), typed_value($xpath), typed_value(\count($bodies[0]->xpath($xpath)))];
 }
-foreach (['testOnlyOfTypeFindsSingleChildrenOfGivenType' => ['span:only-of-type'], 'testDisabledAndEnabledInsideFieldsets' => [':disabled', ':enabled']] as $name => $selectors) {
+foreach (['testOnlyOfTypeFindsSingleChildrenOfGivenType' => ['span:only-of-type'], 'testDisabledAndEnabledInsideFieldsets' => [':disabled', ':enabled'], 'testOptionsInDisabledOptgroups' => ['option:disabled', 'option:enabled'], 'testCheckedMatchesInputTypesCaseInsensitively' => ['input:checked']] as $name => $selectors) {
     foreach ($selectors as $css) {
         $dom[$name][] = [typed_value($css), typed_value(html_translator()->cssToXPath($css)), ['null']];
     }
@@ -139,6 +139,7 @@ $cases = [
     'a:foo', 'a:foo(1)', 'a:foo()', 'E:NTH-CHILD(1)', 'a:nth-child(0n+1)', 'a:nth-child(0)', 'a:nth-child(-0)', 'a:nth-child(1e1)',
     'a:nth-child(3.5)', 'a:nth-child( 2n + 1 )', 'a:nth-child(-2n+3)', 'a:nth-child(-2n-3)', 'a:nth-child(-n+2)', 'a:nth-child(n-0)',
     'a:nth-child(foo)', 'a:nth-child("1")', 'a:nth-child(n+)', 'a:nth-child(2n+1 )', 'a:nth-child(1n0)', 'a:nth-child(+-n)',
+    'a:nth-child(2):nth-of-type(2n+1)', 'a:first-child:nth-last-of-type(-n+2)', 'a:nth-child(2):nth-of-type(-n-1)', 'a:first-child:first-of-type > b', '-', '-1', '--', '--1', '--->', '-->', 'a --> b', 'a --b', '.a.--b',
     'a:nth-last-child(-n+2)', 'a:nth-last-child(3)', 'a:nth-last-child(odd)', 'a:nth-of-type(n)', 'a:nth-of-type(2n+1)',
     '*:nth-of-type(1)', '*:nth-last-of-type(1)', '*:first-of-type', '*:last-of-type', 'a:only-of-type', '*:only-of-type',
     'a:empty', 'a:contains(1)', 'a:contains(a, b)', 'a:contains("it\'s")', 'a:contains(+)', 'a:lang(1)', 'a:lang(EN)', 'a:lang("EN-us")',

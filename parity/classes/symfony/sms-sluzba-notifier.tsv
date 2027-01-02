@@ -1,4 +1,4 @@
-# symfony/sms-sluzba-notifier at 20478cd183c04100a87b546fa5880025d5b7443f: upstream file	classes	code lines	status	rust files
+# symfony/sms-sluzba-notifier at 48badfe2440417d8dde39e2959d1163baf1d517e: upstream file	classes	code lines	status	rust files
 SmsSluzbaOptions.php	SmsSluzbaOptions	23	ported	crates/sms-sluzba-notifier/src/sms_sluzba_options.rs
 SmsSluzbaTransport.php	SmsSluzbaTransport	75	ported	crates/sms-sluzba-notifier/src/sms_sluzba_transport.rs
 SmsSluzbaTransportFactory.php	SmsSluzbaTransportFactory	23	ported	crates/sms-sluzba-notifier/src/sms_sluzba_transport_factory.rs

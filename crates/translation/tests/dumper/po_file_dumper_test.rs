@@ -5,10 +5,11 @@
 
 use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
 use php2rs_rustfony_translation::dumper::PoFileDumper;
-use php2rs_rustfony_translation::{INTL_DOMAIN_SUFFIX, MessageCatalogue};
+use php2rs_rustfony_translation::{INTL_DOMAIN_SUFFIX, MessageCatalogue, PoFileLoader};
 use rstest::rstest;
 
 use super::{assert_equals_fixture, catalogue_with, format};
+use crate::common::{load_contents, messages};
 
 fn list(values: &[&str]) -> Value {
     Value::Array(PhpArray::list(values.iter().map(|v| Value::from(*v))))
@@ -135,7 +136,8 @@ msgstr "bar"
     "sl",
     "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 )]
-#[case::macedonian_two_forms("mk", "nplurals=2; plural=(n%10==1 ? 0 : 1);")]
+#[case::icelandic_two_forms("is", "nplurals=2; plural=(n%10==1 && n%100!=11 ? 0 : 1);")]
+#[case::macedonian_two_forms("mk", "nplurals=2; plural=(n%10==1 && n%100!=11 ? 0 : 1);")]
 #[case::maltese_four_forms(
     "mt",
     "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : n%100>10 && n%100<20 ? 2 : 3);"
@@ -178,4 +180,22 @@ fn testPluralFormsHeaderIsDerivedFromLocale(
 
     let header = std::format!("\"Plural-Forms: {expected_plural_forms}\\n\"");
     assert!(output.contains(&header), "{output}");
+}
+
+#[test]
+fn testDumpKeepsSpacesAroundPipes() {
+    let pairs = [
+        ("Home | My site", "Accueil | Mon site"),
+        ("one apple | %count% apples", "une pomme | %count% pommes"),
+        (" {0} no foos | one foo ", " {0} no bars | one bar "),
+    ];
+
+    let output = format(
+        &PoFileDumper::new(),
+        &catalogue_with("en", &pairs),
+        "messages",
+        &PhpArray::new(),
+    );
+
+    assert_eq!(messages(&pairs), load_contents(&PoFileLoader, &output));
 }

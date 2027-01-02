@@ -5,7 +5,7 @@
 //! Upstream: none
 
 use std::fmt;
-use std::io::{self, BufRead, BufReader, Cursor, Read, Seek, SeekFrom};
+use std::io::{self, Cursor, Read, Seek, SeekFrom};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 /// A reader that can seek.
@@ -16,6 +16,8 @@ impl<T: Read + Seek + Send> ReadSeek for T {}
 enum Handle {
     Seekable(Box<dyn ReadSeek>),
     Forward(Box<dyn Read + Send>),
+    /// A forward stream that failed while [`Stream::buffer()`] read it.
+    Lost,
     Closed,
 }
 
@@ -40,6 +42,24 @@ impl Eq for Stream {}
 
 fn closed() -> io::Error {
     io::Error::other("supplied resource is not a valid stream resource")
+}
+
+/// `while (!feof($s)) { $bytes .= fread($s); }`: a stream that does not
+/// block is read again until it has more bytes or ends.
+pub(crate) fn read_to_eof(reader: &mut dyn Read, bytes: &mut Vec<u8>) -> io::Result<()> {
+    loop {
+        match reader.read_to_end(bytes) {
+            Ok(_) => return Ok(()),
+            Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
+                std::thread::sleep(std::time::Duration::from_millis(1));
+            }
+            Err(error) => return Err(error),
+        }
+    }
+}
+
+fn lost() -> io::Error {
+    io::Error::other("the stream failed before its end")
 }
 
 impl Stream {
@@ -71,7 +91,7 @@ impl Stream {
     pub fn is_seekable(&self) -> bool {
         match &mut *self.handle() {
             Handle::Seekable(reader) => reader.stream_position().is_ok(),
-            Handle::Forward(_) | Handle::Closed => false,
+            Handle::Forward(_) | Handle::Lost | Handle::Closed => false,
         }
     }
 
@@ -83,6 +103,33 @@ impl Stream {
                 io::ErrorKind::Unsupported,
                 "stream does not support seeking",
             )),
+            Handle::Lost => Err(lost()),
+            Handle::Closed => Err(closed()),
+        }
+    }
+
+    /// Reads a stream that only goes forward to its end and keeps the
+    /// bytes, so that it can be read again. The bytes read before a failure
+    /// are lost, so each later use fails too. A stream that can seek is not
+    /// changed.
+    pub fn buffer(&self) -> io::Result<()> {
+        let mut handle = self.handle();
+        match &mut *handle {
+            Handle::Seekable(_) => Ok(()),
+            Handle::Forward(reader) => {
+                let mut bytes = Vec::new();
+                match read_to_eof(reader, &mut bytes) {
+                    Ok(()) => {
+                        *handle = Handle::Seekable(Box::new(Cursor::new(bytes)));
+                        Ok(())
+                    }
+                    Err(error) => {
+                        *handle = Handle::Lost;
+                        Err(error)
+                    }
+                }
+            }
+            Handle::Lost => Err(lost()),
             Handle::Closed => Err(closed()),
         }
     }
@@ -92,6 +139,7 @@ impl Stream {
         match &mut *self.handle() {
             Handle::Seekable(reader) => Ok(f(reader)),
             Handle::Forward(reader) => Ok(f(reader)),
+            Handle::Lost => Err(lost()),
             Handle::Closed => Err(closed()),
         }
     }
@@ -111,22 +159,6 @@ impl Stream {
             self.rewind()?;
         }
         self.read_rest()
-    }
-
-    /// `while (false !== $line = fgets($s))`: the lines left, each with
-    /// its `\n`, the last one as it is.
-    pub fn read_lines(&self) -> io::Result<Vec<Vec<u8>>> {
-        self.with_reader(|reader| {
-            let mut reader = BufReader::new(reader);
-            let mut lines = Vec::new();
-            loop {
-                let mut line = Vec::new();
-                if reader.read_until(b'\n', &mut line)? == 0 {
-                    return Ok(lines);
-                }
-                lines.push(line);
-            }
-        })?
     }
 
     /// `fclose()`.

@@ -16,13 +16,21 @@ use php2rs_rustfony_doctrine_messenger::transport::{DbalConnection, PostgreSqlCo
 use php2rust_doctrine_dbal::Exception as DbalException;
 use php2rust_doctrine_dbal::platforms::PostgreSQLPlatform;
 use symfony_clock::{ClockInterface, MockClock, TimeZoneInput};
-use symfony_event_dispatcher::{EventSubscriber, Subscription};
-use symfony_messenger::event::{WorkerRunningEvent, WorkerStartedEvent};
+use symfony_event_dispatcher::{
+    ContractsEventDispatcherInterface as _, EventDispatcher, EventDispatcherInterface as _,
+    EventObject, EventSubscriber, Listener, Subscription,
+};
+use symfony_messenger::Envelope;
+use symfony_messenger::cooldown::CooldownStatus;
+use symfony_messenger::event::{
+    WorkerMessageFailedEvent, WorkerMessageHandledEvent, WorkerMessageReceivedEvent,
+    WorkerRunningEvent, WorkerStartedEvent, WorkerTransportCoolingDownEvent,
+};
 use symfony_messenger::exception::Throwable;
 
 use crate::support::{
     Expect, MockDbal, MockResult, create_worker_with_transports, dbal_exception, lock, map,
-    string_of,
+    runtime_exception, std_class, string_of,
 };
 
 const LOGIC_EXCEPTION: &str = "LogicException";
@@ -210,18 +218,31 @@ fn testSingleTransportDoesNotThrowValidation() {
 #[test]
 fn testGetSubscribedEvents() {
     let listener = PostgreSqlNotifyOnIdleListener::new(None, None);
-    let events: Vec<(&str, &str)> = listener
+    let events: Vec<(&str, &str, i64)> = listener
         .subscribed_events()
         .into_iter()
         .map(|(event, subscription)| match subscription {
-            Subscription::Method(method) => (event, method),
-            _ => (event, ""),
+            Subscription::Method(method) => (event, method, 0),
+            Subscription::Prioritized(method, priority) => (event, method, priority),
+            _ => (event, "", 0),
         })
         .collect();
     assert_eq!(
         vec![
-            (WorkerStartedEvent::CLASS, "onWorkerStarted"),
-            (WorkerRunningEvent::CLASS, "onWorkerRunning"),
+            (WorkerStartedEvent::CLASS, "onWorkerStarted", 0),
+            (
+                WorkerMessageReceivedEvent::CLASS,
+                "onMessageReceived",
+                -1024
+            ),
+            (WorkerMessageHandledEvent::CLASS, "onMessageSettled", 0),
+            (WorkerMessageFailedEvent::CLASS, "onMessageSettled", 0),
+            (WorkerRunningEvent::CLASS, "onWorkerRunning", 1024),
+            (
+                WorkerTransportCoolingDownEvent::CLASS,
+                "onTransportCoolingDown",
+                0,
+            ),
         ],
         events
     );
@@ -338,6 +359,121 @@ fn testTheWorkerSleepsWhenNoNotificationArrivesBeforeTheTimeout() {
 
     assert_eq!(1, lock(&captured_timeouts).len());
     assert!(!skip_sleep);
+}
+
+/// A dispatcher with a listener on `connection` as the `async` transport.
+fn subscribed_dispatcher(connection: Arc<PostgreSqlConnection>) -> EventDispatcher {
+    let listener = PostgreSqlNotifyOnIdleListener::new(None, None);
+    listener.add_connection("async", connection);
+    let dispatcher = EventDispatcher::new();
+    subscribe(&dispatcher, listener);
+    dispatcher
+}
+
+fn subscribe(dispatcher: &EventDispatcher, listener: PostgreSqlNotifyOnIdleListener) {
+    dispatcher
+        .add_subscriber(Arc::new(listener) as Arc<dyn EventSubscriber>)
+        .unwrap();
+}
+
+/// `$dispatcher->dispatch($event)`.
+fn dispatch<E: EventObject>(dispatcher: &EventDispatcher, mut event: E) -> E {
+    dispatcher.dispatch(&mut event, None).unwrap();
+    event
+}
+
+fn empty_envelope() -> Envelope {
+    Envelope::new(std_class(), vec![])
+}
+
+#[test]
+fn testNoWaitWhileMessagesAreNotSettled() {
+    let (connection, captured_timeouts, _driver) =
+        create_connection_with_get_notify_capture(timeout(60000), None, vec![]);
+    let dispatcher = subscribed_dispatcher(connection);
+    let received = || WorkerMessageReceivedEvent::new(empty_envelope(), "async");
+
+    dispatch(&dispatcher, started(&["async"]));
+    dispatch(&dispatcher, received());
+    dispatch(&dispatcher, received());
+
+    let event = dispatch(&dispatcher, running(&["async"], true));
+    assert!(lock(&captured_timeouts).is_empty());
+    assert!(!event.should_skip_sleep());
+
+    dispatch(
+        &dispatcher,
+        WorkerMessageHandledEvent::new(empty_envelope(), "async"),
+    );
+    dispatch(&dispatcher, running(&["async"], true));
+    assert!(lock(&captured_timeouts).is_empty());
+
+    dispatch(
+        &dispatcher,
+        WorkerMessageFailedEvent::new(empty_envelope(), "async", runtime_exception("")),
+    );
+    dispatch(&dispatcher, running(&["async"], true));
+    assert_eq!(1, lock(&captured_timeouts).len());
+}
+
+#[test]
+fn testSkippedMessagesDoNotPreventWaiting() {
+    let (connection, captured_timeouts, _driver) =
+        create_connection_with_get_notify_capture(timeout(60000), None, vec![]);
+    let dispatcher = subscribed_dispatcher(connection);
+    dispatcher
+        .add_listener(
+            WorkerMessageReceivedEvent::CLASS,
+            Listener::closure(|event, _, _| {
+                if let Some(event) = event.downcast_mut::<WorkerMessageReceivedEvent>() {
+                    event.should_handle(Some(false));
+                }
+                Ok(())
+            }),
+            0,
+        )
+        .unwrap();
+
+    dispatch(&dispatcher, started(&["async"]));
+    dispatch(
+        &dispatcher,
+        WorkerMessageReceivedEvent::new(empty_envelope(), "async"),
+    );
+    dispatch(&dispatcher, running(&["async"], true));
+
+    assert_eq!(1, lock(&captured_timeouts).len());
+}
+
+#[test]
+fn testTheWorkerCanBeStoppedAfterTheWait() {
+    let (connection, captured_timeouts, _driver) = create_connection_with_get_notify_capture(
+        timeout(60000),
+        None,
+        vec![notification("default")],
+    );
+
+    let listener = PostgreSqlNotifyOnIdleListener::new(None, None);
+    listener.add_connection("async", connection);
+
+    let waits = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&waits);
+    let dispatcher = EventDispatcher::new();
+    dispatcher
+        .add_listener(
+            WorkerRunningEvent::CLASS,
+            Listener::closure(move |_, _, _| {
+                lock(&seen).clone_from(&lock(&captured_timeouts));
+                Ok(())
+            }),
+            0,
+        )
+        .unwrap();
+    subscribe(&dispatcher, listener);
+
+    dispatch(&dispatcher, started(&["async"]));
+    dispatch(&dispatcher, running(&["async"], true));
+
+    assert_eq!(vec![60000, 0], *lock(&waits));
 }
 
 #[test]
@@ -514,6 +650,69 @@ fn testTimeoutCappedByDelayedMessageWhenTheClockIsNotInUtc() {
     run_idle(&listener, &["async"], None, 0);
 
     assert_eq!(vec![30000], *lock(&captured_timeouts));
+}
+
+#[test]
+fn testTimeoutCappedByCooldown() {
+    let (connection, captured_timeouts, _driver) =
+        create_connection_with_get_notify_capture(timeout(60000), None, vec![]);
+
+    let clock = Arc::new(MockClock::new("2026-12-24 10:00:00 UTC", None).unwrap());
+    let listener = PostgreSqlNotifyOnIdleListener::new(
+        None,
+        Some(Arc::clone(&clock) as Arc<dyn ClockInterface>),
+    );
+    listener.add_connection("async", connection);
+    let run = || {
+        listener
+            .on_worker_running(&mut running(&["async"], true))
+            .unwrap();
+        lock(&captured_timeouts).clone()
+    };
+
+    listener.on_worker_started(&started(&["async"])).unwrap();
+    let end = clock.now().modify("+3 seconds").unwrap().into();
+    listener.on_transport_cooling_down(&WorkerTransportCoolingDownEvent::new(
+        "async",
+        CooldownStatus::until(end),
+    ));
+    assert_eq!(vec![3000], run());
+
+    // the worker polls the transport before the next wait
+    clock.sleep(3.0).unwrap();
+    assert_eq!(vec![3000], run());
+
+    assert_eq!(vec![3000, 60000], run());
+}
+
+#[test]
+fn testNoWaitWhenTheEndOfACooldownIsNotKnown() {
+    let (connection, captured_timeouts, _driver) =
+        create_connection_with_get_notify_capture(timeout(60000), None, vec![]);
+
+    let listener = PostgreSqlNotifyOnIdleListener::new(None, None);
+    listener.add_connection("async", connection);
+
+    listener.on_worker_started(&started(&["async"])).unwrap();
+    listener.on_transport_cooling_down(&WorkerTransportCoolingDownEvent::new(
+        "async",
+        CooldownStatus::indefinite(),
+    ));
+    listener
+        .on_worker_running(&mut running(&["async"], true))
+        .unwrap();
+
+    assert!(lock(&captured_timeouts).is_empty());
+
+    listener.on_message_received(&mut WorkerMessageReceivedEvent::new(
+        empty_envelope(),
+        "async",
+    ));
+    listener.on_message_settled();
+    listener
+        .on_worker_running(&mut running(&["async"], true))
+        .unwrap();
+    assert_eq!(vec![60000], *lock(&captured_timeouts));
 }
 
 #[test]

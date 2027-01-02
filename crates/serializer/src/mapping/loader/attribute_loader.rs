@@ -8,7 +8,6 @@
 
 use std::collections::HashMap;
 use std::sync::{Mutex, PoisonError, RwLock};
-use std::thread::ThreadId;
 
 use php2rs_compatibility_tools::value::Thrown;
 use php2rs_compatibility_tools::value::reflection::ClassInfo;
@@ -51,16 +50,20 @@ pub struct AttributeLoader {
     /// class => the classes whose attributes it takes.
     mapped_classes: RwLock<Vec<(String, Vec<String>)>>,
     discriminator_map_types: Option<DiscriminatorMapTypes>,
-    /// `$deferDiscriminatorMapValidation` and
-    /// `$deferredDiscriminatorMapTypes`: the types that wait for the end
-    /// of the loader chain, by class. They are kept per thread, because
-    /// a loader can work for several requests at the same time; a thread
-    /// without an entry does not defer.
-    deferred: Mutex<HashMap<ThreadId, DeferredTypes>>,
+    /// `$deferredDiscriminatorMapTypes`: the types to add once the loader
+    /// chain has run, for each metadata being loaded by a chain (upstream
+    /// has a `\WeakMap`). [`metadata_id`] names the metadata.
+    deferred: Mutex<HashMap<usize, DeferredTypes>>,
 }
 
-/// The discriminator types that wait for validation, by class.
-type DeferredTypes = HashMap<String, Vec<(String, String)>>;
+/// The discriminator types (type, class) that wait for validation.
+type DeferredTypes = Vec<(String, String)>;
+
+/// `spl_object_id($metadata)`: the address of the metadata, which a loader
+/// chain borrows from `prepareLoading()` to `finalizeLoading()`.
+fn metadata_id(metadata: &ClassMetadata) -> usize {
+    std::ptr::from_ref(metadata).addr()
+}
 
 impl Default for AttributeLoader {
     fn default() -> Self {
@@ -163,18 +166,15 @@ impl AttributeLoader {
             return Err(cannot("it is not a subtype of it"));
         }
 
-        if let Some(classes) = self
+        if let Some(types) = self
             .deferred
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .get_mut(&std::thread::current().id())
+            .get_mut(&metadata_id(class_metadata))
         {
             // wait for the whole loader chain to run, so that types are added to the
             // final discriminator map, no matter which loader declares it
-            classes
-                .entry(name)
-                .or_default()
-                .push((ty.to_owned(), mapped_class.to_owned()));
+            types.push((ty.to_owned(), mapped_class.to_owned()));
             return Ok(());
         }
 
@@ -524,9 +524,14 @@ impl LoaderChainAwareInterface for AttributeLoader {
         self.deferred
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .entry(std::thread::current().id())
-            .or_default()
-            .remove(metadata.get_name());
+            .insert(metadata_id(metadata), Vec::new());
+    }
+
+    fn cancel_loading(&self, metadata: &ClassMetadata) {
+        self.deferred
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .remove(&metadata_id(metadata));
     }
 
     fn finalize_loading(&self, metadata: &mut ClassMetadata) -> Result<()> {
@@ -534,8 +539,7 @@ impl LoaderChainAwareInterface for AttributeLoader {
             .deferred
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .remove(&std::thread::current().id())
-            .and_then(|mut classes| classes.remove(metadata.get_name()))
+            .remove(&metadata_id(metadata))
             .unwrap_or_default();
         for (ty, mapped_class) in &deferred {
             self.add_discriminator_map_type(ty, mapped_class, metadata)?;
@@ -591,7 +595,7 @@ impl LoaderInterface for AttributeLoader {
             .deferred
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .contains_key(&std::thread::current().id());
+            .contains_key(&metadata_id(class_metadata));
         if !deferred {
             Self::validate_discriminator_map(class_metadata)?;
         }

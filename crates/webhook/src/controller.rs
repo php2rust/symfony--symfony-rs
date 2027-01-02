@@ -14,7 +14,7 @@ use symfony_http_foundation::response::Response;
 use symfony_messenger::message_bus::MessageBusInterface;
 use symfony_remote_event::messenger::ConsumeRemoteEventMessage;
 
-use crate::client::RequestParserInterface;
+use crate::client::{Parsed, RequestParserInterface};
 use crate::exception::{Error, Result};
 
 /// A `$parsers[$type]` entry: `['parser' => ..., 'secret' => ...]`.
@@ -81,17 +81,7 @@ impl WebhookController {
         let parser = &entry.parser;
         let events = parser.parse(request, &entry.secret)?;
 
-        let events = match events {
-            Some(events) if !events.is_empty() => events.into_events(),
-            _ => {
-                return parser.create_rejected_response(
-                    "Unable to parse the webhook payload.",
-                    Some(request),
-                );
-            }
-        };
-
-        for event in events {
+        for event in events.into_iter().flat_map(Parsed::into_events) {
             let message: Object = Arc::new(ConsumeRemoteEventMessage::new(r#type, event));
             self.bus
                 .dispatch(message, Vec::new())

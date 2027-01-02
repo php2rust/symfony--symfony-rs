@@ -457,8 +457,12 @@ fn extract_excerpt_lines(
     src_context: i64,
 ) -> Vec<(usize, Vec<u8>)> {
     let total = count(lines);
-    let offset = (selected_line - src_context).max(0);
-    let length = (src_context * 2 + 1).min(total - selected_line + src_context);
+    let offset = (selected_line - src_context - 1).max(0);
+    let length = if 0 < selected_line {
+        selected_line + src_context - offset
+    } else {
+        2 * src_context + 1
+    };
     if offset >= total {
         return Vec::new();
     }

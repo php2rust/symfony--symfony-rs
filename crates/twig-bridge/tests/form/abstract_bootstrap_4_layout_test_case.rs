@@ -271,8 +271,8 @@ pub fn testErrorWithNoLabel(c: &Case) {
         .create_named(
             "name",
             "Symfony\\Component\\Form\\Extension\\Core\\Type\\TextType",
-            Value::from(php_array!["label" => false]),
-            PhpArray::new(),
+            Value::Null,
+            php_array!["label" => false],
         )
         .unwrap();
     form.add_error(FormError::message("[trans]Error 1[/trans]"))

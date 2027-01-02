@@ -13,6 +13,7 @@
 use std::fmt;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
+use crate::encoder::READ_LENGTH;
 use crate::exception::{Class, Error, Result};
 use crate::stream::Stream;
 
@@ -88,8 +89,12 @@ impl PartialEq for RawMessage {
     }
 }
 
-fn stream_error(error: &std::io::Error) -> Error {
-    Error::new(Class::Runtime, error.to_string())
+/// `toString()` and `toIterable()` of a stream: its bytes, from the start
+/// when it can seek.
+fn read(stream: &Stream) -> Result<Vec<u8>> {
+    stream
+        .read_all()
+        .map_err(|_| Error::new(Class::Runtime, "Unable to read the raw message stream."))
 }
 
 impl RawMessage {
@@ -115,6 +120,35 @@ impl RawMessage {
         ))
     }
 
+    /// `clone $message`: a message of its own, with a copy of the stream.
+    /// (`clone()` gives the same message.) A generator cannot be cloned in
+    /// PHP; the two messages share it, so the same message comes back.
+    pub fn cloned(&self) -> Result<Self> {
+        let state = self.state();
+        let failure = |what: &str| {
+            Error::new(
+                Class::Runtime,
+                format!("Unable to {what} the raw message stream."),
+            )
+        };
+        let message = match &state.message {
+            RawBody::String(s) => RawBody::String(s.clone()),
+            RawBody::Chunks(chunks) => RawBody::Chunks(chunks.clone()),
+            RawBody::Generator(_) => return Ok(self.clone()),
+            RawBody::Stream(stream) => {
+                if stream.is_seekable() {
+                    stream.rewind().map_err(|_| failure("rewind"))?;
+                }
+                let bytes = stream.read_rest().map_err(|_| failure("copy"))?;
+                RawBody::Stream(Stream::memory(bytes))
+            }
+        };
+        Ok(Self(Arc::new(Mutex::new(State {
+            message,
+            generator_closed: state.generator_closed,
+        }))))
+    }
+
     fn state(&self) -> MutexGuard<'_, State> {
         self.0.lock().unwrap_or_else(PoisonError::into_inner)
     }
@@ -136,7 +170,7 @@ impl RawMessage {
         let mut state = self.state();
         match &mut state.message {
             RawBody::String(s) => Ok(s.clone()),
-            RawBody::Stream(stream) => stream.read_all().map_err(|e| stream_error(&e)),
+            RawBody::Stream(stream) => read(stream),
             RawBody::Chunks(chunks) => Ok(chunks.concat()),
             RawBody::Generator(generator) => {
                 let message: Vec<u8> = generator.by_ref().flatten().collect();
@@ -146,7 +180,7 @@ impl RawMessage {
         }
     }
 
-    /// `toIterable()`: a stream from its start, line by line; a generator
+    /// `toIterable()`: a stream from its start, in chunks; a generator
     /// once (then its chunks are kept as a stream, and a second call is a
     /// `LogicException`).
     pub fn to_iterable(&self) -> Result<Vec<Vec<u8>>> {
@@ -160,8 +194,8 @@ impl RawMessage {
         match &mut state.message {
             RawBody::String(s) => Ok(vec![s.clone()]),
             RawBody::Stream(stream) => {
-                stream.rewind().map_err(|e| stream_error(&e))?;
-                stream.read_lines().map_err(|e| stream_error(&e))
+                let bytes = read(stream)?;
+                Ok(bytes.chunks(READ_LENGTH).map(<[u8]>::to_vec).collect())
             }
             RawBody::Chunks(chunks) => Ok(chunks.clone()),
             RawBody::Generator(generator) => {

@@ -5,7 +5,9 @@ use php2rs_rustfony_line_notify_notifier::LineNotifyTransport;
 use rstest::rstest;
 use symfony_http_client::{MockResponse, Response};
 use symfony_notifier::message::SharedMessage;
-use symfony_notifier::test::http::{json_encode, mock_client, responses_client};
+use symfony_notifier::test::http::{
+    assert_transport_exception, json_encode, mock_client, responses_client,
+};
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient, TransportInterface};
@@ -82,5 +84,19 @@ fn testSendWithErrorResponseThrows() {
     assert!(
         message[at + "testMessage".len() + 1..].contains("testDescription"),
         "{error}"
+    );
+}
+
+#[test]
+fn testSendWhenTheServerCannotBeReached() {
+    let client = responses_client(vec![MockResponse::new(
+        "",
+        PhpArray::from_iter([("error", Value::from("Connection refused"))]),
+    )]);
+
+    assert_transport_exception(
+        "Could not reach the remote Line server.",
+        &create_transport(Some(client)),
+        &chat("testMessage"),
     );
 }

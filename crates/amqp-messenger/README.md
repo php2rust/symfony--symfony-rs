@@ -7,7 +7,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 # symfony-amqp-messenger
 
 Port of [symfony/amqp-messenger](https://github.com/symfony/amqp-messenger)
-v8.2.2 (`0660bf66`): the AMQP (RabbitMQ) transport of symfony/messenger.
+v8.2.3 (`d2dfac73`): the AMQP (RabbitMQ) transport of symfony/messenger.
 The split repository has no v8.1.13 to v8.1.15 tags: its v8.1.12 tree is
 the same as `src/Symfony/Component/Messenger/Bridge/Amqp` of the
 monorepo at v8.1.15.

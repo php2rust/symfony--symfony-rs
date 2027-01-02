@@ -192,6 +192,21 @@ fn testReplaceMatches() {
 }
 
 #[test]
+fn testReplaceMatchesForwardsErrorsOfTheCallbackToThePreviousHandler() {
+    run_testReplaceMatchesForwardsErrorsOfTheCallbackToThePreviousHandler();
+}
+
+#[test]
+fn testReplaceMatchesLeavesErrorsOfTheCallbackToPhpWithoutPreviousHandler() {
+    run_testReplaceMatchesLeavesErrorsOfTheCallbackToPhpWithoutPreviousHandler();
+}
+
+#[test]
+fn testReplaceMatchesWithInvalidPattern() {
+    run_testReplaceMatchesWithInvalidPattern();
+}
+
+#[test]
 fn testReplaceIgnoreCase() {
     run_testReplaceIgnoreCase();
 }

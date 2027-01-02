@@ -249,6 +249,19 @@ fn testMapNestedObjectWhoseClassDeclaresNoMapping() {
 }
 
 #[test]
+fn testConvertsBackedEnumReturnedByAGetter() {
+    let source = new(&fixture("EnumMapping\\ComputedStatusSource"), &[]);
+
+    let mapped = map(
+        &boot(Which::PropertyAccessor),
+        &source,
+        Some(&fixture("EnumMapping\\StatusTarget")),
+    );
+
+    assert_eq!(Value::from("active"), property(&mapped, "status"));
+}
+
+#[test]
 fn testMapNestedObjectWhenNoClassMapIsBuilt() {
     assert_nested_is_mapped(&boot(Which::Plain));
 }

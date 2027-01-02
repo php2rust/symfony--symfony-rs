@@ -159,10 +159,6 @@ fn string(bytes: Vec<u8>) -> Value {
 }
 
 /// `self::groupParts($matches, $separators, $first)`.
-///
-/// With one separator, a group whose first match unquotes to `''` recurses
-/// with none left: PHP reads `$separators[0]` of `''` (an "Uninitialized
-/// string offset" warning, not reproduced) and takes the innermost branch.
 fn group_parts(matches: &[Token], separators: &[u8], first: bool) -> PhpArray {
     let separator = separators.first().copied();
     let rest = separators.get(1..).unwrap_or_default();
@@ -196,8 +192,8 @@ fn group_parts(matches: &[Token], separators: &[u8], first: bool) -> PhpArray {
             let unquoted = unquote_bytes(group[0].text());
             if !unquoted.is_empty() {
                 parts.push(string(unquoted));
-                continue;
             }
+            continue;
         }
         let grouped = group_parts(&group, rest, false);
         if !grouped.is_empty() {

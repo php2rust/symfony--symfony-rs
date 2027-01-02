@@ -1946,6 +1946,43 @@
                             ]
                         }
                     ]
+                ],
+                [
+                    "email",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotBlank",
+                            "arguments": []
+                        },
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Email",
+                            "arguments": []
+                        }
+                    ]
+                ],
+                [
+                    "reference",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Length",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "bWlu"
+                                    ],
+                                    [
+                                        "int",
+                                        1
+                                    ]
+                                ]
+                            ]
+                        },
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Uuid",
+                            "arguments": []
+                        }
+                    ]
                 ]
             ],
             "methods": []
@@ -2175,6 +2212,41 @@
                     []
                 ],
                 "doc": "/** @var list<string> */"
+            },
+            {
+                "name": "email",
+                "class": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\ContactWithFormatConstraints",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": [
+                    "string",
+                    ""
+                ],
+                "doc": null
+            },
+            {
+                "name": "reference",
+                "class": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\ContactWithFormatConstraints",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "?string",
+                "default": [
+                    "null"
+                ],
+                "doc": null
             }
         ],
         "constants": []
@@ -7394,6 +7466,51 @@
                             ]
                         }
                     ]
+                ],
+                [
+                    "contact",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotBlank",
+                            "arguments": [
+                                [
+                                    [
+                                        "string",
+                                        "bm9ybWFsaXplcg=="
+                                    ],
+                                    [
+                                        "array",
+                                        [
+                                            [
+                                                [
+                                                    "int",
+                                                    0
+                                                ],
+                                                [
+                                                    "string",
+                                                    "U3ltZm9ueVxDb21wb25lbnRcSnNvblNjaGVtYVxUZXN0c1xGaXh0dXJlc1xOb3JtYWxpemVkTm90Qmxhbms="
+                                                ]
+                                            ],
+                                            [
+                                                [
+                                                    "int",
+                                                    1
+                                                ],
+                                                [
+                                                    "string",
+                                                    "bm9ybWFsaXpl"
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ]
+                        },
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\Email",
+                            "arguments": []
+                        }
+                    ]
                 ]
             ],
             "methods": []
@@ -7518,6 +7635,21 @@
             },
             {
                 "name": "code",
+                "class": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\NormalizedNotBlank",
+                "visibility": "public",
+                "set_visibility": null,
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": null,
+                "promoted": false,
+                "type": "string",
+                "default": null,
+                "doc": null
+            },
+            {
+                "name": "contact",
                 "class": "Symfony\\Component\\JsonSchema\\Tests\\Fixtures\\NormalizedNotBlank",
                 "visibility": "public",
                 "set_visibility": null,

@@ -79,10 +79,10 @@ impl YunpianTransport {
             )));
         }
 
-        // Upstream sends to `self::HOST`, not to `getEndpoint()`.
         let endpoint = format!(
-            "{}://{HOST}/v2/sms/single_send.json",
-            self.base.http_scheme()
+            "{}://{}/v2/sms/single_send.json",
+            self.base.http_scheme(),
+            self.get_endpoint()
         );
         let response = request(
             &self.client,
@@ -117,6 +117,13 @@ impl YunpianTransport {
                 ),
                 &response,
             ));
+        }
+
+        let status_code = response
+            .get_status_code()
+            .map_err(|error| Error::from_throwable(Box::new(error)))?;
+        if 300 <= status_code {
+            return Err(Error::http_transport("Unable to send the SMS.", &response));
         }
 
         Ok(SentMessage::new(

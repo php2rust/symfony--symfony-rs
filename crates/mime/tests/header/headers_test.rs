@@ -1,4 +1,4 @@
-//! HeadersTest.php at symfony/mime v8.2.2. `assertInstanceOf()` is a
+//! HeadersTest.php at symfony/mime v8.2.3. `assertInstanceOf()` is a
 //! match on the `Header` variant.
 //!
 //! Upstream: symfony/mime Tests/Header/HeadersTest.php

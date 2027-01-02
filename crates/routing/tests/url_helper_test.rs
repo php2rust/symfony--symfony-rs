@@ -32,11 +32,21 @@ fn absolute(helper: &UrlHelper, path: &str) -> String {
 }
 
 /// `getGenerateAbsoluteUrlData()`.
-const ABSOLUTE_URL_DATA: [(&str, &str, &str); 18] = [
+const ABSOLUTE_URL_DATA: [(&str, &str, &str); 20] = [
     ("http://localhost/foo.png", "/foo.png", "/foo/bar.html"),
     ("http://localhost/foo/foo.png", "foo.png", "/foo/bar.html"),
     ("http://localhost/foo/foo.png", "foo.png", "/foo/bar"),
     ("http://localhost/foo/bar/foo.png", "foo.png", "/foo/bar/"),
+    (
+        "http://localhost/login?next=https://example.com/baz",
+        "/login?next=https://example.com/baz",
+        "/foo/bar",
+    ),
+    (
+        "http://localhost/foo/login?next=https://example.com/baz",
+        "login?next=https://example.com/baz",
+        "/foo/bar",
+    ),
     ("http://example.com/baz", "http://example.com/baz", "/"),
     ("https://example.com/baz", "https://example.com/baz", "/"),
     ("//example.com/baz", "//example.com/baz", "/"),
@@ -78,7 +88,7 @@ fn testGenerateAbsoluteUrl() {
 }
 
 /// `getGenerateAbsoluteUrlRequestContextData()`.
-const REQUEST_CONTEXT_DATA: [(&str, &str, &str, &str, i64, i64, &str); 8] = [
+const REQUEST_CONTEXT_DATA: [(&str, &str, &str, &str, i64, i64, &str); 9] = [
     (
         "/foo.png",
         "/foo",
@@ -150,6 +160,15 @@ const REQUEST_CONTEXT_DATA: [(&str, &str, &str, &str, i64, i64, &str); 8] = [
         443,
         80,
         "https://localhost:80/foo.png",
+    ),
+    (
+        "/login?next=https://example.com/baz",
+        "/foo",
+        "localhost",
+        "https",
+        80,
+        443,
+        "https://localhost/login?next=https://example.com/baz",
     ),
 ];
 
@@ -338,6 +357,11 @@ fn testGenerateRelativePath() {
         ("../baz/foo.png", "/baz/foo.png", "/foo/bar.html"),
         ("baz/foo.png", "baz/foo.png", "/foo/bar.html"),
         (r"./\\example.com", r"/foo/\\example.com", "/foo/bar.html"),
+        (
+            "../login?next=https://example.com/baz",
+            "/login?next=https://example.com/baz",
+            "/foo/bar.html",
+        ),
         ("http://example.com/baz", "http://example.com/baz", "/"),
         ("https://example.com/baz", "https://example.com/baz", "/"),
         ("//example.com/baz", "//example.com/baz", "/"),

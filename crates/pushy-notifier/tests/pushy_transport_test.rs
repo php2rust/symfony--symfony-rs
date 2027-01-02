@@ -10,7 +10,8 @@ use symfony_http_client::{MockBody, MockHttpClient, MockResponse};
 use symfony_notifier::message::{PushMessage, SharedMessage};
 use symfony_notifier::notification::Notification;
 use symfony_notifier::test::http::{
-    Returned, callback_client, json_encode, json_response, mock_client, responses_client,
+    Returned, callback_client, json_encode, json_response, mock_client, mock_response,
+    responses_client, unbuffered_client,
 };
 use symfony_notifier::test::messages::{chat, dummy, options, push};
 use symfony_notifier::test::transport_test_case as test_case;
@@ -68,6 +69,8 @@ fn testCanSetCustomHostAndPort() {
 fn expected_body(message_subject: &str, message_content: &str) -> String {
     json_encode(&Value::Array(PhpArray::from_iter([
         ("to", Value::from("device")),
+        ("time_to_live", Value::Int(0)),
+        ("mutable_content", Value::Bool(false)),
         ("data", Value::from(message_content)),
         (
             "notification",
@@ -104,7 +107,11 @@ fn testSendWithOptions() {
         message_content,
     ))));
 
-    let options_ = PushyOptions::default().to("device");
+    let options_ = PushyOptions::default()
+        .to("device")
+        .ttl(0)
+        .unwrap()
+        .mutable_content(false);
 
     let sent_message = transport
         .send(&push(
@@ -123,7 +130,11 @@ fn testSendWithNotification() {
     let message_subject = "testMessageSubject";
     let message_content = "testMessageContent";
 
-    let options_ = PushyOptions::default().to("device");
+    let options_ = PushyOptions::default()
+        .to("device")
+        .ttl(0)
+        .unwrap()
+        .mutable_content(false);
 
     let notification = Notification::new(message_subject, &[]);
     notification.content(message_content);
@@ -199,4 +210,20 @@ fn testSendFailureDoesNotExposeCredentials(#[case] case: &str) {
         assert!(!e.to_string().contains("secretApiKey"), "{e}");
         current = e.source();
     }
+}
+
+#[test]
+fn testAcceptedPushyMessageWithoutResponseBuffering() {
+    let client = unbuffered_client(mock_response(r#"{"id":"123","success":true}"#, 200));
+
+    let sent = create_transport(Some(client))
+        .send(&push(
+            "Title",
+            "Body",
+            Some(options(PushyOptions::default().to("device"))),
+        ))
+        .unwrap()
+        .unwrap();
+
+    assert_eq!(Some("123".to_owned()), sent.get_message_id());
 }

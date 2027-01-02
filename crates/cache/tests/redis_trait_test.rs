@@ -5,12 +5,16 @@
 //!
 //! Upstream: symfony/cache Tests/Traits/RedisTraitTest.php
 
+use std::io::Read as _;
+
+use php2rs_compatibility_tools::php_array;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_cache::exception::Exception;
 use php2rs_rustfony_cache::php_redis::{self, Auth, Redis};
 use php2rs_rustfony_cache::redis_trait::{self, RedisConnection};
 use predis::Parameters;
 use predis::connection::Node;
+use rstest::rstest;
 
 use crate::redis_adapter_test::{options, redis_available, redis_host};
 
@@ -294,6 +298,82 @@ fn testPredisSentinelAuthResolution() {
         };
         assert_auth_matches_expected(sentinel, parameters);
     }
+}
+
+/// The first byte of each connection that `listener` gets, which it then
+/// closes: a TLS record starts with 22.
+fn first_byte(listener: std::net::TcpListener) -> std::thread::JoinHandle<u8> {
+    std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        let mut byte = [0];
+        stream.read_exact(&mut byte).unwrap();
+        byte[0]
+    })
+}
+
+/// Upstream reads the seeds of the cluster from `RedisClusterSpy`; here
+/// two local servers see that each seed is connected to over TLS.
+#[test]
+fn testTlsHostPrefixEnablesTlsForAllConnections() {
+    let connection = redis_trait::create_connection(
+        "redis:?host[tls://h1]&host[h2:6380]&host[/foo:]",
+        &PhpArray::new(),
+    )
+    .unwrap();
+    let array = connection.as_array().expect("a \\RedisArray");
+    assert_eq!(array.hosts(), ["tls://h1:6379", "tls://h2:6380", "/foo"]);
+
+    let listeners = [(); 2].map(|()| std::net::TcpListener::bind("127.0.0.1:0").unwrap());
+    let [first, second] = [0, 1].map(|i| listeners[i].local_addr().unwrap().port());
+    let servers = listeners.map(first_byte);
+    let error = redis_trait::create_connection(
+        &format!(
+            "redis:?host[127.0.0.1:{first}]&host[ssl://127.0.0.1:{second}]&redis_cluster=1&timeout=5"
+        ),
+        &options(&[("lazy", Value::Bool(false))]),
+    );
+    assert!(error.is_err());
+    assert_eq!(servers.map(|server| server.join().unwrap()), [22, 22]);
+}
+
+/// `testCredentialsWithoutMainHost` with
+/// `provideDsnWithCredentialsAndNoMainHost()`, read back from the client
+/// as in `testPredisSentinelAuthResolution`.
+#[rstest]
+#[case::password_with_slashes("redis://pass@?host[h1:26379]&auth=sentinel-pass", &["pass"])]
+#[case::user_and_password_with_slashes(
+    "redis://user:pass@?host[h1:26379]&auth=sentinel-pass",
+    &["user", "pass"]
+)]
+#[case::password_without_slashes("redis:pass@?host[h1:26379]&auth=sentinel-pass", &["pass"])]
+fn testCredentialsWithoutMainHost(#[case] dsn: &str, #[case] expected: &[&str]) {
+    let connection = redis_trait::create_connection(
+        dsn,
+        &options(&[
+            ("class", Value::from(redis_trait::PREDIS_CLIENT_CLASS)),
+            ("redis_sentinel", Value::from("mymaster")),
+        ]),
+    )
+    .unwrap();
+    let client = connection.as_predis().expect("a \\Predis\\Client");
+    assert_auth_matches_expected(expected, &client.options().parameters());
+    let replication = client
+        .connection()
+        .as_sentinel()
+        .expect("a Sentinel replication");
+    let sentinels = replication.sentinels();
+    let [Node::Description(Value::Array(sentinel))] = &sentinels[..] else {
+        panic!("the parameters of one Sentinel: {dsn}");
+    };
+    assert_eq!(
+        *sentinel,
+        php_array![
+            "scheme" => "tcp",
+            "host" => "h1",
+            "port" => 26379,
+            "password" => "sentinel-pass",
+        ]
+    );
 }
 
 /// `testCreateConnection` with `provideCreateConnection()`: the class of

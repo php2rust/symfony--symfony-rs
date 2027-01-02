@@ -1,4 +1,4 @@
-# symfony/sinch-notifier at e53dbb550fcfdc1cdce04db2dcc29baff39cb59a: upstream test	method	status	rust test
+# symfony/sinch-notifier at f0d07abd7a3e14f00ad2c25646418533925bb34e: upstream test	method	status	rust test
 Tests/SinchTransportFactoryTest.php	SinchTransportFactoryTest::testCreate	ported	crates/sinch-notifier/tests/sinch_transport_factory_test.rs::testCreate
 Tests/SinchTransportFactoryTest.php	SinchTransportFactoryTest::testIncompleteDsnException	ported	crates/sinch-notifier/tests/sinch_transport_factory_test.rs::testIncompleteDsnException
 Tests/SinchTransportFactoryTest.php	SinchTransportFactoryTest::testMissingRequiredOptionException	ported	crates/sinch-notifier/tests/sinch_transport_factory_test.rs::testMissingRequiredOptionException

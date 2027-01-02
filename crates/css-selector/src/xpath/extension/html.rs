@@ -19,6 +19,14 @@ use crate::node::FunctionNode;
 use crate::php::{cat, strtolower};
 use crate::xpath::{Translator, XPathExpr};
 
+const INPUT_TYPE: &[u8] =
+    b"translate(@type, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')";
+
+/// `NON_HIDDEN_INPUT`.
+fn non_hidden_input() -> Vec<u8> {
+    cat(&[b"(name(.) = 'input' and not(", INPUT_TYPE, b" = 'hidden'))"])
+}
+
 // Each disabled fieldset ancestor disables the element, except the one whose first legend
 // child the element sits in. Those excepted fieldsets are exactly the parents of the
 // ancestors-or-self that are a first legend child of a disabled fieldset, one for one, so
@@ -50,7 +58,13 @@ impl HtmlExtension {
     pub fn translate_checked(xpath: XPathExpr) -> XPathExpr {
         with_condition(
             xpath,
-            b"(@selected and name(.) = 'option') or (@checked and (name(.) = 'input' or name(.) = 'command')and (@type = 'checkbox' or @type = 'radio'))",
+            &cat(&[
+                b"(@selected and name(.) = 'option') or (@checked and (name(.) = 'input' or name(.) = 'command')and (",
+                INPUT_TYPE,
+                b" = 'checkbox' or ",
+                INPUT_TYPE,
+                b" = 'radio'))",
+            ]),
         )
     }
 
@@ -64,7 +78,7 @@ impl HtmlExtension {
     pub fn translate_disabled(xpath: XPathExpr) -> XPathExpr {
         let condition = cat(&[
             b"(@disabled and(",
-            b"(name(.) = 'input' and @type != 'hidden')",
+            &non_hidden_input(),
             b" or name(.) = 'button'",
             b" or name(.) = 'select'",
             b" or name(.) = 'textarea'",
@@ -73,13 +87,14 @@ impl HtmlExtension {
             b" or name(.) = 'optgroup'",
             b" or name(.) = 'option'",
             b")) or (",
-            b"(name(.) = 'input' and @type != 'hidden')",
+            &non_hidden_input(),
             b" or name(.) = 'button'",
             b" or name(.) = 'select'",
             b" or name(.) = 'textarea'",
             b" or name(.) = 'fieldset'",
             b") and ",
             DISABLING_FIELDSET.as_bytes(),
+            b" or (name(.) = 'option' and ancestor::optgroup[@disabled])",
         ]);
         with_condition(xpath, &condition)
     }
@@ -93,8 +108,8 @@ impl HtmlExtension {
             b")) or ((",
             b"name(.) = 'command'",
             b" or name(.) = 'optgroup'",
-            b") and not(@disabled)) or (((",
-            b"name(.) = 'input' and @type != 'hidden')",
+            b") and not(@disabled)) or ((",
+            &non_hidden_input(),
             b" or name(.) = 'button'",
             b" or name(.) = 'select'",
             b" or name(.) = 'textarea'",

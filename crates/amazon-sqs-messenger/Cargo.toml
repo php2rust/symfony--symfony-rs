@@ -1,7 +1,7 @@
 [package]
 name = "php2rs-rustfony-amazon-sqs-messenger"
 # This crate's own version, then the version of symfony/amazon-sqs-messenger it ports.
-version = "0.1.0+8.2.0"
+version = "0.1.0+8.2.3"
 edition = "2024"
 license = "MIT"
 # Not published before the owner's decision.
@@ -24,7 +24,7 @@ path = "tests/main.rs"
 async-aws-core = { package = "php2rs-async-aws-core", version = "0.1.0", git = "https://github.com/php2rust/async-aws--aws-rs", branch = "main" }
 async-aws-sqs = { package = "php2rs-async-aws-sqs", version = "0.1.0", git = "https://github.com/php2rust/async-aws--aws-rs", branch = "main" }
 getrandom = "0.4.3"
-php2rs-compatibility-tools = { workspace = true, features = ["value"] }
+php2rs-compatibility-tools = { workspace = true, features = ["hash", "value"] }
 psr-log = { workspace = true }
 symfony-dependency-injection = { package = "php2rs-rustfony-dependency-injection", version = "0.1.0", path = "../dependency-injection", optional = true }
 symfony-error-handler = { package = "php2rs-rustfony-error-handler", version = "0.1.0", path = "../error-handler" }

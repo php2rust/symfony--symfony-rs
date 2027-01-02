@@ -1,5 +1,5 @@
 //! The tests of Response/HttplugPromiseTest.php at symfony/http-client
-//! 76286980ba2eb91cff4e7de054ddcae2de9bbf50.
+//! 020afd9d29ab335de99ba997346a900f8f983d5f.
 //!
 //! `new Promise(static function () use (&$guzzlePromise, ...))` is
 //! `Promise::with_self`, whose wait function gets the promise.

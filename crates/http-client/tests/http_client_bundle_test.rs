@@ -646,6 +646,20 @@ fn testAnExplicitRecorderConfigWinsOverFrameworkTest(
     }
 }
 
+#[test]
+fn testTheTagAwareCacheIsReset() {
+    let configs = [Value::Array(PhpArray::new())];
+    let container = load(&HttpClientBundle::bundle(), &configs, create_container()).unwrap();
+
+    let definition = container.get_definition("cache.http_client").unwrap();
+    assert_eq!(
+        Some(&Value::Array(php_array![
+            php_array!["method" => "reset", "on_shutdown" => "flag"],
+        ])),
+        definition.tags().get(&Key::from("kernel.reset"))
+    );
+}
+
 /// Not in upstream: the recipes of nyholm/psr7 and php-http/discovery add a
 /// PSR-17 factory service, which the PSR-18 client gets from the container.
 #[rstest]

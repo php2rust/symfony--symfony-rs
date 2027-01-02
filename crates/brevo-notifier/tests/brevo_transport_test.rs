@@ -1,14 +1,14 @@
 //! Upstream: symfony/brevo-notifier Tests/BrevoTransportTest.php
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
-use php2rs_rustfony_brevo_notifier::BrevoTransport;
+use php2rs_rustfony_brevo_notifier::{BrevoOptions, BrevoTransport};
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
 use symfony_notifier::test::http::{
     Returned, callback_client, json_body, json_encode, mock_client, mock_response,
 };
-use symfony_notifier::test::messages::{chat, dummy, sms};
-use symfony_notifier::test::transport_test_case as test_case;
+use symfony_notifier::test::messages::{chat, dummy, options, sms, sms_with};
+use symfony_notifier::test::{TestOptions, transport_test_case as test_case};
 use symfony_notifier::transport::{ConfigurableTransport, SharedHttpClient, TransportInterface};
 
 fn create_transport(client: Option<SharedHttpClient>) -> BrevoTransport {
@@ -31,6 +31,12 @@ fn testToString(#[case] expected: &str, #[case] transport: BrevoTransport) {
 
 #[rstest]
 #[case::d0(sms("0611223344", "Hello!"))]
+#[case::d1(sms_with(
+    "0611223344",
+    "Hello!",
+    "",
+    Some(options(BrevoOptions::new(PhpArray::from_iter([("tag", Value::from("foo"))]))))
+))]
 fn testSupportedMessages(#[case] message: SharedMessage) {
     test_case::supported_messages(&message, &create_transport(None));
 }
@@ -112,4 +118,16 @@ fn testSendUsesTheTransactionalSmsSendEndpoint() {
         Some("1511882900176220".to_owned()),
         sent_message.get_message_id()
     );
+}
+
+#[test]
+fn testMessageWithForeignOptionsIsNotSupported() {
+    let message = sms_with(
+        "0611223344",
+        "Hello!",
+        "",
+        Some(options(TestOptions::default())),
+    );
+
+    assert!(!create_transport(None).supports(&*message));
 }

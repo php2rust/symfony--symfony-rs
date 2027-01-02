@@ -28,7 +28,7 @@ use rstest::rstest;
 use symfony_cache::array_adapter::StoredValue;
 use symfony_cache::{ArrayAdapter, TagAwareAdapter, TagAwareAdapterInterface as _};
 
-use crate::http_client_test_case::expect_exception;
+use crate::http_client_test_case::{closure, expect_exception};
 use crate::php::{assoc, s};
 use crate::recorder::{Log, recorder, sent_header};
 use crate::shutdown_clients::client_forwards_the_shutdown_flag;
@@ -4711,17 +4711,20 @@ fn body_then_miss(t: &Test, cache_control: &str) -> Client {
     ])
 }
 
-#[test]
-fn testExpiresAfterCachesAResponseThatSaysNotTo() {
+#[rstest]
+#[case("no-store")]
+#[case("no-cache")]
+#[case("no-cache, private")]
+fn testExpiresAfterCachesAResponseThatSaysNotTo(#[case] cache_control: &str) {
     let t = set_up();
-    let client = body_then_miss(&t, "no-store");
+    let client = body_then_miss(&t, cache_control);
     let options = expires_after_an_hour();
 
     assert_eq!("body", get_p(&client, &options));
     assert_eq!(
         "body",
         get_p(&client, &options),
-        "the forced TTL stores a response the server marked as no-store"
+        "the forced TTL wins over the cache directives of the response"
     );
 }
 
@@ -4767,4 +4770,74 @@ fn testTheHookMustBeCallable() {
 fn testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly() {
     let t = set_up();
     client_forwards_the_shutdown_flag(|inner| t.client(inner));
+}
+
+#[test]
+fn testExpiresAfterKeepsARevalidatedResponseThatIsNotCacheable() {
+    let t = set_up();
+    let headers = || headers([("ETag", "\"v1\""), ("Cache-Control", "private")]);
+    let client = t.build_client(vec![
+        response("body", with_response_headers(headers())),
+        response("", info(304, headers())),
+        response("miss", PhpArray::new()),
+    ]);
+    let ttls = Arc::new(Mutex::new(vec![3600, 0]));
+    let left = Arc::clone(&ttls);
+    let options = cache_policy(CachePolicy::hook(move |cache, _, _| {
+        let ttl = left.lock().unwrap().pop();
+        cache.expires_after(ttl).map(|_| ())
+    }));
+
+    assert_eq!("body", get_p(&client, &options));
+    assert_eq!("body", get_p(&client, &options));
+    assert!(
+        ttls.lock().unwrap().is_empty(),
+        "the second request revalidated the response"
+    );
+    assert_eq!("body", get_p(&client, &options));
+}
+
+/// `pre_connect` needs the IP of the host, so the URL has one here in place
+/// of `example.com`.
+#[test]
+fn testRedirectsFollowedWithPreConnectAreCachedSeparately() {
+    let t = set_up();
+    let (_, mock_client) = recorder(
+        |_, _| (),
+        |_, _, options| {
+            let extra = |name: &str| match options.get(&Key::from("extra")) {
+                Some(Value::Array(extra)) => extra.get(&Key::from(name)).cloned(),
+                _ => None,
+            };
+            let max_age = ("Cache-Control", "max-age=300");
+            if extra("pre_connect").is_some_and(|callback| !callback.is_null())
+                && extra("pre_connect_max_redirects").is_some_and(|max| max.is_truthy())
+            {
+                MockResponse::new("checked", with_response_headers(headers([max_age])))
+            } else if options
+                .get(&Key::from("max_redirects"))
+                .is_none_or(Value::is_truthy)
+            {
+                MockResponse::new("final", with_response_headers(headers([max_age])))
+            } else {
+                let headers = headers([("Location", "/final"), max_age]);
+                MockResponse::new("moved", info(301, headers))
+            }
+        },
+    );
+    let client = t.client(mock_client);
+    let pre_connect = closure(|_| Ok(Value::Null));
+    let pre_connect = php_array![
+        "max_redirects" => 0,
+        "extra" => php_array!["pre_connect" => pre_connect, "pre_connect_max_redirects" => 20],
+    ];
+
+    let url = "http://104.26.14.6/moved";
+    for state in ["stored", "cached"] {
+        let response = request(&client, "GET", url, php_array!["max_redirects" => 0]);
+        assert_eq!("moved", content_unchecked(&response), "{state}");
+        assert_eq!("final", content(&get(&client, url)), "{state}");
+        let response = request(&client, "GET", url, pre_connect.clone());
+        assert_eq!("checked", content(&response), "{state}");
+    }
 }

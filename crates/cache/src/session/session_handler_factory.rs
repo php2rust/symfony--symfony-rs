@@ -87,12 +87,12 @@ fn prefix_and_ttl(options: &PhpArray) -> PhpArray {
 /// `$options` after `parse_str()` of the DSN's query: the query's keys
 /// win.
 fn options_with_query(dsn: &str, options: &PhpArray) -> PhpArray {
-    let Some(url) = php2rs_compatibility_tools::value::url::parse_url(dsn.as_bytes()) else {
+    // parse_url() is not used because it rejects DSNs without a host, like the ones of Unix sockets and SQLite files
+    let Some((_, query)) = dsn.split_once('?') else {
         return options.clone();
     };
-    let mut merged = php2rs_compatibility_tools::value::vars::parse_str(
-        url.query.as_deref().unwrap_or_default(),
-    );
+    let query = query.split_once('#').map_or(query, |(query, _)| query);
+    let mut merged = php2rs_compatibility_tools::value::vars::parse_str(query.as_bytes());
     for (key, value) in options.iter() {
         if !merged.contains_key(key) {
             merged.insert(key.clone(), value.clone());

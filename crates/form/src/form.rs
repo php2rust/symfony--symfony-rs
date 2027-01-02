@@ -56,6 +56,9 @@ struct State {
     model_data: Value,
     norm_data: Value,
     view_data: Value,
+    /// The normalized data given by a guessed `empty_data`, when the
+    /// submitted value is empty.
+    guessed_norm_data: Value,
     extra_data: PhpArray,
     transformation_failure: Option<Error>,
     default_data_set: bool,
@@ -157,6 +160,7 @@ impl Form {
                 clicked_button: None,
                 model_data: Value::Null,
                 norm_data: Value::Null,
+                guessed_norm_data: Value::Null,
                 view_data: Value::Null,
                 extra_data: PhpArray::new(),
                 transformation_failure: None,
@@ -346,6 +350,47 @@ impl Form {
         self.config.get_option(name, Value::Null).is_truthy()
     }
 
+    /// Submits the children, and takes their values out of `submitted`.
+    fn submit_children(&self, submitted: &mut PhpArray, clear_missing: bool) -> Result<(), Error> {
+        // The children are iterated live, as an `OrderedHashMap`: a
+        // child that a listener removes is skipped, and a child that it
+        // adds is submitted too.
+        let mut visited: Vec<FormRef> = Vec::new();
+        while let Some((name, child)) = self.next_child(&visited) {
+            visited.push(Arc::clone(&child));
+            let child_data = submitted.get(&key(&name)).cloned();
+            if child_data.is_none() && !clear_missing {
+                continue;
+            }
+            let child_data = child_data.unwrap_or_else(|| {
+                // Browsers omit unchecked checkboxes: submit their first false value instead
+                match child.get_config().get_option("false_values", Value::Null) {
+                    Value::Array(false_values) => false_values
+                        .get(&Key::Int(0))
+                        .cloned()
+                        .unwrap_or(Value::Null),
+                    _ => Value::Null,
+                }
+            });
+            child.submit(child_data, clear_missing)?;
+            submitted.remove(&key(&name));
+
+            if self.state().clicked_button.is_some() {
+                continue;
+            }
+            if child.is_clicked() == Some(true) {
+                self.state().clicked_button = Some(child);
+                continue;
+            }
+            if child.has_clicked_button_method()
+                && let Some(button) = child.get_clicked_button()
+            {
+                self.state().clicked_button = Some(button);
+            }
+        }
+        Ok(())
+    }
+
     /// The body of `submit()` inside its `try`: sets the model, norm and
     /// view data it reaches.
     #[expect(
@@ -393,42 +438,7 @@ impl Form {
                     "Compound forms expect an array or NULL on submission.",
                 ));
             };
-            // The children are iterated live, as an `OrderedHashMap`: a
-            // child that a listener removes is skipped, and a child that it
-            // adds is submitted too.
-            let mut visited: Vec<FormRef> = Vec::new();
-            while let Some((name, child)) = self.next_child(&visited) {
-                visited.push(Arc::clone(&child));
-                let child_data = submitted_array.get(&key(&name)).cloned();
-                if child_data.is_none() && !clear_missing {
-                    continue;
-                }
-                let child_data = child_data.unwrap_or_else(|| {
-                    // Browsers omit unchecked checkboxes: submit their first false value instead
-                    match child.get_config().get_option("false_values", Value::Null) {
-                        Value::Array(false_values) => false_values
-                            .get(&Key::Int(0))
-                            .cloned()
-                            .unwrap_or(Value::Null),
-                        _ => Value::Null,
-                    }
-                });
-                child.submit(child_data, clear_missing)?;
-                submitted_array.remove(&key(&name));
-
-                if self.state().clicked_button.is_some() {
-                    continue;
-                }
-                if child.is_clicked() == Some(true) {
-                    self.state().clicked_button = Some(child);
-                    continue;
-                }
-                if child.has_clicked_button_method()
-                    && let Some(button) = child.get_clicked_button()
-                {
-                    self.state().clicked_button = Some(button);
-                }
-            }
+            self.submit_children(&mut submitted_array, clear_missing)?;
             *submitted = Value::from(submitted_array.clone());
             self.state().extra_data = submitted_array;
         }
@@ -442,7 +452,8 @@ impl Form {
         } else {
             submitted.clone()
         };
-        if FormUtil::is_empty(&view_data) {
+        let is_empty = FormUtil::is_empty(&view_data);
+        if is_empty {
             let empty_data = self.config.get_empty_data();
             view_data = match empty_data.as_object() {
                 Some(object) if object.class().eq_ignore_ascii_case("Closure") => {
@@ -465,6 +476,14 @@ impl Form {
         }
 
         let norm_data = self.view_to_norm(view_data)?;
+        if is_empty
+            && self
+                .config
+                .get_attribute("empty_data_guessed", Value::Null)
+                .is_truthy()
+        {
+            self.state().guessed_norm_data = norm_data.clone();
+        }
         let norm_data = self.dispatch(Kind::Submit, form_events::SUBMIT, norm_data)?;
         data.1 = norm_data.clone();
         data.0 = self.norm_to_model(norm_data.clone())?;
@@ -934,7 +953,16 @@ impl FormInterface for Form {
                 return Ok(false);
             }
         }
-        let model_data = self.state().model_data.clone();
+        let model_data = {
+            let state = self.state();
+            // a guessed "empty_data" stands for null in a property that refuses it, the field was still left empty
+            if !state.guessed_norm_data.is_null()
+                && state.guessed_norm_data.identical(&state.norm_data)
+            {
+                return Ok(true);
+            }
+            state.model_data.clone()
+        };
         if let Some(callback) = self.config.get_is_empty_callback()? {
             return Ok(callback.call(&[model_data])?.is_truthy());
         }

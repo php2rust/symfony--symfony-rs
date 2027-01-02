@@ -6,7 +6,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Dotenv
 
-Private workspace crate: a port of `symfony/dotenv` v8.2.2 (`406b2e23`), as
+Private workspace crate: a port of `symfony/dotenv` v8.2.3 (`b94ed27e`), as
 installed by symfony/demo. MIT; Symfony source and tests copyright Fabien
 Potencier. Unofficial, not affiliated with or endorsed by Symfony.
 

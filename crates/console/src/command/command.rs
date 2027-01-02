@@ -312,8 +312,6 @@ pub struct Command {
     /// command runs.
     keeps_own_options: bool,
     code: Option<Code>,
-    synopsis_short: Option<String>,
-    synopsis_long: Option<String>,
     usages: Vec<String>,
     helper_set: Option<Arc<HelperSet>>,
     /// What configuring the definition from the code threw.
@@ -372,8 +370,6 @@ impl Command {
             full_definition: None,
             ignore_validation_errors: false,
             code: None,
-            synopsis_short: None,
-            synopsis_long: None,
             usages: Vec::new(),
             helper_set: None,
             code_error: None,
@@ -1084,21 +1080,12 @@ impl Command {
         &self.aliases
     }
 
-    /// `getSynopsis($short)`: computed once for each form, then kept.
-    pub fn get_synopsis(&mut self, short: bool) -> String {
-        let name = self.name.clone().unwrap_or_default();
-        let definition = &self.definition;
-        let slot = if short {
-            &mut self.synopsis_short
-        } else {
-            &mut self.synopsis_long
-        };
-        slot.get_or_insert_with(|| {
-            format!("{name} {}", definition.get_synopsis(short))
-                .trim_matches(TRIM)
-                .to_owned()
-        })
-        .clone()
+    /// `getSynopsis($short)`.
+    pub fn get_synopsis(&self, short: bool) -> String {
+        let name = self.name.as_deref().unwrap_or_default();
+        format!("{name} {}", self.definition.get_synopsis(short))
+            .trim_matches(TRIM)
+            .to_owned()
     }
 
     /// `addUsage($usage)`.

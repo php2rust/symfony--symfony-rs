@@ -316,6 +316,10 @@ impl RedisClient for PartialRedis {
         }
     }
 
+    fn eval(&self, script: &str, args: &[Value], num_keys: usize) -> RedisResult<Value> {
+        self.real.eval(script, args, num_keys)
+    }
+
     fn unlink(&self, keys: &[&str]) -> RedisResult<Value> {
         self.real.unlink(keys)
     }
@@ -617,6 +621,34 @@ fn testMalformedDelayedMessageDoesNotBlockTheTransport() {
     assert_eq!(data("not json", no_headers()), first_data(message));
 }
 
+#[rstest]
+#[case::body("{\"body\":{\"id\":42}}")]
+#[case::headers("{\"body\":\"order\",\"headers\":\"external\"}")]
+fn testDelayedExternalPayloadDoesNotBlockTheTransport(#[case] payload: &str) {
+    let Some(ctx) = set_up() else { return };
+    add(&ctx.connection, "ready", &no_headers(), 0);
+    let queue = format!("{}__queue", stream(&ctx.connection));
+    raw(
+        &ctx.redis,
+        &queue,
+        "ZADD",
+        &[
+            Value::from(queue.as_str()),
+            Value::from("0"),
+            Value::from(payload),
+        ],
+    );
+
+    assert_eq!(
+        data("ready", no_headers()),
+        first_data(get(&ctx.connection))
+    );
+    assert_eq!(
+        data(payload, no_headers()),
+        first_data(get(&ctx.connection))
+    );
+}
+
 #[test]
 fn testConnectionBelowRedeliverTimeout() {
     let Some(ctx) = set_up() else { return };
@@ -683,6 +715,117 @@ fn testConnectionClaimAndRedeliver() {
     let id = first_id(message.as_ref());
     assert_eq!(data(body2, dummy_headers()), first_data(message));
     connection.ack(&id).unwrap();
+}
+
+/// `new Connection(['stream' => ..., 'group' => ..., 'consumer' =>
+/// $consumer] + $options, $this->redis)`.
+fn consumer_connection(ctx: &Context, consumer: &str, extra: Vec<(&str, Value)>) -> Connection {
+    let mut pairs = vec![
+        ("stream", Value::from(stream(&ctx.connection))),
+        ("group", Value::from(group(&ctx.connection))),
+        ("consumer", Value::from(consumer)),
+    ];
+    pairs.extend(extra);
+    Connection::new(options(pairs), Some(client(&ctx.redis))).unwrap()
+}
+
+/// The consumers of `xpending($stream, $group, '-', '+', 1000)`.
+fn pending_consumers(ctx: &Context) -> Vec<String> {
+    let pending = ctx
+        .redis
+        .xpending(
+            &stream(&ctx.connection),
+            &group(&ctx.connection),
+            "-",
+            "+",
+            1000,
+        )
+        .unwrap();
+    let Value::Array(pending) = pending else {
+        return vec![];
+    };
+    pending
+        .values()
+        .map(|message| match message {
+            Value::Array(message) => string_of(message.get(&Key::Int(1)).unwrap()),
+            _ => String::new(),
+        })
+        .collect()
+}
+
+#[rstest]
+#[case::handled_by_another_consumer(1, "busy-consumer")]
+#[case::handled_by_the_same_consumer(1, "consumer")]
+#[case::more_than_one_page(250, "busy-consumer")]
+fn testClaimAbandonedMessageBehindMessagesThatCannotBeClaimed(
+    #[case] count: usize,
+    #[case] holder_name: &str,
+) {
+    let Some(ctx) = set_up() else { return };
+    let connection = consumer_connection(&ctx, "consumer", vec![("claim_interval", Value::Int(0))]);
+    let other = consumer_connection(&ctx, holder_name, vec![]);
+    let same = "consumer" == holder_name;
+    let holder = if same { &connection } else { &other };
+
+    for _ in 0..count {
+        add(&connection, "{\"message\": \"held\"}", &dummy_headers(), 0);
+        assert!(get(holder).is_some());
+    }
+
+    let id = connection
+        .add(
+            &Value::from("{\"message\": \"abandoned\"}"),
+            &dummy_headers(),
+            0,
+        )
+        .unwrap();
+    let mut streams = PhpArray::new();
+    streams.insert(stream(&connection), Value::from(">"));
+    ctx.redis
+        .xreadgroup(&group(&connection), "dead-consumer", &streams, 1, -1)
+        .unwrap();
+    // xclaim(..., 0, [$id], ['IDLE' => 3600001, 'JUSTID'])
+    ctx.redis
+        .xclaim(
+            &stream(&connection),
+            &group(&connection),
+            "dead-consumer",
+            0,
+            std::slice::from_ref(&id),
+            &["IDLE", "3600001", "JUSTID"],
+        )
+        .unwrap();
+
+    assert_eq!(id, first_id(get(&connection).as_ref()));
+    assert!(get(&connection).is_none());
+    let held = pending_consumers(&ctx)
+        .iter()
+        .filter(|consumer| *consumer == holder_name)
+        .count();
+    assert_eq!(
+        if same { count + 1 } else { count },
+        held,
+        "The messages that are being handled stay with their consumer."
+    );
+}
+
+#[test]
+fn testKeepaliveDoesNotTakeBackAMessageThatAnotherConsumerClaimed() {
+    let Some(ctx) = set_up() else { return };
+    let consumer = consumer_connection(&ctx, "consumer-a", vec![]);
+    add(&consumer, "{\"message\": \"1\"}", &dummy_headers(), 0);
+    let id = first_id(get(&consumer).as_ref());
+
+    let other = consumer_connection(
+        &ctx,
+        "consumer-b",
+        vec![("redeliver_timeout", Value::Int(0))],
+    );
+    assert_eq!(id, first_id(get(&other).as_ref()));
+
+    consumer.keepalive(&id, None).unwrap();
+
+    assert_eq!(vec!["consumer-b"], pending_consumers(&ctx));
 }
 
 /// The DSN and master of `REDIS_SENTINEL_HOSTS` and

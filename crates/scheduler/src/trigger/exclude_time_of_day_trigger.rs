@@ -77,11 +77,17 @@ pub struct ExcludeTimeOfDayTrigger {
     timezone: Option<DateTimeZone>,
 }
 
-/// The first instant in `begin..=end` at which the UTC offset of
-/// `timezone` changes: `$transitions[1]['ts']`.
+/// The first instant after `begin` and up to `end` at which the UTC
+/// offset of `timezone` changes. The first entry of the transitions
+/// describes the timezone at `begin`, and a transition at that very second
+/// is already in effect for it.
 fn first_transition(timezone: &DateTimeZone, begin: i64, end: i64) -> Option<i64> {
     let transitions = timezone.get_transitions(begin, end)?;
-    transitions.get(1).map(|transition| transition.ts)
+    transitions
+        .iter()
+        .skip(1)
+        .map(|transition| transition.ts)
+        .find(|ts| *ts > begin)
 }
 
 impl ExcludeTimeOfDayTrigger {

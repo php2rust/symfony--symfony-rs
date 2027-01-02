@@ -65,6 +65,12 @@ const CANONICALIZATION: &[(&str, &str)] = &[
     ("~/./../css/style.css", "/home/css/style.css"),
     ("~/.././css/style.css", "/home/css/style.css"),
     ("~/../../css/style.css", "/css/style.css"),
+    ("~", "/home/webmozart"),
+    // names that start with "~"
+    ("~$report.docx", "~$report.docx"),
+    ("~webmozart/../style.css", "style.css"),
+    #[cfg(windows)]
+    ("~\\css\\style.css", "/home/webmozart/css/style.css"),
 ];
 
 #[test]
@@ -598,8 +604,10 @@ fn testGetDirectory(#[case] path: &[u8], #[case] directory: &[u8]) -> TestResult
 #[case::row_16(b"/webmozart/symfony/.style.css", Some(b"css".as_slice()), b".style")]
 #[case::row_17(b"/webmozart/symfony/.style.css", Some(b".css".as_slice()), b".style")]
 #[case::row_18(b"/webmozart/symfony/theme.scss", Some(b"css".as_slice()), b"theme.scss")]
-#[case::row_19(b"/webmozart/symfony/postcss", Some(b"css".as_slice()), b"postcss")]
-#[case::row_20(b"/webmozart/symfony/archive.tar.gz", Some(b"tar.gz".as_slice()), b"archive")]
+#[case::row_19(b"/webmozart/symfony/.env", Some(b"env".as_slice()), b"")]
+#[case::row_20(b"/webmozart/symfony/.env", Some(b".env".as_slice()), b"")]
+#[case::row_21(b"/webmozart/symfony/postcss", Some(b"css".as_slice()), b"postcss")]
+#[case::row_22(b"/webmozart/symfony/archive.tar.gz", Some(b"tar.gz".as_slice()), b"archive")]
 fn testGetFilenameWithoutExtension(
     #[case] path: &[u8],
     #[case] extension: Option<&[u8]>,

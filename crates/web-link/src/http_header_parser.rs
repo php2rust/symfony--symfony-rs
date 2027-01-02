@@ -19,13 +19,16 @@ use crate::link::Link;
 
 /// Each link entry: `<...>; param1=...; param2=...`.
 static LINK_PATTERN: LazyLock<Option<Pcre>> = LazyLock::new(|| {
-    Pcre::new(br#"/<([^>]*)>\s*((?:\s*;\s*[a-zA-Z0-9\-_]+(?:\s*=\s*(?:"(?:[^"\\]|\\.)*"|[^";,\s]+))?)*)/"#)
+    Pcre::new(br#"/<([^>]*)>\s*((?:\s*;\s*[a-zA-Z0-9!#$%&'*+\-.^_`|~]+(?:\s*=\s*(?:"(?:[^"\\]|\\.)*"|[^";,\s]+))?)*)/"#)
         .ok()
 });
 
 /// The parameters: `; key[=value]`.
 static PARAM_PATTERN: LazyLock<Option<Pcre>> = LazyLock::new(|| {
-    Pcre::new(br#"/;\s*([a-zA-Z0-9\-_]+)(?:\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([^";,\s]+)))?/"#).ok()
+    Pcre::new(
+        br#"/;\s*([a-zA-Z0-9!#$%&'*+\-.^_`|~]+)(?:\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([^";,\s]+)))?/"#,
+    )
+    .ok()
 });
 
 /// `HttpHeaderParser`.
@@ -94,7 +97,8 @@ impl HttpHeaderParser {
             let mut seen = HashSet::new();
             let mut rels: Option<Vec<String>> = None;
             for pm in match_all(&PARAM_PATTERN, attributes_string) {
-                let key = group(attributes_string, &pm, 1);
+                // Parameter names are case-insensitive, see https://www.rfc-editor.org/rfc/rfc8288#appendix-B.3
+                let key = group(attributes_string, &pm, 1).to_ascii_lowercase();
                 let value = if let Some(quoted) = matched(attributes_string, &pm, 2) {
                     Value::String(PhpString::from(unescape(quoted)))
                 } else if let Some(plain) = matched(attributes_string, &pm, 3) {
@@ -104,9 +108,11 @@ impl HttpHeaderParser {
                 };
 
                 if key == b"rel" {
+                    // Relation types are case-insensitive, see https://www.rfc-editor.org/rfc/rfc8288#appendix-B.2
                     rels.get_or_insert_with(|| match &value {
                         Value::String(value) => value
                             .as_bytes()
+                            .to_ascii_lowercase()
                             .split(|b| b.is_ascii_whitespace() || *b == 0x0b)
                             .filter(|rel| !rel.is_empty() && seen.insert(rel.to_vec()))
                             .map(|rel| String::from_utf8_lossy(rel).into_owned())
@@ -115,7 +121,7 @@ impl HttpHeaderParser {
                     });
                     continue;
                 }
-                let key = Key::from_bytes(key);
+                let key = Key::from_bytes(&key);
                 match attributes.get_mut(&key) {
                     Some(Value::Array(values)) => {
                         // A list always has a next index.

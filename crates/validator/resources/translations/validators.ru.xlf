@@ -646,6 +646,14 @@
                 <source>The file does not contain any audio stream.</source>
                 <target>Файл не содержит аудиопотока.</target>
             </trans-unit>
+            <trans-unit id="166">
+                <source>This value is not valid YAML.</source>
+                <target>Значение не соответствует формату YAML.</target>
+            </trans-unit>
+            <trans-unit id="167">
+                <source>The video stream is a thumbnail, not a video.</source>
+                <target>Вместо видео обнаружена миниатюра.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

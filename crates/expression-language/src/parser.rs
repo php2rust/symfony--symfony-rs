@@ -622,7 +622,8 @@ impl State<'_> {
                     // first. Other types (strings, numbers) are not names.
                     if token.kind != TokenType::Name
                         && (token.kind != TokenType::Operator
-                            || match_name(token.value_bytes(), 0).is_none())
+                            || match_name(token.value_bytes(), 0)
+                                != Some(token.value_bytes().len()))
                     {
                         return Err(Error::syntax(
                             "Expected name.",

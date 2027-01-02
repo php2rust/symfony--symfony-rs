@@ -9,7 +9,9 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
-use symfony_notifier::transport::http_support::{array, at, get, request, str_or, text};
+use symfony_notifier::transport::http_support::{
+    array, at, get, request, status_code, str_or, text,
+};
 use symfony_notifier::transport::{AbstractTransport, SharedHttpClient, http_client};
 use symfony_notifier::{Error, Result};
 
@@ -106,6 +108,14 @@ impl VonageTransport {
             )]),
         )?;
 
+        let status_code = status_code(&response, "Could not reach the remote Vonage server.")?;
+        if 200 != status_code {
+            return Err(Error::http_transport(
+                format!("Unable to send the SMS: Vonage returned HTTP {status_code}."),
+                &response,
+            ));
+        }
+
         let result = match response.to_array(false) {
             Ok(result) => result,
             Err(error) if error.is_a(TRANSPORT) => {
@@ -123,7 +133,7 @@ impl VonageTransport {
                 if get(msg, "status").is_truthy() {
                     return Err(Error::http_transport(
                         format!(
-                            "Unable to send the SMS: {} (code {}).",
+                            "Unable to send the SMS: {} (code \"{}\").",
                             text(get(msg, "error-text")),
                             text(get(msg, "status"))
                         ),

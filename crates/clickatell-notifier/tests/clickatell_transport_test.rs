@@ -4,7 +4,9 @@ use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_clickatell_notifier::ClickatellTransport;
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
-use symfony_notifier::test::http::{json_encode, mock_client, mock_response, responses_client};
+use symfony_notifier::test::http::{
+    json_encode, mock_client, mock_response, recording_client, responses_client,
+};
 use symfony_notifier::test::messages::{chat, dummy, sms};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
@@ -102,4 +104,17 @@ fn testExceptionIsThrownWhenHttpSendFailed() {
     assert!(error.message().contains(
         "Unable to send SMS with Clickatell: Error code 105 with message \"Invalid Account Reference EX0000000\" (https://documentation-page)."
     ));
+}
+
+#[test]
+fn testSendMessageEqualToZero() {
+    let (client, requests) = recording_client(|_, _, _| {
+        mock_response(r#"{"data":{"message":[{"apiMessageId":"1"}]}}"#, 202)
+    });
+
+    create_transport(Some(client))
+        .send(&sms("+33612345678", "0"))
+        .unwrap();
+
+    assert!(Value::from("0").identical(&requests.json("text")));
 }

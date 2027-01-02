@@ -13,6 +13,7 @@
 //!
 //! Upstream: symfony/hashicorp-vault-key-management TransitKms.php
 
+use std::cell::RefCell;
 use std::collections::HashMap;
 use std::fmt;
 use std::sync::{Arc, Mutex, PoisonError};
@@ -73,18 +74,12 @@ pub(crate) fn join_strings(payload: &PhpArray) -> Option<Vec<u8>> {
     (!matches!(&*message, b"" | b"0")).then_some(message)
 }
 
-/// `isInvalidTokenResponse($response)`: an expired or revoked token. A
+/// `isInvalidToken($errors)`: the answer to an expired or revoked token. A
 /// new token would not help with another 403, such as a policy that does
 /// not permit the operation.
-fn is_invalid_token(response: &Response, status: i64) -> bool {
+fn is_invalid_token(payload: &PhpArray) -> bool {
     const INVALID: &[u8] = b"invalid token";
-    if status != 403 {
-        return false;
-    }
-    let Ok(payload) = read((response, status), false, FAILED, FAILED) else {
-        return false;
-    };
-    let errors = at(&payload, &["errors"]).and_then(Value::as_array);
+    let errors = at(payload, &["errors"]).and_then(Value::as_array);
     errors.is_some_and(|errors| {
         errors.values().filter_map(Value::as_string).any(|error| {
             error
@@ -206,8 +201,18 @@ impl TransitKms {
             }
             send(&*self.client, method, &url, options, UNREACHABLE)
         };
-        let (response, status) =
-            send_with_token(&*self.tokens, UNREACHABLE, send, is_invalid_token)?;
+        // The errors of a 403 are read once: they tell whether the token is
+        // invalid, and an unbuffered response cannot be read twice.
+        let forbidden = RefCell::new(None);
+        let is_rejected = |response: &Response, status| {
+            let payload = (status == 403)
+                .then(|| read((response, status), false, FAILED, FAILED))
+                .transpose()?;
+            let is_invalid = payload.as_ref().is_some_and(is_invalid_token);
+            forbidden.replace(payload);
+            Ok(is_invalid)
+        };
+        let (response, status) = send_with_token(&*self.tokens, UNREACHABLE, send, is_rejected)?;
 
         if is_decryption && matches!(status, 400 | 404) {
             return Err(decryption_failed(None));
@@ -217,7 +222,11 @@ impl TransitKms {
         }
         let answer = (&response, status);
         if status >= 300 {
-            let reason = join_strings(&read(answer, false, FAILED, FAILED)?);
+            let payload = match forbidden.into_inner() {
+                Some(payload) => payload,
+                None => read(answer, false, FAILED, FAILED)?,
+            };
+            let reason = join_strings(&payload);
             return Err(request_failed(FAILED, status, reason.as_deref()));
         }
 

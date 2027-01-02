@@ -146,15 +146,59 @@ fn testSlugCharReplacementParentLocaleMethod() {
 }
 
 #[test]
+fn testSlugCharReplacementWithNonAsciiSymbols() {
+    let symbols = [
+        ("%", "percent"),
+        ("€", "euro"),
+        ("™", "trademark"),
+        ("❤️", "love"),
+    ];
+    let slugger = AsciiSlugger::new(Some("en"), Some(map("en", &symbols)));
+
+    assert_eq!(
+        "10-percent-or-5-euro",
+        slug(&slugger, "10% or 5€", "-", None)
+    );
+    assert_eq!(
+        "10-percent-or-5-euro",
+        slug(&slugger, "10% or 5€", "-", Some("en_GB"))
+    );
+    assert_eq!(
+        "I-love-Symfony-trademark",
+        slug(&slugger, "I ❤️ Symfony™", "-", None)
+    );
+}
+
+#[test]
+fn testSlugCharReplacementLeavesNonAsciiLettersToTheTransliterator() {
+    let symbols = [("ä", "ae"), ("ß", "ss"), ("€", "Euro"), ("n°", "Nummer")];
+    let slugger = AsciiSlugger::new(Some("de"), Some(map("de", &symbols)));
+
+    assert_eq!(
+        "Weisser-Kaese-Nummer-7-fuer-5-Euro",
+        slug(&slugger, "Weißer Käse n°7 für 5€", "-", None)
+    );
+}
+
+#[test]
 fn testSlugClosure() {
     let slugger = AsciiSlugger::new(
         None,
         Some(SymbolsMap::Closure(Arc::new(|s, locale| {
             assert_eq!(Some("foo"), locale);
 
-            s.replace("❤️", "love")
+            s.replace("❤️", "love").replace('@', " àt ")
         }))),
     );
 
     assert_eq!("love", slug(&slugger, "❤️", "-", Some("foo")));
+    assert_eq!("foo-at-bar", slug(&slugger, "foo@bar", "-", Some("foo")));
+    assert_eq!(
+        "foo-at-bar-e",
+        slug(&slugger, "foo@bar é", "-", Some("foo"))
+    );
+    assert_eq!(
+        "e-foo-at-bar",
+        slug(&slugger, "é foo@bar", "-", Some("foo"))
+    );
 }

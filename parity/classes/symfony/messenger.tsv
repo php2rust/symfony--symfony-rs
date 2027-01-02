@@ -1,13 +1,13 @@
-# symfony/messenger at 992005f5d5151a54027bc852dccf2870d1353229: upstream file	classes	code lines	status	rust files
+# symfony/messenger at e3dd54289bec597c505ad375932385ca52ee58b0: upstream file	classes	code lines	status	rust files
 Attribute/AsMessage.php	AsMessage	11	ported	crates/messenger/src/transport/sender.rs
 Attribute/AsMessageHandler.php	AsMessageHandler	17	ported	crates/messenger/src/attribute/as_message_handler.rs
 Attribute/AsMessageMiddleware.php	AsMessageMiddleware	11	ported	crates/messenger/src/attribute/as_message_middleware.rs
-BatchDispatcher.php	BatchDispatcher	29	ported	crates/messenger/src/batch_dispatcher.rs
+BatchDispatcher.php	BatchDispatcher	32	ported	crates/messenger/src/batch_dispatcher.rs
 Command/AbstractFailedMessagesCommand.php	AbstractFailedMessagesCommand	192	ported	crates/messenger/src/command/abstract_failed_messages_command.rs
 Command/ConsumeMessagesCommand.php	ConsumeMessagesCommand	390	ported	crates/messenger/src/command/consume_messages_command.rs
 Command/DebugCommand.php	DebugCommand	391	ported	crates/messenger/src/command/debug_command.rs
 Command/FailedMessagesRemoveCommand.php	FailedMessagesRemoveCommand	140	ported	crates/messenger/src/command/failed_messages_remove_command.rs
-Command/FailedMessagesRetryCommand.php	FailedMessagesRetryCommand	289	ported	crates/messenger/src/command/failed_messages_retry_command.rs
+Command/FailedMessagesRetryCommand.php	FailedMessagesRetryCommand	300	ported	crates/messenger/src/command/failed_messages_retry_command.rs
 Command/FailedMessagesShowCommand.php	FailedMessagesShowCommand	144	ported	crates/messenger/src/command/failed_messages_show_command.rs
 Command/SetupTransportsCommand.php	SetupTransportsCommand	78	ported	crates/messenger/src/command/setup_transports_command.rs
 Command/ShowMessagesCommand.php	ShowMessagesCommand	213	ported	crates/messenger/src/command/show_messages_command.rs
@@ -41,11 +41,11 @@ Event/WorkerTransportCoolingDownEvent.php	WorkerTransportCoolingDownEvent	18	por
 EventListener/AddErrorDetailsStampListener.php	AddErrorDetailsStampListener	21	ported	crates/messenger/src/event_listener/add_error_details_stamp.rs
 EventListener/DispatchOnFailureListener.php	DispatchOnFailureListener	30	ported	crates/messenger/src/event_listener/dispatch_on_failure.rs
 EventListener/DispatchPcntlSignalListener.php	DispatchPcntlSignalListener	22	ported	crates/messenger/src/event_listener/dispatch_pcntl_signal.rs
-EventListener/ReleaseDeduplicationLockOnFailureListener.php	ReleaseDeduplicationLockOnFailureListener	30	ported	crates/messenger/src/event_listener/release_deduplication_lock_on_failure.rs
+EventListener/ReleaseDeduplicationLockOnFailureListener.php	ReleaseDeduplicationLockOnFailureListener	33	ported	crates/messenger/src/event_listener/release_deduplication_lock_on_failure.rs
 EventListener/ResetMemoryUsageListener.php	ResetMemoryUsageListener	27	n/a: resets PHP's peak memory counter (memory_reset_peak_usage)	
 EventListener/ResetServicesListener.php	ResetServicesListener	38	ported	crates/messenger/src/event_listener/reset_services.rs
 EventListener/SendFailedMessageForRetryListener.php	SendFailedMessageForRetryListener	94	ported	crates/messenger/src/event_listener/send_failed_message_for_retry.rs
-EventListener/SendFailedMessageToFailureTransportListener.php	SendFailedMessageToFailureTransportListener	66	ported	crates/messenger/src/event_listener/send_failed_message_to_failure_transport.rs
+EventListener/SendFailedMessageToFailureTransportListener.php	SendFailedMessageToFailureTransportListener	76	ported	crates/messenger/src/event_listener/send_failed_message_to_failure_transport.rs
 EventListener/StopWorkerOnCustomStopExceptionListener.php	StopWorkerOnCustomStopExceptionListener	38	ported	crates/messenger/src/event_listener/stop_worker.rs
 EventListener/StopWorkerOnFailureLimitListener.php	StopWorkerOnFailureLimitListener	37	ported	crates/messenger/src/event_listener/stop_worker.rs
 EventListener/StopWorkerOnIdleListener.php	StopWorkerOnIdleListener	24	ported	crates/messenger/src/event_listener/stop_worker.rs
@@ -80,7 +80,7 @@ Exception/ValidationFailedException.php	ValidationFailedException	23	ported	crat
 Exception/WrappedExceptionsInterface.php	WrappedExceptionsInterface	5	ported	crates/messenger/src/exception/wrapped.rs
 Exception/WrappedExceptionsTrait.php	WrappedExceptionsTrait	24	ported	crates/messenger/src/exception/wrapped.rs
 Execution/DeferredBatchMessageQueue.php	DeferredBatchMessageQueue	87	ported	crates/messenger/src/execution/deferred_batch_message_queue.rs
-Execution/DispatchTask.php	DispatchTask	317	ported	crates/messenger/src/execution/dispatch_task.rs
+Execution/DispatchTask.php	DispatchTask	339	ported	crates/messenger/src/execution/dispatch_task.rs
 Execution/Message/DeferredBatchMessage.php	DeferredBatchMessage	14	ported	crates/messenger/src/execution/deferred_batch_message_queue.rs
 Execution/Message/DeferredEnvelopeMessage.php	DeferredEnvelopeMessage	8	ported	crates/messenger/src/execution/message.rs
 Execution/Message/DispatchEnvelopeMessage.php	DispatchEnvelopeMessage	11	ported	crates/messenger/src/execution/message.rs
@@ -114,9 +114,9 @@ Middleware/AddBusNameStampMiddleware.php	AddBusNameStampMiddleware	17	ported	cra
 Middleware/AddDefaultStampsMiddleware.php	AddDefaultStampsMiddleware	18	ported	crates/messenger/src/middleware/add_default_stamps_middleware.rs
 Middleware/ChainMiddleware.php	ChainMiddleware	81	ported	crates/messenger/src/middleware/chain_middleware.rs
 Middleware/DecodeFailedMessageMiddleware.php	DecodeFailedMessageMiddleware	85	ported	crates/messenger/src/middleware/decode_failed_message_middleware.rs
-Middleware/DeduplicateMiddleware.php	DeduplicateMiddleware	49	ported	crates/messenger/src/middleware/deduplicate_middleware.rs
-Middleware/DispatchAfterCurrentBusMiddleware.php	DispatchAfterCurrentBusMiddleware QueuedEnvelope	105	ported	crates/messenger/src/middleware/dispatch_after_current_bus_middleware.rs
-Middleware/DispatchOnFailureMiddleware.php	DispatchOnFailureMiddleware	26	ported	crates/messenger/src/middleware/dispatch_on_failure_middleware.rs
+Middleware/DeduplicateMiddleware.php	DeduplicateMiddleware	66	ported	crates/messenger/src/middleware/deduplicate_middleware.rs
+Middleware/DispatchAfterCurrentBusMiddleware.php	DispatchAfterCurrentBusMiddleware QueuedEnvelope	107	ported	crates/messenger/src/middleware/dispatch_after_current_bus_middleware.rs
+Middleware/DispatchOnFailureMiddleware.php	DispatchOnFailureMiddleware	29	ported	crates/messenger/src/middleware/dispatch_on_failure_middleware.rs
 Middleware/FailedMessageProcessingMiddleware.php	FailedMessageProcessingMiddleware	20	ported	crates/messenger/src/middleware/simple.rs
 Middleware/FlowContextMiddleware.php	FlowContextMiddleware	91	ported	crates/messenger/src/middleware/flow_context_middleware.rs
 Middleware/HandleMessageMiddleware.php	HandleMessageMiddleware	163	ported	crates/messenger/src/middleware/handle_message_middleware.rs
@@ -134,11 +134,11 @@ Resources/config/console.php	-	89	ported	crates/messenger/src/bundle/console.rs
 Resources/config/messenger.php	-	339	ported	crates/messenger/src/bundle/messenger.rs
 Resources/config/messenger_debug.php	-	13	ported	crates/messenger/src/bundle/messenger_debug.rs
 Retry/MultiplierRetryStrategy.php	MultiplierRetryStrategy	45	ported	crates/messenger/src/retry/mod.rs
-Retry/RetryDecider.php	RetryDecider	57	ported	crates/messenger/src/retry/retry_decider.rs
+Retry/RetryDecider.php	RetryDecider	56	ported	crates/messenger/src/retry/retry_decider.rs
 Retry/RetryStrategyInterface.php	RetryStrategyInterface	7	ported	crates/messenger/src/retry/mod.rs
 RoutableMessageBus.php	RoutableMessageBus	33	ported	crates/messenger/src/routable_message_bus.rs
 Stamp/AckStamp.php	AckStamp	23	ported	crates/messenger/src/stamp/ack_stamp.rs
-Stamp/BatchStamp.php	BatchStamp	17	ported	crates/messenger/src/stamp/batch_stamp.rs
+Stamp/BatchStamp.php	BatchStamp	21	ported	crates/messenger/src/stamp/batch_stamp.rs
 Stamp/BusNameStamp.php	BusNameStamp	12	ported	crates/messenger/src/stamp/simple.rs
 Stamp/CausationStamp.php	CausationStamp	12	ported	crates/messenger/src/stamp/simple.rs
 Stamp/ChainStamp.php	ChainStamp	25	ported	crates/messenger/src/stamp/message_stamps.rs
@@ -186,8 +186,8 @@ Transport/Receiver/ListableReceiverInterface.php	ListableReceiverInterface	7	por
 Transport/Receiver/MessageCountAwareInterface.php	MessageCountAwareInterface	5	ported	crates/messenger/src/transport/receiver.rs
 Transport/Receiver/QueueReceiverInterface.php	QueueReceiverInterface	6	ported	crates/messenger/src/transport/receiver.rs
 Transport/Receiver/ReceiverInterface.php	ReceiverInterface	9	ported	crates/messenger/src/transport/receiver.rs
-Transport/Receiver/SingleMessageReceiver.php	SingleMessageReceiver	27	ported	crates/messenger/src/transport/receiver.rs
-Transport/Sender/BatchCollector.php	BatchCollector	108	ported	crates/messenger/src/transport/batch_collector.rs
+Transport/Receiver/SingleMessageReceiver.php	SingleMessageReceiver	33	ported	crates/messenger/src/transport/receiver.rs
+Transport/Sender/BatchCollector.php	BatchCollector	150	ported	crates/messenger/src/transport/batch_collector.rs
 Transport/Sender/BatchSenderInterface.php	BatchSenderInterface	8	ported	crates/messenger/src/transport/sender.rs
 Transport/Sender/OutboxSender.php	OutboxSender	97	ported	crates/messenger/src/transport/outbox_sender.rs
 Transport/Sender/SenderInterface.php	SenderInterface	7	ported	crates/messenger/src/transport/sender.rs
@@ -205,11 +205,11 @@ Transport/Serialization/SerializerInterface.php	SerializerInterface	8	ported	cra
 Transport/Serialization/SigningSerializer.php	SigningSerializer	241	ported	crates/messenger/src/transport/serialization/signing_serializer.rs
 Transport/Serialization/StampHeaderMapperInterface.php	StampHeaderMapperInterface	8	ported	crates/messenger/src/transport/serialization/stamp_header_mapper.rs
 Transport/SetupableTransportInterface.php	SetupableTransportInterface	5	ported	crates/messenger/src/transport/mod.rs
-Transport/Sync/SyncTransport.php	SyncTransport	86	ported	crates/messenger/src/transport/sync.rs
+Transport/Sync/SyncTransport.php	SyncTransport	91	ported	crates/messenger/src/transport/sync.rs
 Transport/Sync/SyncTransportFactory.php	SyncTransportFactory	52	ported	crates/messenger/src/transport/sync.rs
 Transport/TransportFactory.php	TransportFactory	46	ported	crates/messenger/src/transport/mod.rs
 Transport/TransportFactoryInterface.php	TransportFactoryInterface	7	ported	crates/messenger/src/transport/mod.rs
 Transport/TransportInterface.php	TransportInterface	6	ported	crates/messenger/src/transport/mod.rs
-Worker.php	Worker	468	ported	crates/messenger/src/worker.rs
+Worker.php	Worker	469	ported	crates/messenger/src/worker.rs
 WorkerMetadata.php	WorkerMetadata	20	ported	crates/messenger/src/worker.rs
 WorkerRestarter.php	WorkerRestarter	28	ported	crates/messenger/src/worker_restarter.rs

@@ -1,4 +1,4 @@
-//! PseudoLocalizationTranslatorTest.php at symfony/translation v8.2.2.
+//! PseudoLocalizationTranslatorTest.php at symfony/translation v8.2.3.
 //! Names and assertions are PHPUnit's; `mt_srand(987)` is php2rust-value's.
 //!
 //! Upstream: symfony/translation Tests/PseudoLocalizationTranslatorTest.php
@@ -141,6 +141,21 @@ fn expansion(factor: f64, brackets: bool) -> Options {
     "<p>👇👇👇👇👇👇👇</p>",
     "<p>👇👇👇👇👇👇👇</p>",
     Options { parse_html: Some(true), ..isolated() }
+)]
+#[case::data_set_20(
+    "ƒöö<br>ƀåŕ\u{2003}<img src=\"a.png\" alt=\"ƀåŕ\">",
+    "foo<br/>bar <img src=\"a.png\" alt=\"bar\">",
+    Options {
+        parse_html: Some(true),
+        localizable_html_attributes: Some(vec!["alt".to_owned()]),
+        accents: Some(true),
+        ..isolated()
+    }
+)]
+#[case::data_set_21(
+    "ƒöö<wbr>ƀåŕ",
+    "foo<wbr>bar",
+    Options { parse_html: Some(true), accents: Some(true), ..isolated() }
 )]
 fn testTrans(#[case] expected: &str, #[case] input: &str, #[case] options: Options) -> R {
     mt_srand(987);

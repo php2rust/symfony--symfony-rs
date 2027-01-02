@@ -13,7 +13,7 @@
 use std::collections::HashSet;
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
-use symfony_dom_crawler::{Crawler, Extracted, Form, Link, UriElement};
+use symfony_dom_crawler::{Crawler, Extracted, Form, Link, UriElement, UriResolver};
 
 use crate::cookie_jar::CookieJar;
 use crate::error::Error;
@@ -171,6 +171,8 @@ pub struct AbstractBrowser<C: Client> {
     redirects: HashSet<PhpString>,
     is_main_request: bool,
     main_request_origin: Option<String>,
+    is_meta_refresh: bool,
+    is_referer_set_by_user: bool,
 }
 
 /// `\sprintf('The "request()" method must be called before "%s()".', __METHOD__)`.
@@ -207,6 +209,8 @@ impl<C: Client> AbstractBrowser<C> {
             redirects: HashSet::new(),
             is_main_request: true,
             main_request_origin: None,
+            is_meta_refresh: false,
+            is_referer_set_by_user: false,
         };
         browser.set_server_parameters(server);
         browser
@@ -298,12 +302,14 @@ impl<C: Client> AbstractBrowser<C> {
         &mut self,
         method: &str,
         uri: &str,
-        options: RequestOptions,
+        mut options: RequestOptions,
     ) -> Result<Crawler, Error> {
-        self.set_server_parameter("HTTP_X_REQUESTED_WITH", "XMLHttpRequest");
-        let result = self.request(method, uri, options);
-        self.server.remove(&Key::from("HTTP_X_REQUESTED_WITH"));
-        result
+        add_default(
+            &mut options.server,
+            "HTTP_X_REQUESTED_WITH",
+            "XMLHttpRequest",
+        );
+        self.request(method, uri, options)
     }
 
     /// `jsonRequest()`: `request()` with the parameters as JSON content.
@@ -317,7 +323,7 @@ impl<C: Client> AbstractBrowser<C> {
         method: &str,
         uri: &str,
         parameters: &PhpArray,
-        server: PhpArray,
+        mut server: PhpArray,
         change_history: bool,
     ) -> Result<Crawler, Error> {
         let content = php2rs_compatibility_tools::value::json::encode(
@@ -340,10 +346,10 @@ impl<C: Client> AbstractBrowser<C> {
             ));
         };
 
-        self.set_server_parameter("CONTENT_TYPE", "application/json");
-        self.set_server_parameter("HTTP_ACCEPT", "application/json");
+        add_default(&mut server, "CONTENT_TYPE", "application/json");
+        add_default(&mut server, "HTTP_ACCEPT", "application/json");
 
-        let result = self.request(
+        self.request(
             method,
             uri,
             RequestOptions {
@@ -352,10 +358,7 @@ impl<C: Client> AbstractBrowser<C> {
                 change_history,
                 ..RequestOptions::default()
             },
-        );
-        self.server.remove(&Key::from("CONTENT_TYPE"));
-        self.server.remove(&Key::from("HTTP_ACCEPT"));
-        result
+        )
     }
 
     /// `getHistory()`.
@@ -562,6 +565,25 @@ impl<C: Client> AbstractBrowser<C> {
 
         let mut server = php::array_merge(&self.server, &options.server);
 
+        if !self.is_main_request && method.eq_ignore_ascii_case("GET") {
+            // Avoid restoring default body headers on subsequent redirects.
+            let previous = self
+                .internal_request
+                .as_ref()
+                .filter(|previous| previous.get_method().eq_ignore_ascii_case("GET"))
+                .map(Request::get_server);
+            server = server
+                .iter()
+                .filter(|(key, _)| {
+                    !is_body_header(key)
+                        || previous
+                            .and_then(|previous| previous.get(key))
+                            .is_some_and(|value| !matches!(value, Value::Null))
+                })
+                .map(|(key, value)| (key.clone(), value.clone()))
+                .collect();
+        }
+
         let original = php::parse_url(original_uri);
         let http_host = server.get(&Key::from("HTTP_HOST")).cloned();
         if let Some(host) = http_host.filter(Value::is_truthy)
@@ -591,7 +613,14 @@ impl<C: Client> AbstractBrowser<C> {
             }
         }
 
-        if !server.contains_key(&Key::from("HTTP_REFERER")) && !self.history.is_empty() {
+        let has_referer = server
+            .get(&Key::from("HTTP_REFERER"))
+            .is_some_and(|referer| !matches!(referer, Value::Null));
+        if self.is_main_request {
+            self.is_referer_set_by_user = has_referer;
+        }
+
+        if !has_referer && !self.history.is_empty() {
             let referer = self.history.current()?;
             // RFC 9110 forbids the userinfo and the fragment in the Referer header
             let referer = without_userinfo_and_fragment(referer.get_uri());
@@ -617,6 +646,10 @@ impl<C: Client> AbstractBrowser<C> {
         }
         self.client
             .set_cross_origin_redirect(self.main_request_origin.as_ref() != Some(&origin));
+
+        if !self.is_main_request && !self.is_referer_set_by_user {
+            apply_referrer_policy(&mut server, &origin, scheme.as_deref() == Some("https"));
+        }
 
         let cookies = self.cookie_jar.all_values(&uri);
         let internal_request = Request::new(
@@ -663,7 +696,7 @@ impl<C: Client> AbstractBrowser<C> {
         let mut response_content = internal_response.get_content().as_bytes().to_vec();
         self.internal_response = Some(internal_response);
 
-        if self.follow_redirects && self.redirect.as_deref().is_some_and(php::truthy_str) {
+        if self.follow_redirects && self.redirect.as_deref().is_some_and(|uri| !uri.is_empty()) {
             self.redirects.insert(self.history.current()?.serialize());
 
             let crawler = self.follow_redirect()?;
@@ -692,6 +725,7 @@ impl<C: Client> AbstractBrowser<C> {
         {
             self.redirect = Some(redirect);
             self.redirects.insert(self.history.current()?.serialize());
+            self.is_meta_refresh = true;
             let crawler = self.follow_redirect()?;
             self.crawler = Some(crawler);
         }
@@ -757,6 +791,8 @@ impl<C: Client> AbstractBrowser<C> {
     /// `LogicException`: the request was not redirected, or the maximum
     /// number of redirects was reached; as [`Self::request`].
     pub fn follow_redirect(&mut self) -> Result<Crawler, Error> {
+        let is_meta_refresh = std::mem::take(&mut self.is_meta_refresh);
+
         let Some(redirect) = self.redirect.clone() else {
             return Err(Error::Logic("The request was not redirected.".to_owned()));
         };
@@ -772,18 +808,25 @@ impl<C: Client> AbstractBrowser<C> {
         let request = self.get_internal_request()?.clone();
         let status = self.get_internal_response()?.get_status_code();
 
-        let (method, files, content) = if [301, 302, 303].contains(&status) {
+        let method = request.get_method();
+        let switch_to_get = match status {
+            301 | 302 => method.eq_ignore_ascii_case("POST"),
+            303 => !is_get_or_head(method),
+            _ => false,
+        };
+
+        let (method, files, content) = if is_meta_refresh || switch_to_get {
             ("GET".to_owned(), PhpArray::new(), None)
         } else {
             (
-                request.get_method().to_owned(),
+                method.to_owned(),
                 request.get_files().clone(),
                 request.get_content().cloned(),
             )
         };
 
-        let parameters = if method.eq_ignore_ascii_case("GET") {
-            // Don't forward parameters for GET request as it should reach the redirection URI
+        let parameters = if is_get_or_head(&method) {
+            // Don't forward query parameters to the redirection URI
             PhpArray::new()
         } else {
             request.get_parameters().clone()
@@ -925,29 +968,15 @@ impl<C: Client> AbstractBrowser<C> {
             return Ok(format!("{scheme}:{uri}"));
         }
 
-        // anchor or query string parameters?
-        if !php::truthy_str(uri) || uri.starts_with('#') || uri.starts_with('?') {
-            let base = match current_uri.find(['#', '?']) {
-                Some(at) if !current_uri[at..].contains('\n') => &current_uri[..at],
-                _ => current_uri.as_str(),
-            };
-            return Ok(format!("{base}{uri}"));
+        // a path made of slashes only
+        if uri.starts_with("//") {
+            return Ok(format!("{}{uri}", scheme_and_host(&current_uri)));
         }
 
-        let mut uri = uri.to_owned();
-        if !uri.starts_with('/') {
-            let mut path = php::parse_url(&current_uri)
-                .and_then(|u| php::part(u.path.as_ref()))
-                .unwrap_or_else(|| "/".to_owned());
-
-            if !path.ends_with('/') {
-                path = path[..path.rfind('/').map_or(0, |at| at + 1)].to_owned();
-            }
-
-            uri = format!("{path}{uri}");
-        }
-
-        Ok(format!("{}{uri}", scheme_and_host(&current_uri)))
+        // Escape colons so that UriResolver doesn't read them as a scheme or a port.
+        let escape = |uri: &str| uri.replace('%', "%25").replace(':', "%3A");
+        let resolved = UriResolver::resolve(&escape(uri), Some(&escape(&current_uri)))?;
+        Ok(resolved.replace("%3A", ":").replace("%25", "%"))
     }
 
     /// `requestFromRequest($request, $changeHistory)`.
@@ -971,6 +1000,58 @@ impl<C: Client> AbstractBrowser<C> {
                 change_history,
             },
         )
+    }
+}
+
+/// `$server += [$name => $value]`.
+fn add_default(server: &mut PhpArray, name: &str, value: &str) {
+    if !server.contains_key(&Key::from(name)) {
+        server.insert(name, Value::String(value.into()));
+    }
+}
+
+/// `\in_array(strtoupper($method), ['GET', 'HEAD'], true)`.
+fn is_get_or_head(method: &str) -> bool {
+    method.eq_ignore_ascii_case("GET") || method.eq_ignore_ascii_case("HEAD")
+}
+
+/// `/^(?:HTTP_)?CONTENT_(?:TYPE|LENGTH|ENCODING|LANGUAGE|LOCATION)$/i`:
+/// a header that describes the body of a request.
+fn is_body_header(key: &Key) -> bool {
+    let name = key.bytes().to_ascii_uppercase();
+    let name = name.strip_prefix(b"HTTP_").unwrap_or(&name);
+    // `$` also matches before a last newline
+    let name = name.strip_suffix(b"\n").unwrap_or(name);
+    matches!(
+        name,
+        b"CONTENT_TYPE"
+            | b"CONTENT_LENGTH"
+            | b"CONTENT_ENCODING"
+            | b"CONTENT_LANGUAGE"
+            | b"CONTENT_LOCATION"
+    )
+}
+
+/// Follows the default referrer policy of browsers on redirects:
+/// strict-origin-when-cross-origin.
+fn apply_referrer_policy(server: &mut PhpArray, target_origin: &str, is_https: bool) {
+    let key = Key::from("HTTP_REFERER");
+    let Some(referer) = server
+        .get(&key)
+        .filter(|referer| !matches!(referer, Value::Null))
+        .map(php::to_text)
+    else {
+        return;
+    };
+    let referer_origin = origin(&referer);
+
+    if referer_origin.starts_with("https://") && !is_https {
+        server.remove(&key);
+    } else if target_origin != referer_origin {
+        server.insert(
+            "HTTP_REFERER",
+            Value::String(format!("{referer_origin}/").into()),
+        );
     }
 }
 

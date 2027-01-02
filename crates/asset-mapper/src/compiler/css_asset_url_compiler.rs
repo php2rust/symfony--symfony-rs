@@ -15,7 +15,7 @@
 use std::fmt;
 use std::sync::{Arc, LazyLock};
 
-use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_compatibility_tools::regex::{Groups, Pcre};
 use psr_log::LoggerInterface;
 use symfony_filesystem::Path;
 
@@ -25,14 +25,56 @@ use crate::exception::{Class, Error, Result};
 use crate::mapped_asset::MappedAsset;
 use crate::php::{compile, group, preg_replace_callback};
 
-/// `ASSET_URL_PATTERN`, its branch reset group made a plain group.
+/// `ASSET_URL_PATTERN`, its branch reset groups made plain groups: the
+/// groups of a match are read with [`asset_url`].
+///
+/// `(?<!url)\(` stops an unclosed `url()` at the next one; without this,
+/// matching takes quadratic time. A single-quoted url that contains double
+/// quotes does not match, because `compile()` always writes double quotes.
 pub const ASSET_URL_PATTERN: &str = r#"{
     (?:
-    (url\()\s*+["']?(?!(?:/|\#|%23|data|http|//))([^"')\s?#]++)(?:[?#][^"')]++)?["']?\s*+(\))
+    (url\()\s*+(?!["']?(?:/|\#|%23|data:|https?:|//))(?:
+        "([^"\s?#]++(?:[ ]++[^"\s?#]++)*+)([?#][^"]*+)?"
+        |
+        '([^"'\s?#]++(?:[ ]++[^"'\s?#]++)*+)([?#][^"']*+)?'
+        |
+        ((?:[^"'()\s?#]++|(?<!url)\()++)([?#](?:[^"'()]++|(?<!url)\()*+)?
+    )\s*+(\))
     |
-    (@import\s++)["'](?!(?:/|\#|%23|data|http|//))([^"')\s?#]++)(?:[?#][^"')]++)?["']
+    (@import\s*+)(?!["']?(?:/|\#|%23|data:|https?:|//))(?:
+        "([^"\s?#]++(?:[ ]++[^"\s?#]++)*+)([?#][^"]*+)?"
+        |
+        '([^"'\s?#]++(?:[ ]++[^"'\s?#]++)*+)([?#][^"']*+)?'
+    )
     )
 }x"#;
+
+/// The groups 1 to 4 of upstream's pattern.
+pub struct AssetUrl<'a> {
+    /// `url(` or `@import `.
+    pub prefix: &'a [u8],
+    pub path: &'a [u8],
+    /// The query string and the fragment.
+    pub suffix: &'a [u8],
+    /// The closing parenthesis of `url(`.
+    pub end: &'a [u8],
+}
+
+/// What a match of [`ASSET_URL_PATTERN`] says.
+pub fn asset_url<'a>(subject: &'a [u8], groups: &Groups) -> AssetUrl<'a> {
+    let first = |numbers: &[usize]| {
+        numbers
+            .iter()
+            .find_map(|&n| group(subject, groups, n))
+            .unwrap_or_default()
+    };
+    AssetUrl {
+        prefix: first(&[1, 9]),
+        path: first(&[2, 4, 6, 10, 12]),
+        suffix: first(&[3, 5, 7, 11, 13]),
+        end: first(&[8]),
+    }
+}
 
 static PATTERN: LazyLock<Result<Pcre>> = LazyLock::new(|| compile(ASSET_URL_PATTERN.as_bytes()));
 static COMMENT_PATTERN: LazyLock<Result<Pcre>> = LazyLock::new(|| compile(br"/\/\*|\*\//"));
@@ -69,8 +111,16 @@ fn pattern(p: &LazyLock<Result<Pcre>>) -> Result<&Pcre> {
     p.as_ref().map_err(Clone::clone)
 }
 
-/// The `/* ... */` blocks as (start, end) offsets, as upstream finds
-/// them: a block opened at offset 0 is never closed (its start is falsy).
+/// `rtrim($string)`.
+fn rtrim(text: &[u8]) -> &[u8] {
+    let end = text
+        .iter()
+        .rposition(|c| !matches!(c, b' ' | b'\n' | b'\r' | b'\t' | 0x0b | 0))
+        .map_or(0, |last| last + 1);
+    &text[..end]
+}
+
+/// The `/* ... */` blocks as (start, end) offsets.
 fn comment_blocks(content: &[u8]) -> Result<Vec<(usize, usize)>> {
     let re = pattern(&COMMENT_PATTERN)?;
     let mut blocks = Vec::new();
@@ -83,7 +133,7 @@ fn comment_blocks(content: &[u8]) -> Result<Vec<(usize, usize)>> {
         let Some((s, e)) = groups[0] else { break };
         if &content[s..e] == b"/*" {
             start = Some(s);
-        } else if let Some(open) = start.filter(|&open| open != 0) {
+        } else if let Some(open) = start {
             blocks.push((open, s));
             start = None;
         }
@@ -99,28 +149,29 @@ impl AssetCompilerInterface for CssAssetUrlCompiler {
         asset: &MappedAsset,
         asset_mapper: &dyn AssetMapperInterface,
     ) -> Result<Vec<u8>> {
-        let comment_blocks = comment_blocks(content)?;
+        let mut comment_blocks = comment_blocks(content)?.into_iter().peekable();
         let replaced = preg_replace_callback(pattern(&PATTERN)?, content, |subject, groups| {
             let whole = group(subject, groups, 0).unwrap_or_default();
             let match_pos = groups[0].map_or(0, |(s, _)| s);
             // ignore matches inside comments
-            if let Some(&(_, end)) = comment_blocks.iter().find(|(start, _)| match_pos > *start)
-                && match_pos < end
+            while comment_blocks
+                .peek()
+                .is_some_and(|(_, end)| match_pos > *end)
+            {
+                comment_blocks.next();
+            }
+            if comment_blocks
+                .peek()
+                .is_some_and(|(start, _)| match_pos > *start)
             {
                 return Ok(whole.to_vec());
             }
-            let (prefix, path, suffix) = match group(subject, groups, 1) {
-                Some(prefix) => (
-                    prefix,
-                    group(subject, groups, 2).unwrap_or_default(),
-                    group(subject, groups, 3).unwrap_or_default(),
-                ),
-                None => (
-                    group(subject, groups, 4).unwrap_or_default(),
-                    group(subject, groups, 5).unwrap_or_default(),
-                    &b""[..],
-                ),
-            };
+            let AssetUrl {
+                prefix,
+                path,
+                suffix,
+                end,
+            } = asset_url(subject, groups);
 
             let source_path = asset.source_path()?;
             let resolved_source_path = Path::join(&[
@@ -163,7 +214,10 @@ impl AssetCompilerInterface for CssAssetUrlCompiler {
                     asset.public_path_without_digest()?,
                 ),
             )?;
-            Ok([prefix, b"\"", &relative_path, b"\"", suffix].concat())
+            // keep the query string and the fragment, e.g. "sprite.svg#icon"
+            // selects a part of the file
+            let suffix = rtrim(suffix);
+            Ok([prefix, b"\"", &relative_path, suffix, b"\"", end].concat())
         });
         match replaced {
             Ok(result) => result,

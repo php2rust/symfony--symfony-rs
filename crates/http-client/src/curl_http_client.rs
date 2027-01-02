@@ -24,15 +24,21 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use curl::easy::{Auth, Easy2, HttpVersion, IpResolve, List, SslVersion};
+use php2rs_compatibility_tools::value::net::validate_ip;
+use php2rs_compatibility_tools::value::url::parse_url;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value, stream};
 use psr_log::LoggerInterface;
 
 use crate::callback::Callback;
 use crate::contracts::{HttpClientInterface, Response, ResponseStream};
 use crate::exception::{Exception, Result};
-use crate::http_client_trait::{self, HttpClientTrait, UrlParts, get_proxy_url, server_var};
+use crate::http_client_trait::{
+    self, HttpClientTrait, UrlParts, call_pre_connect, dns_lookup, get_proxy_url,
+    pre_connect_max_redirects, pre_connect_option, server_var,
+};
 use crate::internal::curl_client_state::{
-    CURL_VERSION_HTTP2, CURL_VERSION_HTTP3, CURL_VERSION_HTTPS_PROXY, CurlClientState, curl_version,
+    CURL_VERSION_HTTP2, CURL_VERSION_HTTP3, CURL_VERSION_HTTPS_PROXY, CurlClientState, Shared,
+    curl_version,
 };
 use crate::native_http_client::{
     STREAM_CRYPTO_METHOD_TLSV1_0_CLIENT, STREAM_CRYPTO_METHOD_TLSV1_1_CLIENT,
@@ -72,6 +78,7 @@ const CONSTANTS: &[(&str, i64)] = &[
     ("CURLOPT_CERTINFO", 172),
     ("CURLOPT_CONNECTTIMEOUT", 78),
     ("CURLOPT_CONNECTTIMEOUT_MS", 156),
+    ("CURLOPT_CONNECT_TO", 10243),
     ("CURLOPT_COOKIE", 10022),
     ("CURLOPT_COOKIEFILE", 10031),
     ("CURLOPT_CUSTOMREQUEST", 10036),
@@ -115,12 +122,14 @@ const CONSTANTS: &[(&str, i64)] = &[
     ("CURLOPT_PRIVATE", 10103),
     ("CURLOPT_PROGRESSFUNCTION", 20056),
     ("CURLOPT_PROTOCOLS", 181),
+    ("CURLOPT_PROTOCOLS_STR", 10318),
     ("CURLOPT_PROXY", 10004),
     ("CURLOPT_PROXYTYPE", 101),
     ("CURLOPT_PROXYUSERPWD", 10006),
     ("CURLOPT_PUT", 54),
     ("CURLOPT_READFUNCTION", 20012),
     ("CURLOPT_REDIR_PROTOCOLS", 182),
+    ("CURLOPT_REDIR_PROTOCOLS_STR", 10319),
     ("CURLOPT_REFERER", 10016),
     ("CURLOPT_RESOLVE", 10203),
     ("CURLOPT_RETURNTRANSFER", 19913),
@@ -242,6 +251,8 @@ const CURLOPTS_TO_CHECK: &[&str] = &[
     "CURLOPT_COOKIEFILE",
     "CURLOPT_UNRESTRICTED_AUTH",
     "CURLINFO_REDIRECT_COUNT",
+    "CURLOPT_PROTOCOLS_STR",
+    "CURLOPT_REDIR_PROTOCOLS_STR",
     "CURLOPT_HTTP09_ALLOWED",
     "CURLOPT_HEADEROPT",
 ];
@@ -375,13 +386,39 @@ impl CurlHttpClient {
                     443
                 }
             });
-        let proxy = get_proxy_url(bytes_option(&options, "proxy").as_deref(), &url);
+        let mut proxy = get_proxy_url(bytes_option(&options, "proxy").as_deref(), &url);
         let no_proxy = bytes_option(&options, "no_proxy")
             .map(|n| String::from_utf8_lossy(&n).into_owned())
             .or_else(|| server_var("no_proxy"))
             .or_else(|| server_var("NO_PROXY"))
             .unwrap_or_default();
         check_https_proxy_support(proxy.as_deref(), &url, &no_proxy)?;
+
+        // CURLOPT_CONNECT_TO, added in curl 7.49, pins each connection to the IP that "resolve" gives or that "pre_connect" accepted
+        let has_connect_to = 0x0007_3100 <= curl_version().version_number;
+        let pre_connect_option = pre_connect_option(&options);
+        // The value of CURLOPT_NOPROXY
+        let curl_no_proxy = if pre_connect_option.is_some() {
+            let https = UrlParts {
+                scheme: Some(b"https:".to_vec()),
+                ..UrlParts::default()
+            };
+            if !has_connect_to {
+                // The IPs of redirect targets cannot be pinned, so redirects are returned instead of being followed
+                options.insert("max_redirects", Value::Int(0));
+            } else if get_proxy_url(bytes_option(&options, "proxy").as_deref(), &https).is_none()
+                && let Some(max_redirects) = pre_connect_max_redirects(&options)
+            {
+                // Without any proxy (the one for "https:" defaults to the one for "http:"), each connection is checked, so redirects can be followed up to the limit that comes with "pre_connect"
+                options.insert("max_redirects", Value::Int(max_redirects));
+            }
+
+            // The proxy has to be known before connecting, so "no_proxy" and empty proxies are handled here instead of by curl
+            proxy = used_proxy(proxy, &no_proxy, &host);
+            ""
+        } else {
+            no_proxy.as_str()
+        };
         let url_string = url.implode();
 
         let normalized = array_option(&options, "normalized_headers");
@@ -400,7 +437,7 @@ impl CurlHttpClient {
         } else if 3.0 == http_version
             && b"https:" == scheme.as_slice()
             && 0 != CURL_VERSION_HTTP3 & features
-            && !will_use_proxy(proxy.as_deref(), &no_proxy, &host)
+            && !will_use_proxy(proxy.as_deref(), curl_no_proxy, &host)
         {
             // CURL_HTTP_VERSION_3 falls back to older versions since curl 7.88, which added CURL_HTTP_VERSION_3ONLY
             Some(HttpVersion::V3)
@@ -460,13 +497,44 @@ impl CurlHttpClient {
             ntlm_origin_key = Some(key);
         }
 
+        let mut connect_to = None;
+        let mut resolve = array_option(&options, "resolve");
+        if let Some(callback) = &pre_connect_option {
+            let pin = pre_connect(
+                callback,
+                &url,
+                proxy.as_deref(),
+                &resolve,
+                self.multi.shared(),
+            )?;
+
+            if has_connect_to {
+                connect_to = Some(pin);
+            } else if let Some(ip) = {
+                let fields = self.multi.lock();
+                fields
+                    .dns_cache
+                    .hostnames
+                    .get(&Key::from(host.as_str()))
+                    .cloned()
+            } && !ip.is_null()
+                && resolve
+                    .get(&Key::from(host.as_str()))
+                    .is_none_or(Value::is_null)
+            {
+                // Without CURLOPT_CONNECT_TO, CURLOPT_RESOLVE pins the accepted IP, also when "resolve" maps the host to null
+                resolve.insert(host.as_str(), ip);
+            }
+        }
+
         // curl's resolve feature varies by host:port but ours varies by host only, let's handle this with our own DNS map
         let mut resolve_list = None;
+        let mut resolved_connect_to = Vec::new();
         {
-            let mut resolve = array_option(&options, "resolve");
             let mut fields = self.multi.lock();
             let host_key = Key::from(host.as_str());
             if let Some(ip) = fields.dns_cache.hostnames.get(&host_key).cloned()
+                && !ip.is_null()
                 && !resolve.contains_key(&host_key)
             {
                 resolve.insert(host_key, ip);
@@ -495,6 +563,19 @@ impl CurlHttpClient {
                         .dns_cache
                         .hostnames
                         .insert(resolve_host.as_str(), ip.clone());
+                    // curl reuses connections by host name, whatever their IP, unless CURLOPT_CONNECT_TO is set; with a proxy, that option would force a CONNECT tunnel
+                    let ip = String::from_utf8_lossy(&bytes(ip)).into_owned();
+                    if has_connect_to
+                        && validate_ip(ip.as_bytes(), true, true)
+                        && (proxy.as_deref().is_some_and(<[u8]>::is_empty)
+                            || !will_use_proxy(proxy.as_deref(), &no_proxy, &resolve_host))
+                    {
+                        resolved_connect_to.push(connect_to_entry(
+                            &format!("{resolve_host}:{port}"),
+                            &ip,
+                            port,
+                        ));
+                    }
                     let removal = format!("-{resolve_host}:{port}");
                     if !fields.dns_cache.removals.contains(&removal) {
                         fields.dns_cache.removals.push(removal);
@@ -651,8 +732,15 @@ impl CurlHttpClient {
         }
 
         let max_redirects = int_option(&options, "max_redirects").max(0);
-        let redirect =
-            RedirectResolver::new(&options, &http_header, scheme, authority, no_proxy.clone());
+        let redirect = RedirectResolver::new(
+            &options,
+            &http_header,
+            scheme,
+            authority,
+            no_proxy.clone(),
+            pre_connect_option,
+            Arc::clone(self.multi.shared()),
+        );
         let on_progress = options
             .get(&Key::from("on_progress"))
             .filter(|v| v.is_truthy())
@@ -696,7 +784,7 @@ impl CurlHttpClient {
             .as_deref()
             .map_or_else(String::new, |p| String::from_utf8_lossy(p).into_owned());
         set("CURLOPT_PROXY", easy.proxy(&proxy_str))?;
-        set("CURLOPT_NOPROXY", easy.noproxy(&no_proxy))?;
+        set("CURLOPT_NOPROXY", easy.noproxy(curl_no_proxy))?;
         set(
             "CURLOPT_SSL_VERIFYPEER",
             easy.ssl_verify_peer(bool_option(&options, "verify_peer")),
@@ -835,7 +923,22 @@ impl CurlHttpClient {
             let Key::Int(opt) = opt else {
                 continue;
             };
+            if constant("CURLOPT_CONNECT_TO") == *opt && connect_to.is_some() {
+                continue;
+            }
             apply_extra_option(&mut easy, *opt, value)?;
+        }
+        if connect_to.is_none()
+            && !resolved_connect_to.is_empty()
+            && !extra_curl.contains_key(&Key::from(constant("CURLOPT_CONNECT_TO")))
+        {
+            connect_to = Some(resolved_connect_to);
+        }
+        if let Some(list) = connect_to {
+            set(
+                "CURLOPT_CONNECT_TO",
+                easy.connect_to(to_list(list.iter().map(String::as_bytes))?),
+            )?;
         }
 
         Ok(CurlResponse::new(
@@ -981,6 +1084,12 @@ fn apply_extra_option(easy: &mut Easy2<CurlHandler>, opt: i64, value: &Value) ->
         o if o == constant("CURLOPT_MAXCONNECTS") => {
             easy.max_connects(u32::try_from(uint).unwrap_or(u32::MAX))
         }
+        o if o == constant("CURLOPT_CONNECT_TO") => {
+            let entries: Vec<Vec<u8>> = value
+                .as_array()
+                .map_or_default(|entries| entries.values().map(bytes).collect());
+            easy.connect_to(to_list(entries.iter().map(Vec::as_slice))?)
+        }
         o if o == constant("CURLOPT_ENCODING") => easy.accept_encoding(&text),
         _ => {
             return Err(Exception::transport(format!(
@@ -1117,6 +1226,106 @@ fn will_use_proxy(proxy: Option<&[u8]>, no_proxy: &str, host: &str) -> bool {
     true
 }
 
+/// `'' !== $proxy && self::willUseProxy($proxy, $noProxy, $host) ? $proxy
+/// : null`.
+fn used_proxy(proxy: Option<Vec<u8>>, no_proxy: &str, host: &str) -> Option<Vec<u8>> {
+    proxy.filter(|proxy| !proxy.is_empty() && will_use_proxy(Some(proxy), no_proxy, host))
+}
+
+/// An entry of `CURLOPT_CONNECT_TO` that connects to `ip` and `port`.
+fn connect_to_entry(host_and_port: &str, ip: &str, port: i64) -> String {
+    if ip.contains(':') {
+        format!("{host_and_port}:[{ip}]:{port}")
+    } else {
+        format!("{host_and_port}:{ip}:{port}")
+    }
+}
+
+/// `preConnect($preConnect, $url, $proxy, $resolve, $multi)`: resolves the
+/// host of the URL, and the proxy when one is used, and lets `callback`
+/// check their IPs. Gives the value of `CURLOPT_CONNECT_TO` that pins the
+/// checked IP.
+///
+/// # Errors
+///
+/// What the callback throws, or a `TransportException` for a host that
+/// does not resolve or a proxy without host.
+fn pre_connect(
+    callback: &Value,
+    url: &UrlParts,
+    proxy: Option<&[u8]>,
+    resolve: &PhpArray,
+    shared: &Shared,
+) -> Result<Vec<String>> {
+    let parsed = parse_url(url.authority.as_deref().unwrap_or_default()).unwrap_or_default();
+    let host = String::from_utf8_lossy(&parsed.host.unwrap_or_default()).into_owned();
+    let port = parsed.port.filter(|&port| 0 != port).unwrap_or_else(|| {
+        if url.scheme.as_deref() == Some(b"http:") {
+            80
+        } else {
+            443
+        }
+    });
+    let url = url.implode();
+
+    let check = |host: &str, port: i64| -> Result<String> {
+        let accept = |ip: &str| call_pre_connect(callback, ip, host, port, &url);
+        let literal = host.trim_matches(['[', ']']);
+        let ip = if validate_ip(literal.as_bytes(), true, true) {
+            Some(literal.to_owned())
+        } else {
+            let key = Key::from(host);
+            let resolved = resolve
+                .get(&key)
+                .cloned()
+                .or_else(|| shared.lock().dns_cache.hostnames.get(&key).cloned());
+            resolved
+                .filter(|ip| !ip.is_null())
+                .map(|ip| String::from_utf8_lossy(&bytes(&ip)).into_owned())
+        };
+        let Some(ip) = ip else {
+            let ip = dns_lookup(host, Some(&accept))?;
+            let mut fields = shared.lock();
+            fields
+                .dns_cache
+                .hostnames
+                .insert(host, Value::from(ip.as_str()));
+            return Ok(ip);
+        };
+        accept(&ip)?;
+        Ok(ip)
+    };
+
+    // A proxy resolves the host itself, so the IP that is checked is the one that the host has from here
+    let ip = check(&host, port)?;
+
+    let Some(proxy) = proxy else {
+        return Ok(vec![connect_to_entry(":", &ip, port)]);
+    };
+
+    let proxy = if find(proxy, b"://").is_some() {
+        proxy.to_vec()
+    } else {
+        [b"http://", proxy].concat()
+    };
+    let proxy = parse_url(&proxy).unwrap_or_default();
+    let Some(host) = proxy.host else {
+        return Err(Exception::transport("Invalid HTTP proxy: host is missing."));
+    };
+    let default_port = if proxy.scheme.as_deref() == Some(b"https") {
+        443
+    } else {
+        1080
+    };
+    check(
+        &String::from_utf8_lossy(&host),
+        proxy.port.unwrap_or(default_port),
+    )?;
+
+    // The proxy is configuration, so its IP isn't pinned, and CURLOPT_CONNECT_TO would change the target of the CONNECT request
+    Ok(Vec::new())
+}
+
 /// `$redirectHeaders` of `createRedirectResolver()`.
 #[derive(Debug, Clone)]
 struct RedirectHeaders {
@@ -1139,6 +1348,11 @@ pub struct RedirectPlan {
     pub headers: Option<Vec<Vec<u8>>>,
     /// `CURLOPT_PROXY`.
     pub proxy: String,
+    /// `CURLOPT_CONNECT_TO`, when it changes.
+    pub connect_to: Option<Vec<String>>,
+    /// The origin of `url`: libcurl sends the credentials of `auth_ntlm` to
+    /// the origin of the first request only.
+    pub origin: String,
 }
 
 /// The closure `createRedirectResolver()` gives: it resolves relative URLs
@@ -1150,6 +1364,10 @@ pub struct RedirectResolver {
     redirect_headers: Option<RedirectHeaders>,
     proxy: Option<Vec<u8>>,
     no_proxy: String,
+    max_redirects: i64,
+    pre_connect: Option<Value>,
+    resolve: PhpArray,
+    shared: Arc<Shared>,
 }
 
 /// `0 === stripos($h, $prefix)`.
@@ -1159,13 +1377,15 @@ fn starts_with_ci(h: &[u8], prefix: &str) -> bool {
 
 impl RedirectResolver {
     /// `createRedirectResolver($options, $headers, $scheme, $authority,
-    /// $noProxy)`.
+    /// $noProxy, $preConnect, $multi)`.
     fn new(
         options: &PhpArray,
         headers: &[Vec<u8>],
         scheme: Vec<u8>,
         authority: Vec<u8>,
         no_proxy: String,
+        pre_connect: Option<Value>,
+        shared: Arc<Shared>,
     ) -> Self {
         let redirect_headers = (0 < int_option(options, "max_redirects")).then(|| {
             let with_auth: Vec<Vec<u8>> = headers
@@ -1194,6 +1414,10 @@ impl RedirectResolver {
             redirect_headers,
             proxy: bytes_option(options, "proxy"),
             no_proxy,
+            max_redirects: int_option(options, "max_redirects"),
+            pre_connect,
+            resolve: array_option(options, "resolve"),
+            shared,
         }
     }
 
@@ -1202,12 +1426,14 @@ impl RedirectResolver {
     ///
     /// # Errors
     ///
-    /// The `TransportException` of `checkHttpsProxySupport()`.
+    /// The `TransportException` of `checkHttpsProxySupport()`, or what
+    /// `pre_connect` throws.
     pub fn resolve(
         &mut self,
         effective_url: &[u8],
         location: &[u8],
         no_content: bool,
+        redirect_count: i64,
     ) -> Result<Option<RedirectPlan>> {
         let invalid = |e: &Exception| {
             e.is_a("Symfony\\Component\\HttpClient\\Exception\\InvalidArgumentException")
@@ -1254,14 +1480,33 @@ impl RedirectResolver {
             })
         });
 
-        let proxy = get_proxy_url(self.proxy.as_deref(), &url);
+        let mut proxy = get_proxy_url(self.proxy.as_deref(), &url);
         check_https_proxy_support(proxy.as_deref(), &url, &self.no_proxy)?;
+
+        let (host, port) = parse_url(url.authority.as_deref().unwrap_or_default())
+            .map_or_default(|parsed| (parsed.host, parsed.port));
+        let host = String::from_utf8_lossy(&host.unwrap_or_default()).into_owned();
+        let scheme = String::from_utf8_lossy(url.scheme.as_deref().unwrap_or_default());
+        let origin = CurlClientState::origin_key(&scheme, &host, port);
+
+        let connect_to = if let Some(callback) = &self.pre_connect
+            && redirect_count < self.max_redirects
+        {
+            proxy = used_proxy(proxy, &self.no_proxy, &host);
+            let proxy = proxy.as_deref();
+            let pin = pre_connect(callback, &url, proxy, &self.resolve, &self.shared)?;
+            Some(pin)
+        } else {
+            None
+        };
 
         Ok(Some(RedirectPlan {
             url: url.implode(),
             method: None,
             headers,
             proxy: proxy.map_or_else(String::new, |p| String::from_utf8_lossy(&p).into_owned()),
+            connect_to,
+            origin,
         }))
     }
 }

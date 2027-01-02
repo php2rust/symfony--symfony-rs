@@ -328,6 +328,51 @@ fn testInvalidPublicIpsAll() -> Result<(), Error> {
     Ok(())
 }
 
+#[test]
+fn testValidNoPublicIpsV4() -> Result<(), Error> {
+    for address in NON_PUBLIC_IPS_V4 {
+        assert_valid(address, Ip::V4_NO_PUBLIC, false)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testValidNoPublicIpsV6() -> Result<(), Error> {
+    for address in NON_PUBLIC_IPS_V6 {
+        assert_valid(address, Ip::V6_NO_PUBLIC, false)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testInvalidNoPublicIpsV6() -> Result<(), Error> {
+    for address in VALID_PUBLIC_IPS_V6 {
+        assert_invalid(address, Ip::V6_NO_PUBLIC)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testValidNoPublicIpsAll() -> Result<(), Error> {
+    for address in non_public_ips_all() {
+        assert_valid(address, Ip::ALL_NO_PUBLIC, false)?;
+    }
+    Ok(())
+}
+
+#[test]
+fn testInvalidNoPublicIpsAll() -> Result<(), Error> {
+    for address in valid_public_ips_all() {
+        assert_invalid(address, Ip::ALL_NO_PUBLIC)?;
+    }
+    Ok(())
+}
+
+/// `getNonPublicIpsAll()`.
+fn non_public_ips_all() -> impl Iterator<Item = &'static str> {
+    NON_PUBLIC_IPS_V4.iter().chain(NON_PUBLIC_IPS_V6).copied()
+}
+
 /// `getValidIpsV4()`.
 const VALID_IPS_V4: &[&str] = &[
     "0.0.0.0",

@@ -7,7 +7,10 @@
 //! Upstream: symfony/mime Tests/AbstractMimeTypeGuesserTestCase.php
 #![allow(dead_code)]
 
+use std::io::{self, Read, Seek, SeekFrom};
+
 use php2rs_compatibility_tools::regex::Pcre;
+use php2rs_rustfony_mime::stream::Stream;
 use php2rs_rustfony_mime::{Class, MimeTypeGuesser};
 
 pub type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -195,4 +198,41 @@ pub fn assert_matches_format(format: &str, subject: &str) {
     pattern.push_str("$/s");
     let pcre = Pcre::new(pattern.as_bytes()).unwrap();
     assert!(pcre.is_match(subject.as_bytes()).unwrap(), "{subject}");
+}
+
+/// A stream whose reads fail, as with a stream filter that gives
+/// `PSFS_ERR_FATAL` (`createFailingStream()`).
+pub fn failing_stream() -> Stream {
+    struct Failing;
+    impl Read for Failing {
+        fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {
+            Err(io::Error::other("PSFS_ERR_FATAL"))
+        }
+    }
+    impl Seek for Failing {
+        fn seek(&mut self, _: SeekFrom) -> io::Result<u64> {
+            Ok(0)
+        }
+    }
+    Stream::seekable(Failing)
+}
+
+/// `popen('echo ...', 'r')`: a stream that only goes forward.
+pub fn pipe(content: impl Into<Vec<u8>>) -> Stream {
+    Stream::forward(io::Cursor::new(content.into()))
+}
+
+/// The reading end of a socket pair that does not block, where the other
+/// end wrote `partial` and stays open.
+pub fn stalled_stream() -> Stream {
+    struct Stalled(&'static [u8]);
+    impl Read for Stalled {
+        fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
+            if self.0.is_empty() {
+                return Err(io::ErrorKind::WouldBlock.into());
+            }
+            self.0.read(buffer)
+        }
+    }
+    Stream::forward(Stalled(b"partial"))
 }

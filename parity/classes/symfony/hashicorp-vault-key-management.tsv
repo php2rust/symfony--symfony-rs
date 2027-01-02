@@ -1,6 +1,6 @@
-# symfony/hashicorp-vault-key-management at 08dea433962b66c7d810822caee0febe809e859e: upstream file	classes	code lines	status	rust files
+# symfony/hashicorp-vault-key-management at 75fad903cdd440760bb040c1d8cbd7dba9ccf180: upstream file	classes	code lines	status	rust files
 KubernetesAuthTokenProvider.php	KubernetesAuthTokenProvider	78	ported	crates/hashicorp-vault-key-management/src/kubernetes_auth_token_provider.rs
 StaticTokenProvider.php	StaticTokenProvider	15	ported	crates/hashicorp-vault-key-management/src/static_token_provider.rs
 TokenProviderInterface.php	TokenProviderInterface	7	ported	crates/hashicorp-vault-key-management/src/token_provider.rs
-TransitKms.php	TransitKms	193	ported	crates/hashicorp-vault-key-management/src/transit_kms.rs
+TransitKms.php	TransitKms	186	ported	crates/hashicorp-vault-key-management/src/transit_kms.rs
 TransitKmsFactory.php	TransitKmsFactory	80	ported	crates/hashicorp-vault-key-management/src/transit_kms_factory.rs

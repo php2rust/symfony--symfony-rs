@@ -271,11 +271,19 @@ impl Response {
 
     /// `setAutoEtag()`: `base64_encode(hash_file('xxh128', $path, true))`.
     /// A file that cannot be read hashes as PHP's `false`, which encodes as
-    /// `''`.
+    /// `''`. The content of a temporary file is hashed from its start, and
+    /// its position is kept.
     pub fn set_auto_etag(&mut self) -> Result<&mut Self> {
         let binary = self.binary()?;
-        let etag = hash_file_xxh128(binary.file.get_pathname())
-            .map_or_default(|hash| base64_encode(&hash));
+        let etag = if let Some(temp) = &binary.temp_file_object {
+            let position = temp.tell();
+            temp.rewind();
+            let hash = xxh128(&temp.contents());
+            temp.seek(position);
+            base64_encode(&hash)
+        } else {
+            hash_file_xxh128(binary.file.get_pathname()).map_or_default(|hash| base64_encode(&hash))
+        };
         self.set_etag(Some(&etag), false)
     }
 
@@ -329,6 +337,11 @@ fn ascii_fallback(filename: &[u8]) -> Vec<u8> {
     }
 }
 
+/// `hash('xxh128', $bytes, true)`.
+fn xxh128(bytes: &[u8]) -> [u8; 16] {
+    twox_hash::XxHash3_128::oneshot(bytes).to_be_bytes()
+}
+
 /// `hash_file('xxh128', $path, true)`; `None` is `false`.
 fn hash_file_xxh128(path: &[u8]) -> Option<[u8; 16]> {
     let bytes = if path == b"php://temp" || path.starts_with(b"php://temp/") {
@@ -337,7 +350,7 @@ fn hash_file_xxh128(path: &[u8]) -> Option<[u8; 16]> {
     } else {
         symfony_finder::fs::read(path).ok()?
     };
-    Some(twox_hash::XxHash3_128::oneshot(&bytes).to_be_bytes())
+    Some(xxh128(&bytes))
 }
 
 fn base64_encode(bytes: &[u8]) -> Vec<u8> {
@@ -447,7 +460,9 @@ pub(crate) fn prepare(response: &mut Response, request: &mut Request) -> Result<
         .find(|(name, _)| name.as_bytes() == lower)
         .map(|(_, header)| *header);
 
-    if let Some(kind) = kind {
+    if let Some(kind) = kind
+        && response.binary()?.temp_file_object.is_none()
+    {
         sendfile_headers(response, request, file.as_ref(), kind)?;
     } else if 0 < file_size && request.headers().has("Range") && request.is_method("GET")? {
         // Process the range headers.
@@ -520,7 +535,7 @@ fn sendfile_headers(
                     PhpString::from(rawurlencode(&path)),
                     true,
                 )?;
-                response.binary_mut()?.maxlen = 0;
+                leave_to_web_server(response.binary_mut()?);
                 break;
             }
         }
@@ -536,9 +551,16 @@ fn sendfile_headers(
         response
             .headers_mut()
             .set(kind.as_bytes(), PhpString::from(encoded), true)?;
-        response.binary_mut()?.maxlen = 0;
+        leave_to_web_server(response.binary_mut()?);
     }
     Ok(())
+}
+
+/// The web server reads the file after PHP is done: no content is sent,
+/// and the file is not deleted.
+const fn leave_to_web_server(binary: &mut BinaryFile) {
+    binary.maxlen = 0;
+    binary.delete_file_after_send = false;
 }
 
 /// The `Range` of `bytes=start-end`, once parsed.
@@ -652,10 +674,12 @@ fn open(binary: &BinaryFile) -> std::result::Result<Source, Throwable> {
     })?;
     if binary.offset != 0 {
         use std::io::Seek;
-        file.seek(std::io::SeekFrom::Start(
-            u64::try_from(binary.offset).unwrap_or(0),
-        ))
-        .map_err(|e| -> Throwable { Arc::new(e) })?;
+        let offset = u64::try_from(binary.offset).unwrap_or(0);
+        if file.seek(std::io::SeekFrom::Start(offset)).is_err() {
+            // the stream can't seek: read and drop the content before the range
+            std::io::copy(&mut file.by_ref().take(offset), &mut std::io::sink())
+                .map_err(|e| -> Throwable { Arc::new(e) })?;
+        }
     }
     Ok(Source::File(file))
 }

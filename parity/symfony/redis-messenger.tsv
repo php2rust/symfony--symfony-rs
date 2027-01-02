@@ -1,4 +1,4 @@
-# symfony/redis-messenger at 5c52d0411997519fe228d9fad335f1c2d185ebfc: upstream test	method	status	rust test
+# symfony/redis-messenger at 3244cc6730546623b1bdcb94ec35ab2bebf80b72: upstream test	method	status	rust test
 Tests/Transport/ConnectionTest.php	ConnectionTest::testAckDeletesMessageNotInPendingList	ported	crates/redis-messenger/tests/transport/connection_test.rs::testAckDeletesMessageNotInPendingList
 Tests/Transport/ConnectionTest.php	ConnectionTest::testAckRemovesInflightId	ported	crates/redis-messenger/tests/transport/connection_test.rs::testAckRemovesInflightId
 Tests/Transport/ConnectionTest.php	ConnectionTest::testAckThrowsWhenNotAcknowledged	ported	crates/redis-messenger/tests/transport/connection_test.rs::testAckThrowsWhenNotAcknowledged
@@ -20,10 +20,15 @@ Tests/Transport/ConnectionTest.php	ConnectionTest::testClaimAbandonedMessageWith
 Tests/Transport/ConnectionTest.php	ConnectionTest::testClaimAdvancesIntervalWhenOldestPendingBelongsToOwnConsumer	ported	crates/redis-messenger/tests/transport/connection_test.rs::testClaimAdvancesIntervalWhenOldestPendingBelongsToOwnConsumer
 Tests/Transport/ConnectionTest.php	ConnectionTest::testClaimCanProcessMultipleMessagesWithinOneInterval	ported	crates/redis-messenger/tests/transport/connection_test.rs::testClaimCanProcessMultipleMessagesWithinOneInterval
 Tests/Transport/ConnectionTest.php	ConnectionTest::testClaimIntervalAdvancedOnlyWhenNoClaimableMessages	ported	crates/redis-messenger/tests/transport/connection_test.rs::testClaimIntervalAdvancedOnlyWhenNoClaimableMessages
+Tests/Transport/ConnectionTest.php	ConnectionTest::testClaimSkipsPendingMessagesThatAreStillBeingHandled	ported	crates/redis-messenger/tests/transport/connection_test.rs::testClaimSkipsPendingMessagesThatAreStillBeingHandled
+Tests/Transport/ConnectionTest.php	ConnectionTest::testCleanupFailureDoesNotUndoAcknowledgement	ported	crates/redis-messenger/tests/transport/connection_test.rs::testCleanupFailureDoesNotUndoAcknowledgement
 Tests/Transport/ConnectionTest.php	ConnectionTest::testClusterAndSentinelCannotBeUsedTogether	ported	crates/redis-messenger/tests/transport/connection_test.rs::testClusterAndSentinelCannotBeUsedTogether
+Tests/Transport/ConnectionTest.php	ConnectionTest::testClusterDsnWithMixedSchemesIsRejected	ported	crates/redis-messenger/tests/transport/connection_test.rs::testClusterDsnWithMixedSchemesIsRejected
 Tests/Transport/ConnectionTest.php	ConnectionTest::testClusterFailureDoesNotExposeCredentialsInTrace	ported	crates/redis-messenger/tests/transport/connection_test.rs::testClusterFailureDoesNotExposeCredentialsInTrace
 Tests/Transport/ConnectionTest.php	ConnectionTest::testClusterOptionForcesRedisCluster	ported	crates/redis-messenger/tests/transport/connection_test.rs::testClusterOptionForcesRedisCluster
+Tests/Transport/ConnectionTest.php	ConnectionTest::testClusterStreamContext	ported	crates/redis-messenger/tests/transport/connection_test.rs::testClusterStreamContext
 Tests/Transport/ConnectionTest.php	ConnectionTest::testConnectionFailureDoesNotExposeCredentialsInTrace	ported	crates/redis-messenger/tests/transport/connection_test.rs::testConnectionFailureDoesNotExposeCredentialsInTrace
+Tests/Transport/ConnectionTest.php	ConnectionTest::testCredentialsWithoutMainHost	ported	crates/redis-messenger/tests/transport/connection_test.rs::testCredentialsWithoutMainHost
 Tests/Transport/ConnectionTest.php	ConnectionTest::testDeleteAfterAck	ported	crates/redis-messenger/tests/transport/connection_test.rs::testDeleteAfterAck
 Tests/Transport/ConnectionTest.php	ConnectionTest::testDeleteAfterAckDoesNotFailWhenAlreadyDeleted	ported	crates/redis-messenger/tests/transport/connection_test.rs::testDeleteAfterAckDoesNotFailWhenAlreadyDeleted
 Tests/Transport/ConnectionTest.php	ConnectionTest::testDeleteAfterReject	ported	crates/redis-messenger/tests/transport/connection_test.rs::testDeleteAfterReject
@@ -58,6 +63,7 @@ Tests/Transport/ConnectionTest.php	ConnectionTest::testFromDsnWithQueryOptions	p
 Tests/Transport/ConnectionTest.php	ConnectionTest::testFromDsnWithRedisSentinelAlias	ported	crates/redis-messenger/tests/transport/connection_test.rs::testFromDsnWithRedisSentinelAlias
 Tests/Transport/ConnectionTest.php	ConnectionTest::testFromDsnWithRedissScheme	ported	crates/redis-messenger/tests/transport/connection_test.rs::testFromDsnWithRedissScheme
 Tests/Transport/ConnectionTest.php	ConnectionTest::testFromDsnWithSentinelMasterAlias	ported	crates/redis-messenger/tests/transport/connection_test.rs::testFromDsnWithSentinelMasterAlias
+Tests/Transport/ConnectionTest.php	ConnectionTest::testFromDsnWithoutAnyHost	ported	crates/redis-messenger/tests/transport/connection_test.rs::testFromDsnWithoutAnyHost
 Tests/Transport/ConnectionTest.php	ConnectionTest::testFromInvalidDsn	ported	crates/redis-messenger/tests/transport/connection_test.rs::testFromInvalidDsn
 Tests/Transport/ConnectionTest.php	ConnectionTest::testGetDoesNotRunSetupWhenTheGroupIsGoneWithoutAutoSetup	ported	crates/redis-messenger/tests/transport/connection_test.rs::testGetDoesNotRunSetupWhenTheGroupIsGoneWithoutAutoSetup
 Tests/Transport/ConnectionTest.php	ConnectionTest::testGetPendingMessageFirst	ported	crates/redis-messenger/tests/transport/connection_test.rs::testGetPendingMessageFirst
@@ -71,13 +77,17 @@ Tests/Transport/ConnectionTest.php	ConnectionTest::testInvalidDsnDoesNotExposeCr
 Tests/Transport/ConnectionTest.php	ConnectionTest::testInvalidSentinelMasterName	ported	crates/redis-messenger/tests/transport/connection_test.rs::testInvalidSentinelMasterName
 Tests/Transport/ConnectionTest.php	ConnectionTest::testKeepalive	ported	crates/redis-messenger/tests/transport/connection_test.rs::testKeepalive
 Tests/Transport/ConnectionTest.php	ConnectionTest::testKeepaliveWhenARedisExceptionOccurs	ported	crates/redis-messenger/tests/transport/connection_test.rs::testKeepaliveWhenARedisExceptionOccurs
+Tests/Transport/ConnectionTest.php	ConnectionTest::testKeepaliveWhenTheScriptFails	ported	crates/redis-messenger/tests/transport/connection_test.rs::testKeepaliveWhenTheScriptFails
 Tests/Transport/ConnectionTest.php	ConnectionTest::testKeepaliveWithIntervalEqualToTtl	ported	crates/redis-messenger/tests/transport/connection_test.rs::testKeepaliveWithIntervalEqualToTtl
 Tests/Transport/ConnectionTest.php	ConnectionTest::testKeepaliveWithTooSmallTtl	ported	crates/redis-messenger/tests/transport/connection_test.rs::testKeepaliveWithTooSmallTtl
 Tests/Transport/ConnectionTest.php	ConnectionTest::testLastErrorGetsCleared	ported	crates/redis-messenger/tests/transport/connection_test.rs::testLastErrorGetsCleared
+Tests/Transport/ConnectionTest.php	ConnectionTest::testMainHostIsKeptWhenDsnAlsoListsHosts	ported	crates/redis-messenger/tests/transport/connection_test.rs::testMainHostIsKeptWhenDsnAlsoListsHosts
 Tests/Transport/ConnectionTest.php	ConnectionTest::testMaxEntries	ported	crates/redis-messenger/tests/transport/connection_test.rs::testMaxEntries
 Tests/Transport/ConnectionTest.php	ConnectionTest::testNoAuthWithEmptyPassword	ported	crates/redis-messenger/tests/transport/connection_test.rs::testNoAuthWithEmptyPassword
 Tests/Transport/ConnectionTest.php	ConnectionTest::testPendingScanAdvancesCursorWithoutDuplicates	ported	crates/redis-messenger/tests/transport/connection_test.rs::testPendingScanAdvancesCursorWithoutDuplicates
 Tests/Transport/ConnectionTest.php	ConnectionTest::testReconnectsAfterConnectionLoss	ported	crates/redis-messenger/tests/transport/connection_test.rs::testReconnectsAfterConnectionLoss
+Tests/Transport/ConnectionTest.php	ConnectionTest::testRecoveryReportsClaimFailure	ported	crates/redis-messenger/tests/transport/connection_test.rs::testRecoveryReportsClaimFailure
+Tests/Transport/ConnectionTest.php	ConnectionTest::testRecoveryReportsPendingFailure	ported	crates/redis-messenger/tests/transport/connection_test.rs::testRecoveryReportsPendingFailure
 Tests/Transport/ConnectionTest.php	ConnectionTest::testRedisClusterExceptionsAreWrapped	ported	crates/redis-messenger/tests/transport/connection_test.rs::testRedisClusterExceptionsAreWrapped
 Tests/Transport/ConnectionTest.php	ConnectionTest::testRedisClusterInstanceIsSupported	ported	crates/redis-messenger/tests/transport/connection_test.rs::testRedisClusterInstanceIsSupported
 Tests/Transport/ConnectionTest.php	ConnectionTest::testRejectDeletesMessageNotInPendingList	ported	crates/redis-messenger/tests/transport/connection_test.rs::testRejectDeletesMessageNotInPendingList
@@ -85,11 +95,14 @@ Tests/Transport/ConnectionTest.php	ConnectionTest::testRejectRemovesInflightId	p
 Tests/Transport/ConnectionTest.php	ConnectionTest::testRejectThrowsWhenNotInPendingList	ported	crates/redis-messenger/tests/transport/connection_test.rs::testRejectThrowsWhenNotInPendingList
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSentinelOnUnixSocketUsesDsnSchemeForMaster	ported	crates/redis-messenger/tests/transport/connection_test.rs::testSentinelOnUnixSocketUsesDsnSchemeForMaster
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSentinelUsesAuthOptionWhileMasterPrefersUserInfoAuth	ported	crates/redis-messenger/tests/transport/connection_test.rs::testSentinelUsesAuthOptionWhileMasterPrefersUserInfoAuth
+Tests/Transport/ConnectionTest.php	ConnectionTest::testSetupAcceptsExistingConsumerGroup	ported	crates/redis-messenger/tests/transport/connection_test.rs::testSetupAcceptsExistingConsumerGroup
+Tests/Transport/ConnectionTest.php	ConnectionTest::testSetupReportsGroupCreationFailure	ported	crates/redis-messenger/tests/transport/connection_test.rs::testSetupReportsGroupCreationFailure
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSkipAlreadyInflightPendingMessage	ported	crates/redis-messenger/tests/transport/connection_test.rs::testSkipAlreadyInflightPendingMessage
 Tests/Transport/ConnectionTest.php	ConnectionTest::testTheSerializerOfTheClusterExtensionIsNoneByDefault	ported	crates/redis-messenger/tests/transport/connection_test.rs::testTheSerializerOfTheClusterExtensionIsNoneByDefault
 Tests/Transport/ConnectionTest.php	ConnectionTest::testTheSerializerOfTheExtensionIsNoneByDefault	ported	crates/redis-messenger/tests/transport/connection_test.rs::testTheSerializerOfTheExtensionIsNoneByDefault
 Tests/Transport/ConnectionTest.php	ConnectionTest::testUnexpectedRedisError	ported	crates/redis-messenger/tests/transport/connection_test.rs::testUnexpectedRedisError
 Tests/Transport/RedisExtIntegrationTest.php	RedisExtIntegrationTest::testAbandonedDelayedMessageIsRetriedAfterRedeliverTimeout	ported	crates/redis-messenger/tests/transport/redis_ext_integration_test.rs::testAbandonedDelayedMessageIsRetriedAfterRedeliverTimeout
+Tests/Transport/RedisExtIntegrationTest.php	RedisExtIntegrationTest::testClaimAbandonedMessageBehindMessagesThatCannotBeClaimed	ported	crates/redis-messenger/tests/transport/redis_ext_integration_test.rs::testClaimAbandonedMessageBehindMessagesThatCannotBeClaimed
 Tests/Transport/RedisExtIntegrationTest.php	RedisExtIntegrationTest::testConnectionBelowRedeliverTimeout	ported	crates/redis-messenger/tests/transport/redis_ext_integration_test.rs::testConnectionBelowRedeliverTimeout
 Tests/Transport/RedisExtIntegrationTest.php	RedisExtIntegrationTest::testConnectionClaimAndRedeliver	ported	crates/redis-messenger/tests/transport/redis_ext_integration_test.rs::testConnectionClaimAndRedeliver
 Tests/Transport/RedisExtIntegrationTest.php	RedisExtIntegrationTest::testConnectionSendAndGet	ported	crates/redis-messenger/tests/transport/redis_ext_integration_test.rs::testConnectionSendAndGet
@@ -97,6 +110,7 @@ Tests/Transport/RedisExtIntegrationTest.php	RedisExtIntegrationTest::testConnect
 Tests/Transport/RedisExtIntegrationTest.php	RedisExtIntegrationTest::testConnectionSendDelayedMessagesWithSameContent	ported	crates/redis-messenger/tests/transport/redis_ext_integration_test.rs::testConnectionSendDelayedMessagesWithSameContent
 Tests/Transport/RedisExtIntegrationTest.php	RedisExtIntegrationTest::testConnectionSendWithSameContent	ported	crates/redis-messenger/tests/transport/redis_ext_integration_test.rs::testConnectionSendWithSameContent
 Tests/Transport/RedisExtIntegrationTest.php	RedisExtIntegrationTest::testDbIndex	ported	crates/redis-messenger/tests/transport/redis_ext_integration_test.rs::testDbIndex
+Tests/Transport/RedisExtIntegrationTest.php	RedisExtIntegrationTest::testDelayedExternalPayloadDoesNotBlockTheTransport	ported	crates/redis-messenger/tests/transport/redis_ext_integration_test.rs::testDelayedExternalPayloadDoesNotBlockTheTransport
 Tests/Transport/RedisExtIntegrationTest.php	RedisExtIntegrationTest::testDelayedMessageIsNotLostWhenAddingItToTheStreamFails	ported	crates/redis-messenger/tests/transport/redis_ext_integration_test.rs::testDelayedMessageIsNotLostWhenAddingItToTheStreamFails
 Tests/Transport/RedisExtIntegrationTest.php	RedisExtIntegrationTest::testDelayedMessageIsNotMovedTwiceWithZeroRedeliverTimeout	ported	crates/redis-messenger/tests/transport/redis_ext_integration_test.rs::testDelayedMessageIsNotMovedTwiceWithZeroRedeliverTimeout
 Tests/Transport/RedisExtIntegrationTest.php	RedisExtIntegrationTest::testDelayedMessageWithCluster	ported	crates/redis-messenger/tests/transport/redis_ext_integration_test.rs::testDelayedMessageWithCluster
@@ -109,6 +123,7 @@ Tests/Transport/RedisExtIntegrationTest.php	RedisExtIntegrationTest::testItConsu
 Tests/Transport/RedisExtIntegrationTest.php	RedisExtIntegrationTest::testItCountMessages	ported	crates/redis-messenger/tests/transport/redis_ext_integration_test.rs::testItCountMessages
 Tests/Transport/RedisExtIntegrationTest.php	RedisExtIntegrationTest::testItProperlyHandlesEmptyMessages	ported	crates/redis-messenger/tests/transport/redis_ext_integration_test.rs::testItProperlyHandlesEmptyMessages
 Tests/Transport/RedisExtIntegrationTest.php	RedisExtIntegrationTest::testJsonError	ported	crates/redis-messenger/tests/transport/redis_ext_integration_test.rs::testJsonError
+Tests/Transport/RedisExtIntegrationTest.php	RedisExtIntegrationTest::testKeepaliveDoesNotTakeBackAMessageThatAnotherConsumerClaimed	ported	crates/redis-messenger/tests/transport/redis_ext_integration_test.rs::testKeepaliveDoesNotTakeBackAMessageThatAnotherConsumerClaimed
 Tests/Transport/RedisExtIntegrationTest.php	RedisExtIntegrationTest::testLazy	ported	crates/redis-messenger/tests/transport/redis_ext_integration_test.rs::testLazy
 Tests/Transport/RedisExtIntegrationTest.php	RedisExtIntegrationTest::testLazyCluster	ported	crates/redis-messenger/tests/transport/redis_ext_integration_test.rs::testLazyCluster
 Tests/Transport/RedisExtIntegrationTest.php	RedisExtIntegrationTest::testLazySentinel	ported	crates/redis-messenger/tests/transport/redis_ext_integration_test.rs::testLazySentinel
@@ -156,6 +171,7 @@ Tests/Transport/RedisReceiverTest.php	RedisReceiverTest::testItRejectsAStreamEnt
 Tests/Transport/RedisReceiverTest.php	RedisReceiverTest::testItReturnsMultipleDecodedMessagesWhenAvailable	ported	crates/redis-messenger/tests/transport/redis_receiver_test.rs::testItReturnsMultipleDecodedMessagesWhenAvailable
 Tests/Transport/RedisReceiverTest.php	RedisReceiverTest::testItReturnsTheDecodedMessageToTheHandler	ported	crates/redis-messenger/tests/transport/redis_receiver_test.rs::testItReturnsTheDecodedMessageToTheHandler
 Tests/Transport/RedisReceiverTest.php	RedisReceiverTest::testKeepalive	ported	crates/redis-messenger/tests/transport/redis_receiver_test.rs::testKeepalive
+Tests/Transport/RedisReceiverTest.php	RedisReceiverTest::testSkippingDeletedEntriesDoesNotGrowTheCallStack	ported	crates/redis-messenger/tests/transport/redis_receiver_test.rs::testSkippingDeletedEntriesDoesNotGrowTheCallStack
 Tests/Transport/RedisSenderTest.php	RedisSenderTest::testSend	ported	crates/redis-messenger/tests/transport/redis_sender_test.rs::testSend
 Tests/Transport/RedisSenderTest.php	RedisSenderTest::testSendBatch	ported	crates/redis-messenger/tests/transport/redis_sender_test.rs::testSendBatch
 Tests/Transport/RedisSenderTest.php	RedisSenderTest::testSendBatchTellsWhichMessagesWereSent	ported	crates/redis-messenger/tests/transport/redis_sender_test.rs::testSendBatchTellsWhichMessagesWereSent
@@ -169,6 +185,7 @@ Tests/Transport/RedisTransportTest.php	RedisTransportTest::testKeepalive	ported	
 Tests/Transport/RedisTransportTest.php	RedisTransportTest::testReceivesMessages	ported	crates/redis-messenger/tests/transport/redis_transport_test.rs::testReceivesMessages
 Tests/Transport/RedisTransportTest.php	RedisTransportTest::testSendBatch	ported	crates/redis-messenger/tests/transport/redis_transport_test.rs::testSendBatch
 Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testAbandonedDelayedMessageIsRetriedAfterRedeliverTimeout	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testClaimAbandonedMessageBehindMessagesThatCannotBeClaimed	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testConnectionBelowRedeliverTimeout	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testConnectionClaimAndRedeliver	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testConnectionSendAndGet	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
@@ -176,6 +193,7 @@ Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testConnect
 Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testConnectionSendDelayedMessagesWithSameContent	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testConnectionSendWithSameContent	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testDbIndex	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testDelayedExternalPayloadDoesNotBlockTheTransport	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testDelayedMessageIsNotLostWhenAddingItToTheStreamFails	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testDelayedMessageIsNotMovedTwiceWithZeroRedeliverTimeout	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testDelayedMessageWithCluster	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
@@ -188,6 +206,7 @@ Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testItConsu
 Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testItCountMessages	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testItProperlyHandlesEmptyMessages	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testJsonError	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
+Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testKeepaliveDoesNotTakeBackAMessageThatAnotherConsumerClaimed	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testLazy	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testLazyCluster	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	
 Tests/Transport/RelayExtIntegrationTest.php	RelayExtIntegrationTest::testLazySentinel	n/a: needs the relay extension, absent here as in the oracle image (PHPUnit skips it there)	

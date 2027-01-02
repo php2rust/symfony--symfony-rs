@@ -19504,6 +19504,72 @@
         }
     },
     {
+        "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\DebugCommand\\DocumentedClass",
+        "kind": "class",
+        "abstract": false,
+        "file": "DebugCommand/DocumentedClass.php",
+        "parent": null,
+        "interfaces": [],
+        "backing": null,
+        "traits": [],
+        "methods": [],
+        "properties": [
+            {
+                "name": "name",
+                "class": "Symfony\\Component\\Validator\\Tests\\Fixtures\\DebugCommand\\DocumentedClass",
+                "visibility": "public",
+                "static": false,
+                "readonly": false,
+                "virtual": false,
+                "get_hook": false,
+                "set_hook": false,
+                "type": "string",
+                "default": null
+            }
+        ],
+        "attributes": {
+            "class": [
+                {
+                    "name": "Symfony\\Component\\Validator\\Constraints\\Expression",
+                    "arguments": [
+                        [
+                            [
+                                "int",
+                                0
+                            ],
+                            [
+                                "string",
+                                "dHJ1ZQ=="
+                            ]
+                        ],
+                        [
+                            [
+                                "string",
+                                "cGF5bG9hZA=="
+                            ],
+                            [
+                                "string",
+                                "c3RkQ2xhc3M="
+                            ]
+                        ]
+                    ]
+                }
+            ],
+            "properties": [
+                [
+                    "name",
+                    [
+                        {
+                            "name": "Symfony\\Component\\Validator\\Constraints\\NotBlank",
+                            "arguments": []
+                        }
+                    ]
+                ]
+            ],
+            "methods": []
+        }
+    },
+    {
         "name": "Symfony\\Component\\Validator\\Tests\\Fixtures\\DummyCompoundConstraint",
         "kind": "class",
         "abstract": false,

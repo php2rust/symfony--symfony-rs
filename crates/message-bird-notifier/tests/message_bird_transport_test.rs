@@ -4,10 +4,12 @@ use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_message_bird_notifier::{MessageBirdOptions, MessageBirdTransport};
 use rstest::rstest;
 use symfony_notifier::message::SharedMessage;
-use symfony_notifier::test::http::mock_client;
+use symfony_notifier::test::http::{
+    assert_transport_exception, mock_client, mock_response, recording_client, responses_client,
+};
 use symfony_notifier::test::messages::{chat, dummy, options, sms, sms_with};
 use symfony_notifier::test::transport_test_case as test_case;
-use symfony_notifier::transport::SharedHttpClient;
+use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
 
 fn create_transport(client: Option<SharedHttpClient>) -> MessageBirdTransport {
     MessageBirdTransport::new(
@@ -65,4 +67,67 @@ fn testCanSetCustomPort() {
 #[test]
 fn testCanSetCustomHostAndPort() {
     test_case::can_set_custom_host_and_port(&create_transport(None));
+}
+
+#[test]
+fn testImmediateDeliveryFailure() {
+    let client = responses_client(vec![mock_response(
+        r#"{"id":"abc","recipients":{"totalCount":1,"totalDeliveryFailedCount":1}}"#,
+        201,
+    )]);
+
+    assert_transport_exception(
+        "Unable to deliver the SMS.",
+        &create_transport(Some(client)),
+        &sms("0611223344", "Hello!"),
+    );
+}
+
+#[test]
+fn testPartialDeliveryFailureIsNotReportedAsAFailure() {
+    let client = responses_client(vec![mock_response(
+        r#"{"id":"abc","recipients":{"totalCount":3,"totalDeliveryFailedCount":1}}"#,
+        201,
+    )]);
+    let message_options =
+        MessageBirdOptions::default().group_ids(PhpArray::list([Value::from("group")]));
+
+    let sent = create_transport(Some(client))
+        .send(&sms_with(
+            "0611223344",
+            "Hello!",
+            "",
+            Some(options(message_options)),
+        ))
+        .unwrap()
+        .unwrap();
+
+    assert_eq!(Some("abc".to_owned()), sent.get_message_id());
+}
+
+#[test]
+fn testSendKeepsZeroOptionValues() {
+    let (client, requests) = recording_client(|_, _, _| mock_response(r#"{"id":"abc"}"#, 201));
+
+    create_transport(Some(client))
+        .send(&sms_with(
+            "0611223344",
+            "Hello!",
+            "from",
+            Some(options(MessageBirdOptions::default().m_class(0))),
+        ))
+        .unwrap();
+
+    assert!(requests.body().split('&').any(|field| "mClass=0" == field));
+}
+
+#[test]
+fn testSendWithErrorWithoutDescription() {
+    let client = responses_client(vec![mock_response(r#"{"errors":[{"code":9}]}"#, 422)]);
+
+    assert_transport_exception(
+        "Unable to send the SMS: Unknown reason",
+        &create_transport(Some(client)),
+        &sms("0611223344", "Hello!"),
+    );
 }

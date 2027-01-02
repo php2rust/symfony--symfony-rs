@@ -60,7 +60,8 @@
 // ['create_login_link', path, user, password]
 // (LoginLinkAuthenticationTest::createLoginLink()), ['link_as_cookie', name]
 // and ['cookie_as_link', name, path] (the parts of the link as a
-// remember-me cookie, and of the cookie as a link); ['same_cookie', name]
+// remember-me cookie, and of the cookie as a link); ['request_link_at',
+// path] (the query of the link at another path); ['same_cookie', name]
 // (whether the jar's cookie has the saved cookie's value);
 // ['profile_authenticated'] and ['access_decisions'] (the security
 // collector's isAuthenticated() and number of access decisions);
@@ -364,6 +365,14 @@ $cases = [
                 ['jar_get', 'REMEMBERME'],
                 ['cookie_as_link', 'REMEMBERME', '/login-link-check'],
                 ['request', 'GET', '/account', [], []],
+            ]],
+            'testLoginLinkIsNotAcceptedByTheFirewallOfAnotherUserProvider' => ['LoginLink', 'two_user_providers.yml', [
+                ['login_link', '/get-login-link', 'weaverryan', 'foo'],
+                ['request_link_at', '/admin/login-link-check'],
+                ['request', 'GET', '/admin/account', [], []],
+                ['login_link', '/admin/get-login-link', 'weaverryan', 'foo'],
+                ['request_link'],
+                ['request', 'GET', '/admin/account', [], []],
             ]],
             'testLoginLinkExpiresWithTheClock' => ['LoginLink', 'config.yml', [
                 ['mock_time', '2037-01-01 00:00:00 UTC'],
@@ -1401,6 +1410,12 @@ foreach ($case['scenarios'] ?? [] as $name => $scenario) {
                 $loginLink = $client->getContainer()->get('test.service_container')->get(Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface::class)->createLoginLink(new Symfony\Component\Security\Core\User\InMemoryUser($step[2], $step[3]));
                 $requestStack->pop();
                 $results[] = null;
+                break;
+            case 'request_link_at':
+                // The query of the link at another path.
+                parse_str(parse_url($loginLink->getUrl(), \PHP_URL_QUERY), $query);
+                $client->request('GET', $step[1].'?'.http_build_query($query));
+                $results[] = $responseOf($client->getResponse());
                 break;
             case 'link_as_cookie':
                 parse_str(parse_url($loginLink->getUrl(), \PHP_URL_QUERY), $query);

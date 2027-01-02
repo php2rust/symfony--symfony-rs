@@ -4,6 +4,7 @@
 
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo};
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown, Value};
 use php2rs_rustfony_form::callback_transformer::CallbackTransformer;
 use php2rs_rustfony_form::data_mapper_interface::DataMapperRef;
@@ -18,12 +19,14 @@ use php2rs_rustfony_form::form_interface::{Child, FormRef};
 use php2rs_rustfony_form::form_renderer::FormRenderer;
 use php2rs_rustfony_form::{Form, FormConfigBuilder, FormErrorRef};
 use symfony_event_dispatcher::EventDispatcher;
+use symfony_php_classes::UserClass;
 use symfony_property_access::PropertyPath;
 use symfony_property_access::property_path::PropertyPathInterface;
 use symfony_translation_contracts::TranslatorInterface;
 use symfony_validator::constraint_violation::{ConstraintViolation, ViolationObject};
 use symfony_validator::constraint_violation_list::ViolationRef;
 
+use crate::fixtures::classes;
 use crate::fixtures::dummy_form_renderer_engine::DummyFormRendererEngine;
 
 type Level = u8;
@@ -11997,6 +12000,7 @@ fn mapper_with_renderer(translator: Arc<dyn TranslatorInterface>) -> ViolationMa
             DummyFormRendererEngine::default(),
         ))),
         Some(translator),
+        None,
     )
 }
 
@@ -12064,6 +12068,7 @@ fn testMessageWithLabel2() -> Result<(), Error> {
             "options_label",
             "Translated Label",
         )]))),
+        None,
     );
 
     let parent = get_form("parent", None)?;
@@ -12089,6 +12094,7 @@ fn testMessageWithLabelFormat1() -> Result<(), Error> {
             "form.custom",
             "Translated 1st Custom Label",
         )]))),
+        None,
     );
 
     let parent = get_form("parent", None)?;
@@ -12114,6 +12120,7 @@ fn testMessageWithLabelFormat2() -> Result<(), Error> {
             "form_custom-id",
             "Translated 2nd Custom Label",
         )]))),
+        None,
     );
 
     let parent = get_form("parent", None)?;
@@ -12163,6 +12170,7 @@ fn testLabelPlaceholderTranslatedWithTranslationDomainDefinedByParentType() -> R
             "foo",
             "translated foo label",
         )]))),
+        None,
     );
 
     let mut options = PhpArray::new();
@@ -12189,6 +12197,7 @@ fn testLabelPlaceholderTranslatedWithTranslationParametersMergedFromParentForm()
             "foo",
             "translated foo label",
         )]))),
+        None,
     );
 
     let mut options = PhpArray::new();
@@ -12270,7 +12279,7 @@ fn testMessageWithTranslatableLabel() -> Result<(), Error> {
         )
         .map_err(Error::php)?;
 
-    let mapper = ViolationMapper::new(None, Some(Arc::new(translator)));
+    let mapper = ViolationMapper::new(None, Some(Arc::new(translator)), None);
 
     let parent = get_form("parent", None)?;
 
@@ -12780,4 +12789,90 @@ fn testFileUploadErrorIsRemovedIfFileUploadConstraintViolationWasRaised(
 
     assert_eq!("Upload failed.", only_message(&form)?);
     Ok(())
+}
+
+/// `getForm($name, $propertyPath, Issue::class)`.
+fn get_issue_form(name: &str, property_path: &str) -> Result<FormRef, Error> {
+    get_form_with(
+        name,
+        Some(property_path),
+        Some(ISSUE),
+        &[],
+        false,
+        true,
+        PhpArray::new(),
+    )
+}
+
+/// `$form->submit([])`.
+fn submit_nothing(form: &FormRef) -> Result<(), Error> {
+    form.submit(Value::Array(PhpArray::new()), true)
+}
+
+/// `new Issue()`, and `new class extends Issue { public $child1; }`.
+fn issues() -> [Value; 2] {
+    static CHILD: &str = "Issue@anonymous";
+    classes::declare(UserClass::new(ClassInfo::new(ISSUE)), &[]);
+    classes::declare(
+        UserClass::new(
+            ClassInfo::new(CHILD)
+                .extends(&ClassInfo::new(ISSUE))
+                .property(PropertyInfo::new("child1")),
+        ),
+        &[],
+    );
+    [ISSUE, CHILD].map(|class| classes::new(class, PhpArray::new()))
+}
+
+#[test]
+fn testMapErrorByNameWhenSeveralEntriesHoldTheSameObject() -> Result<(), Error> {
+    let [issue, _] = issues();
+    let violation = violation("data[1]");
+    let form = get_form("name", None)?;
+    let first = get_issue_form("0", "[0]")?;
+    let second = get_issue_form("1", "[1]")?;
+    add(&form, &first)?;
+    add(&form, &second)?;
+    form.set_data(Value::Array(PhpArray::list([issue.clone(), issue])))?;
+    submit_nothing(&form)?;
+
+    mapper().map_violation(&violation, &form, false)?;
+
+    assert_no_errors(&first, "")?;
+    assert_error(&violation, &second, "")
+}
+
+#[test]
+fn testPreferLongerPropertyPathOverTheEntryHoldingTheObject() -> Result<(), Error> {
+    let [_, issue] = issues();
+    let violation = violation("data[0].child1");
+    let form = get_form("name", None)?;
+    let entry = get_issue_form("entry", "[0]")?;
+    let field = get_form("field", Some("[0].child1"))?;
+    add(&form, &entry)?;
+    add(&form, &field)?;
+    form.set_data(Value::Array(PhpArray::list([issue])))?;
+    submit_nothing(&form)?;
+
+    mapper().map_violation(&violation, &form, false)?;
+
+    assert_no_errors(&entry, "")?;
+    assert_error(&violation, &field, "")
+}
+
+#[test]
+fn testMapViolationToCamelizedChildAddedAfterPreviousViolation() -> Result<(), Error> {
+    let mapper = mapper();
+    let parent = get_form("parent", None)?;
+    add(&parent, &get_form("street", Some("street_name"))?)?;
+
+    mapper.map_violation(&violation("data.streetName"), &parent, false)?;
+
+    let child = get_form("city", Some("city_name"))?;
+    add(&parent, &child)?;
+    let violation = violation("data.cityName");
+    mapper.map_violation(&violation, &parent, false)?;
+
+    assert_no_errors(&parent, "")?;
+    assert_error(&violation, &child, "")
 }

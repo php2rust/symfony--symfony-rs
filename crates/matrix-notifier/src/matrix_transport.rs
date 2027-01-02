@@ -12,7 +12,7 @@ use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_http_client::Response;
 use symfony_notifier::message::{ChatMessage, MessageInterface, SentMessage, SharedMessage};
-use symfony_notifier::transport::http_support::{array, at, request, text};
+use symfony_notifier::transport::http_support::{array, at, request, status_code, text};
 use symfony_notifier::transport::{
     AbstractTransport, SharedHttpClient, http_client, supports_with_options,
 };
@@ -285,7 +285,20 @@ impl MatrixTransport {
                 encoded(&urlencode(user_id.as_bytes()))
             ),
             PhpArray::new(),
-        )?;
+        );
+        let response = match response {
+            Ok(response) => response,
+            // the server returns a 404 until data of this type is stored
+            // for the user
+            Err(error)
+                if error.get_response().is_some_and(|response| {
+                    Value::Int(404).identical(&response.get_info(Some("http_code")))
+                }) =>
+            {
+                return Ok(PhpArray::new());
+            }
+            Err(error) => return Err(error),
+        };
 
         to_array_throw(&response)
     }
@@ -298,9 +311,7 @@ impl MatrixTransport {
     }
 
     /// `request($method, $uri, $options)`: adds the access token, and
-    /// turns a 400, 403 or 405 answer into a `TransportException`. Upstream
-    /// catches the notifier's own `TransportException` around
-    /// `getStatusCode()`, so the HTTP client's exception goes up as it is.
+    /// turns an answer of 300 or more into a `TransportException`.
     fn request(&self, method: &str, uri: &str, mut options: PhpArray) -> Result<Response> {
         // `$options += ['auth_bearer' => ...]`.
         if !options.contains_key(&Key::from("auth_bearer")) {
@@ -313,20 +324,20 @@ impl MatrixTransport {
             options,
         )?;
 
-        let status_code = response
-            .get_status_code()
-            .map_err(|error| Error::from_throwable(Box::new(error)))?;
+        let status_code = status_code(&response, "Could not reach the Matrix server.")?;
 
-        if [400, 403, 405].contains(&status_code) {
-            let result = response
-                .to_array(false)
-                .map_err(|error| Error::from_throwable(Box::new(error)))?;
+        if 300 <= status_code {
+            let result = response.to_array(false).unwrap_or_default();
+            let error = match at(&result, "error") {
+                Value::Null => "unknown error".to_owned(),
+                error => text(error),
+            };
+            let errcode = match at(&result, "errcode") {
+                Value::Null => status_code.to_string(),
+                errcode => text(errcode),
+            };
             return Err(Error::http_transport(
-                format!(
-                    "Error: Matrix responded with \"{} ({})\"",
-                    text(at(&result, "error")),
-                    text(at(&result, "errcode"))
-                ),
+                format!("Error: Matrix responded with \"{error} ({errcode})\""),
                 &response,
             ));
         }

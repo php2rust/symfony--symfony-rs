@@ -40,9 +40,7 @@ use symfony_dependency_injection::kernel::{
 };
 use symfony_dependency_injection::loader::configurator::ContainerConfigurator;
 use symfony_dependency_injection::loader::{PhpFileLoader, SharedContainer};
-use symfony_http_kernel::kernel::{
-    AppKernel, HttpKernelObject, KernelMethods, KernelSubclass, bundle_namespace,
-};
+use symfony_http_kernel::kernel::{AppKernel, HttpKernelObject, KernelMethods, KernelSubclass};
 use symfony_routing::loader::configurator::RoutingConfigurator;
 
 use crate::FrameworkBundle;
@@ -350,12 +348,10 @@ fn kernel_command<K: MicroKernelSubclass>(
 
 /// What `MicroKernelTrait` gives a kernel, for an override to call.
 pub mod micro {
-    use std::any::Any;
     use std::sync::Arc as RcArc;
 
     use symfony_config::Error as ConfigError;
     use symfony_config::resource::FileExistenceResource;
-    use symfony_http_kernel::bundle::BundleAdapter;
     use symfony_routing::loader::configurator::{ErrorSlot, RoutingConfigurator};
     use symfony_routing::route_collection::{RouteCollection, RouteCollectionObject};
 
@@ -561,8 +557,7 @@ pub mod micro {
 
     use super::{
         Arc, BundleInterface, FrameworkBundle, KernelMethods, Key, LoaderInterface, MicroAppKernel,
-        MicroKernelSubclass, PhpArray, PoisonError, Result, SharedContainer, Value,
-        bundle_namespace, php_array,
+        MicroKernelSubclass, PhpArray, PoisonError, Result, SharedContainer, Value, php_array,
     };
 
     /// `getLogDir()`: `$_SERVER['APP_LOG_DIR'] ?? parent::getLogDir()`.
@@ -639,49 +634,18 @@ pub mod micro {
         Ok(())
     }
 
-    /// `getKernelParameters()`: `KernelTrait`'s, the charset and each
-    /// bundle's namespace.
+    /// `getKernelParameters()`: `Kernel`'s. Upstream takes the config
+    /// directory, the bundles definition and the known environments from
+    /// the trait, because they depend on private methods; here `Kernel`
+    /// reads them from the same hooks.
+    ///
+    /// # Errors
+    ///
+    /// The environment is not allowed, or a hook fails.
     pub fn get_kernel_parameters<K: MicroKernelSubclass>(
         kernel: &MicroAppKernel<K>,
     ) -> Result<PhpArray> {
-        let mut parameters = kernel.do_get_kernel_parameters()?;
-        parameters.insert(
-            Key::from("kernel.charset"),
-            Value::from(kernel.get_charset()),
-        );
-
-        let key = Key::from("kernel.bundles_metadata");
-        let mut metadata = match parameters.get(&key) {
-            Some(Value::Array(metadata)) => metadata.clone(),
-            _ => PhpArray::new(),
-        };
-        for (name, bundle) in kernel.bundles() {
-            let name = Key::from(name.as_str());
-            let adapter = bundle
-                .as_any()
-                .and_then(<dyn Any>::downcast_ref::<BundleAdapter>);
-            if let Some(adapter) = adapter
-                && let Some(Value::Array(bundles)) =
-                    parameters.get_mut(&Key::from("kernel.bundles"))
-            {
-                bundles.insert(
-                    name.clone(),
-                    Value::from(adapter.get_inner_bundle().class()),
-                );
-            }
-            let mut bundle_metadata = match metadata.get(&name) {
-                Some(Value::Array(m)) => m.clone(),
-                _ => PhpArray::new(),
-            };
-            bundle_metadata.insert(
-                Key::from("namespace"),
-                Value::from(bundle_namespace(&bundle)),
-            );
-            metadata.insert(name, Value::Array(bundle_metadata));
-        }
-        parameters.insert(key, Value::Array(metadata));
-
-        Ok(parameters)
+        kernel.parent_get_kernel_parameters()
     }
 }
 

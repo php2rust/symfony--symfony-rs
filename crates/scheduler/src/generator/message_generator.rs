@@ -12,12 +12,13 @@
 //!
 //! Upstream: symfony/scheduler Generator/MessageGenerator.php
 
-use std::collections::HashMap;
+use std::cmp::Ordering;
+use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone};
-use php2rs_compatibility_tools::value::Object;
+use php2rs_compatibility_tools::value::{Key, Object, PhpArray, Value};
 use symfony_clock::{Clock, SharedClock};
 use symfony_lock::LockInterface;
 
@@ -27,9 +28,12 @@ use super::message_context::MessageContext;
 use super::message_generator_interface::MessageGeneratorInterface;
 use super::trigger_heap::TriggerHeap;
 use crate::exception::{Error, Result};
+use crate::recurring_message::RecurringMessage;
 use crate::schedule::Schedule;
 use crate::schedule_provider_interface::ScheduleProviderInterface;
+use crate::trigger::message_provider_interface::Messages;
 use crate::trigger::periodical_trigger::date_error;
+use crate::trigger::static_message_provider::StaticMessageProvider;
 
 /// `MessageGenerator`.
 pub struct MessageGenerator {
@@ -131,10 +135,11 @@ impl MessageGenerator {
     fn start(&mut self) -> Result<Option<Running>> {
         let checkpoint = self.checkpoint();
 
+        let mut previous_heap = None;
         if let Some(schedule) = &self.schedule
             && schedule.should_restart()
         {
-            self.trigger_heap = None;
+            previous_heap = self.trigger_heap.take();
             self.wait_until = Some(epoch());
             schedule.set_restart(false);
         }
@@ -152,7 +157,30 @@ impl MessageGenerator {
         // without one use the timezone of the date they get.
         let last_time = checkpoint.time().set_timezone(&now.get_timezone());
         let last_index = checkpoint.index();
-        self.heap(&last_time, &start_time, last_index, &now)?;
+        let done = checkpoint.progress().unwrap_or_else(|| {
+            // All runs that were due at the checkpoint are done, or an
+            // older version only saved the index of the last one.
+            let mut done = PhpArray::new();
+            for (index, recurring_message) in self
+                .get_schedule()
+                .get_recurring_messages()
+                .iter()
+                .enumerate()
+            {
+                if i64::try_from(index).unwrap_or(i64::MAX) <= last_index {
+                    done.insert(recurring_message.get_id(), Value::Bool(true));
+                }
+            }
+            done
+        });
+
+        let checkpoint_time = CheckpointTime {
+            last: &last_time,
+            start: &start_time,
+            index: last_index,
+            done: &done,
+        };
+        self.heap(&checkpoint_time, &now, previous_heap)?;
         let lock = self.get_schedule().get_lock();
 
         Ok(Some(Running {
@@ -160,6 +188,7 @@ impl MessageGenerator {
             now,
             last_time,
             last_index,
+            done,
             lock,
             current: None,
         }))
@@ -167,11 +196,11 @@ impl MessageGenerator {
 
     fn heap(
         &mut self,
-        time: &DateTimeImmutable,
-        start_time: &DateTimeImmutable,
-        last_index: i64,
+        checkpoint: &CheckpointTime<'_>,
         now: &DateTimeImmutable,
+        previous_heap: Option<TriggerHeap>,
     ) -> Result<()> {
+        let time = checkpoint.last;
         if let Some(heap) = &self.trigger_heap
             && heap.time <= *time
         {
@@ -179,20 +208,24 @@ impl MessageGenerator {
         }
 
         let mut heap = TriggerHeap::new(time.clone());
+        let mut pending = HashSet::new();
 
-        // On the very first heap build of this instance (a new process
-        // picking up a checkpoint that already yielded part of the
-        // messages due at `time`), probe one microsecond before `time` so
-        // triggers, whose getNextRunDate() is strictly-after, give again
-        // the entries due at exactly `time`. The skip logic of the loop
-        // then filters out the indexes already given. Later rebuilds come
-        // after a full yield-then-advance cycle, so probing `time` again
-        // would give entries already advanced past.
-        let probe_time = if !self.heap_initialized && last_index >= 0 {
-            time.set_timezone(&DateTimeZone::utc())
-                .modify("-1 microsecond")
-                .map_err(|e| date_error(&e))?
-                .set_timezone(&time.get_timezone())
+        if let Some(mut previous_heap) = previous_heap {
+            while previous_heap.top().is_some_and(|top| top.time == *time) {
+                let Some(entry) = previous_heap.extract() else {
+                    break;
+                };
+                let id = entry.message.get_id();
+                if !is_done(checkpoint.done, &id) {
+                    pending.insert(id);
+                }
+            }
+        }
+
+        // On startup, probe just before the checkpoint to recover
+        // unfinished runs.
+        let probe_time = if !self.heap_initialized && checkpoint.index >= 0 {
+            just_before(time)?
         } else {
             time.clone()
         };
@@ -210,7 +243,7 @@ impl MessageGenerator {
             let id = recurring_message.get_id();
 
             if let Some(stateful) = trigger.as_stateful() {
-                stateful.continue_from(start_time);
+                stateful.continue_from(checkpoint.start);
             }
 
             // A message added to a running schedule starts from the time
@@ -223,7 +256,13 @@ impl MessageGenerator {
             } else {
                 None
             };
+            let is_pending = pending.contains(&id);
             added_at.insert(id, added.clone());
+
+            if is_pending {
+                heap.insert(time.clone(), index, recurring_message);
+                continue;
+            }
 
             let from = match &added {
                 Some(added) if *added > probe_time => added,
@@ -240,6 +279,43 @@ impl MessageGenerator {
         self.trigger_heap = Some(heap);
         Ok(())
     }
+
+    /// `$heap->insert([$time, $index, $recurringMessage])`.
+    fn schedule_run(&mut self, time: DateTimeImmutable, index: usize, message: RecurringMessage) {
+        if let Some(heap) = self.trigger_heap.as_mut() {
+            heap.insert(time, index, message);
+        }
+    }
+
+    /// `$heap->top()[0]`, `None` when the heap is empty.
+    fn next_run(&self) -> Option<&DateTimeImmutable> {
+        self.trigger_heap
+            .as_ref()
+            .and_then(TriggerHeap::top)
+            .map(|top| &top.time)
+    }
+}
+
+/// What the checkpoint says about the last run.
+struct CheckpointTime<'a> {
+    last: &'a DateTimeImmutable,
+    start: &'a DateTimeImmutable,
+    index: i64,
+    done: &'a PhpArray,
+}
+
+/// `true === ($done[$id] ?? null)`.
+fn is_done(done: &PhpArray, id: &str) -> bool {
+    matches!(done.get(&Key::from(id)), Some(Value::Bool(true)))
+}
+
+/// `justBefore($time)`: one microsecond earlier.
+fn just_before(time: &DateTimeImmutable) -> Result<DateTimeImmutable> {
+    Ok(time
+        .set_timezone(&DateTimeZone::utc())
+        .modify("-1 microsecond")
+        .map_err(|e| date_error(&e))?
+        .set_timezone(&time.get_timezone()))
 }
 
 impl MessageGeneratorInterface for MessageGenerator {
@@ -252,8 +328,12 @@ impl MessageGeneratorInterface for MessageGenerator {
 struct Current {
     context: MessageContext,
     messages: Box<dyn Iterator<Item = Object> + Send>,
-    time: DateTimeImmutable,
+    message: RecurringMessage,
     index: usize,
+    /// `$sent`: how many messages of the run were given.
+    sent: usize,
+    /// `$size`: how many messages the run has, 0 when that is not known.
+    size: usize,
 }
 
 /// The loop state of `getMessages()`.
@@ -262,24 +342,71 @@ struct Running {
     now: DateTimeImmutable,
     last_time: DateTimeImmutable,
     last_index: i64,
+    /// `$done`: what was done at `last_time`, by recurring message id.
+    done: PhpArray,
     lock: Option<Arc<dyn LockInterface>>,
     current: Option<Current>,
 }
 
 impl Running {
+    /// Whether the lock expired and another worker did the run: it holds
+    /// the lock, or `taken` says so of how the order of the checkpoint
+    /// compares with the run.
+    fn lock_lost(&self, current: &Current, taken: fn(Ordering) -> bool) -> Result<bool> {
+        if !self.lock.as_ref().is_some_and(|lock| lock.is_expired()) {
+            return Ok(false);
+        }
+        if !self.checkpoint.acquire(&self.now)? {
+            return Ok(true);
+        }
+        let index = i64::try_from(current.index).unwrap_or(i64::MAX);
+        Ok(self
+            .checkpoint
+            .time()
+            .partial_cmp(&current.context.triggered_at)
+            .map(|order| order.then_with(|| self.checkpoint.index().cmp(&index)))
+            .is_some_and(taken))
+    }
+
     /// The `finally` block after a run: `true` when the lock was lost.
-    fn finish(&self, current: &Current) -> Result<bool> {
+    fn finish(
+        &mut self,
+        generator: &mut MessageGenerator,
+        current: Current,
+        lock_lost: bool,
+    ) -> Result<bool> {
         // When the lock expired during the run and another worker
         // acquired it, that worker continues from the checkpoint.
-        let lock_lost = match &self.lock {
-            Some(lock) if lock.is_expired() => !self.checkpoint.acquire(&self.now)?,
-            _ => false,
-        };
+        let lock_lost = lock_lost || self.lock_lost(&current, Ordering::is_gt)?;
+        let id = current.context.id.as_str();
+        let time = &current.context.triggered_at;
+        let is_done = current.sent >= current.size;
+        self.done.insert(
+            id,
+            if is_done {
+                Value::Bool(true)
+            } else {
+                Value::Int(i64::try_from(current.sent).unwrap_or(i64::MAX))
+            },
+        );
+        let is_last = generator.next_run().is_none_or(|next| next > time);
+        if lock_lost || !is_done {
+            generator.schedule_run(time.clone(), current.index, current.message);
+        } else if let Some(next_time) = &current.context.next_trigger_at {
+            generator.schedule_run(next_time.clone(), current.index, current.message);
+        }
         if !lock_lost {
-            self.checkpoint.save(
-                &current.time,
-                i64::try_from(current.index).unwrap_or(i64::MAX),
-            )?;
+            // The index of the messages can change with the next
+            // deployment, so it does not tell which ones are left.
+            if is_last && is_done {
+                self.checkpoint.save(time, i64::MAX)?;
+            } else {
+                self.checkpoint.save_progress(
+                    time,
+                    i64::try_from(current.index).unwrap_or(i64::MAX),
+                    Some(&self.done),
+                )?;
+            }
         }
         Ok(lock_lost)
     }
@@ -311,28 +438,40 @@ impl GeneratedMessages<'_> {
         self.generator.get_schedule()
     }
 
+    /// The next message of the current run, `None` after the run's
+    /// `finally` block; `false` there when the generator returns.
+    fn advance(
+        &mut self,
+        running: &mut Running,
+        mut current: Current,
+    ) -> Result<std::result::Result<(MessageContext, Object), bool>> {
+        let mut lock_lost = false;
+        if let Some(message) = current.messages.next() {
+            match running.lock_lost(&current, Ordering::is_ge) {
+                Ok(false) => {
+                    current.sent += 1;
+                    let context = current.context.clone();
+                    running.current = Some(current);
+                    return Ok(Ok((context, message)));
+                }
+                Ok(true) => lock_lost = true,
+                Err(error) => {
+                    // The `finally` block runs, and can throw its own.
+                    running.finish(self.generator, current, false)?;
+                    return Err(error);
+                }
+            }
+        }
+        let lock_lost = running.finish(self.generator, current, lock_lost)?;
+        Ok(Err(!lock_lost))
+    }
+
     /// One step of the loop: `Ok(true)` to go on, `Ok(false)` when the
     /// generator returned.
     fn step(&mut self, running: &mut Running) -> Result<bool> {
-        if let Some(current) = &running.current {
-            // The run's messages are used up: the `finally` block.
-            let lock_lost = running.finish(current)?;
-            running.current = None;
-            return Ok(!lock_lost);
-        }
-
         let generator = &mut *self.generator;
-        let due = generator
-            .trigger_heap
-            .as_ref()
-            .and_then(TriggerHeap::top)
-            .is_some_and(|top| top.time <= running.now);
-        if !due {
-            generator.wait_until = generator
-                .trigger_heap
-                .as_ref()
-                .and_then(TriggerHeap::top)
-                .map(|top| top.time.clone());
+        if generator.next_run().is_none_or(|next| *next > running.now) {
+            generator.wait_until = generator.next_run().cloned();
             running
                 .checkpoint
                 .release(&running.now, generator.wait_until.as_ref())?;
@@ -353,11 +492,18 @@ impl GeneratedMessages<'_> {
         let mut give = true;
 
         if time < running.last_time {
-            time = running.last_time.clone();
+            // Another worker did these runs, but it might have left some
+            // of the ones that are due at the checkpoint.
+            time = if 0 <= running.last_index {
+                just_before(&running.last_time)?
+            } else {
+                running.last_time.clone()
+            };
             give = false;
-        } else if time == running.last_time
-            && i64::try_from(index).unwrap_or(i64::MAX) <= running.last_index
-        {
+        } else if time > running.last_time {
+            running.last_time = time.clone();
+            running.done = PhpArray::new();
+        } else if is_done(&running.done, &id) {
             give = false;
         }
 
@@ -370,10 +516,6 @@ impl GeneratedMessages<'_> {
                 )));
             }
 
-            if let Some(heap) = generator.trigger_heap.as_mut() {
-                heap.insert(next_time.clone(), index, recurring_message.clone());
-            }
-
             if *next_time <= running.now
                 && generator
                     .get_schedule()
@@ -383,17 +525,39 @@ impl GeneratedMessages<'_> {
             }
         }
 
-        if give {
-            let context =
-                MessageContext::new(generator.name.clone(), id, trigger, time.clone(), next_time);
-            let messages = recurring_message.get_messages(&context).into_iter();
-            running.current = Some(Current {
-                context,
-                messages,
-                time,
-                index,
-            });
+        if !give {
+            if let Some(next_time) = next_time {
+                generator.schedule_run(next_time, index, recurring_message);
+            }
+            return Ok(true);
         }
+
+        let sent = match running.done.get(&Key::from(id.as_str())) {
+            Some(Value::Int(sent)) => usize::try_from(*sent).unwrap_or(0),
+            _ => 0,
+        };
+        let context = MessageContext::new(generator.name.clone(), id, trigger, time, next_time);
+        let mut messages = recurring_message.get_messages(&context);
+        let mut size = 0;
+        // Other providers might not return the same messages after a
+        // restart.
+        if let Messages::List(list) = &mut messages
+            && recurring_message
+                .get_provider()
+                .downcast_ref::<StaticMessageProvider>()
+                .is_some()
+        {
+            size = list.len();
+            list.drain(..sent.min(size));
+        }
+        running.current = Some(Current {
+            context,
+            messages: messages.into_iter(),
+            message: recurring_message,
+            index,
+            sent,
+            size,
+        });
         Ok(true)
     }
 }
@@ -411,14 +575,18 @@ impl Iterator for GeneratedMessages<'_> {
                     Err(error) => return Some(Err(error)),
                 },
                 Phase::Loop(mut running) => {
-                    if let Some(current) = running.current.as_mut()
-                        && let Some(message) = current.messages.next()
-                    {
-                        let context = current.context.clone();
-                        self.phase = Phase::Loop(running);
-                        return Some(Ok((context, message)));
-                    }
-                    match self.step(&mut running) {
+                    let go_on = match running.current.take() {
+                        Some(current) => match self.advance(&mut running, current) {
+                            Ok(Ok(message)) => {
+                                self.phase = Phase::Loop(running);
+                                return Some(Ok(message));
+                            }
+                            Ok(Err(go_on)) => Ok(go_on),
+                            Err(error) => Err(error),
+                        },
+                        None => self.step(&mut running),
+                    };
+                    match go_on {
                         Ok(true) => self.phase = Phase::Loop(running),
                         Ok(false) => return None,
                         Err(error) => return Some(Err(error)),
@@ -433,12 +601,12 @@ impl Drop for GeneratedMessages<'_> {
     /// A generator destroyed while suspended in a run runs its `finally`
     /// block.
     fn drop(&mut self) {
-        if let Phase::Loop(running) = &self.phase
-            && let Some(current) = &running.current
+        if let Phase::Loop(running) = &mut self.phase
+            && let Some(current) = running.current.take()
         {
             // An exception thrown while PHP destroys a generator has no
             // caller to reach here; the state stays as it was.
-            let _ = running.finish(current);
+            let _ = running.finish(self.generator, current, false);
         }
     }
 }

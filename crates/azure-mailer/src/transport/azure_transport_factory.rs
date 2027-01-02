@@ -61,7 +61,8 @@ impl TransportFactoryInterface for AzureTransportFactory {
                 self.base.dispatcher.clone(),
                 self.base.logger.clone(),
             )?
-            .set_host(host),
+            .set_host(host)
+            .set_port(dsn.get_port(None)),
         ))
     }
 

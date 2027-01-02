@@ -7,7 +7,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 # Symfony Process: ProcessBundle
 
 Private workspace crate: a port of `ProcessBundle` of `symfony/process`
-v8.2.2 with its `Resources/config/process.php`. MIT; Symfony source and
+v8.2.3 with its `Resources/config/process.php`. MIT; Symfony source and
 tests copyright Fabien Potencier. Unofficial, not affiliated with or
 endorsed by Symfony.
 

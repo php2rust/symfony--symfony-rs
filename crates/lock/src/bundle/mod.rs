@@ -68,6 +68,8 @@ impl ConfigurableInterface for LockBundle {
     .use_attribute_as_key("name", true)
     .info("Defaults to a \"default\" resource using the semaphore store when it is supported, the flock store otherwise.")
     .accept_and_wrap(&[ExprType::String], Some(b"default"))?
+    // the closure below accepts a list of stores for the "default" resource
+    .attribute(b"wraps_scalars_into_list", php_array!["string"])
     .before_normalization()
     .if_array()
     .then(normalize_resources)

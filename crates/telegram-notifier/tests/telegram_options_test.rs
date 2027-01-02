@@ -2,11 +2,14 @@
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_telegram_notifier::TelegramOptions;
-use php2rs_rustfony_telegram_notifier::reply::markup::InlineKeyboardMarkup;
-use php2rs_rustfony_telegram_notifier::reply::markup::button::InlineKeyboardButton;
+use php2rs_rustfony_telegram_notifier::reply::markup::button::{
+    InlineKeyboardButton, KeyboardButton,
+};
+use php2rs_rustfony_telegram_notifier::reply::markup::{InlineKeyboardMarkup, ReplyKeyboardMarkup};
 use rstest::rstest;
 use symfony_notifier::message::MessageOptionsInterface;
 use symfony_notifier::test::assert_same_array;
+use symfony_notifier::test::http::json_encode;
 
 /// The options are a by-value builder: `assertSame($options,
 /// $returnedOptions)` (the fluent setter returns the same object) holds by
@@ -177,4 +180,19 @@ fn testEmptyOptions() {
 
     assert_same_array(PhpArray::new(), options.to_array());
     assert_eq!(None, options.recipient_id());
+}
+
+#[test]
+fn testWithPollButton() {
+    let markup = ReplyKeyboardMarkup::new().keyboard(&[
+        KeyboardButton::new("Share contact").request_contact(true),
+        KeyboardButton::new("Create quiz").request_poll_type("quiz"),
+    ]);
+
+    let options = TelegramOptions::default().reply_markup(&markup).to_array();
+
+    assert_eq!(
+        r#"{"reply_markup":{"keyboard":[[{"text":"Share contact","request_contact":true},{"text":"Create quiz","request_poll":{"type":"quiz"}}]]}}"#,
+        json_encode(&Value::Array(options))
+    );
 }

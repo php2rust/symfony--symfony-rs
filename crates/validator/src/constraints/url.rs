@@ -116,7 +116,7 @@ impl UrlValidator {
     (
         (?:
             (?:
-                (?:[\pL\pN\pS\pM\-\_]++\.)+
+                (?:(?:[\pL\pN\pM\-\_]|[^\PS<>^`|])++\.)+  # symbols are allowed, except the ones that are invalid in a host
                 (?:
                     (?:xn--[a-z0-9-]++)     # punycode in tld
                     |
@@ -134,9 +134,9 @@ impl UrlValidator {
         \]  # an IPv6 address
     )
     (:[0-9]+)?                              # a port (optional)
-    (?:/ (?:[\pL\pN\pS\pM\-._~!$&'()*+,;=:@]|%%[0-9A-Fa-f]{2})* )*  # a path
-    (?:\? (?:[\pL\pN\-._~!$&'()*+,;=:@/?[\]]|%%[0-9A-Fa-f]{2})* )?  # a query (optional)
-    (?:\# (?:[\pL\pN\-._~!$&'()*+,;=:@/?\#]|%%[0-9A-Fa-f]{2})* )?   # a fragment (optional)
+    (?:/ (?:[\pL\pN\pS\pM\-._~!$&'()*+,;=:@]++|%%[0-9A-Fa-f]{2})*+ )*+    # a path
+    (?:\? (?:[\pL\pN\pM\-._~!$&'()*+,;=:@/?[\]]++|%%[0-9A-Fa-f]{2})*+ )?  # a query (optional)
+    (?:\# (?:[\pL\pN\pM\-._~!$&'()*+,;=:@/?\#]++|%%[0-9A-Fa-f]{2})*+ )?   # a fragment (optional)
 $}ixuD";
 
     /// `sprintf($pattern, $protocols)`: `%s` is the protocols and `%%` a

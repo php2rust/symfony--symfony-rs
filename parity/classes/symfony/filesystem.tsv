@@ -1,9 +1,9 @@
-# symfony/filesystem at 600ad97ef5c2c8eebc200f0e962b049b1a1df43a: upstream file	classes	code lines	status	rust files
+# symfony/filesystem at e07f57c3bb3ac9251ac60ac18fbb6bc92c139411: upstream file	classes	code lines	status	rust files
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/filesystem/src/exception.rs
 Exception/FileNotFoundException.php	FileNotFoundException	15	ported	crates/filesystem/src/exception.rs
 Exception/IOException.php	IOException	16	ported	crates/filesystem/src/exception.rs
 Exception/IOExceptionInterface.php	IOExceptionInterface	5	ported	crates/filesystem/src/exception.rs
 Exception/InvalidArgumentException.php	InvalidArgumentException	4	ported	crates/filesystem/src/exception.rs
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/filesystem/src/exception.rs
-Filesystem.php	Filesystem	479	ported	crates/filesystem/src/filesystem.rs crates/filesystem/src/links.rs crates/filesystem/src/remove.rs
-Path.php	Path	363	ported	crates/filesystem/src/path.rs
+Filesystem.php	Filesystem	526	ported	crates/filesystem/src/filesystem.rs crates/filesystem/src/links.rs crates/filesystem/src/remove.rs
+Path.php	Path	366	ported	crates/filesystem/src/path.rs

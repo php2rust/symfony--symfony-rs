@@ -236,7 +236,10 @@ pub fn create<S: AbstractString>(s: impl AsRef<[u8]>) -> S {
 macro_rules! ascii_tests {
     ($S:ty, $json:expr,normalize: $normalize:expr) => {
         use common::{Arg, create, provider};
+        use php2rs_compatibility_tools::value::error_handler::{self, ErrorLevel};
         use php2rs_rustfony_string::{AbstractString, Replacement};
+
+        const HEX2BIN: &str = "hex2bin(): Hexadecimal input string must have an even length";
 
         type S = $S;
         const JSON: &str = $json;
@@ -768,6 +771,69 @@ macro_rules! ascii_tests {
                     "{name}"
                 );
             }
+        }
+
+        pub(crate) fn run_testReplaceMatchesForwardsErrorsOfTheCallbackToThePreviousHandler() {
+            let (result, errors) = error_handler::collect(|| {
+                c("foo bar").replace_matches(
+                    b"/a/",
+                    Replacement::Callback(&mut |m| {
+                        error_handler::silence(|| {
+                            error_handler::user_deprecated("Deprecated in callback").unwrap();
+                        });
+                        // hex2bin('0');
+                        error_handler::warning(HEX2BIN).unwrap();
+
+                        m[0].unwrap_or_default().to_ascii_uppercase()
+                    }),
+                )
+            });
+
+            assert_eq!(c("foo bAr"), result.unwrap());
+            let errors: Vec<_> = errors
+                .iter()
+                .map(|e| (e.level, e.message.to_string()))
+                .collect();
+            assert_eq!(
+                vec![
+                    (
+                        ErrorLevel::UserDeprecated,
+                        "Deprecated in callback".to_owned()
+                    ),
+                    (ErrorLevel::Warning, HEX2BIN.to_owned()),
+                ],
+                errors
+            );
+        }
+
+        pub(crate) fn run_testReplaceMatchesLeavesErrorsOfTheCallbackToPhpWithoutPreviousHandler() {
+            let previous = error_handler::set_error_handler(None, error_handler::E_ALL);
+            let result = c("foo bar").replace_matches(
+                b"/bar/",
+                Replacement::Callback(&mut |_| {
+                    error_handler::silence(|| error_handler::warning(HEX2BIN)).unwrap();
+                    error_handler::error_get_last()
+                        .unwrap()
+                        .message
+                        .to_string()
+                        .into_bytes()
+                }),
+            );
+            drop(previous);
+            error_handler::restore_error_handler();
+
+            assert_eq!(c(&format!("foo {HEX2BIN}")), result.unwrap());
+        }
+
+        pub(crate) fn run_testReplaceMatchesWithInvalidPattern() {
+            let error = c("foo bar")
+                .replace_matches(b"/a", Replacement::Callback(&mut |_| b"b".to_vec()))
+                .unwrap_err();
+
+            assert_eq!(
+                "preg_replace_callback(): No ending delimiter '/' found",
+                error.to_string()
+            );
         }
 
         pub(crate) fn run_testReplaceIgnoreCase() {

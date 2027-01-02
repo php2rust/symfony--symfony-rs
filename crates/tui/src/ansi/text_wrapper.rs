@@ -284,15 +284,19 @@ fn wrap_single_line(line: &[u8], width: i64) -> Vec<Vec<u8>> {
             line_to_wrap.extend(tracker.get_line_end_reset());
             wrapped.push(line_to_wrap);
 
-            current_line = tracker.get_active_codes();
             if token.is_whitespace {
-                // Don't start new line with whitespace
+                // Don't start new line with whitespace: the active codes are added with the next token, if any
+                current_line.clear();
                 current_visible_length = 0;
             } else {
+                current_line = tracker.get_active_codes();
                 current_line.extend_from_slice(&token.text);
                 current_visible_length = token.width;
             }
         } else {
+            if current_line.is_empty() {
+                current_line = tracker.get_active_codes();
+            }
             current_line.extend_from_slice(&token.text);
             current_visible_length += token.width;
         }

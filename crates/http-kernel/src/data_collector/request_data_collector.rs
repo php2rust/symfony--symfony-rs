@@ -456,29 +456,25 @@ impl RequestDataCollector {
             .and_then(Value::to_php_string)
             .unwrap_or_default();
         let lower = content_type.as_bytes().to_ascii_lowercase();
-        let Some(rest) = lower.strip_prefix(b"application/") else {
+        // `{^application/(?:[\w.-]++\+)*json\s*+(?:;|$)}i`
+        let Some(mut rest) = lower.strip_prefix(b"application/") else {
             return false;
         };
-        let Some(prefix) = rest.strip_suffix(b"json") else {
-            return false;
-        };
-        // `(?:\w+\++)*`
-        let mut i = 0;
-        while i < prefix.len() {
-            let word = prefix[i..]
-                .iter()
-                .take_while(|b| b.is_ascii_alphanumeric() || **b == b'_')
-                .count();
-            let plus = prefix[i + word..]
-                .iter()
-                .take_while(|b| **b == b'+')
-                .count();
-            if word == 0 || plus == 0 {
+        loop {
+            if let Some(end) = rest.strip_prefix(b"json") {
+                let is_space = |b: &&u8| matches!(**b, b' ' | b'\t'..=b'\r');
+                let spaces = end.iter().take_while(is_space).count();
+                if matches!(end.get(spaces), None | Some(b';')) {
+                    return true;
+                }
+            }
+            let is_word = |b: &&u8| b.is_ascii_alphanumeric() || b"_.-".contains(*b);
+            let word = rest.iter().take_while(is_word).count();
+            if word == 0 || rest.get(word) != Some(&b'+') {
                 return false;
             }
-            i += word + plus;
+            rest = &rest[word + 1..];
         }
-        true
     }
 
     /// `getPrettyJson()`: the content as pretty JSON, `None` when it is
@@ -617,9 +613,11 @@ impl RequestDataCollector {
             (address(r), r.clone())
         });
 
-        let data = session_data(&mut copy);
         self.session_data.retain(|(k, _, _)| *k != key);
-        self.session_data.push((key, request.clone(), data));
+        if copy.has_session(true) {
+            let data = session_data(&mut copy);
+            self.session_data.push((key, request.clone(), data));
+        }
     }
 
     /// `getSubscribedEvents()`.
@@ -1079,7 +1077,9 @@ impl DataCollectorInterface for RequestDataCollector {
     }
 
     /// `collect()` for a request the main request can be: its
-    /// `_stateless` attribute is read before the request is locked.
+    /// `_stateless` attribute and its session are read before the request
+    /// is locked, as the session's factory gives the session to the
+    /// request.
     fn collect_handle(
         &mut self,
         request: &RequestHandle,
@@ -1093,6 +1093,11 @@ impl DataCollectorInterface for RequestDataCollector {
         let is_main = main.as_ref().is_some_and(|m| m.same(request));
         if !is_main {
             self.stateless_check = Some(main.map_or(Value::Null, |m| m.with(stateless_attribute)));
+        }
+        let (key, mut copy) = request.with(|r| (address(r), r.clone()));
+        if !self.session_data.iter().any(|(k, _, _)| *k == key) {
+            let data = session_data(&mut copy);
+            self.session_data.push((key, request.clone(), data));
         }
         request.with(|r| {
             if is_main {

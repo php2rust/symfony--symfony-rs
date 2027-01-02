@@ -42,7 +42,15 @@ impl MapEnum {
             return Ok(Value::Null);
         }
         let case = value.as_object().and_then(|o| o.downcast_ref::<EnumCase>());
-        if let Some(value) = case.and_then(EnumCase::value) {
+        // the value can differ from the declared type of the source, for
+        // example when it is read through a getter
+        if matches!(self.target_type.as_str(), "int" | "string") {
+            return Ok(case.and_then(EnumCase::value).unwrap_or(value).clone());
+        }
+        if value
+            .as_object()
+            .is_some_and(|object| php::instance_of(object, &self.target_type))
+        {
             return Ok(value.clone());
         }
         match php::enum_from(&self.target_type, value) {

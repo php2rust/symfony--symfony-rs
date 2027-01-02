@@ -1,4 +1,4 @@
-//! InlineFragmentRendererTest.php at symfony/http-kernel v8.2.2, on
+//! InlineFragmentRendererTest.php at symfony/http-kernel v8.2.3, on
 //! `InlineFragmentRenderer`. Names and assertions are PHPUnit's.
 //!
 //! Adapted where PHP has something Rust has not:

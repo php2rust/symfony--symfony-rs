@@ -1,4 +1,4 @@
-//! IcuDatFileLoaderTest.php at symfony/translation v8.2.2. Names and
+//! IcuDatFileLoaderTest.php at symfony/translation v8.2.3. Names and
 //! assertions are PHPUnit's. The `.dat` fixtures are binary, which this
 //! repository does not hold: the tests read them from the fetched
 //! `upstream/` checkout and skip, with a note, when it is not fetched.

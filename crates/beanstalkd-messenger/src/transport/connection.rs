@@ -609,7 +609,8 @@ impl ConnectionInterface for Connection {
                 let job = self.client.put(
                     &message,
                     priority.unwrap_or(DEFAULT_PRIORITY),
-                    delay / 1000,
+                    // (int) ceil($delay / 1000)
+                    delay.div_euclid(1000) + i64::from(delay.rem_euclid(1000) != 0),
                     self.ttr,
                 )?;
 

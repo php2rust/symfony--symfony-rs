@@ -17,12 +17,18 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 
+use crate::argument_resolver::argument_resolver::uid_value_resolver;
 use crate::argument_resolver::value_resolver::backed_enum_value_resolver::invalid_argument_enum;
-use crate::argument_resolver::value_resolver::builtin_type_value_resolver::invalid_argument_type;
+use crate::argument_resolver::value_resolver::builtin_type_value_resolver::{
+    invalid_argument_type, is_builtin_type,
+};
+use crate::argument_resolver::value_resolver::date_time_value_resolver::DateTimeValueResolver;
+use crate::argument_resolver::value_resolver::map_input_value_resolver::is_date_time;
+use crate::argument_resolver::value_resolver::value_resolver_interface::ValueResolverInterface;
 use crate::attribute::argument::Argument;
 use crate::attribute::map_input::assign;
 use crate::attribute::reflection::reflection_member::{
-    AttributeKind, MemberAttribute, ReflectionMember,
+    AttributeKind, MemberAttribute, Parameter, ReflectionMember,
 };
 use crate::exception::{ConsoleError, Result};
 use crate::input::SuggestedValues;
@@ -56,6 +62,8 @@ pub struct InteractiveMember {
     pub kind: &'static str,
     /// `$reflection->getSourceName()`.
     pub source_name: String,
+    /// The property itself, which a uid or a date is resolved for.
+    parameter: Option<Parameter>,
 }
 
 impl InteractiveMember {
@@ -79,6 +87,7 @@ impl InteractiveMember {
             is_file_collection: is_input_file_collection(member),
             kind: member.get_member_name(),
             source_name: member.get_source_name(),
+            parameter: member.is_property().then(|| member.parameter().clone()),
         })
     }
 
@@ -92,6 +101,35 @@ impl InteractiveMember {
                 .is_some_and(|v| !v.is_null()));
         }
         Ok(!is_empty(&input.get_argument(&self.name)?))
+    }
+
+    /// `$resolver->resolve(...)`: the answer for a uid or date property as
+    /// its object; any other answer as it is.
+    pub(crate) fn resolve(&self, input: &Input, value: Value) -> Result<Value> {
+        let Some(parameter) = &self.parameter else {
+            return Ok(value);
+        };
+        // A property's source is its class.
+        let member = ReflectionMember::property(parameter, &self.source_name);
+        let date_time_resolver = DateTimeValueResolver::default();
+        let uid_resolver = uid_value_resolver();
+        let resolver: &dyn ValueResolverInterface = if is_date_time(&self.type_name) {
+            &date_time_resolver
+        } else if let Some(uid_resolver) = uid_resolver.as_deref()
+            && !is_builtin_type(&self.type_name)
+        {
+            // It gives nothing for a class that is not a uid.
+            uid_resolver
+        } else {
+            return Ok(value);
+        };
+
+        // resolve from a copy so that a rejected answer is not left in the input
+        let mut input = input.clone();
+        input.set_argument(&self.name, value.clone())?;
+
+        let values = resolver.resolve(&self.member_name, &input, &member)?;
+        Ok(values.into_iter().next().unwrap_or(value))
     }
 
     /// The end of the closure: the answer to the property or the input
@@ -119,9 +157,10 @@ impl InteractiveMember {
 
     /// The validator of a property's question that has none: it sets the
     /// property, and says so when the answer does not fit its type.
-    fn property_setter(&self, this: Option<&Value>) -> Option<Callback> {
+    fn property_setter(&self, this: Option<&Value>, input: &Input) -> Option<Callback> {
         let this = this?.clone();
         let member = self.clone();
+        let input = input.clone();
         Some(Arc::new(move |value: Value| {
             let text = match &value {
                 Value::String(text) => Some(text.to_string_lossy().into_owned()),
@@ -139,6 +178,11 @@ impl InteractiveMember {
             }
 
             let is_null = value.is_null();
+            let value = if is_null {
+                value
+            } else {
+                member.resolve(&input, value)?
+            };
             set_property(&this, &member.member_name, value).map_err(|error| {
                 if error.class() != "TypeError" {
                     error
@@ -375,7 +419,9 @@ impl Ask {
         question.set_timeout(self.timeout);
 
         let validator = match &self.validator {
-            None if member.is_property && type_name != "array" => member.property_setter(this),
+            None if member.is_property && type_name != "array" => {
+                member.property_setter(this, input)
+            }
             validator => validator.clone(),
         };
 
@@ -419,6 +465,11 @@ impl Ask {
         if member.is_property && member.is_answered(this, input)? {
             return Ok(());
         }
+        let value = if member.is_property && !value.is_null() {
+            member.resolve(input, value)?
+        } else {
+            value
+        };
 
         member.store(this, input, value)
     }

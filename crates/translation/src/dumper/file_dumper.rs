@@ -70,9 +70,26 @@ fn join(base: &[u8], relative: &[u8]) -> Vec<u8> {
     path
 }
 
-/// `file_put_contents()`: a failure is PHP's warning, not an exception.
-fn put_contents(path: &[u8], content: &[u8]) {
-    let _ = std::fs::write(path_of(path), content);
+/// `writeFile($path, $contents)`.
+fn write_file(path: &[u8], contents: &[u8]) -> Result<(), Error> {
+    let file = path_of(path);
+    let directory = file.parent().unwrap_or_else(|| Path::new("."));
+    if !directory.is_dir() && std::fs::create_dir_all(directory).is_err() && !directory.is_dir() {
+        return Err(Error::new(
+            Class::Runtime,
+            format!(
+                "Unable to create directory \"{}\".",
+                directory.to_string_lossy()
+            ),
+        ));
+    }
+
+    std::fs::write(&file, contents).map_err(|_| {
+        let mut message = b"Unable to write translation file \"".to_vec();
+        message.extend_from_slice(path);
+        message.extend_from_slice(b"\".");
+        Error::new(Class::Runtime, message)
+    })
 }
 
 /// `FileDumper::dump($messages, $options)`.
@@ -80,7 +97,7 @@ fn put_contents(path: &[u8], content: &[u8]) {
 /// # Errors
 ///
 /// `InvalidArgumentException` without a `path` option, a
-/// `RuntimeException` when a directory cannot be made, and what formatting
+/// `RuntimeException` when a directory or a file cannot be written, and what formatting
 /// the catalogue throws.
 pub fn dump(
     dumper: &dyn FileDumper,
@@ -102,22 +119,6 @@ pub fn dump(
         let domain = domain.to_php_string().unwrap_or_default();
         let domain = domain.as_bytes();
         let fullpath = join(path, &get_relative_path(dumper, domain, locale.as_bytes()));
-        let full = path_of(&fullpath);
-        if !full.exists() {
-            let directory = full.parent().unwrap_or_else(|| Path::new("."));
-            if !directory.exists()
-                && std::fs::create_dir_all(directory).is_err()
-                && !directory.is_dir()
-            {
-                return Err(Error::new(
-                    Class::Runtime,
-                    format!(
-                        "Unable to create directory \"{}\".",
-                        directory.to_string_lossy()
-                    ),
-                ));
-            }
-        }
 
         let mut intl_domain = domain.to_vec();
         intl_domain.extend_from_slice(INTL_DOMAIN_SUFFIX.as_bytes());
@@ -128,10 +129,10 @@ pub fn dump(
                 path,
                 &get_relative_path(dumper, &intl_domain, locale.as_bytes()),
             );
-            put_contents(
+            write_file(
                 &intl_path,
                 &dumper.format_catalogue(messages, &intl_domain, options)?,
-            );
+            )?;
 
             messages.replace(&PhpArray::new(), &intl_domain);
 
@@ -140,17 +141,17 @@ pub fn dump(
             } else {
                 dumper
                     .format_catalogue(messages, domain, options)
-                    .map(|content| put_contents(&fullpath, &content))
+                    .and_then(|content| write_file(&fullpath, &content))
             };
             messages.replace(&intl_messages, &intl_domain);
             result?;
             continue;
         }
 
-        put_contents(
+        write_file(
             &fullpath,
             &dumper.format_catalogue(messages, domain, options)?,
-        );
+        )?;
     }
     Ok(())
 }

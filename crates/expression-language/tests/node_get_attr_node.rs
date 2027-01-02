@@ -1,4 +1,4 @@
-//! Node/GetAttrNodeTest.php at symfony/expression-language v8.2.2. Names
+//! Node/GetAttrNodeTest.php at symfony/expression-language v8.2.3. Names
 //! and assertions are PHPUnit's. The test's `Obj` class (property `foo`,
 //! method `foo()`) is a `MethodObject`.
 //!

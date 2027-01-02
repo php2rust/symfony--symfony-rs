@@ -28,7 +28,20 @@ impl AuthenticatorInterface for XOAuth2Authenticator {
             "AUTH XOAUTH2 {}\r\n",
             php2rs_compatibility_tools::value::base64::encode(token.as_bytes())
         );
-        client.execute_command(command.as_bytes(), &[235])?;
+        match client.execute_command(command.as_bytes(), &[235]) {
+            // the server gives the reason of the error in a challenge, which
+            // takes an empty response before the final reply
+            Err(error)
+                if error
+                    .is_a("Symfony\\Component\\Mailer\\Exception\\UnexpectedResponseException")
+                    && error.code() == 334 =>
+            {
+                client.execute_command(b"\r\n", &[235])?;
+            }
+            result => {
+                result?;
+            }
+        }
         Ok(())
     }
 }

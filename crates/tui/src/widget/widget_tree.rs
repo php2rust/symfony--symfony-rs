@@ -7,10 +7,11 @@
     reason = "the tree shares its context and terminal with the TUI, as PHP objects"
 )]
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 use std::rc::{Rc, Weak};
 
-use super::{ParentInterface, WidgetContext, WidgetRef, same_widget};
+use super::{ParentInterface, Widget, WidgetContext, WidgetRef, same_widget};
 use crate::event::EventDispatcher;
 use crate::focus::FocusManager;
 use crate::input::Keybindings;
@@ -23,6 +24,19 @@ pub struct WidgetTree {
     context: Rc<WidgetContext>,
     terminal: Rc<RefCell<dyn TerminalInterface>>,
     root: RefCell<Option<WidgetRef>>,
+    styles_revision: Cell<u64>,
+    /// `$detached`, a `\WeakMap`: the styles revision each widget was last
+    /// attached with, by the widget's address, which the weak reference
+    /// keeps from being reused.
+    detached: RefCell<DetachedWidgets>,
+}
+
+/// The styles revision of the detached widgets, by their address.
+type DetachedWidgets = HashMap<usize, (Weak<dyn Widget>, u64)>;
+
+/// A widget's address: the key of the detached widgets.
+fn key(widget: &WidgetRef) -> usize {
+    Rc::as_ptr(widget).cast::<()>().addr()
 }
 
 impl WidgetTree {
@@ -48,6 +62,8 @@ impl WidgetTree {
             )),
             terminal,
             root: RefCell::new(None),
+            styles_revision: Cell::new(0),
+            detached: RefCell::new(HashMap::new()),
         })
     }
 
@@ -72,6 +88,16 @@ impl WidgetTree {
 
     /// Attach a widget and its descendants.
     pub fn attach(&self, widget: &WidgetRef, parent: Option<&WidgetRef>) {
+        let attached_with = self
+            .detached
+            .borrow()
+            .get(&key(widget))
+            .map(|&(_, revision)| revision);
+        if attached_with != Some(self.styles_revision.get()) {
+            // The styles have changed since the widget was taken out of the tree
+            widget.base().clear_render_cache();
+        }
+
         widget.attach(parent, &self.context);
 
         if let Some(children) = widget.as_parent().map(ParentInterface::all) {
@@ -92,9 +118,30 @@ impl WidgetTree {
 
         let cleanup = widget.collect_terminal_cleanup_sequence();
         widget.detach();
+        {
+            let mut detached = self.detached.borrow_mut();
+            if detached.len() == detached.capacity() {
+                detached.retain(|_, (widget, _)| widget.strong_count() > 0);
+            }
+            detached.insert(
+                key(widget),
+                (Rc::downgrade(widget), self.styles_revision.get()),
+            );
+        }
 
         if !cleanup.is_empty() {
             self.terminal.borrow_mut().write(&cleanup);
+        }
+    }
+
+    /// Drop the render cache of all the widgets, as they do not track the
+    /// changes of the style sheet.
+    pub fn refresh_styles(&self) {
+        self.styles_revision.set(self.styles_revision.get() + 1);
+
+        let root = self.root.borrow().clone();
+        if let Some(root) = root {
+            clear_render_cache(&root);
         }
     }
 
@@ -102,5 +149,13 @@ impl WidgetTree {
     #[must_use]
     pub fn get_context(&self) -> Rc<WidgetContext> {
         Rc::clone(&self.context)
+    }
+}
+
+fn clear_render_cache(widget: &WidgetRef) {
+    widget.base().clear_render_cache();
+
+    for child in widget.as_parent().map_or_default(ParentInterface::all) {
+        clear_render_cache(&child);
     }
 }

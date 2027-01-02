@@ -4,13 +4,15 @@
 //!
 //! Upstream: symfony/message-bird-notifier MessageBirdTransport.php
 
+use std::cmp::Ordering;
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::value::ops::compare;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
 use symfony_notifier::transport::http_support::{
-    array, array_filter, at, get, request, status_code, text, to_array,
+    array, at, get, request, status_code, text, to_array, without_empty,
 };
 use symfony_notifier::transport::{
     AbstractTransport, SharedHttpClient, http_client, supports_with_options,
@@ -115,7 +117,7 @@ impl MessageBirdTransport {
                         Value::from(self.token.as_str()),
                     ])),
                 ),
-                ("body", Value::Array(array_filter(&options))),
+                ("body", Value::Array(without_empty(&options))),
             ]),
         )?;
 
@@ -127,18 +129,29 @@ impl MessageBirdTransport {
                 return Err(Error::http_transport("Unable to send the SMS.", &response));
             }
 
-            // `'...: '.$error[0]['description'] ?? 'Unknown reason'`: the
-            // `??` applies to the whole concatenation, so it never runs.
+            let description = match get(get(&errors, 0), "description") {
+                Value::Null => "Unknown reason".to_owned(),
+                description => text(description),
+            };
             return Err(Error::http_transport(
-                format!(
-                    "Unable to send the SMS: {}",
-                    text(get(get(&errors, 0), "description"))
-                ),
+                format!("Unable to send the SMS: {description}"),
                 &response,
             ));
         }
 
         let success = to_array(&response)?;
+        let recipients = at(&success, "recipients");
+        let failed_count = get(recipients, "totalDeliveryFailedCount");
+        let all_failed = match get(recipients, "totalCount") {
+            Value::Null => Value::Int(1).identical(failed_count),
+            total_count => total_count.identical(failed_count),
+        };
+        if all_failed && compare(&Value::Int(0), failed_count) == Ordering::Less {
+            return Err(Error::http_transport(
+                "Unable to deliver the SMS.",
+                &response,
+            ));
+        }
 
         let sent_message = SentMessage::new(message.clone(), self.dsn_string(), PhpArray::new());
         let id = at(&success, "id");

@@ -2734,6 +2734,11 @@ fn testDenormalizeNullCoalescingValues() {
                 Some("?string"),
                 serialized_path("[not_set?][nothing]"),
             ),
+            (
+                "other",
+                Some("?string"),
+                serialized_path("[not_set?][other?]"),
+            ),
         ],
     );
     let test = normalizer
@@ -2747,6 +2752,7 @@ fn testDenormalizeNullCoalescingValues() {
     assert!(!is_initialized(test, "bar"));
     assert_eq!(Value::Null, declared::get(test, "nothing"));
     assert!(!is_initialized(test, "notSet"));
+    assert_eq!(Value::Null, declared::get(test, "other"));
 }
 
 /// `return $object->$attribute;`
@@ -5975,4 +5981,169 @@ fn testDenormalizeStopsCollectingScalarCollectionElementErrorsOnceEnoughAreColle
         .filter_map(path_of)
         .collect();
     assert_eq!(vec!["ints[0]", "ints[1]", "ints[2]"], paths);
+}
+
+#[rstest]
+fn testDenormalizeWritesATypePropertyWithoutGroupsToNewObjectsOnly(
+    #[values(Provided::Object, Provided::Property, Provided::GetSetMethod)] which: Provided,
+) {
+    let normalizer = provided(which, None);
+    let context = php_array!["groups" => php_array!["write"], "allow_extra_attributes" => false];
+
+    let object = denorm_with(
+        &normalizer,
+        php_array!["type" => "ungrouped_type", "name" => "foo"],
+        &local("RestrictedDiscriminatorBase"),
+        &context,
+    )
+    .unwrap();
+
+    assert!(is_instance(
+        &object,
+        &local("UngroupedTypeDiscriminatorChild")
+    ));
+    assert_eq!(Value::from("ungrouped_type"), get(&object, "getType"));
+
+    let child = declared::new(&local("UngroupedTypeDiscriminatorChild"), &[]);
+    let mut populate = context;
+    populate.insert(OBJECT_TO_POPULATE, Value::Object(child.clone()));
+    let object = denorm_with(
+        &normalizer,
+        php_array!["type" => "open", "name" => "foo"],
+        &local("RestrictedDiscriminatorBase"),
+        &populate,
+    )
+    .unwrap();
+
+    assert!(same(&child, &object));
+    assert_eq!(Value::from("server"), get(&object, "getType"));
+    assert_eq!(Value::from("foo"), get(&object, "getName"));
+}
+
+#[rstest]
+fn testDenormalizeWritesAnAllowedTypePropertyToExistingObjects(
+    #[values(Provided::Object, Provided::Property, Provided::GetSetMethod)] which: Provided,
+    #[values(
+        ("UngroupedTypeDiscriminatorChild", [].as_slice()),
+        ("UngroupedTypeDiscriminatorChild", ["*"].as_slice()),
+        ("AdminTypeDiscriminatorChild", ["write", "admin"].as_slice())
+    )]
+    child_and_groups: (&str, &[&str]),
+) {
+    let (child, groups) = child_and_groups;
+    let normalizer = provided(which, None);
+    let object = denorm_with(
+        &normalizer,
+        php_array!["type" => "open", "name" => "foo"],
+        &local("RestrictedDiscriminatorBase"),
+        &php_array![
+            OBJECT_TO_POPULATE => Value::Object(declared::new(&local(child), &[])),
+            "groups" => PhpArray::list(groups.iter().map(|group| Value::from(*group))),
+        ],
+    )
+    .unwrap();
+
+    assert_eq!(Value::from("open"), get(&object, "getType"));
+    assert_eq!(Value::from("foo"), get(&object, "getName"));
+}
+
+#[rstest]
+#[case::strings("StringCollection")]
+#[case::objects("DummyCollection")]
+#[case::objects_with_a_required_constructor_argument("DummyWithListOfChildren")]
+fn testDenormalizeEmptyCollectionDecodedFromXml(#[case] class: &str) {
+    let serializer = serializer(vec![
+        Arc::new(ArrayDenormalizer::default()),
+        info_object_normalizer(),
+    ]);
+
+    let collection = serializer
+        .denormalize(
+            php_array!["children" => ""].into(),
+            &local(class),
+            Some("xml"),
+            &ctx(),
+        )
+        .unwrap();
+
+    assert_eq!(
+        Value::from(PhpArray::new()),
+        declared::get(object(&collection), "children")
+    );
+}
+
+#[test]
+fn testEmptyCollectionRoundTripInXml() {
+    use php2rs_rustfony_serializer::SerializerInterface as _;
+
+    let serializer = php2rs_rustfony_serializer::Serializer::new(
+        vec![
+            Arc::new(ArrayDenormalizer::default()),
+            info_object_normalizer(),
+        ],
+        vec![Arc::new(
+            php2rs_rustfony_serializer::encoder::xml_encoder::XmlEncoder::default(),
+        )],
+        PhpArray::new(),
+    )
+    .unwrap();
+    let class = local("DummyWithListOfChildren");
+    let object = declared::value(&class, &[PhpArray::new().into()]);
+
+    let xml = serializer.serialize(&object, "xml", &ctx()).unwrap();
+
+    assert_equals(
+        object,
+        &serializer
+            .deserialize(&Value::String(xml), &class, "xml", &ctx())
+            .unwrap(),
+    );
+}
+
+#[rstest]
+fn testDenormalizeEmptyXmlElementIntoNullableObject(
+    #[values("nullable", "nullableDocBlock", "nullableXml")] attribute: &str,
+) {
+    let actual = denormalize_union(attribute, "".into(), Some("xml"), &ctx()).unwrap();
+
+    assert_eq!(Value::Null, declared::get(object(&actual), attribute));
+}
+
+#[test]
+fn testDenormalizeEmptyXmlElementIntoObject() {
+    let actual = unions_with_object_type_denormalizer()
+        .denormalize(
+            php_array!["int" => "", "nullableXml" => "5"].into(),
+            &local("DummyWithObjectOrScalarUnion"),
+            Some("xml"),
+            &ctx(),
+        )
+        .unwrap();
+
+    assert_equals(
+        declared::value(&local("DummyChild"), &[]),
+        &declared::get(object(&actual), "int"),
+    );
+    let nullable_xml = declared::get(object(&actual), "nullableXml");
+    assert_eq!(
+        Value::from("5"),
+        declared::get(object(&nullable_xml), "value")
+    );
+}
+
+#[rstest]
+fn testRejectOutOfRangeInteger(
+    #[values("xml", "csv")] format: &str,
+    #[values("92233720368547758070", "-92233720368547758080")] value: &str,
+) {
+    expect_error(
+        typed().denormalize_with(
+            php_array!["foo" => value],
+            &local("IntPropertyDummy"),
+            Some(format),
+            &ctx(),
+        ),
+        "NotNormalizableValueException",
+        None,
+    );
 }

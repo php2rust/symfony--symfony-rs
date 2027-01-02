@@ -2,13 +2,18 @@
 //!
 //! Upstream: symfony/amazon-mailer Tests/Transport/SesApiAsyncAwsTransportTest.php
 
+use std::sync::{Arc, Mutex, PoisonError};
+
 use php2rs_compatibility_tools::value::{PhpArray, Value, base64};
 use php2rs_rustfony_amazon_mailer::transport::SesApiAsyncAwsTransport;
 use rstest::rstest;
+use symfony_http_client::MockResponse;
+use symfony_http_client::mock_http_client::Returned;
 use symfony_mailer::exception::Class;
 use symfony_mailer::header::MetadataHeader;
 use symfony_mailer::test::api::{
-    array, at, callback_client, get, has_key, json_body, path, string_of, strings_of,
+    array, assert_json, at, callback_client, envelope, exchange, get, has_key, json_body, mail,
+    path, string_of, strings_of, zero_bodies,
 };
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::{
@@ -16,6 +21,7 @@ use symfony_mailer::{
 };
 use symfony_mime::part::{Body, DataPart};
 use symfony_mime::raw_message::RawMessage;
+use symfony_mime::stream::Stream;
 use symfony_mime::{Address, Email};
 
 use crate::support::{
@@ -540,4 +546,100 @@ fn testRemoteTemplateRejectsAttachments() {
         "The Amazon SES API does not support attachments when using a remote template.",
         invalid_argument(mail)
     );
+}
+
+/// `provideCcAndBccSentToApi()`.
+#[rstest]
+#[case::envelope_redirected_to_another_recipient(
+    r#"{"ToAddresses":["dev@example.com"]}"#,
+    &["dev@example.com"]
+)]
+#[case::envelope_with_all_the_recipients(
+    r#"{"ToAddresses":["alice@example.com"],"CcAddresses":["carol@example.com","erin@example.com"],"BccAddresses":["dave@example.com"]}"#,
+    &["alice@example.com", "carol@example.com", "erin@example.com", "dave@example.com"]
+)]
+#[case::envelope_with_some_of_the_recipients(
+    r#"{"ToAddresses":["alice@example.com"],"CcAddresses":["erin@example.com"]}"#,
+    &["alice@example.com", "erin@example.com"]
+)]
+fn testCcAndBccNotInTheEnvelopeAreNotSent(
+    #[case] expected_destination: &str,
+    #[case] envelope_recipients: &[&str],
+) {
+    let mut email = mail("newsletter@example.com", &["alice@example.com"]);
+    email
+        .subject("Hello!")
+        .expect("subject")
+        .cc(["carol@example.com", "erin@example.com"])
+        .expect("cc")
+        .bcc(["dave@example.com"])
+        .expect("bcc")
+        .text(Some(Body::from("Hello There!")), "utf-8")
+        .expect("text");
+
+    let body = exchange(
+        |client| SesApiAsyncAwsTransport::new(mocked_ses_client(&options(&[]), client), None, None),
+        email,
+        Some(&envelope("bounces@example.com", envelope_recipients)),
+        (r#"{"MessageId": "foobar"}"#, 200),
+    )
+    .body;
+
+    assert_json(expected_destination, path(&body, "Destination"));
+}
+
+#[test]
+fn testSendWithBodiesFromResources() {
+    let bodies = Arc::new(Mutex::new(Vec::new()));
+    let seen = Arc::clone(&bodies);
+    let transport = mocked(move |_, _, options| {
+        seen.lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(path(&Value::Array(json_body(options)), "Content.Simple.Body").clone());
+        Returned::from(MockResponse::new(
+            r#"{"MessageId": "foobar"}"#,
+            PhpArray::new(),
+        ))
+    });
+    let mut email = mail("fabpot@symfony.com", &["saif.gmati@symfony.com"]);
+    email
+        .subject("Hello!")
+        .expect("subject")
+        .text(Some(Body::from(Stream::memory("Hello There!"))), "utf-8")
+        .expect("text")
+        .html(
+            Some(Body::from(Stream::memory("<b>Hello There!</b>"))),
+            "iso-8859-1",
+        )
+        .expect("html");
+    let email = SharedMessage::new(email);
+
+    transport.send(&email, None).expect("sent");
+    transport.send(&email, None).expect("sent");
+
+    let bodies = bodies
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clone();
+    assert_json(
+        r#"[{"Text":{"Data":"Hello There!","Charset":"utf-8"},"Html":{"Data":"<b>Hello There!</b>","Charset":"iso-8859-1"}},{"Text":{"Data":"Hello There!","Charset":"utf-8"},"Html":{"Data":"<b>Hello There!</b>","Charset":"iso-8859-1"}}]"#,
+        &Value::Array(PhpArray::list(bodies)),
+    );
+}
+
+#[test]
+fn testBodiesEqualToZero() {
+    let mut email = zero_bodies();
+    email.subject("Hello!").expect("subject");
+
+    let body = exchange(
+        |client| SesApiAsyncAwsTransport::new(mocked_ses_client(&options(&[]), client), None, None),
+        email,
+        None,
+        (r#"{"MessageId": "foobar"}"#, 200),
+    )
+    .body;
+
+    assert_eq!("0", string_of(path(&body, "Content.Simple.Body.Text.Data")));
+    assert_eq!("0", string_of(path(&body, "Content.Simple.Body.Html.Data")));
 }

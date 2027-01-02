@@ -373,6 +373,35 @@
         "constants": []
     },
     {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyCollectionWithTypeAlias",
+        "kind": "class",
+        "file": "DummyCollectionWithTypeAlias.php",
+        "parent": null,
+        "interfaces": [
+            "IteratorAggregate",
+            "Traversable"
+        ],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @phpstan-type CustomInt int\n *\n * @implements \\IteratorAggregate<int, CustomInt>\n */",
+        "uses": [],
+        "methods": [
+            {
+                "name": "getIterator",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyCollectionWithTypeAlias",
+                "private": false,
+                "abstract": false,
+                "return": "Traversable",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
         "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyEnum",
         "kind": "enum",
         "file": "DummyEnum.php",
@@ -454,6 +483,22 @@
         "trait_use_docs": [],
         "backing": null,
         "doc": "/**\n * @template U of string\n */",
+        "uses": [],
+        "methods": [],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyImportingTypeAliasFromCollection",
+        "kind": "class",
+        "file": "DummyImportingTypeAliasFromCollection.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": "/**\n * @phpstan-import-type CustomInt from DummyCollectionWithTypeAlias\n */",
         "uses": [],
         "methods": [],
         "properties": [],
@@ -977,6 +1022,138 @@
         "uses": [],
         "methods": [],
         "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithNullableNativeTypes",
+        "kind": "class",
+        "file": "DummyWithNullableNativeTypes.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "__construct",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithNullableNativeTypes",
+                "private": false,
+                "abstract": false,
+                "return": null,
+                "doc": "/**\n     * @param list<int> $promoted\n     */",
+                "parameters": [
+                    {
+                        "name": "promoted",
+                        "type": "?array"
+                    },
+                    {
+                        "name": "promotedVar",
+                        "type": "?array"
+                    }
+                ]
+            },
+            {
+                "name": "getList",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithNullableNativeTypes",
+                "private": false,
+                "abstract": false,
+                "return": "?array",
+                "doc": "/**\n     * @param list<int> $list\n     *\n     * @return list<int>\n     */",
+                "parameters": [
+                    {
+                        "name": "list",
+                        "type": "?array"
+                    }
+                ]
+            },
+            {
+                "name": "getNever",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithNullableNativeTypes",
+                "private": false,
+                "abstract": false,
+                "return": "?int",
+                "doc": "/**\n     * @return never\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getVoid",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithNullableNativeTypes",
+                "private": false,
+                "abstract": false,
+                "return": "?int",
+                "doc": "/**\n     * @return void\n     */",
+                "parameters": []
+            }
+        ],
+        "properties": [
+            {
+                "name": "list",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithNullableNativeTypes",
+                "private": false,
+                "type": "?array",
+                "promoted": false,
+                "doc": "/**\n     * @var list<int>\n     */"
+            },
+            {
+                "name": "union",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithNullableNativeTypes",
+                "private": false,
+                "type": "string|int|null",
+                "promoted": false,
+                "doc": "/**\n     * @var int\n     */"
+            },
+            {
+                "name": "nullable",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithNullableNativeTypes",
+                "private": false,
+                "type": "?array",
+                "promoted": false,
+                "doc": "/**\n     * @var list<int>|null\n     */"
+            },
+            {
+                "name": "mixed",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithNullableNativeTypes",
+                "private": false,
+                "type": "mixed",
+                "promoted": false,
+                "doc": "/**\n     * @var int\n     */"
+            },
+            {
+                "name": "untyped",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithNullableNativeTypes",
+                "private": false,
+                "type": null,
+                "promoted": false,
+                "doc": "/**\n     * @var int\n     */"
+            },
+            {
+                "name": "nonNullable",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithNullableNativeTypes",
+                "private": false,
+                "type": "array",
+                "promoted": false,
+                "doc": "/**\n     * @var list<int>\n     */"
+            },
+            {
+                "name": "promoted",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithNullableNativeTypes",
+                "private": false,
+                "type": "?array",
+                "promoted": true,
+                "doc": null
+            },
+            {
+                "name": "promotedVar",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithNullableNativeTypes",
+                "private": false,
+                "type": "?array",
+                "promoted": true,
+                "doc": "/**\n         * @var list<int>\n         */"
+            }
+        ],
         "constants": []
     },
     {
@@ -1557,6 +1734,72 @@
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithUses",
                 "private": true,
                 "type": "DateTimeInterface",
+                "promoted": false,
+                "doc": null
+            }
+        ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithUsesAndComments",
+        "kind": "class",
+        "file": "DummyWithUsesAndComments.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [
+            [
+                "Type",
+                "Symfony\\Component\\TypeInfo\\Type"
+            ],
+            [
+                "TI",
+                "Symfony\\Component\\TypeInfo\\TypeIdentifier"
+            ],
+            [
+                "DateTimeInterface",
+                "DateTimeInterface"
+            ],
+            [
+                "DateTime",
+                "DateTimeImmutable"
+            ]
+        ],
+        "methods": [],
+        "properties": [
+            {
+                "name": "type",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithUsesAndComments",
+                "private": false,
+                "type": "Symfony\\Component\\TypeInfo\\Type",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "typeIdentifier",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithUsesAndComments",
+                "private": false,
+                "type": "Symfony\\Component\\TypeInfo\\TypeIdentifier",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "createdAt",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithUsesAndComments",
+                "private": false,
+                "type": "DateTimeInterface",
+                "promoted": false,
+                "doc": null
+            },
+            {
+                "name": "updatedAt",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\DummyWithUsesAndComments",
+                "private": false,
+                "type": "DateTimeImmutable",
                 "promoted": false,
                 "doc": null
             }
@@ -2499,7 +2742,7 @@
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AbstractItemsTrait",
                 "private": false,
                 "abstract": true,
-                "return": "?self",
+                "return": "self|int",
                 "doc": "/**\n     * @return self\n     */",
                 "parameters": []
             },
@@ -2539,6 +2782,75 @@
                 "doc": "/**\n     * @var list<Item>\n     */"
             }
         ],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AddsNativeTypes",
+        "kind": "class",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [
+            "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\WithoutNativeTypesInterface"
+        ],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getId",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AddsNativeTypes",
+                "private": false,
+                "abstract": false,
+                "return": "?int",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getOwner",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AddsNativeTypes",
+                "private": false,
+                "abstract": false,
+                "return": "?Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\Item",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "setOwner",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AddsNativeTypes",
+                "private": false,
+                "abstract": false,
+                "return": "void",
+                "doc": null,
+                "parameters": [
+                    {
+                        "name": "owner",
+                        "type": null
+                    }
+                ]
+            },
+            {
+                "name": "getLines",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AddsNativeTypes",
+                "private": false,
+                "abstract": false,
+                "return": "array",
+                "doc": null,
+                "parameters": []
+            },
+            {
+                "name": "getCollection",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\AddsNativeTypes",
+                "private": false,
+                "abstract": false,
+                "return": "?Traversable",
+                "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
         "constants": []
     },
     {
@@ -4087,7 +4399,7 @@
                 "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\ImplementsAbstractTrait",
                 "private": false,
                 "abstract": false,
-                "return": "?self",
+                "return": "self|int",
                 "doc": null,
                 "parameters": []
             },
@@ -5611,6 +5923,73 @@
                 "abstract": false,
                 "return": "array",
                 "doc": null,
+                "parameters": []
+            }
+        ],
+        "properties": [],
+        "constants": []
+    },
+    {
+        "name": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\WithoutNativeTypesInterface",
+        "kind": "interface",
+        "file": "PhpDocInheritance.php",
+        "parent": null,
+        "interfaces": [],
+        "traits": [],
+        "method_traits": [],
+        "trait_use_docs": [],
+        "backing": null,
+        "doc": null,
+        "uses": [],
+        "methods": [
+            {
+                "name": "getId",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\WithoutNativeTypesInterface",
+                "private": false,
+                "abstract": true,
+                "return": null,
+                "doc": "/**\n     * @return mixed\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getOwner",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\WithoutNativeTypesInterface",
+                "private": false,
+                "abstract": true,
+                "return": null,
+                "doc": "/**\n     * @return object|null\n     */",
+                "parameters": []
+            },
+            {
+                "name": "setOwner",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\WithoutNativeTypesInterface",
+                "private": false,
+                "abstract": true,
+                "return": "void",
+                "doc": "/**\n     * @param object|null $owner\n     */",
+                "parameters": [
+                    {
+                        "name": "owner",
+                        "type": null
+                    }
+                ]
+            },
+            {
+                "name": "getLines",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\WithoutNativeTypesInterface",
+                "private": false,
+                "abstract": true,
+                "return": null,
+                "doc": "/**\n     * @return iterable<Item>\n     */",
+                "parameters": []
+            },
+            {
+                "name": "getCollection",
+                "class": "Symfony\\Component\\TypeInfo\\Tests\\Fixtures\\PhpDocInheritance\\WithoutNativeTypesInterface",
+                "private": false,
+                "abstract": true,
+                "return": null,
+                "doc": "/**\n     * @return \\Traversable<int, Item>|null\n     */",
                 "parameters": []
             }
         ],

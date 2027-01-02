@@ -37,7 +37,8 @@ use crate::chunk::ErrorChunk;
 use crate::contracts::{Chunk, HttpClientInterface, Response, ResponseStream};
 use crate::exception::{Exception, Kind, Result};
 use crate::http_client_trait::{
-    HttpClientTrait, flatten, merge_default_query, normalize_headers, query_of,
+    HttpClientTrait, flatten, merge_default_query, normalize_headers, pre_connect_max_redirects,
+    pre_connect_option, query_of,
 };
 use crate::internal::generator::{Co, Generator};
 use crate::internal::http_date_trait::parse_http_date;
@@ -757,7 +758,7 @@ where
         let cache_control =
             parse_cache_control_header(&lines(&array(data, "headers"), "cache-control"));
 
-        if has(&cache_control, "no-cache") {
+        if has(&cache_control, "no-cache") && !is_forced(data) {
             return Freshness::Stale;
         }
 
@@ -1470,7 +1471,12 @@ where
                 .collect(),
         );
         // a redirect that isn't followed is not the response that other requests to the same URL expect, and vice versa
-        if 0 >= get(&options, "max_redirects").map_or(1, int_cast) {
+        if pre_connect_option(&options).is_some()
+            && pre_connect_max_redirects(&options).is_some_and(|max_redirects| 0 < max_redirects)
+        {
+            // redirects followed by transports that check each connection must not be mixed with the ones followed without checks
+            influencing.union(&php_array!["pre_connect" => true]);
+        } else if 0 >= get(&options, "max_redirects").map_or(1, int_cast) {
             influencing.union(&php_array!["max_redirects" => 0]);
         }
         let serialized =
@@ -1862,6 +1868,8 @@ where
                     .map_or_default(|policy| policy.get_tags()),
             );
             updated_cached_data.insert("cache_tags", list(&tags_for_revalidation));
+            let forced_ttl = revalidation_policy.and_then(|policy| policy.get_ttl());
+            updated_cached_data.insert("forced_ttl", Value::Bool(forced_ttl.is_some()));
 
             let updated_cache_control =
                 parse_cache_control_header(&lines(&updated_headers, "cache-control"));
@@ -1875,22 +1883,21 @@ where
             updated_cached_data.insert(
                 "expires_at",
                 calculate_expires_at(
-                    revalidation_policy
-                        .and_then(|policy| policy.get_ttl())
-                        .or_else(|| max_age.map(|max_age| limit(max_age, redirects_max_age))),
+                    forced_ttl.or_else(|| max_age.map(|max_age| limit(max_age, redirects_max_age))),
                 ),
             );
 
             let new_vary_fields = policy.parse_vary_fields(&lines(&updated_headers, "vary"));
-            let updated_metadata_is_cacheable = Some(0) != redirects_max_age
-                && !new_vary_fields.iter().any(|f| f == b"*")
+            let updated_metadata_is_cacheable = !new_vary_fields.iter().any(|f| f == b"*")
                 && request.vary_fields == new_vary_fields
-                && policy.is_server_response_cacheable(
-                    cached_status_code,
-                    &request.options,
-                    &updated_headers,
-                    &updated_cache_control,
-                );
+                && (forced_ttl.is_some()
+                    || Some(0) != redirects_max_age
+                        && policy.is_server_response_cacheable(
+                            cached_status_code,
+                            &request.options,
+                            &updated_headers,
+                            &updated_cache_control,
+                        ));
 
             let metadata_key = request.metadata_key();
             let tags = with_tags(
@@ -2198,6 +2205,7 @@ where
         metadata.insert("expires_at", calculate_expires_at(max_age));
         metadata.insert("next_chunk", first_chunk_key.map_or(Value::Null, bytes));
         metadata.insert("cache_tags", list(&extra_tags));
+        metadata.insert("forced_ttl", Value::Bool(ttl.is_some()));
         policy.store(
             &metadata_key,
             &tags,
@@ -2325,4 +2333,10 @@ where
 impl<C, T> CachingHttpClient<C, T> {
     /// `CachingHttpClient::class`.
     pub const CLASS: &'static str = CLASS;
+}
+
+/// `$data['forced_ttl'] ?? false`: whether `CachePolicy::expiresAfter()`
+/// set the freshness of the entry.
+fn is_forced(data: &PhpArray) -> bool {
+    get(data, "forced_ttl").is_some_and(Value::is_truthy)
 }

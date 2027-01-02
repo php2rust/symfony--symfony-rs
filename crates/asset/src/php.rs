@@ -36,3 +36,18 @@ pub fn scheme_starts_with(url: &[u8], prefix: &[u8]) -> bool {
 pub fn strtolower(text: &[u8]) -> Vec<u8> {
     text.to_ascii_lowercase()
 }
+
+/// `str_replace($from, $to, $text)`.
+pub fn str_replace(from: &[u8], to: &[u8], mut text: &[u8]) -> Vec<u8> {
+    let mut replaced = Vec::with_capacity(text.len());
+    while let Some((&first, rest)) = text.split_first() {
+        if let Some(rest) = text.strip_prefix(from).filter(|_| !from.is_empty()) {
+            replaced.extend_from_slice(to);
+            text = rest;
+        } else {
+            replaced.push(first);
+            text = rest;
+        }
+    }
+    replaced
+}

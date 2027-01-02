@@ -204,23 +204,15 @@ impl SendFailedMessageForRetryListener {
                 continue;
             }
 
-            // array_slice($history, -$historySize + 2): the last
-            // historySize - 2 stamps (all of them when that is not negative).
-            let keep = i64::try_from(self.history_size).unwrap_or(i64::MAX) - 2;
-            let tail: &[Stamp] = match keep.cmp(&0) {
-                std::cmp::Ordering::Greater => {
-                    let keep = usize::try_from(keep).unwrap_or(usize::MAX);
-                    &history[history.len().saturating_sub(keep)..]
-                }
-                std::cmp::Ordering::Equal => &history[..],
-                std::cmp::Ordering::Less => {
-                    let skip = usize::try_from(-keep).unwrap_or(usize::MAX);
-                    &history[skip.min(history.len())..]
-                }
-            };
-
-            let mut kept = vec![Arc::clone(&history[0])];
-            kept.extend(tail.iter().cloned());
+            let mut kept = Vec::with_capacity(self.history_size);
+            if 2 <= self.history_size {
+                kept.push(Arc::clone(&history[0]));
+                kept.extend(
+                    history[history.len() + 2 - self.history_size..]
+                        .iter()
+                        .cloned(),
+                );
+            }
             kept.push(stamp);
 
             envelope = envelope.without_all(&class).with(kept);

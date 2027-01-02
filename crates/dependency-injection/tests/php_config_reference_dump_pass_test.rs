@@ -1,5 +1,5 @@
 //! Tests/Compiler/PhpConfigReferenceDumpPassTest.php at
-//! symfony/dependency-injection v8.2.2. Names and assertions are
+//! symfony/dependency-injection v8.2.3. Names and assertions are
 //! PHPUnit's. The bundles come from [`BundleClasses`] in place of PHP's
 //! class loader, and the class registry stands for `class_exists()`.
 //! `assertFileMatchesFormatFile()` reads the format file of the fetched

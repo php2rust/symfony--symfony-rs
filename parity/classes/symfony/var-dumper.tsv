@@ -1,15 +1,15 @@
-# symfony/var-dumper at 83dab7c8b27fd78a4394c5ae91411003bf9a5252: upstream file	classes	code lines	status	rust files
+# symfony/var-dumper at ed72342217888314fc29dd200b119a49cc9be73e: upstream file	classes	code lines	status	rust files
 Caster/AddressInfoCaster.php	AddressInfoCaster	60	n/a: casts objects of a PHP extension or library that the port does not have	
 Caster/AmqpCaster.php	AmqpCaster	151	n/a: casts objects of a PHP extension or library that the port does not have	
 Caster/ArgsStub.php	ArgsStub	54	ported	crates/var-dumper/src/caster/args_stub.rs
-Caster/Caster.php	Caster	135	ported	crates/var-dumper/src/caster/caster.rs
+Caster/Caster.php	Caster	138	ported	crates/var-dumper/src/caster/caster.rs
 Caster/ClassDumpStub.php	ClassDumpStub	25	ported	crates/var-dumper/src/caster/class_dump_stub.rs
 Caster/ClassStub.php	ClassStub	73	ported	crates/var-dumper/src/caster/class_stub.rs
 Caster/ConstStub.php	ConstStub	27	ported	crates/var-dumper/src/caster/const_stub.rs
 Caster/CurlCaster.php	CurlCaster	12	ported	crates/var-dumper/src/caster/curl_caster.rs
 Caster/CutArrayStub.php	CutArrayStub	11	ported	crates/var-dumper/src/caster/cut_array_stub.rs
 Caster/CutStub.php	CutStub	40	ported	crates/var-dumper/src/caster/cut_stub.rs
-Caster/DOMCaster.php	DOMCaster	159	ported	crates/var-dumper/src/caster/dom_caster.rs
+Caster/DOMCaster.php	DOMCaster	164	ported	crates/var-dumper/src/caster/dom_caster.rs
 Caster/DateCaster.php	DateCaster	94	ported	crates/var-dumper/src/caster/date_caster.rs
 Caster/DoctrineCaster.php	DoctrineCaster	37	ported	crates/var-dumper/src/caster/doctrine_caster.rs
 Caster/DsCaster.php	DsCaster	41	n/a: casts objects of a PHP extension or library that the port does not have	
@@ -48,7 +48,7 @@ Caster/UuidCaster.php	UuidCaster	13	n/a: casts objects of a PHP extension or lib
 Caster/VirtualStub.php	VirtualStub	9	ported	crates/var-dumper/src/caster/virtual_stub.rs
 Caster/XmlReaderCaster.php	XmlReaderCaster	66	ported	crates/var-dumper/src/caster/xml_reader_caster.rs
 Caster/XmlResourceCaster.php	XmlResourceCaster	40	n/a: casts objects of a PHP extension or library that the port does not have	
-Cloner/AbstractCloner.php	AbstractCloner	291	ported	crates/var-dumper/src/cloner/abstract_cloner.rs
+Cloner/AbstractCloner.php	AbstractCloner	290	ported	crates/var-dumper/src/cloner/abstract_cloner.rs
 Cloner/ClonerInterface.php	ClonerInterface	5	ported	crates/var-dumper/src/cloner/abstract_cloner.rs
 Cloner/Cursor.php	Cursor	25	ported	crates/var-dumper/src/cloner/cursor.rs
 Cloner/Data.php	Data	320	ported	crates/var-dumper/src/cloner/data.rs

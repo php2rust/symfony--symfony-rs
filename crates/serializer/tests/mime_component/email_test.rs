@@ -1,4 +1,4 @@
-//! EmailTest.php at symfony/mime v8.2.2: testSymfonySerialize,
+//! EmailTest.php at symfony/mime v8.2.3: testSymfonySerialize,
 //! testSymfonySerializeKeepsDefaultEncodingInForms and
 //! testSymfonyDeserializeKeepsEncodingOfPayloadNormalizedBeforeSymfony82.
 //!

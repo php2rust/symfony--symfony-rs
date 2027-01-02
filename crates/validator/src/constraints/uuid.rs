@@ -45,7 +45,6 @@ impl Uuid {
     pub const INVALID_TIME_BASED_VERSION_ERROR: &'static str =
         "484081ca-6fbd-11ed-ade8-a3bdfd0fcf2f";
     pub const INVALID_VARIANT_ERROR: &'static str = "164ef693-2b9d-46de-ad7f-836201f0c2db";
-    // Upstream leaves INVALID_TIME_BASED_VERSION_ERROR out of ERROR_NAMES.
     const ERROR_NAMES: &'static [(&'static str, &'static str)] = &[
         (Self::TOO_SHORT_ERROR, "TOO_SHORT_ERROR"),
         (Self::TOO_LONG_ERROR, "TOO_LONG_ERROR"),
@@ -56,6 +55,10 @@ impl Uuid {
         ),
         (Self::INVALID_VERSION_ERROR, "INVALID_VERSION_ERROR"),
         (Self::INVALID_VARIANT_ERROR, "INVALID_VARIANT_ERROR"),
+        (
+            Self::INVALID_TIME_BASED_VERSION_ERROR,
+            "INVALID_TIME_BASED_VERSION_ERROR",
+        ),
     ];
 
     pub const V1_MAC: i64 = 1;

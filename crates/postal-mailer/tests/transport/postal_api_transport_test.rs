@@ -11,7 +11,8 @@ use symfony_http_client::MockHttpClient;
 use symfony_http_client::mock_http_client::ResponseFactory;
 use symfony_mailer::SharedMessage;
 use symfony_mailer::test::api::{
-    at, get, header_line, json_body, json_response, string_of, strings_of,
+    assert_error_without_message, at, exchange, get, header_line, json_body, json_response, mail,
+    path, string_of, strings_of, zero_bodies,
 };
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
@@ -138,4 +139,49 @@ fn testSendThrowsForErrorResponse() {
         "Unable to send an email: i'm a teapot (code 418).",
         error.message()
     );
+}
+
+#[test]
+fn testSendThrowsWhenPostalReportsAnErrorInTheBody() {
+    let mut email = mail("foo@example.com", &["bar@example.com"]);
+    email
+        .text(Some(Body::from("Hello")), "utf-8")
+        .expect("text");
+
+    let error = exchange(
+        |client| transport(Some(client)),
+        email,
+        None,
+        (
+            r#"{"status":"error","data":{"message":"No recipients"}}"#,
+            200,
+        ),
+    )
+    .sent
+    .expect_err("an HttpTransportException");
+
+    assert!(error.is_a("Symfony\\Component\\Mailer\\Exception\\HttpTransportException"));
+    assert!(error.message().contains("No recipients"));
+}
+
+#[test]
+fn testSendThrowsForErrorResponseWithoutMessage() {
+    assert_error_without_message(
+        |client| transport(Some(client)),
+        r#"Unable to send an email: {"error":"Internal Server Error"} (code 500)."#,
+    );
+}
+
+#[test]
+fn testBodiesEqualToZero() {
+    let body = exchange(
+        |client| transport(Some(client)),
+        zero_bodies(),
+        None,
+        ("{}", 200),
+    )
+    .body;
+
+    assert_eq!("0", string_of(path(&body, "plain_body")));
+    assert_eq!("0", string_of(path(&body, "html_body")));
 }

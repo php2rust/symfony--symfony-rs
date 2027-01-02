@@ -1,5 +1,5 @@
 //! The tests of HttplugClientTest.php at symfony/http-client
-//! 76286980ba2eb91cff4e7de054ddcae2de9bbf50.
+//! 020afd9d29ab335de99ba997346a900f8f983d5f.
 //!
 //! `new HttplugClient($client)` is [`HttplugClient::new`]; the factory is
 //! Nyholm's. A promise's response is a [`Psr7ResponseObject`] of a Nyholm
@@ -690,4 +690,26 @@ fn testResetForwardsTheShutdownFlagToShutdownAwareClientsOnly() {
             }
         }
     });
+}
+
+#[rstest]
+#[case::unknown_size(None)]
+#[case::known_size(Some(7))]
+fn testConsumedBodyWithFailedRewind(#[case] size: Option<i64>) {
+    let body = UnknownSizeStream::with_failing_seek("payload", size);
+    body.get_contents().unwrap();
+    let client = HttplugClient::new(MockHttpClient::with_factory(ResponseFactory::None));
+    let request = client
+        .create_request(b"POST", "https://example.com".into())
+        .unwrap()
+        .with_body(body)
+        .unwrap();
+
+    let Err(HttplugException::Network(e)) = client.send_request(&request) else {
+        panic!("a NetworkException");
+    };
+    assert!(
+        e.to_string().contains("Cannot rewind the request body."),
+        "{e}"
+    );
 }

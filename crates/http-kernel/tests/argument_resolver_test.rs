@@ -1,4 +1,4 @@
-//! ArgumentResolverTest.php at symfony/http-kernel v8.2.2. Names and
+//! ArgumentResolverTest.php at symfony/http-kernel v8.2.3. Names and
 //! assertions are PHPUnit's.
 //!
 //! PHP reflects a controller callable for its parameters; here each test
@@ -38,6 +38,7 @@ use php2rs_rustfony_http_kernel::traceable_value_resolver::TraceableValueResolve
 use php2rs_rustfony_http_kernel::value_resolver::{
     DefaultValueResolver, RequestAttributeValueResolver,
 };
+use rstest::rstest;
 use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::session::session_interface::SessionInterface;
@@ -801,6 +802,69 @@ fn testHeaderSourceResolverStagesTheValueForATypeResolver() {
         date_time_controller("since", [MapRequestHeader::new(Some("x-since")).object()]);
 
     assert_date(&arguments(&resolver, &request, &controller));
+}
+
+/// `new Post($request->attributes->get($argument->getName()) ??
+/// $request->attributes->get('id'))`.
+struct PostResolver;
+
+impl ValueResolverInterface for PostResolver {
+    fn class(&self) -> &'static str {
+        "Symfony\\Component\\HttpKernel\\Controller\\ValueResolverInterface@anonymous"
+    }
+
+    fn resolve(
+        &self,
+        request: &RequestHandle,
+        argument: &ArgumentMetadata,
+    ) -> Result<Vec<Value>, Throwable> {
+        let title = request.with(|r| {
+            let id = r.attributes().get("id", Value::Null);
+            r.attributes().get(argument.get_name(), id)
+        });
+        let title = title.to_php_string().unwrap_or_default();
+        Ok(vec![post(&title.to_string_lossy())])
+    }
+}
+
+#[rstest]
+#[case::query_parameter(map_query_parameter())]
+#[case::header(MapRequestHeader::new(None).object())]
+fn testNextResolversDoNotReplaceAMissingSourceValue(#[case] attribute: Value) {
+    let resolver = get_resolver(
+        vec![
+            (None, Arc::new(PostResolver)),
+            (None, Arc::new(RequestAttributeValueResolver)),
+            (None, Arc::new(DefaultValueResolver)),
+        ],
+        named(vec![query_resolver(), header_resolver()]),
+    );
+    let related = p("related")
+        .typed(POST)
+        .nullable()
+        .with_default(Value::Null)
+        .with_attributes([attribute]);
+    let controller = method("closure", vec![related]);
+
+    let request = create("/");
+    set(&request, "id", s("5"));
+
+    assert_eq!(
+        vec![Value::Null],
+        arguments(&resolver, &request, &controller)
+    );
+
+    let request = create("/?related=7");
+    set(&request, "id", s("5"));
+    request
+        .with_mut(|r| r.headers_mut().set(b"related", "7", true))
+        .unwrap();
+
+    let arguments = arguments(&resolver, &request, &controller);
+    let title = arguments[0]
+        .as_object()
+        .and_then(|o| o.properties().get(&"title".into()).cloned());
+    assert_eq!(Some(s("7")), title);
 }
 
 #[test]

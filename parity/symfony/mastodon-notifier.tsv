@@ -1,4 +1,4 @@
-# symfony/mastodon-notifier at dec7b852032abd29bdcf060bd2b3fb36379de479: upstream test	method	status	rust test
+# symfony/mastodon-notifier at 3cd6fca0b0af70c0fe5478a655fb4fa42359d37b: upstream test	method	status	rust test
 Tests/MastodonTransportFactoryTest.php	MastodonTransportFactoryTest::testCreate	ported	crates/mastodon-notifier/tests/mastodon_transport_factory_test.rs::testCreate
 Tests/MastodonTransportFactoryTest.php	MastodonTransportFactoryTest::testIncompleteDsnException	ported	crates/mastodon-notifier/tests/mastodon_transport_factory_test.rs::testIncompleteDsnException
 Tests/MastodonTransportFactoryTest.php	MastodonTransportFactoryTest::testSupports	ported	crates/mastodon-notifier/tests/mastodon_transport_factory_test.rs::testSupports
@@ -7,6 +7,12 @@ Tests/MastodonTransportTest.php	MastodonTransportTest::testBasicStatus	ported	cr
 Tests/MastodonTransportTest.php	MastodonTransportTest::testCanSetCustomHost	ported	crates/mastodon-notifier/tests/mastodon_transport_test.rs::testCanSetCustomHost
 Tests/MastodonTransportTest.php	MastodonTransportTest::testCanSetCustomHostAndPort	ported	crates/mastodon-notifier/tests/mastodon_transport_test.rs::testCanSetCustomHostAndPort
 Tests/MastodonTransportTest.php	MastodonTransportTest::testCanSetCustomPort	ported	crates/mastodon-notifier/tests/mastodon_transport_test.rs::testCanSetCustomPort
+Tests/MastodonTransportTest.php	MastodonTransportTest::testMediaProcessingFails	ported	crates/mastodon-notifier/tests/mastodon_transport_test.rs::testMediaProcessingFails
+Tests/MastodonTransportTest.php	MastodonTransportTest::testMediaProcessingTimesOut	ported	crates/mastodon-notifier/tests/mastodon_transport_test.rs::testMediaProcessingTimesOut
+Tests/MastodonTransportTest.php	MastodonTransportTest::testMediaUploadWithErrorResponseThrows	ported	crates/mastodon-notifier/tests/mastodon_transport_test.rs::testMediaUploadWithErrorResponseThrows
+Tests/MastodonTransportTest.php	MastodonTransportTest::testStatusIsPostedWhenMediaCannotBeRead	ported	crates/mastodon-notifier/tests/mastodon_transport_test.rs::testStatusIsPostedWhenMediaCannotBeRead
+Tests/MastodonTransportTest.php	MastodonTransportTest::testStatusWaitsForMediaProcessing	ported	crates/mastodon-notifier/tests/mastodon_transport_test.rs::testStatusWaitsForMediaProcessing
+Tests/MastodonTransportTest.php	MastodonTransportTest::testStatusWithErrorResponseThrows	ported	crates/mastodon-notifier/tests/mastodon_transport_test.rs::testStatusWithErrorResponseThrows
 Tests/MastodonTransportTest.php	MastodonTransportTest::testStatusWithMedia	ported	crates/mastodon-notifier/tests/mastodon_transport_test.rs::testStatusWithMedia
 Tests/MastodonTransportTest.php	MastodonTransportTest::testStatusWithPoll	ported	crates/mastodon-notifier/tests/mastodon_transport_test.rs::testStatusWithPoll
 Tests/MastodonTransportTest.php	MastodonTransportTest::testSupportedMessages	ported	crates/mastodon-notifier/tests/mastodon_transport_test.rs::testSupportedMessages

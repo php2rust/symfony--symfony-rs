@@ -204,13 +204,16 @@ pub fn cast_dom(
     let keys: Vec<Key> = a.iter().map(|(k, _)| k.clone()).collect();
     for k in keys {
         let name = String::from_utf8_lossy(&k.bytes()).into_owned();
-        if (name == "encoding" && entity)
+        if name.starts_with('\0')
+            || (name == "encoding" && entity)
             || ["actualEncoding", "config", "standalone", "version"].contains(&name.as_str())
         {
-            continue; // deprecated properties
+            continue;
         }
 
-        let v = read_property(object, &name).unwrap_or(Value::Null);
+        let Some(v) = read_property(object, &name) else {
+            continue;
+        };
         let is_node = v
             .as_object()
             .is_some_and(|o| o.instance_of("DOMNode") || o.instance_of("Dom\\Node"));

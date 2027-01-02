@@ -6,7 +6,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony Finder
 
-A port of `symfony/finder` v8.2.2 (`56d63a0e`),
+A port of `symfony/finder` v8.2.3 (`df0eafa2`),
 as installed by symfony/demo. MIT; Symfony source and tests copyright
 Fabien Potencier. No PHP or PCRE source code is used: the PHP built-ins
 (`src/php.rs`, `src/date.rs`, `src/fs.rs`) and the PCRE pattern

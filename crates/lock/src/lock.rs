@@ -12,7 +12,7 @@ use psr_log::{ContextValue, LoggerInterface};
 use crate::exception::{Exception, ExceptionClass, Result};
 use crate::key::Key;
 use crate::lock_interface::{LockInterface, SharedLockInterface};
-use crate::persisting_store_interface::PersistingStoreInterface;
+use crate::persisting_store_interface::{PersistingStoreInterface, SharedLockStoreInterface};
 use crate::php;
 
 /// `Lock::class`.
@@ -89,6 +89,7 @@ impl Lock {
     /// The store's `save()` (or `saveRead()`), retried every 100 ms
     /// (± 10 ms) on a conflict when blocking on a store that cannot wait.
     fn save_with(
+        &self,
         blocking: bool,
         save: impl Fn() -> Result<()>,
         wait: Option<&dyn Fn() -> Result<()>>,
@@ -104,6 +105,7 @@ impl Lock {
                 Ok(()) => return Ok(()),
                 Err(e) if e.is_conflicted() => {
                     php::usleep((100 + php::random_int(-10, 10)) * 1000);
+                    self.key.reset_lifetime();
                 }
                 Err(e) => return Err(e),
             }
@@ -129,8 +131,14 @@ impl Lock {
     }
 
     /// The `catch` blocks of `acquire()` and `acquireRead()`.
-    fn acquire_failed(&self, e: Exception, blocking: bool) -> Result<bool> {
+    fn acquire_failed(
+        &self,
+        e: Exception,
+        blocking: bool,
+        expires_at: Option<f64>,
+    ) -> Result<bool> {
         if e.is_conflicted() {
+            self.restore_expiring_time(expires_at);
             self.log(
                 psr_log::LogLevel::Info,
                 "Failed to acquire the \"{resource}\" lock. Someone else already acquired the lock.",
@@ -141,6 +149,7 @@ impl Lock {
         if !e.is_exception() {
             return Err(e);
         }
+        self.reduce_expiring_time(expires_at);
         self.log(
             psr_log::LogLevel::Notice,
             "Failed to acquire the \"{resource}\" lock.",
@@ -159,7 +168,7 @@ impl Lock {
         let wait = store
             .as_blocking()
             .map(|blocking_store| move || blocking_store.wait_and_save(&self.key));
-        Self::save_with(
+        self.save_with(
             blocking,
             || store.save(&self.key),
             wait.as_ref().map(|wait| wait as &dyn Fn() -> Result<()>),
@@ -167,21 +176,21 @@ impl Lock {
         self.after_save("Successfully acquired the \"{resource}\" lock.")
     }
 
-    fn try_acquire_read(&self, blocking: bool) -> Result<Option<bool>> {
-        let Some(shared) = self.store.as_shared() else {
-            return Ok(None);
-        };
+    fn try_acquire_read(
+        &self,
+        shared: &dyn SharedLockStoreInterface,
+        blocking: bool,
+    ) -> Result<bool> {
         let wait = self
             .store
             .as_blocking_shared()
             .map(|blocking_store| move || blocking_store.wait_and_save_read(&self.key));
-        Self::save_with(
+        self.save_with(
             blocking,
             || shared.save_read(&self.key),
             wait.as_ref().map(|wait| wait as &dyn Fn() -> Result<()>),
         )?;
         self.after_save("Successfully acquired the \"{resource}\" lock for reading.")
-            .map(Some)
     }
 
     fn try_refresh(&self, ttl: f64) -> Result<()> {
@@ -205,6 +214,31 @@ impl Lock {
             vec![("ttl", ContextValue::Value(ttl.into()))],
         );
         Ok(())
+    }
+
+    /// `getExpiringTime()`.
+    fn get_expiring_time(&self) -> Option<f64> {
+        self.key
+            .get_remaining_lifetime()
+            .map(|lifetime| php::microtime() + lifetime)
+    }
+
+    /// `restoreExpiringTime($expiresAt)`: stores set the lifetime of the key
+    /// before they know whether it gets the lock. After a failure, the key
+    /// still has the lock that it had before, if any, and that one expires
+    /// when it did before.
+    fn restore_expiring_time(&self, expires_at: Option<f64>) {
+        if expires_at.is_some() {
+            self.key.reset_lifetime();
+            self.reduce_expiring_time(expires_at);
+        }
+    }
+
+    /// The key expires at `expires_at` at the latest.
+    fn reduce_expiring_time(&self, expires_at: Option<f64>) {
+        if let Some(expires_at) = expires_at {
+            self.key.reduce_lifetime(expires_at - php::microtime());
+        }
     }
 
     fn try_release(&self) -> Result<()> {
@@ -240,15 +274,17 @@ pub(crate) fn exception_context(e: &Exception) -> ContextValue {
 
 impl LockInterface for Lock {
     fn acquire(&self, blocking: bool) -> Result<bool> {
+        let expires_at = self.get_expiring_time();
         self.key.reset_lifetime();
         self.try_acquire(blocking)
-            .or_else(|e| self.acquire_failed(e, blocking))
+            .or_else(|e| self.acquire_failed(e, blocking, expires_at))
     }
 
     fn refresh(&self, ttl: Option<f64>) -> Result<()> {
         let ttl = ttl.or(self.ttl).filter(|ttl| *ttl != 0.0).ok_or_else(|| {
             Exception::invalid_argument("You have to define an expiration duration.")
         })?;
+        let expires_at = self.get_expiring_time();
         self.try_refresh(ttl).map_err(|e| {
             if e.is_conflicted() {
                 self.set_dirty(false);
@@ -262,6 +298,7 @@ impl LockInterface for Lock {
             if !e.is_exception() {
                 return e;
             }
+            self.reduce_expiring_time(expires_at);
             self.log(
                 psr_log::LogLevel::Notice,
                 "Failed to define an expiration for the \"{resource}\" lock.",
@@ -316,22 +353,20 @@ impl LockInterface for Lock {
 
 impl SharedLockInterface for Lock {
     fn acquire_read(&self, blocking: bool) -> Result<bool> {
+        let Some(shared) = self.store.as_shared() else {
+            self.log(
+                psr_log::LogLevel::Debug,
+                "Store does not support ReadLocks, fallback to WriteLock.",
+                vec![],
+            );
+
+            return self.acquire(blocking);
+        };
+
+        let expires_at = self.get_expiring_time();
         self.key.reset_lifetime();
-        match self.try_acquire_read(blocking) {
-            Ok(Some(acquired)) => Ok(acquired),
-            Ok(None) => {
-                self.log(
-                    psr_log::LogLevel::Debug,
-                    "Store does not support ReadLocks, fallback to WriteLock.",
-                    vec![],
-                );
-                // Inside upstream's `try`: what acquire() throws goes through
-                // the same `catch` blocks again.
-                self.acquire(blocking)
-                    .or_else(|e| self.acquire_failed(e, blocking))
-            }
-            Err(e) => self.acquire_failed(e, blocking),
-        }
+        self.try_acquire_read(shared, blocking)
+            .or_else(|e| self.acquire_failed(e, blocking, expires_at))
     }
 }
 

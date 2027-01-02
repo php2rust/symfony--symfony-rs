@@ -19,7 +19,7 @@ use symfony_finder::fs as finder;
 use crate::abstract_adapter::{AbstractAdapter, Backend};
 use crate::abstract_tag_aware_adapter::{DeletedTags, TagData, TagStorage};
 use crate::exception::Exception;
-use crate::filesystem_adapter::Filesystem;
+use crate::filesystem_adapter::{Filesystem, Unlink};
 use crate::filesystem_common::FilesystemCommon;
 use crate::marshaller::{self, MarshallerInterface};
 use crate::tag_aware_marshaller::TagAwareMarshaller;
@@ -137,6 +137,13 @@ impl FilesystemTagAware {
         })
     }
 
+    /// The storage of a class that overrides `doUnlink($file)`.
+    #[must_use]
+    pub fn with_unlink(mut self, unlink: Unlink) -> Self {
+        self.fs.set_unlink(unlink);
+        self
+    }
+
     /// `getFile($id)`: the file of an item.
     pub fn get_file(&self, id: &[u8]) -> Vec<u8> {
         self.common().get_file(id, false)
@@ -188,7 +195,7 @@ impl Backend for FilesystemTagAware {
     /// tag folders (renamed first, so links added meanwhile are kept).
     fn do_clear(&self, namespace: &[u8]) -> Result<bool, Throwable> {
         let ok = self.fs.do_clear(namespace)?;
-        if !namespace.is_empty() {
+        if !ok || !namespace.is_empty() {
             return Ok(ok);
         }
         let suffix = self.common().tmp_suffix()?;
@@ -361,6 +368,7 @@ impl TagStorage for FilesystemTagAware {
     /// `doInvalidate()`: renames the folder of each tag, deletes the files
     /// its links point to and the links, then the folder.
     fn do_invalidate(&self, tag_ids: &[Vec<u8>]) -> Result<bool, Throwable> {
+        let mut ok = true;
         for tag_id in tag_ids {
             let mut tag_folder = self.get_tag_folder(tag_id);
             if !finder::is_dir(&tag_folder) {
@@ -376,7 +384,23 @@ impl TagStorage for FilesystemTagAware {
             };
 
             for item_link in FilesystemCommon::scan_hash_dir_in(&tag_folder) {
-                fs::unlink(&finder::realpath(&item_link).unwrap_or_else(|| item_link.clone()));
+                if let Some(file) = finder::realpath(&item_link)
+                    && !self.fs.do_unlink(&file)
+                    && finder::file_exists(&file)
+                {
+                    ok = false;
+                    if renamed.is_some() {
+                        let link =
+                            join(&self.get_tag_folder(tag_id), &item_link[tag_folder.len()..]);
+                        let _ = fs::mkdir_recursive(
+                            &php2rs_compatibility_tools::value::path::dirname(&link),
+                            0o777,
+                        );
+                        fs::rename(&item_link, &link);
+                    }
+
+                    continue;
+                }
                 fs::unlink(&item_link);
             }
 
@@ -391,7 +415,7 @@ impl TagStorage for FilesystemTagAware {
             }
             let _ = fs::rmdir(&renamed);
         }
-        Ok(true)
+        Ok(ok)
     }
 }
 

@@ -3,14 +3,14 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
-use php2rs_rustfony_pushover_notifier::PushoverTransport;
+use php2rs_rustfony_pushover_notifier::{PushoverOptions, PushoverTransport};
 use rstest::rstest;
 use symfony_notifier::message::{PushMessage, SharedMessage};
 use symfony_notifier::notification::Notification;
 use symfony_notifier::test::http::{
-    Returned, callback_client, json_encode, mock_client, mock_response,
+    Returned, callback_client, json_encode, mock_client, mock_response, recording_client,
 };
-use symfony_notifier::test::messages::{chat, dummy, push};
+use symfony_notifier::test::messages::{chat, dummy, options, push};
 use symfony_notifier::test::transport_test_case as test_case;
 use symfony_notifier::transport::http_support::{at, http_build_query, text};
 use symfony_notifier::transport::{SharedHttpClient, TransportInterface};
@@ -124,4 +124,23 @@ fn testSendWithNotification() {
     let sent_message = transport.send(&push_message).unwrap().unwrap();
 
     assert_eq!(Some("uuid".to_owned()), sent_message.get_message_id());
+}
+
+#[test]
+fn testSendKeepsTitleOption() {
+    let (client, requests) =
+        recording_client(|_, _, _| mock_response(r#"{"status":1,"request":"uuid"}"#, 200));
+
+    create_transport(Some(client))
+        .send(&push(
+            "testMessageSubject",
+            "testMessageContent",
+            Some(options(PushoverOptions::default().title("Title option"))),
+        ))
+        .unwrap();
+
+    let body = requests.body();
+    let fields: Vec<&str> = body.split('&').collect();
+    assert!(fields.contains(&"title=Title+option"), "{body}");
+    assert!(fields.contains(&"message=testMessageContent"), "{body}");
 }

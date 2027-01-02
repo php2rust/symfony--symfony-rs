@@ -1,6 +1,9 @@
-# symfony/postal-mailer at 3bd14de57ab32b068e302a41d6b108a83e6b2246: upstream test	method	status	rust test
+# symfony/postal-mailer at 948651ba89f685e6979e1c7ae19c62dc89a33865: upstream test	method	status	rust test
+Tests/Transport/PostalApiTransportTest.php	PostalApiTransportTest::testBodiesEqualToZero	ported	crates/postal-mailer/tests/transport/postal_api_transport_test.rs::testBodiesEqualToZero
 Tests/Transport/PostalApiTransportTest.php	PostalApiTransportTest::testSend	ported	crates/postal-mailer/tests/transport/postal_api_transport_test.rs::testSend
 Tests/Transport/PostalApiTransportTest.php	PostalApiTransportTest::testSendThrowsForErrorResponse	ported	crates/postal-mailer/tests/transport/postal_api_transport_test.rs::testSendThrowsForErrorResponse
+Tests/Transport/PostalApiTransportTest.php	PostalApiTransportTest::testSendThrowsForErrorResponseWithoutMessage	ported	crates/postal-mailer/tests/transport/postal_api_transport_test.rs::testSendThrowsForErrorResponseWithoutMessage
+Tests/Transport/PostalApiTransportTest.php	PostalApiTransportTest::testSendThrowsWhenPostalReportsAnErrorInTheBody	ported	crates/postal-mailer/tests/transport/postal_api_transport_test.rs::testSendThrowsWhenPostalReportsAnErrorInTheBody
 Tests/Transport/PostalApiTransportTest.php	PostalApiTransportTest::testToString	ported	crates/postal-mailer/tests/transport/postal_api_transport_test.rs::testToString
 Tests/Transport/PostalTransportFactoryTest.php	PostalTransportFactoryTest::testCreate	ported	crates/postal-mailer/tests/transport/postal_transport_factory_test.rs::testCreate
 Tests/Transport/PostalTransportFactoryTest.php	PostalTransportFactoryTest::testIncompleteDsnException	ported	crates/postal-mailer/tests/transport/postal_transport_factory_test.rs::testIncompleteDsnException

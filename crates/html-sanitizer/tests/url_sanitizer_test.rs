@@ -21,6 +21,7 @@ fn strings(list: &[&str]) -> Vec<String> {
 #[case::row_4(Some("https://Trusted.COM/link"), Some(["https"].as_slice()), Some(["trusted.com"].as_slice()), false, false, Some("https://Trusted.COM/link"))]
 #[case::row_5(Some("https://trusted.com/link"), Some(["https"].as_slice()), Some(["Trusted.com"].as_slice()), false, false, Some("https://trusted.com/link"))]
 #[case::row_6(Some("https://Untrusted.COM/link"), Some(["https"].as_slice()), Some(["trusted.com"].as_slice()), false, false, None)]
+#[case::spaces_in_a_mailto_query(Some("mailto:someone@trusted.com?subject=Hello world"), Some(["https", "mailto"].as_slice()), Some(["trusted.com"].as_slice()), false, false, Some("mailto:someone@trusted.com?subject=Hello%20world"))]
 #[case::row_7(Some(""), Some(["https"].as_slice()), None, false, false, None)]
 #[case::row_8(Some(":invalid"), Some(["https"].as_slice()), None, false, false, None)]
 #[case::row_9(
@@ -640,6 +641,8 @@ fn testSanitize(
 #[case::row_506(b"http://example.com/%E3%80%80bar", None)]
 #[case::row_507(b"mailto:infobot@example.com?body=send%20current-issue%0D%0Asend%20index", Some((Some("mailto"), None)))]
 #[case::row_508(b"mailto:x@example.com?body=line1%0d%0aline2", Some((Some("mailto"), None)))]
+#[case::spaces_in_the_query(b"mailto:x@example.com?subject=Hello world&body=foo bar", Some((Some("mailto"), None)))]
+#[case::space_in_the_path(b"mailto:x y@example.com?subject=Hello", None)]
 #[case::row_509(b"mailto:x@example.com?body=col1%09col2", Some((Some("mailto"), None)))]
 #[case::row_510(b"mailto:x@example.com#line1%0D%0Aline2", Some((Some("mailto"), None)))]
 #[case::row_511(b"sms:+15105550101?body=line1%0D%0Aline2", Some((Some("sms"), None)))]

@@ -25,6 +25,7 @@ use symfony_form::guess::{
 };
 
 use crate::form::types::entity_type;
+use crate::types::date_point_type;
 
 const CORE: &str = "Symfony\\Component\\Form\\Extension\\Core\\Type\\";
 
@@ -238,6 +239,7 @@ impl FormTypeGuesserInterface for DoctrineOrmTypeGuesser {
             );
         }
 
+        let date_point = || php_array!["input" => "date_point"];
         let immutable = || php_array!["input" => "datetime_immutable"];
         match metadata.get_type_of_field(property).as_deref() {
             Some("simple_array") => {
@@ -250,13 +252,22 @@ impl FormTypeGuesserInterface for DoctrineOrmTypeGuesser {
             Some("datetime_immutable" | "datetimetz_immutable") => {
                 type_guess(&core("DateTimeType"), immutable(), HIGH_CONFIDENCE)
             }
+            Some(date_point_type::DATE_POINT) => {
+                type_guess(&core("DateTimeType"), date_point(), HIGH_CONFIDENCE)
+            }
             Some("dateinterval") => {
                 type_guess(&core("DateIntervalType"), PhpArray::new(), HIGH_CONFIDENCE)
             }
             Some("date") => type_guess(&core("DateType"), PhpArray::new(), HIGH_CONFIDENCE),
             Some("date_immutable") => type_guess(&core("DateType"), immutable(), HIGH_CONFIDENCE),
+            Some(date_point_type::DAY_POINT) => {
+                type_guess(&core("DateType"), date_point(), HIGH_CONFIDENCE)
+            }
             Some("time") => type_guess(&core("TimeType"), PhpArray::new(), HIGH_CONFIDENCE),
             Some("time_immutable") => type_guess(&core("TimeType"), immutable(), HIGH_CONFIDENCE),
+            Some(date_point_type::TIME_POINT) => {
+                type_guess(&core("TimeType"), date_point(), HIGH_CONFIDENCE)
+            }
             Some("decimal") => type_guess(
                 &core("NumberType"),
                 php_array!["input" => "string"],

@@ -47,6 +47,7 @@ fn sync_item(
     mut item: CacheItem,
     default_lifetime: i64,
     source_metadata: Option<PhpArray>,
+    computed_expiry: Option<f64>,
 ) -> CacheItem {
     source.is_taggable = false;
     let mut metadata = source_metadata.unwrap_or_else(|| source.metadata.get());
@@ -62,6 +63,9 @@ fn sync_item(
         Some(expiry) if !expiry.is_null() => {
             let date = expiry_date(php2rs_compatibility_tools::value::ops::to_float(expiry));
             item.expires_at(date.as_ref());
+        }
+        _ if computed_expiry.is_some_and(|expiry| expiry != 0.0) => {
+            item.expiry = computed_expiry;
         }
         _ if 0 < default_lifetime => {
             item.expires_after(Some(Ttl::Seconds(default_lifetime)));
@@ -188,6 +192,7 @@ impl ChainAdapter {
             let mut callback = |item: &mut CacheItem, save: &mut bool| {
                 let value = (call.callback.borrow_mut())(item, save)?;
                 call.chain_callback.set_save(*save);
+                call.chain_callback.set_item(item);
                 Ok(value)
             };
             self.do_get(call, adapter, &mut callback, call.beta, &mut metadata)
@@ -203,14 +208,26 @@ impl ChainAdapter {
         let value = value?;
         if let Some(item) = item {
             let metadata = Some(call.metadata.borrow().clone());
+            let computed_expiry = call.chain_callback.item().and_then(|item| item.expiry);
             let mut last = call.last_item.borrow_mut();
             let synced = if let Some(source) = last.as_mut() {
-                sync_item(source, item.clone(), self.default_lifetime, metadata)
+                sync_item(
+                    source,
+                    item.clone(),
+                    self.default_lifetime,
+                    metadata,
+                    computed_expiry,
+                )
             } else {
                 // $lastItem is this item
                 let mut source = item.clone();
-                let mut synced =
-                    sync_item(&mut source, item.clone(), self.default_lifetime, metadata);
+                let mut synced = sync_item(
+                    &mut source,
+                    item.clone(),
+                    self.default_lifetime,
+                    metadata,
+                    computed_expiry,
+                );
                 synced.is_taggable = false;
                 *last = Some(synced.clone());
                 synced
@@ -280,6 +297,7 @@ impl ChainAdapter {
                         miss.clone(),
                         self.default_lifetime,
                         None,
+                        None,
                     ));
                 }
                 out.push(item);
@@ -315,6 +333,7 @@ impl CacheItemPoolInterface for ChainAdapter {
                         &mut item,
                         miss.clone(),
                         self.default_lifetime,
+                        None,
                         None,
                     ));
                 }
@@ -388,6 +407,10 @@ impl AdapterInterface for ChainAdapter {
 
     fn reset_pool_with(&self, shutdown: bool) {
         self.reset_with(shutdown);
+    }
+
+    fn is_namespaced_pool(&self) -> bool {
+        true
     }
 
     fn with_sub_namespace_pool(

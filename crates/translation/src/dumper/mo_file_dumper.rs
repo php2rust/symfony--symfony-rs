@@ -8,7 +8,7 @@
 use php2rs_compatibility_tools::value::PhpArray;
 
 use super::file_dumper::{DEFAULT_RELATIVE_PATH_TEMPLATE, FileDumper};
-use super::relative_path_template;
+use super::{relative_path_template, sorted_by_id};
 use crate::exception::Error;
 use crate::loader::MoFileLoader;
 use crate::message_catalogue::MessageCatalogue;
@@ -56,8 +56,8 @@ impl FileDumper for MoFileDumper {
         let mut targets = Vec::new();
         let mut offsets = Vec::new();
         let mut size = 0;
-        for (source, target) in messages.all(Some(domain)).iter() {
-            let source = source.bytes();
+        // gettext looks messages up with a binary search
+        for (source, target) in sorted_by_id(messages, domain) {
             let target = target.to_php_string().unwrap_or_default();
             offsets.push([
                 sources.len(),
@@ -65,10 +65,10 @@ impl FileDumper for MoFileDumper {
                 targets.len(),
                 target.as_bytes().len(),
             ]);
-            sources.push(0);
             sources.extend_from_slice(&source);
-            targets.push(0);
+            sources.push(0);
             targets.extend_from_slice(target.as_bytes());
+            targets.push(0);
             size += 1;
         }
 
@@ -84,7 +84,7 @@ impl FileDumper for MoFileDumper {
         ];
 
         let sources_size = sources.len();
-        let sources_start = header[6] + 1;
+        let sources_start = header[6];
         let mut source_offsets = Vec::new();
         let mut target_offsets = Vec::new();
         for offset in offsets {

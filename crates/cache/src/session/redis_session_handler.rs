@@ -292,8 +292,18 @@ impl SessionUpdateTimestampHandlerInterface for RedisSessionHandler {
             return Backend::destroy(self, session_id);
         }
         let ttl = self.ttl_argument();
-        let result = self.redis.call("EXPIRE", &self.key(session_id), &[&ttl])?;
-        // an error reply is an object: true as a bool
-        Ok(result.map_or(true, |result| result.is_truthy()))
+        let key = self.key(session_id);
+        let Ok(result) = self.redis.call("EXPIRE", &key, &[&ttl])? else {
+            return Ok(false);
+        };
+        if result.is_truthy() {
+            return Ok(true);
+        }
+        // A concurrent logout may have removed the session since it was read.
+        if !self.existing_session.is(session_id) {
+            return Ok(false);
+        }
+        let exists = self.redis.call("EXISTS", &key, &[])?;
+        Ok(matches!(exists, Ok(Value::Int(0))))
     }
 }

@@ -1,4 +1,4 @@
-# symfony/chatwork-notifier at 1b2ba947d57ccf5ae0211e163ab1a833631a9dca: upstream test	method	status	rust test
+# symfony/chatwork-notifier at 5930965b7edc8d4af88661caff89ed0267051a94: upstream test	method	status	rust test
 Tests/ChatworkMessageBodyBuilderTest.php	ChatworkMessageBodyBuilderTest::testGetMessageBody	ported	crates/chatwork-notifier/tests/chatwork_message_body_builder_test.rs::testGetMessageBody
 Tests/ChatworkMessageBodyBuilderTest.php	ChatworkMessageBodyBuilderTest::testSetBody	ported	crates/chatwork-notifier/tests/chatwork_message_body_builder_test.rs::testSetBody
 Tests/ChatworkMessageBodyBuilderTest.php	ChatworkMessageBodyBuilderTest::testSetSelfUnread	ported	crates/chatwork-notifier/tests/chatwork_message_body_builder_test.rs::testSetSelfUnread

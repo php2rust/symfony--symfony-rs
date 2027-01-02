@@ -79,9 +79,10 @@ const REVERSE_ONLY: [Row; 4] = [
 ];
 
 /// `invalidDateStringProvider()`.
-const INVALID_DATE_STRINGS: [&str; 6] = [
+const INVALID_DATE_STRINGS: [&str; 7] = [
     "2010-2010-01",
     "2010-10-2010",
+    "2010-05-01T24:00:00Z",
     "x",
     "Saturday, 01-May-2010 04:05:00 Z",
     "Sat, 01 May 10 04:05:00 +0000",

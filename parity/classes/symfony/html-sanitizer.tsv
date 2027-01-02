@@ -1,4 +1,4 @@
-# symfony/html-sanitizer at 722b1c3e63315e10e33e7a893936642a0bf88f87: upstream file	classes	code lines	status	rust files
+# symfony/html-sanitizer at 411cd671762ebbfb00c2bd437019c0d48aeda511: upstream file	classes	code lines	status	rust files
 HtmlSanitizer.php	HtmlSanitizer	113	ported	crates/html-sanitizer/src/html_sanitizer.rs
 HtmlSanitizerAction.php	HtmlSanitizerAction	7	ported	crates/html-sanitizer/src/html_sanitizer_config.rs
 HtmlSanitizerBundle.php	HtmlSanitizerBundle	220	ported	crates/html-sanitizer/src/bundle/mod.rs

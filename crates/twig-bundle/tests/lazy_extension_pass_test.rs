@@ -10,6 +10,7 @@
 
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::value::vectors::phpunit_equals;
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
 use php2rs_rustfony_twig_bundle::dependency_injection::compiler::LazyExtensionPass;
 use symfony_dependency_injection::class_metadata::{
@@ -311,12 +312,32 @@ fn testExtensionsProvidingMoreThanAttributeCallablesAreMadeLazy() {
 
     process(&mut container);
 
-    assert_eq!(
-        vec![Ok("token_parsers".to_owned()), Ok("globals".to_owned())],
-        added_extensions(&container)
+    let calls = container.get_definition("twig").unwrap().method_calls();
+    let attribute_callables = Definition::new(
+        Some("Symfony\\Bundle\\TwigBundle\\Extension\\AttributeCallablesExtension"),
+        php_array![php_array![
+            class("AttributeExtensionWithTokenParsers"),
+            class("AttributeExtensionWithGlobals")
+        ]],
     );
-    assert!(is_lazy(&container, "token_parsers"));
-    assert!(is_lazy(&container, "globals"));
+    let extensions = [
+        Value::from(Reference::new("token_parsers")),
+        Value::from(Reference::new("globals")),
+        attribute_callables.to_value(),
+    ];
+    assert_eq!(calls.len(), extensions.len());
+    for (call, extension) in calls.values().zip(extensions) {
+        let expected = Value::from(php_array!["addExtension", php_array![extension]]);
+        assert!(
+            phpunit_equals(&expected, call),
+            "expected {expected:?}, got {call:?}"
+        );
+    }
+    for id in ["token_parsers", "globals"] {
+        let definition = container.get_definition(id).unwrap();
+        assert!(definition.is_lazy(), "{id}");
+        assert!(definition.has_tag("twig.runtime"), "{id}");
+    }
 }
 
 #[test]

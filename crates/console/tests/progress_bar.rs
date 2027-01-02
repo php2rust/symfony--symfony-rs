@@ -15,7 +15,7 @@ use php2rs_rustfony_console::output::console_section_output::{
     ConsoleSectionOutput, Sections, SharedStream,
 };
 use php2rs_rustfony_console::output::output::{
-    OutputInterface, StreamOutput, VERBOSITY_NORMAL, VERBOSITY_QUIET,
+    OUTPUT_NORMAL, OutputInterface, StreamOutput, VERBOSITY_NORMAL, VERBOSITY_QUIET,
 };
 use php2rs_rustfony_console::output::shared_output::SharedOutput;
 use php2rs_rustfony_console::output::test_output::MemoryStream;
@@ -2490,4 +2490,39 @@ fn testIterateUncountableKeepsMaxSetByUser() -> Result<()> {
     iterated(&mut bar, generator(2), None)?;
     assert_eq!(3, bar.get_max_steps());
     Ok(())
+}
+
+#[rstest]
+fn testClearAndDisplayWithSectionOutputPreservesSurroundingLines() {
+    let _clock = time_sensitive();
+    let stream = SectionStream::new();
+    let section = Arc::new(Mutex::new(ConsoleSectionOutput::new(
+        stream.shared.clone(),
+        &stream.sections,
+        VERBOSITY_NORMAL,
+        true,
+        OutputFormatter::new(false, vec![]),
+    )));
+    let write = |line: &str| {
+        section
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .write_messages(&[line], true, OUTPUT_NORMAL)
+            .expect("writeln");
+    };
+
+    write("Header line");
+    let mut bar = ProgressBar::new(SharedOutput::new(section.clone()), 10, 0.0);
+    bar.start(None, 0).expect("start");
+    bar.clear().expect("clear");
+    write("Log line");
+    bar.display().expect("display");
+
+    assert_eq!(
+        "Header line\nLog line\n  0/10 [>---------------------------]   0%",
+        section
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .get_content()
+    );
 }

@@ -32,7 +32,7 @@ impl AbstractTransportFactoryTestCase for InfobipApiTransportFactoryTest {
 
 /// The transports `createProvider()` expects.
 enum Expected {
-    Api,
+    Api(Option<i64>),
     Smtp,
 }
 
@@ -47,14 +47,18 @@ fn testSupports(#[case] dsn: Dsn, #[case] supports: bool) {
 }
 
 #[rstest]
-#[case::api(dsn("infobip+api", "example.com", Some(PASSWORD), None, None, &[]), Expected::Api)]
+#[case::api(dsn("infobip+api", "example.com", Some(PASSWORD), None, None, &[]), Expected::Api(None))]
+#[case::api_port(
+    dsn("infobip+api", "example.com", Some(PASSWORD), None, Some(8080), &[]),
+    Expected::Api(Some(8080))
+)]
 #[case::infobip(dsn("infobip", "default", Some(PASSWORD), None, None, &[]), Expected::Smtp)]
 #[case::smtp(dsn("infobip+smtp", "default", Some(PASSWORD), None, None, &[]), Expected::Smtp)]
 #[case::smtps(dsn("infobip+smtps", "default", Some(PASSWORD), None, None, &[]), Expected::Smtp)]
 fn testCreate(#[case] dsn: Dsn, #[case] expected: Expected) {
     let test = InfobipApiTransportFactoryTest;
     match expected {
-        Expected::Api => {
+        Expected::Api(port) => {
             let transport = test
                 .create::<InfobipApiTransport>(&dsn)
                 .expect("a transport")
@@ -66,7 +70,8 @@ fn testCreate(#[case] dsn: Dsn, #[case] expected: Expected) {
                 Some(Arc::new(NullLogger)),
             )
             .expect("transport")
-            .set_host(Some("example.com"));
+            .set_host(Some("example.com"))
+            .set_port(port);
             assert_eq!(expected, *transport);
         }
         Expected::Smtp => {

@@ -1,4 +1,4 @@
-# symfony/matrix-notifier at 449be3ca55887e7eabbc7bdbb471f3b2faafcb7b: upstream test	method	status	rust test
+# symfony/matrix-notifier at c6c2ef2016fa97b220f91ab3b3a548110480fc1e: upstream test	method	status	rust test
 Tests/MatrixOptionsTest.php	MatrixOptionsTest::testGetRecipientId	ported	crates/matrix-notifier/tests/matrix_options_test.rs::testGetRecipientId
 Tests/MatrixOptionsTest.php	MatrixOptionsTest::testToArray	ported	crates/matrix-notifier/tests/matrix_options_test.rs::testToArray
 Tests/MatrixTransportFactoryTest.php	MatrixTransportFactoryTest::testCreate	ported	crates/matrix-notifier/tests/matrix_transport_factory_test.rs::testCreate
@@ -8,7 +8,13 @@ Tests/MatrixTransportFactoryTest.php	MatrixTransportFactoryTest::testUnsupported
 Tests/MatrixTransportTest.php	MatrixTransportTest::testCanSetCustomHost	ported	crates/matrix-notifier/tests/matrix_transport_test.rs::testCanSetCustomHost
 Tests/MatrixTransportTest.php	MatrixTransportTest::testCanSetCustomHostAndPort	ported	crates/matrix-notifier/tests/matrix_transport_test.rs::testCanSetCustomHostAndPort
 Tests/MatrixTransportTest.php	MatrixTransportTest::testCanSetCustomPort	ported	crates/matrix-notifier/tests/matrix_transport_test.rs::testCanSetCustomPort
+Tests/MatrixTransportTest.php	MatrixTransportTest::testNoRoomIsCreatedWhenTheDirectChatsCannotBeRead	ported	crates/matrix-notifier/tests/matrix_transport_test.rs::testNoRoomIsCreatedWhenTheDirectChatsCannotBeRead
+Tests/MatrixTransportTest.php	MatrixTransportTest::testSendCreatesTheFirstDirectMessageRoom	ported	crates/matrix-notifier/tests/matrix_transport_test.rs::testSendCreatesTheFirstDirectMessageRoom
 Tests/MatrixTransportTest.php	MatrixTransportTest::testSendPutsTheRoomIdInOnePathSegment	ported	crates/matrix-notifier/tests/matrix_transport_test.rs::testSendPutsTheRoomIdInOnePathSegment
+Tests/MatrixTransportTest.php	MatrixTransportTest::testSendToAnUnknownAliasThrows	ported	crates/matrix-notifier/tests/matrix_transport_test.rs::testSendToAnUnknownAliasThrows
+Tests/MatrixTransportTest.php	MatrixTransportTest::testSendWhenTheServerCannotBeReached	ported	crates/matrix-notifier/tests/matrix_transport_test.rs::testSendWhenTheServerCannotBeReached
+Tests/MatrixTransportTest.php	MatrixTransportTest::testSendWithErrorResponseThrows	ported	crates/matrix-notifier/tests/matrix_transport_test.rs::testSendWithErrorResponseThrows
+Tests/MatrixTransportTest.php	MatrixTransportTest::testSendWithoutFormat	ported	crates/matrix-notifier/tests/matrix_transport_test.rs::testSendWithoutFormat
 Tests/MatrixTransportTest.php	MatrixTransportTest::testSupportedMessages	ported	crates/matrix-notifier/tests/matrix_transport_test.rs::testSupportedMessages
 Tests/MatrixTransportTest.php	MatrixTransportTest::testToString	ported	crates/matrix-notifier/tests/matrix_transport_test.rs::testToString
 Tests/MatrixTransportTest.php	MatrixTransportTest::testUnsupportedMessages	ported	crates/matrix-notifier/tests/matrix_transport_test.rs::testUnsupportedMessages

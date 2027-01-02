@@ -27,7 +27,7 @@ use symfony_console::style::symfony_style::SymfonyStyle;
 
 use super::translation_pull_command::{list, string, strings, thrown};
 use super::translation_trait::read_local_translations;
-use crate::message_catalogue::MessageCatalogue;
+use crate::message_catalogue::{INTL_DOMAIN_SUFFIX, MessageCatalogue};
 use crate::reader::TranslationReaderInterface;
 use crate::translator_bag::TranslatorBagInterface;
 use crate::writer::TranslationWriterInterface;
@@ -111,13 +111,21 @@ impl XliffUpdateSourcesCommand {
         for locale in locales {
             let current_catalogue = translator_bag.get_catalogue(Some(locale)).map_err(thrown)?;
 
-            if current_catalogue.get_domains().is_empty() {
+            // the loader leaves these messages out of the catalogue, they must still be written back to the files
+            let mut untranslated_messages = untranslated_messages(&current_catalogue);
+
+            if untranslated_messages.is_empty() && current_catalogue.get_domains().is_empty() {
                 io.warning(&[&format!("No messages found for locale \"{locale}\".")])?;
 
                 continue;
             }
 
-            let update_source_count = update_sources(&current_catalogue, &default_locale_catalogue);
+            let update_source_count = update_sources(&current_catalogue, &default_locale_catalogue)
+                + update_untranslated_sources(
+                    &mut untranslated_messages,
+                    &current_catalogue,
+                    &default_locale_catalogue,
+                );
 
             if update_source_count == 0 {
                 io.info(&[&format!(
@@ -126,6 +134,17 @@ impl XliffUpdateSourcesCommand {
 
                 continue;
             }
+
+            let current_catalogue = if untranslated_messages.is_empty() {
+                current_catalogue
+            } else {
+                // the catalogue of the default locale is used for the next locales
+                let current_catalogue = current_catalogue.cloned();
+                for (domain, messages) in &untranslated_messages {
+                    current_catalogue.add(messages, domain);
+                }
+                current_catalogue
+            };
 
             let options = PhpArray::from_iter([
                 (Key::from("path"), Value::string(trans_path)),
@@ -153,9 +172,11 @@ impl XliffUpdateSourcesCommand {
 fn update_sources(current: &MessageCatalogue, default: &MessageCatalogue) -> usize {
     let mut count = 0;
     for domain in domains(current) {
+        let intl_domain = format!("{domain}{INTL_DOMAIN_SUFFIX}");
+        let intl_messages = current.all(Some(intl_domain.as_bytes()));
         let domain = domain.as_bytes();
-        for key in current.all(Some(domain)).keys() {
-            let key = key.bytes();
+        for id in current.all(Some(domain)).keys() {
+            let key = id.bytes();
             if !default.has(&key, domain) {
                 continue;
             }
@@ -171,6 +192,81 @@ fn update_sources(current: &MessageCatalogue, default: &MessageCatalogue) -> usi
                 .is_none_or(|value| !value.identical(&default_translation))
             {
                 count += 1;
+                metadata.insert(source, default_translation);
+                let domain = if intl_messages.get(id).is_some() {
+                    intl_domain.as_bytes()
+                } else {
+                    domain
+                };
+                current.set_metadata(&key, Value::Array(metadata), domain);
+            }
+        }
+    }
+    count
+}
+
+/// By domain, the targets of the messages that the loader read as not
+/// translated yet and that the catalogue does not define.
+fn untranslated_messages(catalogue: &MessageCatalogue) -> Vec<(Vec<u8>, PhpArray)> {
+    let Value::Array(metadata) = catalogue.get_metadata(b"", b"") else {
+        return Vec::new();
+    };
+    metadata
+        .iter()
+        .filter_map(|(domain, metadata)| {
+            let Value::Array(metadata) = metadata else {
+                return None;
+            };
+            let domain = domain.bytes().into_owned();
+            let targets: PhpArray = metadata
+                .iter()
+                .filter_map(|(key, metadata)| {
+                    let target = metadata
+                        .as_array()?
+                        .get(&Key::from("untranslated-target"))?;
+                    (!target.is_null() && !catalogue.defines(&key.bytes(), &domain))
+                        .then(|| (key.clone(), target.clone()))
+                })
+                .collect();
+            (!targets.is_empty()).then_some((domain, targets))
+        })
+        .collect()
+}
+
+/// As [`update_sources`], for the messages not translated yet; a target
+/// that is a copy of the source becomes a copy of the new one.
+fn update_untranslated_sources(
+    untranslated: &mut [(Vec<u8>, PhpArray)],
+    current: &MessageCatalogue,
+    default: &MessageCatalogue,
+) -> usize {
+    let mut count = 0;
+    for (domain, messages) in untranslated {
+        let default_domain = domain
+            .strip_suffix(INTL_DOMAIN_SUFFIX.as_bytes())
+            .unwrap_or(domain);
+
+        for (id, target) in messages.clone().iter() {
+            let key = id.bytes();
+            if !default.has(&key, default_domain) {
+                continue;
+            }
+
+            let mut metadata = match current.get_metadata(&key, domain) {
+                Value::Array(metadata) => metadata,
+                _ => PhpArray::new(),
+            };
+            let default_translation = Value::String(default.get(&key, default_domain));
+            let source = Key::from("source");
+            if metadata
+                .get(&source)
+                .is_none_or(|value| !value.identical(&default_translation))
+            {
+                count += 1;
+                if string(target).as_bytes() != &*key {
+                    // the target is a copy of the source
+                    messages.insert(id.clone(), default_translation.clone());
+                }
                 metadata.insert(source, default_translation);
                 current.set_metadata(&key, Value::Array(metadata), domain);
             }

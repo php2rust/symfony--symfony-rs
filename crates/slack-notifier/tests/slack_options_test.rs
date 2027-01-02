@@ -8,7 +8,9 @@ use php2rs_rustfony_slack_notifier::block::{SlackDividerBlock, SlackSectionBlock
 use rstest::rstest;
 use symfony_notifier::Notification;
 use symfony_notifier::message::MessageOptionsInterface;
+use symfony_notifier::notification::NotificationException;
 use symfony_notifier::test::assert_same_array;
+use symfony_notifier::transport::http_support::{get, text};
 
 use crate::block::arr;
 
@@ -181,4 +183,27 @@ fn testThrowsWhenBlocksLimitReached() {
         "Maximum number of \"blocks\" has been reached (50).",
         error.message()
     );
+}
+
+#[test]
+fn testFromNotificationTruncatesLongTexts() {
+    let notification = Notification::from_throwable(
+        NotificationException {
+            class: "RuntimeException".to_owned(),
+            message: "é".repeat(3000),
+        },
+        &[],
+    );
+    notification.subject(&"é".repeat(3001));
+    notification.content(&"é".repeat(3000));
+
+    let blocks = Value::Array(blocks(&SlackOptions::from_notification(&notification)));
+    let block_text = |index: i64| text(get(get(get(&blocks, index), "text"), "text"));
+
+    assert_eq!(format!("{}…", "é".repeat(2999)), block_text(0));
+    assert_eq!("é".repeat(3000), block_text(1));
+    let exception = block_text(3);
+    assert_eq!(3000, exception.chars().count());
+    assert!(exception.starts_with("RuntimeException: éé"));
+    assert!(exception.ends_with("é…"));
 }

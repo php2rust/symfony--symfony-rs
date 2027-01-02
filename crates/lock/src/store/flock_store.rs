@@ -25,6 +25,9 @@ pub const CLASS: &str = "Symfony\\Component\\Lock\\Store\\FlockStore";
 #[derive(Clone, Debug)]
 pub struct FlockStore {
     lock_path: String,
+    /// The key state of the lock: a `CombinedStore` can lock the same key
+    /// in several directories.
+    state_key: String,
     remove_on_release: bool,
 }
 
@@ -137,6 +140,7 @@ impl FlockStore {
             )));
         }
         Ok(Self {
+            state_key: format!("{CLASS}:{lock_path}"),
             lock_path,
             remove_on_release: false,
         })
@@ -199,13 +203,13 @@ impl FlockStore {
     )]
     fn lock(&self, key: &Key, read: bool, blocking: bool) -> Result<()> {
         // The lock is maybe already acquired.
-        let previous = state(key);
+        let previous = self.state(key);
         if let Some((state_read, _)) = &previous {
             // Check for promotion or demotion.
             if *state_read == read {
                 return Ok(());
             }
-            key.remove_state(CLASS);
+            key.remove_state(&self.state_key);
         }
         let mut handle = previous.map(|(_, handle)| handle);
         let mut held = handle.is_some();
@@ -257,9 +261,33 @@ impl FlockStore {
         state.insert(0_i64, Value::Bool(read));
         state.insert(1_i64, handle);
         state.insert(2_i64, Value::from(file_name));
-        key.set_state(CLASS, Value::Array(state));
+        key.set_state(&self.state_key, Value::Array(state));
         key.mark_unserializable();
         Ok(())
+    }
+
+    /// The key's `[$read, $handle]`, of its `[$read, $handle, $fileName]`
+    /// state.
+    fn state(&self, key: &Key) -> Option<(bool, Value)> {
+        let Some(Value::Array(state)) = key.get_state(&self.state_key) else {
+            return None;
+        };
+        let read = state
+            .get(&ArrayKey::from(0_i64))
+            .is_some_and(Value::is_truthy);
+        let handle = state.get(&ArrayKey::from(1_i64)).cloned()?;
+        Some((read, handle))
+    }
+
+    /// The `$fileName` of the key's state.
+    fn locked_file_name(&self, key: &Key) -> Option<String> {
+        let Some(Value::Array(state)) = key.get_state(&self.state_key) else {
+            return None;
+        };
+        match state.get(&ArrayKey::from(2_i64)) {
+            Some(Value::String(name)) => Some(name.to_string_lossy().into_owned()),
+            _ => None,
+        }
     }
 
     /// `openFile($fileName, $blocking)`: when files are removed on
@@ -331,30 +359,6 @@ fn open(file_name: &str) -> Result<File> {
     ))
 }
 
-/// The key's `[$read, $handle]`, of its `[$read, $handle, $fileName]`
-/// state.
-fn state(key: &Key) -> Option<(bool, Value)> {
-    let Some(Value::Array(state)) = key.get_state(CLASS) else {
-        return None;
-    };
-    let read = state
-        .get(&ArrayKey::from(0_i64))
-        .is_some_and(Value::is_truthy);
-    let handle = state.get(&ArrayKey::from(1_i64)).cloned()?;
-    Some((read, handle))
-}
-
-/// The `$fileName` of the key's state.
-fn file_name(key: &Key) -> Option<String> {
-    let Some(Value::Array(state)) = key.get_state(CLASS) else {
-        return None;
-    };
-    match state.get(&ArrayKey::from(2_i64)) {
-        Some(Value::String(name)) => Some(name.to_string_lossy().into_owned()),
-        _ => None,
-    }
-}
-
 fn handle_of(handle: &Value) -> Option<&FlockHandle> {
     match handle {
         Value::Object(object) => object.downcast_ref::<FlockHandle>(),
@@ -369,14 +373,14 @@ impl PersistingStoreInterface for FlockStore {
 
     fn delete(&self, key: &Key) -> Result<()> {
         // The lock is maybe not acquired.
-        let Some((read, handle)) = state(key) else {
+        let Some((read, handle)) = self.state(key) else {
             return Ok(());
         };
         // Removing the file while the lock is still held lets a process waiting for the lock detect the removal once it acquires it.
         // A shared lock keeps its file: other processes may hold it too, and would keep holding the removed file while a new one gets created.
         if self.remove_on_release
             && !read
-            && let Some(file_name) = file_name(key)
+            && let Some(file_name) = self.locked_file_name(key)
         {
             let _ = fs::remove_file(file_name);
         }
@@ -384,16 +388,18 @@ impl PersistingStoreInterface for FlockStore {
             handle.unlock();
             handle.close();
         }
-        key.remove_state(CLASS);
+        key.remove_state(&self.state_key);
         Ok(())
     }
 
     fn exists(&self, key: &Key) -> Result<bool> {
-        Ok(key.has_state(CLASS))
+        Ok(key.has_state(&self.state_key))
     }
 
-    fn put_off_expiration(&self, _key: &Key, _ttl: f64) -> Result<()> {
-        // Do nothing: the flock locks forever.
+    fn put_off_expiration(&self, key: &Key, _ttl: f64) -> Result<()> {
+        if !self.exists(key)? {
+            return Err(Exception::conflicted());
+        }
         Ok(())
     }
 

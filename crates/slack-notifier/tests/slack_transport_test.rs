@@ -2,6 +2,8 @@
 
 use std::sync::Arc;
 
+use php2rs_compatibility_tools::date::DateTimeImmutable;
+use php2rs_compatibility_tools::date::object::DateTime;
 use php2rs_compatibility_tools::value::compare::loose_equals;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_slack_notifier::block::{SlackPlainTextInputBlock, SlackSectionBlock};
@@ -11,7 +13,7 @@ use symfony_notifier::Notification;
 use symfony_notifier::message::{ChatMessage, MessageOptionsInterface, SentMessage, SharedMessage};
 use symfony_notifier::test::http::{
     Returned, callback_client, header_lines, json_body, mock_client, mock_response,
-    responses_client,
+    recording_client, responses_client,
 };
 use symfony_notifier::test::messages::{chat, chat_with, dummy, options, sms};
 use symfony_notifier::test::transport_test_case as test_case;
@@ -331,5 +333,38 @@ fn testSlackTransportSendsMessageWithInputBlock() {
     assert_eq!(
         Some("1503435956.000247".to_owned()),
         sent_message.get_message_id()
+    );
+}
+
+#[test]
+fn testScheduleMessage() {
+    let post_at = DateTime::new(DateTimeImmutable::new("+1 day", None).unwrap());
+    let timestamp = post_at.get().get_timestamp();
+    let (client, requests) = recording_client(|_, _, _| {
+        mock_response(
+            r#"{"ok":true,"channel":"C123456","scheduled_message_id":"Q1298393284"}"#,
+            200,
+        )
+    });
+    let transport = create_transport_for(Some(client), Some("testChannel"));
+
+    let sent = transport
+        .send(&chat_with(
+            "testMessage",
+            options(SlackOptions::default().post_at(&post_at)),
+        ))
+        .unwrap()
+        .unwrap();
+
+    assert!(requests.lines()[0].ends_with("chat.scheduleMessage"));
+    assert_eq!(
+        format!(r#"{{"post_at":{timestamp},"channel":"testChannel","text":"testMessage"}}"#),
+        requests.body()
+    );
+    assert_eq!(Some("Q1298393284".to_owned()), sent.get_message_id());
+    let sent = SlackSentMessage::from_sent(&sent);
+    assert_eq!(
+        Some("C123456".to_owned()),
+        sent.map(|sent| sent.get_channel_id())
     );
 }

@@ -1,5 +1,5 @@
-# symfony/sweego-notifier at 15a88f01f97bc18c412ad40557fc23a5e52b9ffa: upstream file	classes	code lines	status	rust files
+# symfony/sweego-notifier at 7966c0d038b0ac3dd2d35ca4441dbf08959da9de: upstream file	classes	code lines	status	rust files
 SweegoOptions.php	SweegoOptions	48	ported	crates/sweego-notifier/src/sweego_options.rs
 SweegoTransport.php	SweegoTransport	116	ported	crates/sweego-notifier/src/sweego_transport.rs
 SweegoTransportFactory.php	SweegoTransportFactory	28	ported	crates/sweego-notifier/src/sweego_transport_factory.rs
-Webhook/SweegoRequestParser.php	SweegoRequestParser	65	ported	crates/sweego-notifier/src/webhook/sweego_request_parser.rs
+Webhook/SweegoRequestParser.php	SweegoRequestParser	66	ported	crates/sweego-notifier/src/webhook/sweego_request_parser.rs

@@ -12,7 +12,9 @@ use php2rs_compatibility_tools::value::{Key, Object, PhpArray, PhpObject, Value}
 use crate::exception::Error;
 use crate::limiter_interface::{LIMITER_STATE_INTERFACE, LimiterStateInterface};
 use crate::php;
-use crate::state_classes::{as_float, as_int, as_string, key, key_bytes, pack_n, unpack_n};
+use crate::state_classes::{
+    MAX_PACKED, as_float, as_int, as_string, key, key_bytes, pack_n, unpack_n,
+};
 
 /// The state of a `SlidingWindowLimiter`: the hits of the current window
 /// and of the one before.
@@ -102,10 +104,9 @@ impl SlidingWindow {
             ((php::microtime() - start_of_window) / interval).min(1.0);
 
         php::int(
-            (php::float(self.hit_count_for_last_window) * (1.0 - percent_of_current_time_frame)
-                + php::float(self.hit_count))
-            .floor(),
-        )
+            (php::float(self.hit_count_for_last_window) * (1.0 - percent_of_current_time_frame))
+                .floor(),
+        ) + self.hit_count
     }
 
     /// `getFullCapacityTime()`: when the window holds no hits at all.
@@ -193,11 +194,21 @@ impl SlidingWindow {
             Some(max_size) => Some(as_int(max_size)?),
         };
 
+        // `isset($data['counts'])`
+        let (hit_count, hit_count_for_last_window) = match data.get(&Key::from("counts")) {
+            None | Some(Value::Null) => (unpack_n(&pack, 0)?, unpack_n(&pack, 4)?),
+            Some(Value::Array(counts)) => (
+                as_int(counts.get(&Key::Int(0))?)?,
+                as_int(counts.get(&Key::Int(1))?)?,
+            ),
+            Some(_) => return None,
+        };
+
         Some(Self {
             window_end_at: as_float(window_end_at)?,
             max_size,
-            hit_count: unpack_n(&pack, 0)?,
-            hit_count_for_last_window: unpack_n(&pack, 4)?,
+            hit_count,
+            hit_count_for_last_window,
             interval_in_seconds: unpack_n(&pack, 8)?,
             id: String::from_utf8_lossy(pack.get(12..).unwrap_or_default()).into_owned(),
         })
@@ -246,6 +257,14 @@ impl PhpObject for SlidingWindow {
         // older versions read the first entry only
         if let Some(max_size) = self.max_size {
             data.insert("", Value::Int(max_size));
+        }
+
+        if MAX_PACKED < self.hit_count || MAX_PACKED < self.hit_count_for_last_window {
+            let counts = [self.hit_count, self.hit_count_for_last_window];
+            data.insert(
+                "counts",
+                Value::Array(PhpArray::list(counts.map(Value::Int))),
+            );
         }
 
         data

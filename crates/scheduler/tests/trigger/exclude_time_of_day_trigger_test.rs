@@ -294,3 +294,22 @@ fn testTheWindowMustNotBeEmpty() {
         error.message()
     );
 }
+
+#[rstest]
+// on 2026-03-29 the clocks in Paris go from 02:00 to 03:00 at 01:00 UTC,
+// and 06:00 is 04:00 UTC
+#[case::forward("2026-03-29T05:00:00Z", "2026-03-29T00:30:00Z")]
+// on 2026-10-25 the clocks in Paris go back from 03:00 to 02:00 at 01:00
+// UTC, and 06:00 is 05:00 UTC
+#[case::back("2026-10-25T06:00:00Z", "2026-10-25T00:30:00Z")]
+fn testARunAtTheInstantTheClocksChangeInsideTheWindowIsExcluded(
+    #[case] expected: &str,
+    #[case] run: &str,
+) {
+    let inner = periodical(3600, "2026-03-01T00:00:00Z");
+    assert_next(
+        expected,
+        &exclude(inner, "00:00", "06:00", Some("Europe/Paris")),
+        run,
+    );
+}

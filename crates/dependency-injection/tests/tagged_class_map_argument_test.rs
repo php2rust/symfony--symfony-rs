@@ -1,6 +1,6 @@
 //! Tests/Argument/TaggedClassMapArgumentTest.php and
 //! Tests/Attribute/AutowireClassMapTest.php at symfony/dependency-injection
-//! v8.2.2. Names and assertions are PHPUnit's.
+//! v8.2.3. Names and assertions are PHPUnit's.
 //!
 //! Upstream: symfony/dependency-injection Tests/Argument/TaggedClassMapArgumentTest.php Tests/Attribute/AutowireClassMapTest.php
 

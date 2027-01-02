@@ -472,7 +472,14 @@ impl StringTypeResolver {
         };
 
         if type_is_collection_object(&ty) {
-            return Ok(match variable_types.as_slice() {
+            let is_generator = ty.is_identified_by(&[Identifier::Name("Generator")]);
+            let variable_types = match variable_types.as_slice() {
+                // the types after the key and the value are the ones that
+                // are sent and returned
+                [key, value, _, ..] if is_generator => &[key.clone(), value.clone()],
+                other => other,
+            };
+            return Ok(match variable_types {
                 [value] => Type::collection(ty, Some(value.clone()), None, IsList::No)?,
                 [key, value] => {
                     Type::collection(ty, Some(value.clone()), Some(key.clone()), IsList::No)?
@@ -684,10 +691,12 @@ fn merge_array_shapes(shapes: &[&ArrayShapeType]) -> Resolved {
     .map(Type::ArrayShape)?)
 }
 
-/// `$typeIsCollectionObject`: a `\Traversable` or `\ArrayAccess`.
+/// `$typeIsCollectionObject`: an `ObjectType` of a `\Traversable` or an
+/// `\ArrayAccess`.
 fn type_is_collection_object(ty: &Type) -> bool {
-    ty.is_identified_by(&[Identifier::Name("Traversable")])
-        || ty.is_identified_by(&[Identifier::Name("ArrayAccess")])
+    matches!(ty, Type::Object(_) | Type::Enum(_) | Type::BackedEnum(_))
+        && (ty.is_identified_by(&[Identifier::Name("Traversable")])
+            || ty.is_identified_by(&[Identifier::Name("ArrayAccess")]))
 }
 
 /// `resolveBuiltinIdentifier()`: `None` for a name that is not a

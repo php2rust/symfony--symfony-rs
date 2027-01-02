@@ -1,4 +1,4 @@
-# symfony/novu-notifier at 647fa89854c36f2b731fd562cfe0105a6aafa01e: upstream test	method	status	rust test
+# symfony/novu-notifier at c631887de9890c758553d1cd2e27cd6d46ac7764: upstream test	method	status	rust test
 Tests/NovuOptionsTest.php	NovuOptionsTest::testToArray	ported	crates/novu-notifier/tests/novu_options_test.rs::testToArray
 Tests/NovuSubscriberRecipientTest.php	NovuSubscriberRecipientTest::testGetOverridesIsDeprecated	ported	crates/novu-notifier/tests/novu_subscriber_recipient_test.rs::testGetOverridesIsDeprecated
 Tests/NovuSubscriberRecipientTest.php	NovuSubscriberRecipientTest::testPassingOverridesIsDeprecated	ported	crates/novu-notifier/tests/novu_subscriber_recipient_test.rs::testPassingOverridesIsDeprecated
@@ -9,8 +9,10 @@ Tests/NovuTransportFactoryTest.php	NovuTransportFactoryTest::testUnsupportedSche
 Tests/NovuTransportTest.php	NovuTransportTest::testCanSetCustomHost	ported	crates/novu-notifier/tests/novu_transport_test.rs::testCanSetCustomHost
 Tests/NovuTransportTest.php	NovuTransportTest::testCanSetCustomHostAndPort	ported	crates/novu-notifier/tests/novu_transport_test.rs::testCanSetCustomHostAndPort
 Tests/NovuTransportTest.php	NovuTransportTest::testCanSetCustomPort	ported	crates/novu-notifier/tests/novu_transport_test.rs::testCanSetCustomPort
+Tests/NovuTransportTest.php	NovuTransportTest::testEmptyPayloadAndOverridesAreNotSentAsLists	ported	crates/novu-notifier/tests/novu_transport_test.rs::testEmptyPayloadAndOverridesAreNotSentAsLists
 Tests/NovuTransportTest.php	NovuTransportTest::testSupportedMessages	ported	crates/novu-notifier/tests/novu_transport_test.rs::testSupportedMessages
 Tests/NovuTransportTest.php	NovuTransportTest::testToString	ported	crates/novu-notifier/tests/novu_transport_test.rs::testToString
+Tests/NovuTransportTest.php	NovuTransportTest::testTriggerSendsJsonPayload	ported	crates/novu-notifier/tests/novu_transport_test.rs::testTriggerSendsJsonPayload
 Tests/NovuTransportTest.php	NovuTransportTest::testUnsupportedMessages	ported	crates/novu-notifier/tests/novu_transport_test.rs::testUnsupportedMessages
 Tests/NovuTransportTest.php	NovuTransportTest::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend	ported	crates/novu-notifier/tests/novu_transport_test.rs::testUnsupportedMessagesTrowUnsupportedMessageTypeExceptionWhenSend
 Tests/NovuTransportTest.php	NovuTransportTest::testWithErrorResponseThrows	ported	crates/novu-notifier/tests/novu_transport_test.rs::testWithErrorResponseThrows

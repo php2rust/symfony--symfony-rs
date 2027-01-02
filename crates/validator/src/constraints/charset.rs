@@ -111,17 +111,17 @@ impl ConstraintValidatorInterface for CharsetValidator {
             Names::Many(names) => Encodings::Names(names),
         };
         let detected = mb_detect_encoding(string.as_bytes(), encodings)?;
-        // in_array(..., (array) $constraint->encodings, true): false is
-        // never in a list of strings
-        let allowed = constraint.encodings.as_slice();
-        if !detected.is_some_and(|name| allowed.iter().any(|allowed| allowed == name)) {
+        if detected.is_none() {
             // setParameter() casts false to ''
             let detected =
                 mb_detect_encoding(string.as_bytes(), Encodings::DetectOrder)?.unwrap_or_default();
             context
                 .build_violation(constraint.message.as_str())?
                 .set_parameter("{{ detected }}", Value::from(detected))
-                .set_parameter("{{ encodings }}", Value::from(allowed.join(", ")))
+                .set_parameter(
+                    "{{ encodings }}",
+                    Value::from(constraint.encodings.as_slice().join(", ")),
+                )
                 .set_code(Charset::BAD_ENCODING_ERROR)
                 .add_violation()?;
         }

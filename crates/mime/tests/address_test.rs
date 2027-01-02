@@ -1,4 +1,4 @@
-//! AddressTest.php at symfony/mime v8.2.2. `assertSame()` of two
+//! AddressTest.php at symfony/mime v8.2.3. `assertSame()` of two
 //! addresses compares their values (an `Address` is a value here).
 //! testCreateWrongArg and testCreateArrayWrongArg are `n/a`: Rust's
 //! types refuse a `stdClass` before the call.

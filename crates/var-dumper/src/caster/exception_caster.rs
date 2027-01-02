@@ -1013,9 +1013,17 @@ pub(crate) fn signature(function: &FunctionInfo) -> String {
             None => ty.to_string(),
         };
         out.push_str(": ");
-        out.push_str(short_name(&name));
+        out.push_str(&short_names(&name));
     }
     out
+}
+
+/// `preg_replace('/[^?|&()\s\\\\]*+\\\\/', '', $type)`: a type with the short
+/// name of each of its classes.
+fn short_names(ty: &str) -> String {
+    ty.split_inclusive(['?', '|', '&', '(', ')', ' '])
+        .map(short_name)
+        .collect()
 }
 
 /// `substr(strrchr('\\'.$name, '\\'), 1)`.

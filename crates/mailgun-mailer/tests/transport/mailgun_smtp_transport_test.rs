@@ -2,7 +2,7 @@
 //!
 //! Upstream: symfony/mailgun-mailer Tests/Transport/MailgunSmtpTransportTest.php
 
-use php2rs_rustfony_mailgun_mailer::transport::add_mailgun_headers;
+use php2rs_rustfony_mailgun_mailer::transport::{add_mailgun_headers, add_tracking_headers};
 use symfony_mailer::header::{MetadataHeader, TagHeader};
 use symfony_mailer::test::api::NativeTracking;
 use symfony_mime::Email;
@@ -50,9 +50,9 @@ const TRACKING: NativeTracking = NativeTracking {
     clicks_texts: ["yes", "no"],
 };
 
-/// `addMailgunHeaders()`, through `ReflectionMethod`.
+/// `addTrackingHeaders()`, through `ReflectionMethod`.
 fn add_headers(email: &mut Email) {
-    add_mailgun_headers(email.get_headers_mut()).expect("headers");
+    add_tracking_headers(email.get_headers_mut()).expect("headers");
 }
 
 #[test]

@@ -14,6 +14,7 @@ use php2rs_rustfony_validator::constraints::file::FileOptions;
 use php2rs_rustfony_validator::constraints::image::{Image, ImageOptions, ImageValidator};
 use php2rs_rustfony_validator::exception::{Class, Error};
 use php2rs_rustfony_validator::test::ConstraintValidatorTestCase;
+use rstest::rstest;
 
 use crate::constraints::file_validator_test_case::{Setup, file_object, fixture};
 
@@ -486,14 +487,14 @@ fn svg_with_violation() -> Vec<SvgCase> {
             "test_landscape_width.svg",
             landscape(),
             Image::LANDSCAPE_NOT_ALLOWED_ERROR,
-            size(Value::Int(600), Value::Int(200)),
+            size(Value::Int(600), Value::Int(240)),
         ),
         // Landscape with height attribute SVG not allowed
         (
             "test_landscape_height.svg",
             landscape(),
             Image::LANDSCAPE_NOT_ALLOWED_ERROR,
-            size(Value::Int(500), Value::Int(300)),
+            size(Value::Int(750), Value::Int(300)),
         ),
         // Landscape with width and height attribute SVG not allowed
         (
@@ -744,19 +745,131 @@ fn assert_landscape_100x50(svg: &str) -> Result<(), Error> {
     Ok(())
 }
 
-#[test]
-fn testSvgSizeIsReadAfterLongNumbers() -> Result<(), Error> {
-    let digits = "1".repeat(500);
+/// Over `provideSvgWithAttributeSpellings()`, `provideSvgRootElements()` and
+/// `provideSvgWithOneDimension()`.
+#[rstest]
+#[case::attributes_ending_with_width(
+    r#"<svg xmlns="http://www.w3.org/2000/svg" width="100" height="50" stroke-width="2"></svg>"#
+)]
+#[case::attributes_ending_with_height(
+    r#"<svg xmlns="http://www.w3.org/2000/svg" width="100" height="50" data-height="2"></svg>"#
+)]
+#[case::attributes_ending_with_view_box(
+    r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50" data-viewBox="0 0 1 1"></svg>"#
+)]
+#[case::width_in_another_attribute(
+    r#"<svg width="100" height="50" data-label=' width="2"'></svg>"#
+)]
+#[case::view_box_in_another_attribute(
+    r#"<svg viewBox="0 0 100 50" data-label=' viewBox="0 0 1 1"'></svg>"#
+)]
+#[case::single_quotes(r"<svg xmlns='http://www.w3.org/2000/svg' width='100' height='50'></svg>")]
+#[case::single_quotes_in_the_view_box(
+    r"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 50'></svg>"
+)]
+#[case::spaces_around_the_equal_sign(
+    r#"<svg xmlns="http://www.w3.org/2000/svg" width = "100" height = "50"></svg>"#
+)]
+#[case::commas_in_the_view_box(
+    r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0,0,100,50"></svg>"#
+)]
+#[case::commas_and_spaces_in_the_view_box(
+    r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox=" 0 , 0 , 100 , 50 "></svg>"#
+)]
+#[case::several_spaces_in_the_view_box(
+    r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0  0   100 50"></svg>"#
+)]
+#[case::prefixed_root_element(
+    r#"<svg:svg xmlns:svg="http://www.w3.org/2000/svg" width="100" height="50"></svg:svg>"#
+)]
+#[case::nested_svg_element(r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 50"><svg width="10" height="10"/></svg>"#)]
+#[case::svg_element_in_a_comment(r#"<?xml version="1.0"?><!-- <svg width="10" height="10"> --><svg xmlns="http://www.w3.org/2000/svg" width="100" height="50"></svg>"#)]
+#[case::svg_element_in_the_doctype(r#"<!DOCTYPE svg [<!ENTITY icon "<svg width='10' height='10'/>">]><svg xmlns="http://www.w3.org/2000/svg" width="100" height="50"></svg>"#)]
+#[case::declaration_instruction_comment_and_doctype(
+    r#"<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<?xml-stylesheet href="style.css" type="text/css"?>
+<!-- Generator: Adobe Illustrator 16.0.0, SVG Export Plug-In -->
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [
+    <!ENTITY ns_svg "http://www.w3.org/2000/svg">
+]>
+<svg xmlns="&ns_svg;" width="100" height="50"></svg>"#
+)]
+#[case::width_and_view_box(
+    r#"<svg xmlns="http://www.w3.org/2000/svg" width="100" viewBox="0 0 10 5"></svg>"#
+)]
+#[case::height_and_view_box(
+    r#"<svg xmlns="http://www.w3.org/2000/svg" height="50" viewBox="0 0 10 5"></svg>"#
+)]
+#[case::percentage_width(
+    r#"<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="50" viewBox="0 0 10 5"></svg>"#
+)]
+fn testSvgSizeIsRead(#[case] svg: &str) -> Result<(), Error> {
+    assert_landscape_100x50(svg)
+}
+
+/// `testSvgSizeIsRead()` over `provideSvgWithLongNumbers()`: `DIGITS` is 500
+/// digits and `DECIMAL` 250 digits on each side of a point.
+#[rstest]
+#[case::width(r#"<svg width="DIGITSx" width="100" height="50"/>"#)]
+#[case::height(r#"<svg height="DIGITSx" width="100" height="50"/>"#)]
+#[case::decimal_width(r#"<svg width="DECIMALx" width="100" height="50"/>"#)]
+#[case::view_box(r#"<svg viewBox="0 0 DIGITSx 1" viewBox="0 0 100 50"/>"#)]
+fn testSvgSizeIsRead_long_numbers(#[case] svg: &str) -> Result<(), Error> {
     let half = "1".repeat(250);
-    let size = r#"width="100" height="50""#;
-    for svg in [
-        format!(r#"<svg width="{digits}x"><svg {size}/></svg>"#),
-        format!(r#"<svg height="{digits}x"><svg {size}/></svg>"#),
-        format!(r#"<svg width="{half}.{half}x"><svg {size}/></svg>"#),
-        format!(r#"<svg viewBox="0 0 {digits}x 1"><svg viewBox="0 0 100 50"/></svg>"#),
-    ] {
-        assert_landscape_100x50(&svg)?;
-    }
+    let svg = svg
+        .replace("DIGITS", &"1".repeat(500))
+        .replace("DECIMAL", &format!("{half}.{half}"));
+    assert_landscape_100x50(&svg)
+}
+
+#[test]
+fn testSvgDimensionFromADecimalViewBoxIsRounded() -> Result<(), Error> {
+    let setup = Setup::new();
+    setup.put_contents(
+        br#"<svg xmlns="http://www.w3.org/2000/svg" width="24" viewBox="0 0 0.1 0.1"></svg>"#,
+    );
+    let mut test = test_case();
+    test.validate(
+        &Value::String(PhpString::from(setup.path.clone())),
+        &image(ImageOptions {
+            allow_square: Some(false),
+            allow_square_message: message(),
+            ..ImageOptions::default()
+        }),
+    )?;
+
+    test.build_violation("myMessage")
+        .set_parameter("{{ width }}", 24)
+        .set_parameter("{{ height }}", 24)
+        .set_code(Image::SQUARE_NOT_ALLOWED_ERROR)
+        .assert_raised();
+    Ok(())
+}
+
+/// Over `provideSvgWithInvalidViewBox()`.
+#[rstest]
+#[case::zero_width(
+    r#"<svg xmlns="http://www.w3.org/2000/svg" width="100" viewBox="0 0 0 5"></svg>"#
+)]
+#[case::negative_height(
+    r#"<svg xmlns="http://www.w3.org/2000/svg" height="50" viewBox="0 0 10 -5"></svg>"#
+)]
+fn testSvgSizeIsNotDetected(#[case] svg: &str) -> Result<(), Error> {
+    let setup = Setup::new();
+    setup.put_contents(svg.as_bytes());
+    let mut test = test_case();
+    test.validate(
+        &Value::String(PhpString::from(setup.path.clone())),
+        &image(ImageOptions {
+            allow_landscape: Some(false),
+            size_not_detected_message: message(),
+            ..ImageOptions::default()
+        }),
+    )?;
+
+    test.build_violation("myMessage")
+        .set_code(Image::SIZE_NOT_DETECTED_ERROR)
+        .assert_raised();
     Ok(())
 }
 
@@ -764,6 +877,6 @@ fn testSvgSizeIsReadAfterLongNumbers() -> Result<(), Error> {
 fn testSvgSizeIsReadAfterATagThatIsNotClosed() -> Result<(), Error> {
     let attributes = r#" width="1" height="1" viewBox="0 0 1 1""#.repeat(500);
     assert_landscape_100x50(&format!(
-        r#"<svg{attributes}<svg width="100" height="50"/>"#
+        r#"<?xml version="1.0"?><!-- <svg{attributes} --><svg width="100" height="50"/>"#
     ))
 }

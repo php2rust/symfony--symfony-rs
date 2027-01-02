@@ -235,7 +235,7 @@ fn convert_to_bytes(memory_limit: &str) -> i64 {
     let max = memory_limit.trim_start_matches('+');
     let mut max = if let Some(hex) = max.strip_prefix("0x") {
         leading_int(hex, 16)
-    } else if max.starts_with('0') {
+    } else if max.starts_with('0') && max[1..].starts_with(|c: char| c.is_ascii_digit()) {
         leading_int(max, 8)
     } else {
         string_to_float(max.as_bytes())

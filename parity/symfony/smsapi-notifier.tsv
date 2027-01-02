@@ -1,4 +1,4 @@
-# symfony/smsapi-notifier at 86906b59f3ee91a15b097dc41cd341d515453114: upstream test	method	status	rust test
+# symfony/smsapi-notifier at 88dfa0204c13887ac8728f4bc05768fecc580618: upstream test	method	status	rust test
 Tests/SmsapiTransportFactoryTest.php	SmsapiTransportFactoryTest::testCreate	ported	crates/smsapi-notifier/tests/smsapi_transport_factory_test.rs::testCreate
 Tests/SmsapiTransportFactoryTest.php	SmsapiTransportFactoryTest::testIncompleteDsnException	ported	crates/smsapi-notifier/tests/smsapi_transport_factory_test.rs::testIncompleteDsnException
 Tests/SmsapiTransportFactoryTest.php	SmsapiTransportFactoryTest::testSupports	ported	crates/smsapi-notifier/tests/smsapi_transport_factory_test.rs::testSupports

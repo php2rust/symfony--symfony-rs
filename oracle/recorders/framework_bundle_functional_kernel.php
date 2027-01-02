@@ -1692,8 +1692,11 @@ foreach ($case['kernels'] as $key => [$rootConfig, $environment, $debug]) {
         $client->sendWebhook('payments', 'payment.succeeded', ['amount' => 42]);
         $kernels[$key]['webhook_run'] = $client->getResponse()->getStatusCode();
     }
-    // The client boots the kernel again: its container now.
-    $container = $kernel->getContainer();
+    // The client boots the kernel again: its container now (the runs of
+    // the native sessions leave it shut down).
+    if (!isset($case['native_sessions'])) {
+        $container = $kernel->getContainer();
+    }
     // Every service of the container, so that PHP declares its class; a
     // service that cannot be made here is left out.
     if (isset($case['all_services']) && $container->has('test.service_container')) {

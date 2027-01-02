@@ -1,4 +1,4 @@
-# symfony/slack-notifier at 3b7a733db4fff33edf54d3db8e2fe64894d32ba2: upstream file	classes	code lines	status	rust files
+# symfony/slack-notifier at 943c61ce4201947cd67f79a2fcdc847ded1dda6f: upstream file	classes	code lines	status	rust files
 Block/AbstractSlackBlock.php	AbstractSlackBlock	9	ported	crates/slack-notifier/src/block.rs
 Block/AbstractSlackBlockElement.php	AbstractSlackBlockElement	9	ported	crates/slack-notifier/src/block.rs
 Block/SlackActionsBlock.php	SlackActionsBlock	22	ported	crates/slack-notifier/src/block/slack_actions_block.rs
@@ -12,7 +12,7 @@ Block/SlackImageBlock.php	SlackImageBlock	12	ported	crates/slack-notifier/src/bl
 Block/SlackImageBlockElement.php	SlackImageBlockElement	12	ported	crates/slack-notifier/src/block/slack_image_block_element.rs
 Block/SlackPlainTextInputBlock.php	SlackPlainTextInputBlock	36	ported	crates/slack-notifier/src/block/slack_plain_text_input_block.rs
 Block/SlackSectionBlock.php	SlackSectionBlock	43	ported	crates/slack-notifier/src/block/slack_section_block.rs
-SlackOptions.php	SlackOptions	110	ported	crates/slack-notifier/src/slack_options.rs
+SlackOptions.php	SlackOptions	115	ported	crates/slack-notifier/src/slack_options.rs
 SlackSentMessage.php	SlackSentMessage	24	ported	crates/slack-notifier/src/slack_sent_message.rs
 SlackTransport.php	SlackTransport	74	ported	crates/slack-notifier/src/slack_transport.rs
 SlackTransportFactory.php	SlackTransportFactory	22	ported	crates/slack-notifier/src/slack_transport_factory.rs

@@ -116,6 +116,24 @@ pub(super) fn register_pools(c: &mut ContainerBuilder, config: &PhpArray) -> Res
         );
     }
 
+    let app_adapter = adapters_of(&pools, "cache.app")
+        .as_array()
+        .and_then(|adapters| adapters.get(&Key::Int(0)))
+        .filter(|adapter| !adapter.is_null())
+        .map(string);
+    let app_adapter_has_provider = match &app_adapter {
+        Some(adapter) if c.has_definition(adapter) => c
+            .get_definition(adapter)?
+            .tag("cache.pool")
+            .get(&Key::Int(0))
+            .and_then(Value::as_array)
+            .is_some_and(|tag| isset(tag, "provider")),
+        _ => false,
+    };
+    let app_adapter_is_native_tag_aware = app_adapter
+        .as_deref()
+        .is_some_and(|adapter| is_native_tag_aware(&Value::Array(strings([adapter]))));
+
     // `$tagAwareId` keeps its value from one pool to the next.
     for (name, pool) in pools.iter() {
         let mut name = config::key(name);
@@ -124,8 +142,14 @@ pub(super) fn register_pools(c: &mut ContainerBuilder, config: &PhpArray) -> Res
             pool.remove(&Key::from("provider"));
         }
         let adapters = get(&pool, "adapters").clone();
-        // no adapter named and a provider given: the DSN decides which adapter to build
-        let is_dsn_pool = !adapters.is_truthy() && isset(&pool, "provider");
+        // no adapter named and a provider given: the DSN decides which adapter to build,
+        // unless the provider is a service for the adapter of "cache.app", or that adapter handles tags natively
+        let mut is_dsn_pool = !adapters.is_truthy() && isset(&pool, "provider");
+        if is_dsn_pool && app_adapter_has_provider {
+            let provider = string(get(&pool, "provider"));
+            is_dsn_pool = !(app_adapter_is_native_tag_aware
+                || provider == CachePoolPass::get_service_provider(c, &provider)?);
+        }
         let adapters = if adapters.is_truthy() {
             adapters.as_array().cloned().unwrap_or_default()
         } else {
@@ -159,7 +183,22 @@ pub(super) fn register_pools(c: &mut ContainerBuilder, config: &PhpArray) -> Res
                     Reference::new("cache.default_marshaller")
                 ],
             );
-            definition.set_factory(php_array![ABSTRACT_ADAPTER, "createAdapter"]);
+            definition
+                .set_factory(php_array![ABSTRACT_ADAPTER, "createAdapter"])
+                .add_method_call(
+                    "setLogger",
+                    PhpArray::list([Value::from(Reference::with_behavior(
+                        "logger",
+                        InvalidBehavior::Ignore,
+                    ))]),
+                    false,
+                )?
+                .add_tag("monolog.logger", php_array!["channel" => "cache"]);
+            pool.union(&php_array![
+                "clearer" => "cache.default_clearer",
+                "reset" => "reset",
+                "pruneable" => true,
+            ]);
             definition
         } else if adapters_out.len() == 1 {
             if let Some(Key::Str(provider)) = &provider
@@ -207,6 +246,10 @@ pub(super) fn register_pools(c: &mut ContainerBuilder, config: &PhpArray) -> Res
                 )?
                 .set_public(get(&pool, "public").is_truthy())
                 .add_tag("cache.taggable", php_array!["pool" => name.as_str()])
+                .add_tag(
+                    "kernel.reset",
+                    php_array!["method" => "reset", "on_shutdown" => "flag"],
+                )
                 .add_tag("monolog.logger", php_array!["channel" => "cache"]);
 
             pool.insert("name", Value::from(name.as_str()));
@@ -217,7 +260,11 @@ pub(super) fn register_pools(c: &mut ContainerBuilder, config: &PhpArray) -> Res
             let id = format!(".{name}.taggable");
             c.register(&id, Some(TAG_AWARE_ADAPTER))?
                 .add_argument(Reference::new(name.as_str()))
-                .add_tag("cache.taggable", php_array!["pool" => name.as_str()]);
+                .add_tag("cache.taggable", php_array!["pool" => name.as_str()])
+                .add_tag(
+                    "kernel.reset",
+                    php_array!["method" => "reset", "on_shutdown" => "flag"],
+                );
             tag_aware_id = id;
         }
 

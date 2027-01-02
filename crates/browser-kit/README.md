@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony BrowserKit
 
-Private workspace crate: a port of `symfony/browser-kit` v8.2.2
-(`e6ec80eb`). MIT; Symfony source and tests copyright Fabien Potencier.
+Private workspace crate: a port of `symfony/browser-kit` v8.2.3
+(`564dcffa`). MIT; Symfony source and tests copyright Fabien Potencier.
 No PHP source code is used. Unofficial, not affiliated with or endorsed by
 Symfony or PHP.
 

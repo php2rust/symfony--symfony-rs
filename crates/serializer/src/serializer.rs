@@ -602,7 +602,12 @@ impl Serializer {
             let mut normalized = PhpArray::new();
             for (key, val) in php::iterate(data).map_err(Error::php)? {
                 let key = Key::from_value(&key).unwrap_or(Key::Int(0));
-                normalized.insert(key, self.normalize(&val, format, context)?);
+                let val = self.normalize(&val, format, context)?;
+                if matches!(data, Value::Array(_)) {
+                    normalized.insert(key, val);
+                } else {
+                    php::insert_item(&mut normalized, key, val);
+                }
             }
             return Ok(Value::Array(normalized));
         }

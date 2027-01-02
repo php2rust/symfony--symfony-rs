@@ -15,6 +15,7 @@ use php2rs_rustfony_http_kernel::event::ControllerArgumentsEvent;
 use php2rs_rustfony_http_kernel::exception::{HttpException, Throwable};
 use php2rs_rustfony_http_kernel::map_payload_attribute::MapUploadedFile;
 use php2rs_rustfony_http_kernel::request_payload_value_resolver::RequestPayloadValueResolver;
+use rstest::rstest;
 use symfony_http_foundation::request::{Create, Request};
 use symfony_http_foundation::request_stack::RequestHandle;
 use symfony_http_foundation::uploaded_file::UploadedFile;
@@ -382,7 +383,7 @@ fn testMultipleFilesArray() {
     }
     let argument = argument(
         "baz",
-        UPLOADED_FILE,
+        "array",
         false,
         None,
         false,
@@ -410,7 +411,7 @@ fn testMultipleFilesArrayConstraints() {
         constraints: file_constraint(50),
         ..MapUploadedFile::default()
     };
-    let argument = argument("baz", UPLOADED_FILE, false, None, false, attribute);
+    let argument = argument("baz", "array", false, None, false, attribute);
 
     let error = resolve(&argument).unwrap_err();
 
@@ -532,4 +533,165 @@ fn testShouldAllowEmptyWhenHasDefaultValue() {
     let data = resolve(&argument).unwrap();
 
     assert_eq!(vec![Value::string("default-value")], data);
+}
+
+/// The violations of the `ValidationFailedException` in an
+/// `HttpException`, as messages and property paths.
+fn violations(error: &Throwable) -> Vec<(String, String)> {
+    let failed = error
+        .downcast_ref::<HttpException>()
+        .and_then(HttpException::get_previous)
+        .and_then(|p| p.downcast_ref::<Error>());
+    match failed.map(|e| &e.class) {
+        Some(Class::ValidationFailed(failed)) => failed
+            .1
+            .iter()
+            .map(|v| {
+                let message = v.get_message().to_php_string();
+                (
+                    message.to_string_lossy().into_owned(),
+                    v.get_property_path().to_owned(),
+                )
+            })
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+fn status(error: &Throwable) -> Option<i64> {
+    error
+        .downcast_ref::<HttpException>()
+        .map(HttpException::get_status_code)
+}
+
+#[rstest]
+#[case::array("array")]
+#[case::iterable("iterable")]
+fn testSingleFileForAListType(#[case] type_: &str) {
+    if !upstream_fetched() {
+        return;
+    }
+    let file = uploaded_file("file-small.txt");
+    let request = post(php_array! { "foo" => file.clone() });
+    let argument = argument("foo", type_, false, None, false, MapUploadedFile::default());
+
+    let data = resolve_with(&resolver(), &request, &argument).unwrap();
+
+    assert_eq!(1, data.len());
+    assert!(data[0].identical(&Value::Array(PhpArray::list([file]))));
+}
+
+fn a_list(file: Value) -> PhpArray {
+    PhpArray::list([file])
+}
+
+fn named_files(file: Value) -> PhpArray {
+    php_array! { "a" => file }
+}
+
+fn nested_list(file: Value) -> PhpArray {
+    PhpArray::list([file.clone(), Value::Array(a_list(file))])
+}
+
+#[rstest]
+#[case::list(a_list, UPLOADED_FILE, false, false, "foo")]
+#[case::named_files(named_files, UPLOADED_FILE, false, false, "foo")]
+#[case::list_for_a_nullable_argument(a_list, UPLOADED_FILE, false, true, "foo")]
+#[case::list_for_a_parent_class(
+    a_list,
+    "Symfony\\Component\\HttpFoundation\\File\\File",
+    false,
+    false,
+    "foo"
+)]
+#[case::nested_list_for_a_variadic_argument(nested_list, UPLOADED_FILE, true, false, "foo[1]")]
+fn testUnexpectedArray(
+    #[case] files: fn(Value) -> PhpArray,
+    #[case] type_: &str,
+    #[case] is_variadic: bool,
+    #[case] is_nullable: bool,
+    #[case] expected_path: &str,
+) {
+    if !upstream_fetched() {
+        return;
+    }
+    let request = post(php_array! { "foo" => files(uploaded_file("file-small.txt")) });
+    let constraint = File::new(FileOptions::default()).unwrap();
+    let attribute = MapUploadedFile {
+        constraints: ConstraintObject::value(Arc::new(constraint)),
+        validation_failed_status_code: 400,
+        ..MapUploadedFile::default()
+    };
+    let argument = argument("foo", type_, is_variadic, None, is_nullable, attribute);
+
+    let error = resolve_with(&resolver(), &request, &argument).unwrap_err();
+
+    assert_eq!(
+        (
+            Some(400),
+            vec![(
+                "This value should be of type file.".to_owned(),
+                expected_path.to_owned()
+            )]
+        ),
+        (status(&error), violations(&error))
+    );
+}
+
+#[test]
+fn testUnexpectedArrayWithoutValidator() {
+    if !upstream_fetched() {
+        return;
+    }
+    payload_fixtures::declare();
+    let serializer = Serializer::new(Vec::new(), Vec::new(), PhpArray::new()).unwrap();
+    let resolver = RequestPayloadValueResolver::new(
+        Arc::new(PayloadSerializerAdapter(serializer)),
+        None,
+        None,
+        None,
+        None,
+    );
+    let request = post(php_array! { "foo" => a_list(uploaded_file("file-small.txt")) });
+    let argument = argument(
+        "foo",
+        UPLOADED_FILE,
+        false,
+        None,
+        false,
+        MapUploadedFile::default(),
+    );
+
+    let error = resolve_with(&resolver, &request, &argument).unwrap_err();
+
+    assert_eq!(
+        (
+            Some(422),
+            Some("Data expected to be of type \"file\" (\"array\" given).".to_owned())
+        ),
+        (
+            status(&error),
+            http_exception(&error).map(|(message, _)| message)
+        )
+    );
+}
+
+#[rstest]
+#[case::array("array")]
+#[case::union("Symfony\\Component\\HttpFoundation\\File\\UploadedFile|array")]
+#[case::iterable("iterable")]
+#[case::mixed("mixed")]
+fn testNestedFilesAreKeptWhenTheTypeAcceptsArrays(#[case] type_: &str) {
+    if !upstream_fetched() {
+        return;
+    }
+    let file = uploaded_file("file-small.txt");
+    let files = php_array! { 0 => file.clone(), "a" => a_list(file) };
+    let request = post(php_array! { "foo" => files.clone() });
+    let argument = argument("foo", type_, false, None, false, MapUploadedFile::default());
+
+    let data = resolve_with(&resolver(), &request, &argument).unwrap();
+
+    assert_eq!(1, data.len());
+    assert!(data[0].identical(&Value::Array(files)));
 }

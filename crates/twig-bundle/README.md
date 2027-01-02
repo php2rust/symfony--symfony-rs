@@ -6,8 +6,8 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 
 # Symfony TwigBundle
 
-Private workspace crate: a port of `symfony/twig-bundle` v8.2.1
-(`4300e642`), grown one part at a time: so far `TwigBundle`, the bundle's
+Private workspace crate: a port of `symfony/twig-bundle` v8.2.3
+(`2d802f17`), grown one part at a time: so far `TwigBundle`, the bundle's
 service files, its `twig` configuration tree, `TwigExtension`, the
 compiler passes, `TemplateController`, `TemplateRouteProcessor`,
 `TemplateIterator` and `TemplateCacheWarmer`.

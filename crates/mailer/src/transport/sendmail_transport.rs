@@ -11,6 +11,8 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
+#[cfg(feature = "rate-limiter")]
+use symfony_rate_limiter::RateLimiterFactoryInterface;
 
 use crate::exception::{Class, Error, Result};
 use crate::sent_message::SentMessage;
@@ -225,6 +227,16 @@ impl TransportInterface for SendmailTransport {
 
     fn abstract_transport(&self) -> Option<&AbstractTransport> {
         Some(&self.base)
+    }
+
+    /// The transport of the `-bs` mode sends the messages, so the limiter
+    /// is also for it.
+    #[cfg(feature = "rate-limiter")]
+    fn set_rate_limiter_factory(&self, rate_limiter_factory: Arc<dyn RateLimiterFactoryInterface>) {
+        if let Some(transport) = &self.transport {
+            transport.set_rate_limiter_factory(rate_limiter_factory.clone());
+        }
+        self.base.set_rate_limiter_factory(rate_limiter_factory);
     }
 
     fn stop_connection(&self) -> Result<()> {

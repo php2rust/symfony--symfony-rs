@@ -53,12 +53,7 @@ impl<I: Iterator<Item = Result<F, Error>>, F: FileInfo> Iterator for Filecontent
             if f.is_dir() || !f.is_readable() {
                 return Ok(false);
             }
-            let content = f.get_contents()?.unwrap_or_default();
-            // `!$content`: an empty string or "0"
-            if content.is_empty() || content == b"0" {
-                return Ok(false);
-            }
-            Ok(filter.is_accepted(&content))
+            Ok(filter.is_accepted(&f.get_contents()?.unwrap_or_default()))
         })
     }
 }

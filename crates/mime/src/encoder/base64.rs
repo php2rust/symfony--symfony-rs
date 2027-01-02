@@ -1,10 +1,9 @@
 //! Port of Symfony\Component\Mime\Encoder\Base64Encoder,
 //! `Base64ContentEncoder` and `Base64MimeHeaderEncoder`.
 //!
-//! `Base64ContentEncoder::encodeByteStream()` appends PHP's
-//! `convert.base64-encode` filter with `line-length` and `\r\n` breaks;
-//! here the stream is read whole and encoded the same way (no break after
-//! the last line). `Base64MimeHeaderEncoder` with the `iso-2022-jp`
+//! `Base64ContentEncoder::encodeByteStream()` reads the stream to its end,
+//! then gives the chunks of whole lines that upstream's generator gives
+//! while it reads. `Base64MimeHeaderEncoder` with the `iso-2022-jp`
 //! charset calls `mb_encode_mimeheader()`, which is not ported
 //! (`Class::NotPorted`).
 //!
@@ -16,7 +15,9 @@ use std::io::Read;
 
 use php2rs_compatibility_tools::value::base64;
 
-use super::{ContentEncoderInterface, EncoderInterface, MimeHeaderEncoderInterface, read_all};
+use super::{
+    ContentEncoderInterface, EncoderInterface, MimeHeaderEncoderInterface, READ_LENGTH, read_all,
+};
 use crate::exception::{Class, Error, Result};
 
 /// `Base64Encoder`.
@@ -124,10 +125,34 @@ impl ContentEncoderInterface for Base64ContentEncoder {
         stream: &mut dyn Read,
         max_line_length: i64,
     ) -> Result<Vec<Vec<u8>>> {
-        let length = line_length(max_line_length);
-        let encoded = base64::encode(&read_all(stream)?).into_bytes();
-        let lines: Vec<&[u8]> = encoded.chunks(length).collect();
-        Ok(vec![lines.join(&b"\r\n"[..])])
+        let max_line_length = line_length(max_line_length);
+        // whole lines only, so that a chunk has no padding but the last one
+        let whole_lines = 3 * max_line_length;
+        let line_length = i64::try_from(max_line_length).unwrap_or(76);
+        let content = read_all(stream)?;
+        let mut chunks: Vec<Vec<u8>> = Vec::new();
+        let mut push = |data: &[u8]| {
+            let mut chunk = if chunks.is_empty() {
+                Vec::new()
+            } else {
+                b"\r\n".to_vec()
+            };
+            chunk.extend_from_slice(&Base64Encoder::encode(data, 0, line_length));
+            chunks.push(chunk);
+        };
+        let (mut start, mut read) = (0, 0);
+        while read < content.len() {
+            read = (read + READ_LENGTH).min(content.len());
+            let length = (read - start) / whole_lines * whole_lines;
+            if length > 0 {
+                push(&content[start..start + length]);
+                start += length;
+            }
+        }
+        if start < content.len() {
+            push(&content[start..]);
+        }
+        Ok(chunks)
     }
 
     fn get_name(&self) -> &'static str {

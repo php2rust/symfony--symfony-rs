@@ -867,3 +867,111 @@ fn testLoadContextsOnClass() {
         attribute("bar").get_denormalization_contexts()
     );
 }
+
+/// The anonymous loader that runs the chain again for the metadata of
+/// `nested` while the chain loads a class. Upstream's loader holds the
+/// chain; the chain is given to it after it is made.
+#[derive(Default)]
+struct NestingLoader {
+    chain: std::sync::OnceLock<std::sync::Weak<LoaderChain>>,
+    /// The class that starts a nested load, and the class it loads.
+    nested: Option<(String, String)>,
+    nested_metadata: Mutex<Option<ClassMetadata>>,
+}
+
+impl LoaderInterface for NestingLoader {
+    fn load_class_metadata(&self, metadata: &mut ClassMetadata) -> Result<bool> {
+        let Some((class, nested)) = &self.nested else {
+            return Ok(false);
+        };
+        let mut started = self.nested_metadata.lock().unwrap();
+        if metadata.get_name() == class && started.is_none() {
+            *started = Some(ClassMetadata::new(nested, None));
+            drop(started);
+            let mut nested = ClassMetadata::new(nested, None);
+            let chain = self.chain.get().unwrap().upgrade().unwrap();
+            chain.load_class_metadata(&mut nested)?;
+            *self.nested_metadata.lock().unwrap() = Some(nested);
+        }
+        Ok(false)
+    }
+}
+
+/// A loader of the chain by reference.
+struct Shared<L>(Arc<L>);
+
+impl<L: LoaderInterface> LoaderInterface for Shared<L> {
+    fn load_class_metadata(&self, metadata: &mut ClassMetadata) -> Result<bool> {
+        self.0.load_class_metadata(metadata)
+    }
+}
+
+fn nesting_loader(class: &str, nested: &str) -> Arc<NestingLoader> {
+    Arc::new(NestingLoader {
+        nested: Some((local(class), local(nested))),
+        ..NestingLoader::default()
+    })
+}
+
+#[test]
+fn testLoadDiscriminatorMapTypeThroughChainWithANestedLoadOfTheSameClass() {
+    let parent = "_DiscriminatorMapParent";
+    let types = [("first", "_DiscriminatorMapFirstChild")];
+    let nesting_loader = nesting_loader(parent, parent);
+    let chain = Arc::new(LoaderChain::new(vec![
+        Arc::new(loader_with_types(parent, &types)),
+        Arc::new(Shared(nesting_loader.clone())),
+    ]));
+    nesting_loader.chain.set(Arc::downgrade(&chain)).unwrap();
+
+    let metadata = loaded(&*chain, parent);
+
+    let nested_metadata = nesting_loader.nested_metadata.lock().unwrap();
+    for metadata in [nested_metadata.as_ref().unwrap(), &metadata] {
+        assert_eq!(
+            local_types(&types),
+            metadata
+                .get_class_discriminator_mapping()
+                .unwrap()
+                .get_types_mapping()
+        );
+    }
+}
+
+/// The anonymous loader that gives `_DeferredDiscriminatorParent` an empty
+/// map.
+struct EmptyMapLoader;
+
+impl LoaderInterface for EmptyMapLoader {
+    fn load_class_metadata(&self, metadata: &mut ClassMetadata) -> Result<bool> {
+        if metadata.get_name() == local("_DeferredDiscriminatorParent") {
+            metadata.set_class_discriminator_mapping(Some(ClassDiscriminatorMapping::new(
+                "type",
+                Vec::new(),
+                None,
+            )));
+        }
+        Ok(true)
+    }
+}
+
+#[test]
+fn testLoadDiscriminatorMapTypeThroughChainWithANestedLoadOfAnotherClass() {
+    let parent = "_DeferredDiscriminatorParent";
+    let types = [("child", "_DeferredDiscriminatorChild")];
+    let nesting_loader = nesting_loader(parent, "_DiscriminatorMapFirstChild");
+    let chain = Arc::new(LoaderChain::new(vec![
+        Arc::new(Shared(nesting_loader.clone())),
+        Arc::new(loader_with_types(parent, &types)),
+        Arc::new(EmptyMapLoader),
+    ]));
+    nesting_loader.chain.set(Arc::downgrade(&chain)).unwrap();
+
+    assert_eq!(
+        local_types(&types),
+        loaded(&*chain, parent)
+            .get_class_discriminator_mapping()
+            .unwrap()
+            .get_types_mapping()
+    );
+}

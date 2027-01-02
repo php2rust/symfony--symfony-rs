@@ -176,3 +176,18 @@ fn testUnserializeRejectsObjectInTypedIdProperty() {
 
     assert_rejected(&payload);
 }
+
+#[test]
+fn testGetHitCountIncreasesByExactHitsAdded() {
+    let _clock = time_sensitive();
+    let mut window = SlidingWindow::new("foo", 10).unwrap();
+    window.add(10);
+
+    sleep(19);
+    let mut window = SlidingWindow::create_from_previous_window(&window, 10).unwrap();
+
+    let before = window.get_hit_count();
+    window.add(10);
+
+    assert_eq!(before + 10, window.get_hit_count());
+}

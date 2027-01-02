@@ -22,7 +22,7 @@
 
 use std::cell::RefCell;
 use std::collections::HashMap;
-use std::rc::Rc;
+use std::rc::{Rc, Weak};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -144,7 +144,18 @@ fn type_error(class: &str, position: i64, name: &str, ty: &str, given: &Value) -
     )
 }
 
-/// `new ProfilerExtension($profile, $stopwatch)`.
+/// The key of the next service in [`PROFILER_EXTENSIONS`].
+static NEXT_PROFILER_EXTENSION: AtomicU64 = AtomicU64::new(0);
+
+thread_local! {
+    /// The extensions that the environments of this thread made from each
+    /// `twig.extension.profiler` service.
+    static PROFILER_EXTENSIONS: RefCell<HashMap<u64, Vec<Weak<ProfilerExtension>>>> =
+        RefCell::new(HashMap::new());
+}
+
+/// `new ProfilerExtension($profile, $stopwatch)`. `reset()` resets the
+/// extensions of the thread that calls it.
 fn construct_profiler_extension(arguments: &PhpArray) -> Result<Value, Error> {
     let profile = argument(arguments, 0, "profile")
         .cloned()
@@ -172,14 +183,26 @@ fn construct_profiler_extension(arguments: &PhpArray) -> Result<Value, Error> {
             )
         })?),
     };
-    Ok(ExtensionObject::value(
-        ProfilerExtension::CLASS,
-        move || {
-            let extension: Rc<dyn Extension> =
-                Rc::new(ProfilerExtension::new(profile.profile(), stopwatch.clone()));
-            Ok(extension)
-        },
-    ))
+    let id = NEXT_PROFILER_EXTENSION.fetch_add(1, Ordering::Relaxed);
+    let service = ExtensionObject::new(ProfilerExtension::CLASS, move || {
+        let extension = Rc::new(ProfilerExtension::new(profile.profile(), stopwatch.clone()));
+        PROFILER_EXTENSIONS.with_borrow_mut(|extensions| {
+            let extensions = extensions.entry(id).or_default();
+            extensions.retain(|extension| extension.strong_count() > 0);
+            extensions.push(Rc::downgrade(&extension));
+        });
+        Ok(extension as Rc<dyn Extension>)
+    })
+    .with_reset(move || {
+        let extensions: Vec<Rc<ProfilerExtension>> = PROFILER_EXTENSIONS.with_borrow(|all| {
+            let extensions = all.get(&id).into_iter().flatten();
+            extensions.filter_map(Weak::upgrade).collect()
+        });
+        for extension in extensions {
+            extension.reset();
+        }
+    });
+    Ok(service.into_value())
 }
 
 /// Declares to `registry` the constructors of the bridge's run-time Twig

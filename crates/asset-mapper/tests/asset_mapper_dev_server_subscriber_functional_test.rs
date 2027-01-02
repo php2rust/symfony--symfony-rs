@@ -3,6 +3,18 @@
 //!
 //! Upstream: symfony/asset-mapper Tests/AssetMapperDevServerSubscriberFunctionalTest.php
 
+use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
+
+use symfony_event_dispatcher::EventDispatcherInterface as _;
+use symfony_http_foundation::request_stack::{RequestHandle, RequestStack};
+use symfony_http_kernel::controller::ResponseHandle;
+use symfony_http_kernel::exception::Throwable;
+use symfony_http_kernel::profiler::file_profiler_storage::FileProfilerStorage;
+use symfony_http_kernel::profiler::{ProfileRef, Profiler};
+use symfony_http_kernel::profiler_listener::{ProfilerListener, ProfilerListenerTarget};
+
+use crate::common::ScratchDir;
 use crate::kernel::{AssetMapperTestAppKernel, Client, lock};
 
 fn header(client: &Client, name: &str) -> Option<String> {
@@ -96,4 +108,81 @@ fn testPreDigestedAssetIsReturned() {
         "/* already-abcdefVWXYZ0123456789.digested.css */\nbody {}\n",
         String::from_utf8_lossy(&client.internal_content())
     );
+}
+
+/// The lazy profiler that `profiler_listener` has in the `profiler`
+/// environment: `instances` counts the profilers it makes, each with its
+/// `InstantiationCountingDataCollector`.
+struct LazyProfiler {
+    storage: Arc<FileProfilerStorage>,
+    profiler: OnceLock<Mutex<Profiler>>,
+    instances: Arc<AtomicI64>,
+}
+
+impl LazyProfiler {
+    fn profiler(&self) -> &Mutex<Profiler> {
+        self.profiler.get_or_init(|| {
+            self.instances.fetch_add(1, Ordering::SeqCst);
+            Mutex::new(Profiler::new(Arc::clone(&self.storage) as _, None, true))
+        })
+    }
+}
+
+impl ProfilerListenerTarget for LazyProfiler {
+    fn enable(&self) {
+        self.profiler().enable();
+    }
+
+    fn disable(&self) {
+        self.profiler().disable();
+    }
+
+    fn collect(
+        &self,
+        request: &RequestHandle,
+        response: &ResponseHandle,
+        exception: Option<&Throwable>,
+    ) -> Result<Option<ProfileRef>, Throwable> {
+        self.profiler().collect(request, response, exception)
+    }
+
+    fn save_profile(&self, profile: &ProfileRef) -> Result<bool, Throwable> {
+        self.profiler().save_profile(profile)
+    }
+}
+
+#[test]
+fn testGettingAssetDoesNotBuildTheProfiler() {
+    let _lock = lock();
+    let kernel = AssetMapperTestAppKernel::boot();
+    let instances = Arc::new(AtomicI64::new(0));
+    let directory = ScratchDir::new("profiler");
+    let dsn = format!("file:{}", String::from_utf8_lossy(&directory.path("")));
+    let listener = ProfilerListener::new(
+        Arc::new(LazyProfiler {
+            storage: Arc::new(FileProfilerStorage::new(&dsn).unwrap()),
+            profiler: OnceLock::new(),
+            instances: Arc::clone(&instances),
+        }),
+        RequestStack::default(),
+        None,
+        false,
+        false,
+        None,
+    );
+    kernel
+        .event_dispatcher
+        .add_subscriber(Arc::new(listener))
+        .expect("the listener");
+    let mut client = kernel.client();
+
+    client.request("GET", "/assets/file1-s0Rct6h.css");
+    assert_eq!(200, status(&client));
+    assert!(header(&client, "X-Debug-Token").is_none());
+    assert_eq!(0, instances.load(Ordering::SeqCst));
+
+    client.request("GET", "/assets/unknown.css");
+    assert_eq!(404, status(&client));
+    assert!(header(&client, "X-Debug-Token").is_some());
+    assert_eq!(1, instances.load(Ordering::SeqCst));
 }

@@ -89,6 +89,14 @@ fn testSaveWithDifferentKeysOnSameResources() {
 }
 
 #[test]
+fn testAnotherKeyCannotRefreshTheLock() {
+    let Some((host, _guard)) = setup() else {
+        return;
+    };
+    base::another_key_cannot_refresh_the_lock(&get_store(&host), CLASS);
+}
+
+#[test]
 fn testSaveTwice() {
     let Some((host, _guard)) = setup() else {
         return;
@@ -202,9 +210,94 @@ impl MemcachedInterface for MemcachedMock {
         php_memcached::RES_SUCCESS
     }
 
+    fn get_result_message(&self) -> String {
+        String::new()
+    }
+
     fn get_option(&self, _option: i64) -> Value {
         Value::Bool(false)
     }
+
+    fn get_server_list(&self) -> Vec<Server> {
+        Vec::new()
+    }
+}
+
+#[test]
+fn testUnavailableMemcachedDoesNotReportLockContention() {
+    let store = MemcachedStore::with_memcached(Arc::new(Memcached::new(None))).unwrap();
+
+    let e = store
+        .save(&Key::new(test_method(
+            "testUnavailableMemcachedDoesNotReportLockContention",
+        )))
+        .unwrap_err();
+    assert!(
+        e.is_a("Symfony\\Component\\Lock\\Exception\\LockStorageException"),
+        "{e:?}"
+    );
+}
+
+/// `createStub(\Memcached::class)` of
+/// `testFailedServerRemovedFromThePoolCanBeRetried`: one of two servers is
+/// marked dead, so every call fails.
+#[derive(Debug)]
+struct DeadServerStub;
+
+impl MemcachedInterface for DeadServerStub {
+    fn add(&self, _key: &[u8], _value: &Value, _expiration: i64) -> bool {
+        false
+    }
+
+    fn cas(&self, _cas_token: u64, _key: &[u8], _value: &Value, _expiration: i64) -> bool {
+        false
+    }
+
+    fn delete(&self, _key: &[u8]) -> bool {
+        false
+    }
+
+    fn get(&self, _key: &[u8]) -> Option<Value> {
+        None
+    }
+
+    fn get_extended(&self, _key: &[u8]) -> Option<(Value, u64)> {
+        None
+    }
+
+    fn get_result_code(&self) -> i64 {
+        php_memcached::RES_SERVER_MARKED_DEAD
+    }
+
+    fn get_result_message(&self) -> String {
+        String::new()
+    }
+
+    fn get_option(&self, _option: i64) -> Value {
+        Value::Null
+    }
+
+    fn get_server_list(&self) -> Vec<Server> {
+        ["a", "b"]
+            .map(|host| Server {
+                host: host.as_bytes().to_vec(),
+                port: 0,
+                weight: 0,
+            })
+            .into()
+    }
+}
+
+#[test]
+fn testFailedServerRemovedFromThePoolCanBeRetried() {
+    let store = MemcachedStore::with_memcached(Arc::new(DeadServerStub)).unwrap();
+
+    let e = store
+        .save(&Key::new(test_method(
+            "testFailedServerRemovedFromThePoolCanBeRetried",
+        )))
+        .unwrap_err();
+    assert!(e.is_conflicted(), "{e:?}");
 }
 
 #[test]

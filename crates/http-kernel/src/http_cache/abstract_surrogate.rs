@@ -27,7 +27,7 @@ pub(crate) fn foundation(error: symfony_http_foundation::exception::Error) -> Th
     Arc::new(error)
 }
 
-pub(crate) fn runtime(message: impl Into<PhpString>) -> Throwable {
+fn runtime(message: impl Into<PhpString>) -> Throwable {
     PhpException::new(PhpClass::RuntimeException, message).throwable()
 }
 
@@ -60,8 +60,8 @@ pub(crate) fn split_capture(pattern: &Pcre, subject: &[u8]) -> Result<Vec<Vec<u8
             continue;
         }
         chunks.push(subject[last..start].to_vec());
-        if let Some(Some((s, e))) = groups.get(1) {
-            chunks.push(subject[*s..*e].to_vec());
+        for group in groups.iter().skip(1) {
+            chunks.push(group.map_or_else(Vec::new, |(s, e)| subject[s..e].to_vec()));
         }
         last = end;
         pos = if end == start { end + 1 } else { end };

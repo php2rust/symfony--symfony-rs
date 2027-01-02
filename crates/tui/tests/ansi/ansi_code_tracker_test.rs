@@ -92,7 +92,7 @@ fn testStyledUnderlinesAreKeptAcrossLines(mut tracker: AnsiCodeTracker) {
         "Also when scanning text."
     );
 
-    tracker.process_text(b"\x1b[38:2::255:0:0;5m");
+    tracker.process_text(b"\x1b[31:5;5m");
     assert_eq!(
         "\x1b[4:5;5;58;5;1m",
         active(&tracker),
@@ -470,4 +470,38 @@ fn testAHyperlinkStaysOpenUntilClosed(mut tracker: AnsiCodeTracker) {
     tracker.process(b"\x1b]8;;\x1b\\");
     assert_eq!("", active(&tracker), "Closed, with ST too.");
     assert_eq!("", line_end_reset(&tracker));
+}
+
+#[rstest]
+#[case::rgb_fg_with_an_empty_color_space("\x1b[38:2::255:0:0m", "\x1b[38:2::255:0:0m")]
+#[case::rgb_fg_without_a_color_space("\x1b[38:2:255:0:0m", "\x1b[38:2:255:0:0m")]
+#[case::rgb_bg("\x1b[48:2::0:0:0m", "\x1b[48:2::0:0:0m")]
+#[case::_256_color_fg("\x1b[38:5:82m", "\x1b[38:5:82m")]
+#[case::_256_color_bg("\x1b[48:5:0m", "\x1b[48:5:0m")]
+#[case::underline_color_with_a_curly_underline(
+    "\x1b[4:3;58:2::255:0:0m",
+    "\x1b[4:3;58:2::255:0:0m"
+)]
+#[case::fg_and_bg_between_attributes(
+    "\x1b[1;38:5:1;48:2::0:255:0;3m",
+    "\x1b[1;3;38:5:1;48:2::0:255:0m"
+)]
+#[case::mixed_with_semicolons("\x1b[38;5;1;48:5:2;4m", "\x1b[4;38;5;1;48:5:2m")]
+#[case::replaces_a_color_with_semicolons("\x1b[38;2;1;2;3;38:5:4m", "\x1b[38:5:4m")]
+#[case::replaced_by_a_basic_color("\x1b[38:5:4;31m", "\x1b[31m")]
+#[case::turned_off("\x1b[38:5:1;48:5:2;58:5:3;39;49;59m", "")]
+#[case::missing_rgb_component("\x1b[38:2:255:0;1m", "\x1b[1m")]
+#[case::missing_color_number("\x1b[48:5;1m", "\x1b[1m")]
+#[case::other_parameter_with_colons("\x1b[31:5:1;1m", "\x1b[1m")]
+fn testColorsWrittenWithColonsAreTracked(
+    mut tracker: AnsiCodeTracker,
+    #[case] sequence: &str,
+    #[case] expected: &str,
+) {
+    tracker.process(sequence.as_bytes());
+    assert_eq!(expected, active(&tracker));
+
+    let mut tracker = AnsiCodeTracker::new();
+    tracker.process_text(format!("a{sequence}b").as_bytes());
+    assert_eq!(expected, active(&tracker), "Also when scanning text.");
 }

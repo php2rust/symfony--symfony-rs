@@ -1,4 +1,4 @@
-//! FilteringProviderTest.php at symfony/translation v8.2.2. Names and
+//! FilteringProviderTest.php at symfony/translation v8.2.3. Names and
 //! assertions are PHPUnit's; the provider mock records the arguments of
 //! `read()`.
 //!

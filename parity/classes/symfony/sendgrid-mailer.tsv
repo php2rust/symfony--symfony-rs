@@ -1,7 +1,7 @@
-# symfony/sendgrid-mailer at 8669cbbd3acd6ee64dd217fe3a003e8e8cb967d5: upstream file	classes	code lines	status	rust files
+# symfony/sendgrid-mailer at b9c141b6d4ed12f60c313d247ca975480bbe1370: upstream file	classes	code lines	status	rust files
 Header/SuppressionGroupHeader.php	SuppressionGroupHeader	22	ported	crates/sendgrid-mailer/src/header/suppression_group_header.rs
 RemoteEvent/SendgridPayloadConverter.php	SendgridPayloadConverter	40	ported	crates/sendgrid-mailer/src/remote_event/sendgrid_payload_converter.rs
-Transport/SendgridApiTransport.php	SendgridApiTransport	185	ported	crates/sendgrid-mailer/src/transport/sendgrid_api_transport.rs
-Transport/SendgridSmtpTransport.php	SendgridSmtpTransport	63	ported	crates/sendgrid-mailer/src/transport/sendgrid_smtp_transport.rs
+Transport/SendgridApiTransport.php	SendgridApiTransport	186	ported	crates/sendgrid-mailer/src/transport/sendgrid_api_transport.rs
+Transport/SendgridSmtpTransport.php	SendgridSmtpTransport	75	ported	crates/sendgrid-mailer/src/transport/sendgrid_smtp_transport.rs
 Transport/SendgridTransportFactory.php	SendgridTransportFactory	27	ported	crates/sendgrid-mailer/src/transport/sendgrid_transport_factory.rs
-Webhook/SendgridRequestParser.php	SendgridRequestParser	76	ported	crates/sendgrid-mailer/src/webhook/sendgrid_request_parser.rs
+Webhook/SendgridRequestParser.php	SendgridRequestParser	84	ported	crates/sendgrid-mailer/src/webhook/sendgrid_request_parser.rs

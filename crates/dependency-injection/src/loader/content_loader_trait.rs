@@ -12,7 +12,7 @@
 
 use std::sync::{Mutex, PoisonError};
 
-use php2rs_compatibility_tools::value::{Key, PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value, php_array};
 use symfony_config::{Class, Error as ConfigError};
 use symfony_deprecation_contracts::trigger_deprecation;
 use symfony_yaml::TaggedValue;
@@ -28,7 +28,8 @@ use crate::compiler::deep_clone::deep_clone;
 use crate::container_builder::ContainerBuilder;
 use crate::container_interface::InvalidBehavior;
 use crate::definition::Definition;
-use crate::exception::{Error, ErrorKind};
+use crate::dumper::expression_text;
+use crate::exception::Error;
 use crate::object::{downcast, object_value};
 use crate::reference::Reference;
 
@@ -261,12 +262,14 @@ impl ContentLoader {
             .unwrap_or_else(PoisonError::into_inner)
     }
 
-    /// `loadContent($content, $path)`.
+    /// `loadContent($content, $path, $when)`: `when` is the key of the
+    /// content of one environment, or empty.
     pub(crate) fn load_content(
         &self,
         fl: &FileLoader,
         content: &PhpArray,
         path: &str,
+        when: &str,
     ) -> CResult<()> {
         // imports
         self.parse_imports(fl, content, path)?;
@@ -308,7 +311,10 @@ impl ContentLoader {
             };
             *self.anonymous() = (
                 0,
-                format!("~{}", ContainerBuilder::hash(&Value::from(relative))),
+                format!(
+                    "~{}",
+                    ContainerBuilder::hash(&Value::from(format!("{relative}{when}")))
+                ),
             );
         }
         fl.set_current_dir(&php2rs_compatibility_tools::value::path::dirname_str(path));
@@ -544,13 +550,15 @@ impl ContentLoader {
             )));
         }
 
-        if let Value::String(target) = service
-            && target.as_bytes().starts_with(b"@")
-        {
-            let alias = Alias::new(
-                String::from_utf8_lossy(&target.as_bytes()[1..]).into_owned(),
-                false,
-            );
+        let target = match service {
+            Value::String(target) => target
+                .as_bytes()
+                .strip_prefix(b"@")
+                .map(|id| String::from_utf8_lossy(id).into_owned()),
+            _ => Reference::from_value(service).map(|reference| reference.id().to_owned()),
+        };
+        if let Some(target) = target {
+            let alias = Alias::new(target, false);
 
             if let Some(public) = opt(defaults, "public") {
                 alias.set_public(public.is_truthy());
@@ -1198,6 +1206,13 @@ impl ContentLoader {
             ])));
         }
 
+        let expression = expression_text(callable).map(|text| {
+            let mut out = b"@=".to_vec();
+            out.extend_from_slice(text.as_bytes());
+            Value::String(PhpString::from(out))
+        });
+        let callable = expression.as_ref().unwrap_or(callable);
+
         if let Value::String(string) = callable {
             let bytes = string.as_bytes();
             if bytes.starts_with(b"@=") {
@@ -1342,19 +1357,9 @@ impl ContentLoader {
                     )));
                 };
 
-                let mut env_expr = Value::String(env_expr.clone());
-                // The container lock is released before the match.
-                let resolved = lock(fl.container())
-                    .get_parameter_bag()
-                    .resolve_value(&env_expr, &[]);
-                match resolved {
-                    Ok(resolved) => env_expr = resolved,
-                    Err(e) if e.is(&ErrorKind::ParameterNotFound) => {}
-                    Err(e) => return Err(cfg(e)),
-                }
-
                 let argument =
-                    EnvClosureArgument::new(s(&env_expr), default, *stringable).map_err(cfg)?;
+                    EnvClosureArgument::new(env_expr.to_string_lossy(), default, *stringable)
+                        .map_err(cfg)?;
                 return Ok(object_value(argument));
             }
             if tag == "service_locator" {

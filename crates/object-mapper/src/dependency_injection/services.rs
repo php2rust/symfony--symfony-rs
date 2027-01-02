@@ -19,9 +19,8 @@ use super::ReverseMappingPass;
 use super::factory_services::{self, class_factory_of, names_factory_of, property_factory_of};
 use crate::metadata::reverse_class_object_mapper_metadata_factory::class_map_from_value;
 use crate::metadata::{
-    EnumMappingMetadataFactory, ObjectMapperMetadataFactoryInterface,
-    PropertyTypeMappingMetadataFactory, ReflectionObjectMapperMetadataFactory,
-    ReverseClassObjectMapperMetadataFactory,
+    ObjectMapperMetadataFactoryInterface, PropertyTypeMappingMetadataFactory,
+    ReflectionObjectMapperMetadataFactory, ReverseClassObjectMapperMetadataFactory,
 };
 use crate::object_mapper::{Config, Locator};
 use crate::object_mapper_interface::{mapper_of, mapper_value};
@@ -244,14 +243,14 @@ fn new_object_mapper(arguments: &PhpArray) -> DiResult<Value> {
     Ok(mapper_value(ObjectMapper::with_config(config)))
 }
 
-/// A metadata factory whose only argument is the factory it decorates.
-fn add_decorator(
-    registry: &mut ClassRegistry,
-    class: &'static str,
-    decorate: fn(
-        Arc<dyn ObjectMapperMetadataFactoryInterface>,
-    ) -> Arc<dyn ObjectMapperMetadataFactoryInterface>,
-) {
+/// Makes a decorating factory from the inner one and the service's arguments.
+type Decorate = fn(
+    Arc<dyn ObjectMapperMetadataFactoryInterface>,
+    &PhpArray,
+) -> DiResult<Arc<dyn ObjectMapperMetadataFactoryInterface>>;
+
+/// A metadata factory whose first argument is the factory it decorates.
+fn add_decorator(registry: &mut ClassRegistry, class: &'static str, decorate: Decorate) {
     add_class(
         registry,
         class,
@@ -265,7 +264,7 @@ fn add_decorator(
             )?;
             Ok(Value::new_object(MetadataFactoryObject {
                 class,
-                factory: decorate(inner),
+                factory: decorate(inner, arguments)?,
             }))
         },
     );
@@ -312,11 +311,9 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             }))
         },
     );
-    add_decorator(registry, ENUM_FACTORY, |inner| {
-        Arc::new(EnumMappingMetadataFactory::new(inner))
-    });
-    add_decorator(registry, PROPERTY_TYPE_FACTORY, |inner| {
-        Arc::new(PropertyTypeMappingMetadataFactory::new(inner))
+    add_decorator(registry, ENUM_FACTORY, factory_services::new_enum_factory);
+    add_decorator(registry, PROPERTY_TYPE_FACTORY, |inner, _| {
+        Ok(Arc::new(PropertyTypeMappingMetadataFactory::new(inner)))
     });
     add_class(
         registry,

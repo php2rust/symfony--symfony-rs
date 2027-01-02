@@ -1,4 +1,4 @@
-# symfony/line-bot-notifier at 69ae12950852b495b8ab0670d4e46b3379a40da3: upstream file	classes	code lines	status	rust files
+# symfony/line-bot-notifier at 8897b716a45d3440ec50ba2319fc1b03c5b0ff6a: upstream file	classes	code lines	status	rust files
 LineBotOptions.php	LineBotOptions	22	ported	crates/line-bot-notifier/src/line_bot_options.rs
 LineBotTransport.php	LineBotTransport	70	ported	crates/line-bot-notifier/src/line_bot_transport.rs
 LineBotTransportFactory.php	LineBotTransportFactory	27	ported	crates/line-bot-notifier/src/line_bot_transport_factory.rs

@@ -220,7 +220,7 @@ impl ReceiverInterface for InMemoryTransport {
                         .available_at
                         .iter()
                         .find(|(key, _)| key == id)
-                        .is_none_or(|(_, at)| now > *at)
+                        .is_none_or(|(_, at)| now >= *at)
                 })
                 .take(fetch_size)
                 .cloned()

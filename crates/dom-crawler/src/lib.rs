@@ -19,6 +19,7 @@ pub mod field;
 pub mod form;
 pub mod form_field_registry;
 pub mod html5;
+pub mod html_encoding;
 pub mod image;
 pub mod link;
 mod markup_declarations;

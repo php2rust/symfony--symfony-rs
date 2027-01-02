@@ -69,26 +69,76 @@ fn testNativeClockGivesSameResultAsReferenceDate() -> TestResult {
     for timezone in [None, Some("America/New_York")] {
         let timezone = timezone.map(DateTimeZone::new).transpose()?;
         for datetime in provideDatetimeStrings() {
-            let reference =
-                DateTimeImmutable::new("now", Some(&DateTimeZone::new("Europe/Madrid")?))?;
-            let expected = DatePoint::new(datetime, timezone.as_ref(), Some(&reference))?;
+            let with_reference = || -> Result<DatePoint, DateError> {
+                let reference =
+                    DateTimeImmutable::new("now", Some(&DateTimeZone::new("Europe/Madrid")?))?;
+                DatePoint::new(datetime, timezone.as_ref(), Some(&reference))
+            };
+            let before = with_reference()?;
             let date = DatePoint::new(datetime, timezone.as_ref(), None)?;
+            let after = with_reference()?;
 
             assert_eq!(
-                expected.get_timezone().get_name(),
+                before.get_timezone().get_name(),
                 date.get_timezone().get_name(),
                 "{datetime}"
             );
-            assert_eq!(
-                expected.format("u") == "000000",
-                date.format("u") == "000000",
-                "{datetime}"
-            );
-            assert!(
-                expected.get_timestamp().abs_diff(date.get_timestamp()) <= 1,
-                "{datetime}"
-            );
+            assert!(before <= date && date <= after, "{datetime}");
         }
+    }
+    Ok(())
+}
+
+#[test]
+fn testNativeClockGivesSameResultAsReferenceDateInFallBackHour() -> TestResult {
+    let _clock = ClockSensitiveTrait::before_test();
+    Clock::set(Arc::new(NativeClock::new(None)?));
+    for (timezone, day, time) in [
+        ("Europe/Paris", "2016-10-30", "02:30"),
+        ("Australia/Sydney", "2016-04-03", "02:30"),
+        ("America/New_York", "2016-11-06", "01:30"),
+    ] {
+        let timezone = DateTimeZone::new(timezone)?;
+
+        // a date relative to today that falls in the repeated hour of a past fall-back day
+        let today = DateTimeImmutable::new("today", Some(&timezone))?;
+        let days = days_between(day, &today.format("Y-m-d"))?;
+        let datetime = format!("-{days} days {time}");
+
+        let now = DateTimeImmutable::new("now", Some(&timezone))?;
+        let expected = DatePoint::new(&datetime, Some(&timezone), Some(&now))?;
+
+        assert_eq!(
+            expected.format("Y-m-d H:i:sP"),
+            DatePoint::new(&datetime, Some(&timezone), None)?.format("Y-m-d H:i:sP")
+        );
+    }
+    Ok(())
+}
+
+/// `$from->diff($to)->days` of two dates.
+fn days_between(from: &str, to: &str) -> Result<i64, DateError> {
+    let utc = DateTimeZone::new("UTC")?;
+    let from = DateTimeImmutable::new(from, Some(&utc))?;
+    let to = DateTimeImmutable::new(to, Some(&utc))?;
+    Ok((to.get_timestamp() - from.get_timestamp()) / 86400)
+}
+
+#[test]
+fn testFallBackHourWithTimezoneThatCannotBeParsedInString() -> TestResult {
+    let _clock = ClockSensitiveTrait::before_test();
+    for reference in ["2016-11-06 05:30:00 UTC", "2016-11-06 06:30:00 UTC"] {
+        let reference = DateTimeImmutable::new(reference, None)?;
+        let date = DatePoint::new(
+            "now",
+            Some(&DateTimeZone::new("US/Eastern")?),
+            Some(&reference),
+        )?;
+
+        assert_eq!(
+            "2016-11-06 01:30:00 US/Eastern",
+            date.format("Y-m-d H:i:s e")
+        );
     }
     Ok(())
 }
@@ -175,8 +225,32 @@ fn testFallBackHourWithReference() -> TestResult {
             "2016-10-30 02:30 Europe/Paris",
             "2016-01-14 12:00:00 UTC",
         ),
+        (
+            "2016-11-06 01:30:00-04:00",
+            "now",
+            "2016-11-06 05:30:00 UTC",
+        ),
+        (
+            "2016-11-06 01:30:01-04:00",
+            "+1 second",
+            "2016-11-06 05:30:00 UTC",
+        ),
+        (
+            "2016-11-06 01:30:00-05:00",
+            "now",
+            "2016-11-06 06:30:00 UTC",
+        ),
+        (
+            "2016-11-06 01:30:01-05:00",
+            "+1 second",
+            "2016-11-06 06:30:00 UTC",
+        ),
     ] {
-        let timezone = DateTimeZone::new("Europe/Paris")?;
+        let timezone = DateTimeZone::new(if reference.contains("-11-06") {
+            "America/New_York"
+        } else {
+            "Europe/Paris"
+        })?;
 
         let reference = DateTimeImmutable::new(reference, None)?;
         let date = DatePoint::new(datetime, Some(&timezone), Some(&reference))?;
@@ -410,6 +484,22 @@ fn testDatesOutsideThe32BitTimestampRange() -> TestResult {
         let date = DatePoint::new(datetime, Some(&timezone), reference.as_ref())?;
 
         assert_eq!(expected, date.format("Y-m-d H:i:s.u"));
+    }
+    Ok(())
+}
+
+#[test]
+fn testDatesOutsideThe32BitTimestampRangeWithNativeClock() -> TestResult {
+    let _clock = ClockSensitiveTrait::before_test();
+    Clock::set(Arc::new(NativeClock::new(Some("UTC".into()))?));
+    for (expected, datetime) in [
+        ("3000-01-01 00:00:00.000000", "3000-01-01"),
+        ("1800-01-01 00:00:00.000000", "1800-01-01"),
+    ] {
+        assert_eq!(
+            expected,
+            DatePoint::new(datetime, None, None)?.format("Y-m-d H:i:s.u")
+        );
     }
     Ok(())
 }

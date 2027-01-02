@@ -86,5 +86,5 @@ fn attribute_metadata_as_php() {
         failures.len(),
         failures.join("\n")
     );
-    assert_eq!((compared, errors), (171, 2));
+    assert_eq!((compared, errors), (172, 2));
 }

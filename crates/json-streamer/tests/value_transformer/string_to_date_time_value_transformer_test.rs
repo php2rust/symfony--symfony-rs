@@ -2,6 +2,7 @@
 //!
 //! Upstream: symfony/json-streamer Tests/ValueTransformer/StringToDateTimeValueTransformerTest.php
 
+use php2rs_compatibility_tools::date::object::date_of;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use php2rs_rustfony_json_streamer::transformer::PropertyValueTransformerInterface;
 use php2rs_rustfony_json_streamer::value_transformer::StringToDateTimeValueTransformer;
@@ -64,6 +65,40 @@ fn testTransformThrowWhenInvalidDateTimeString() {
     assert_eq!(
         "Parsing datetime string \"0\" using format \"Y-m-d\" resulted in 1 errors: \nat position 1: Not enough data available to satisfy format",
         error.message()
+    );
+}
+
+#[test]
+fn testTransformUnusualDates() {
+    let transformer = StringToDateTimeValueTransformer::new();
+    let format = options(&[(FORMAT_KEY, Value::from("Y-m-d H:i:s"))]);
+    for (expected, text, options) in [
+        ("2021-03-01", "2021-02-28T24:00:00", &PhpArray::new()),
+        ("2021-03-01", "2021-02-28 24:00:00", &format),
+        ("2020-02-29", "2020-060", &PhpArray::new()),
+    ] {
+        let read = transformer.transform(&Value::from(text), options);
+        assert_date_equals(&date(expected, None), &read.unwrap());
+    }
+    let read = transformer.transform(&Value::from("last day of march"), &PhpArray::new());
+    let read = date_of(&read.unwrap()).unwrap();
+    assert_eq!("03-31", read.format("m-d"));
+}
+
+#[test]
+fn testTransformThrowWhenDateDoesNotExist() {
+    let transformer = StringToDateTimeValueTransformer::new();
+    let text = Value::from("2021-02-29");
+    let error = transformer.transform(&text, &PhpArray::new()).unwrap_err();
+    assert_invalid_argument(
+        &error,
+        "Parsing datetime string \"2021-02-29\" failed: the date does not exist.",
+    );
+    let format = options(&[(FORMAT_KEY, Value::from("Y-m-d"))]);
+    let error = transformer.transform(&text, &format).unwrap_err();
+    assert_invalid_argument(
+        &error,
+        "Parsing datetime string \"2021-02-29\" using format \"Y-m-d\" failed: the date does not exist.",
     );
 }
 

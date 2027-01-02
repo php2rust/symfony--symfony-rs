@@ -1,5 +1,5 @@
 //! Tests/Compiler/RemoveMissingDependenciesPassTest.php at
-//! symfony/dependency-injection v8.2.2. Names and assertions are
+//! symfony/dependency-injection v8.2.3. Names and assertions are
 //! PHPUnit's. The classes that upstream finds (the test class and
 //! `ContainerBuilder`) are class metadata.
 //!

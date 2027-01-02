@@ -1,4 +1,4 @@
-# symfony/beanstalkd-messenger at 757a5bdd5148585b8df73410ac9a7c43c4bfbc7a: upstream test	method	status	rust test
+# symfony/beanstalkd-messenger at 634fe80ba208bda532c847133d4cbc3915ccf7f3: upstream test	method	status	rust test
 Tests/Transport/BeanstalkdReceiverTest.php	BeanstalkdReceiverTest::testItReturnsEmptyArrayIfThereAreNoMessages	ported	crates/beanstalkd-messenger/tests/transport/beanstalkd_receiver_test.rs::testItReturnsEmptyArrayIfThereAreNoMessages
 Tests/Transport/BeanstalkdReceiverTest.php	BeanstalkdReceiverTest::testItReturnsSerializedEnvelopeWhenDecodingFails	ported	crates/beanstalkd-messenger/tests/transport/beanstalkd_receiver_test.rs::testItReturnsSerializedEnvelopeWhenDecodingFails
 Tests/Transport/BeanstalkdReceiverTest.php	BeanstalkdReceiverTest::testItReturnsTheDecodedMessageToTheHandler	ported	crates/beanstalkd-messenger/tests/transport/beanstalkd_receiver_test.rs::testItReturnsTheDecodedMessageToTheHandler
@@ -59,11 +59,11 @@ Tests/Transport/ConnectionTest.php	ConnectionTest::testRejectWithBuryOnReconnect
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSend	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testSend
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSendAfterAFailedReconnect	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testSendAfterAFailedReconnect
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSendOnReconnect	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testSendOnReconnect
+Tests/Transport/ConnectionTest.php	ConnectionTest::testSendRoundsDelayUpToTheNextSecond	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testSendRoundsDelayUpToTheNextSecond
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSendToAnotherTube	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testSendToAnotherTube
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSendToAnotherTubeOnReconnect	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testSendToAnotherTubeOnReconnect
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSendWhenABeanstalkdExceptionOccurs	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testSendWhenABeanstalkdExceptionOccurs
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSendWithBodyOnlyPutsOnlyTheBodyInTheJob	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testSendWithBodyOnlyPutsOnlyTheBodyInTheJob
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSendWithBodyOnlyPutsTheHeadersInTheJobWhenAskedToKeepThem	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testSendWithBodyOnlyPutsTheHeadersInTheJobWhenAskedToKeepThem
 Tests/Transport/ConnectionTest.php	ConnectionTest::testSendWithPriority	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testSendWithPriority
-Tests/Transport/ConnectionTest.php	ConnectionTest::testSendWithRoundedDelay	ported	crates/beanstalkd-messenger/tests/transport/connection_test.rs::testSendWithRoundedDelay
 Tests/Transport/ConnectionTest.php	ConnectionTest::testTheKeepaliveRaisedWhileACommandIsInFlightIsSentAfterIt	n/a: needs PHP pcntl async signal handlers (pcntl_signal, posix_kill); Rust code has no PHP signal dispatch to hold or restore	

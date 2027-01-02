@@ -9,8 +9,9 @@ use symfony_http_client::mock_http_client::Returned;
 use symfony_mailer::exception::Class;
 use symfony_mailer::header::{MetadataHeader, TagHeader};
 use symfony_mailer::test::api::{
-    array, at, callback_client, envelope, get, has_key, header_line, json_body, json_response,
-    path, template_email, tracked_email,
+    array, assert_json, at, callback_client, envelope, exchange, get, has_key, header_line,
+    json_body, json_response, path, string_of, template_email, tracked_email, zero_bodies,
+    zero_names,
 };
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
@@ -322,4 +323,38 @@ fn testPlainTextTrackingHeaderIsResolved() {
         path(&payload, "to.0.contactPixelTrackingConsent")
     );
     assert!(!has_key(&payload, "headers"));
+}
+
+#[test]
+fn testBodiesEqualToZero() {
+    let body = exchange(
+        |client| transport(Some(client)),
+        zero_bodies(),
+        None,
+        ("{}", 200),
+    )
+    .body;
+
+    assert_eq!("0", string_of(path(&body, "textContent")));
+    assert_eq!("0", string_of(path(&body, "htmlContent")));
+}
+
+#[test]
+fn testNamesEqualToZero() {
+    let body = exchange(
+        |client| transport(Some(client)),
+        zero_names(),
+        None,
+        ("{}", 200),
+    )
+    .body;
+
+    assert_json(
+        r#"{"email":"foo@example.com","name":"0"}"#,
+        path(&body, "sender"),
+    );
+    assert_json(
+        r#"[{"email":"bar@example.com","name":"0"}]"#,
+        path(&body, "to"),
+    );
 }

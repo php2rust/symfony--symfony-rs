@@ -1,4 +1,4 @@
-# symfony/notifier at 4c08363574a8e27c24d1618b45abadefa98df8b8: upstream file	classes	code lines	status	rust files
+# symfony/notifier at 54861e069222caddcd06d9a08f53f32956339081: upstream file	classes	code lines	status	rust files
 AdminRecipientsProviderInterface.php	AdminRecipientsProviderInterface	6	ported	crates/notifier/src/notifier.rs
 Channel/AbstractChannel.php	AbstractChannel	17	ported	crates/notifier/src/channel.rs
 Channel/BrowserChannel.php	BrowserChannel	29	ported	crates/notifier/src/channel/browser_channel.rs
@@ -31,6 +31,7 @@ Exception/MultipleExclusiveOptionsUsedException.php	MultipleExclusiveOptionsUsed
 Exception/RuntimeException.php	RuntimeException	4	ported	crates/notifier/src/exception.rs
 Exception/TransportException.php	TransportException	23	ported	crates/notifier/src/exception.rs
 Exception/TransportExceptionInterface.php	TransportExceptionInterface	5	ported	crates/notifier/src/exception.rs
+Exception/TransportGroupException.php	TransportGroupException	8	ported	crates/notifier/src/exception.rs
 Exception/UnsupportedMessageTypeException.php	UnsupportedMessageTypeException	15	ported	crates/notifier/src/exception.rs
 Exception/UnsupportedOptionsException.php	UnsupportedOptionsException	9	ported	crates/notifier/src/exception.rs
 Exception/UnsupportedSchemeException.php	UnsupportedSchemeException	377	ported	crates/notifier/src/exception.rs
@@ -86,7 +87,7 @@ Transport/Dsn.php	Dsn	86	ported	crates/notifier/src/transport/dsn.rs
 Transport/FailoverTransport.php	FailoverTransport	21	ported	crates/notifier/src/transport/round_robin_transport.rs
 Transport/NullTransport.php	NullTransport	33	ported	crates/notifier/src/transport/null_transport.rs
 Transport/NullTransportFactory.php	NullTransportFactory	16	ported	crates/notifier/src/transport/null_transport_factory.rs
-Transport/RoundRobinTransport.php	RoundRobinTransport	100	ported	crates/notifier/src/transport/round_robin_transport.rs
+Transport/RoundRobinTransport.php	RoundRobinTransport	116	ported	crates/notifier/src/transport/round_robin_transport.rs
 Transport/TransportFactoryInterface.php	TransportFactoryInterface	9	ported	crates/notifier/src/transport/transport_factory_interface.rs
 Transport/TransportInterface.php	TransportInterface	9	ported	crates/notifier/src/transport/transport_interface.rs
 Transport/Transports.php	Transports	46	ported	crates/notifier/src/transport/transports.rs

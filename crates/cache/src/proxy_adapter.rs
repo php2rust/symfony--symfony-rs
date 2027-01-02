@@ -26,7 +26,7 @@ use psr_cache::{CacheItemInterface, CacheItemPoolInterface, Throwable};
 use symfony_cache_contracts::{CacheInterface, Callback, NamespacedPoolInterface};
 
 use crate::adapter::{SharedAdapter, forward_reset};
-use crate::cache_item::{CacheItem, expiry_date, microtime};
+use crate::cache_item::{CacheItem, PoolHash, expiry_date, microtime};
 use crate::{AdapterInterface, PruneableInterface, ResettableInterface, contracts_trait};
 
 /// The item of the pool a [`ProxyAdapter`] wraps: a `CacheItemInterface`
@@ -158,14 +158,18 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 /// `$createCacheItem($key, $innerItem, $poolHash)`.
-fn create_cache_item(key: &[u8], inner: Option<Box<dyn InnerItem>>, pool_hash: usize) -> CacheItem {
+fn create_cache_item(
+    key: &[u8],
+    inner: Option<Box<dyn InnerItem>>,
+    pool_hash: &PoolHash,
+) -> CacheItem {
     let mut item = CacheItem::with_key(key);
     let Some(mut inner) = inner else {
         return item;
     };
     item.value = inner.value();
     item.is_hit = inner.hit();
-    item.pool_hash = Some(pool_hash);
+    item.pool_hash = Some(pool_hash.clone());
     if !item.unpack()
         && let Some(cache_item) = inner.as_any().downcast_ref::<CacheItem>()
     {
@@ -177,6 +181,17 @@ fn create_cache_item(key: &[u8], inner: Option<Box<dyn InnerItem>>, pool_hash: u
 }
 
 /// `$setInnerItem($innerItem, $item, $expiry)`.
+/// `spl_object_id($pool).':'.$namespace`.
+fn pool_hash<T: ?Sized>(pool: &Arc<T>, namespace: &[u8]) -> PoolHash {
+    (Arc::as_ptr(pool).cast::<()>().addr(), Arc::from(namespace))
+}
+
+/// `preg_match('/^\.[.\d]/', $key)`: whether the key starts like the prefix
+/// of a sub-namespace (`.<length>.`).
+pub(crate) fn looks_like_sub_namespace(key: &[u8]) -> bool {
+    matches!(key, [b'.', b'.' | b'0'..=b'9', ..])
+}
+
 fn set_inner_item(inner: &mut dyn InnerItem, item: &CacheItem, expiry: Option<f64>) {
     inner.set_value(item.pack());
     let date = expiry
@@ -192,7 +207,9 @@ pub struct ProxyAdapter {
     /// The pool when it is an `AdapterInterface` (`instanceof`).
     adapter: Option<Arc<dyn AdapterInterface>>,
     namespace: Vec<u8>,
-    pool_hash: usize,
+    /// `$this->pool instanceof NamespacedPoolInterface`.
+    namespaced: bool,
+    pool_hash: PoolHash,
     default_lifetime: i64,
     /// `$this->computing` (`ContractsTrait`).
     computing: Mutex<HashSet<Vec<u8>>>,
@@ -227,8 +244,9 @@ impl ProxyAdapter {
             CacheItem::validate_key_bytes(namespace)?;
             (pool, namespace.to_vec())
         };
-        let pool_hash = Arc::as_ptr(&pool).cast::<()>().addr();
+        let pool_hash = pool_hash(&pool, &namespace);
         Ok(Self {
+            namespaced: pool.is_namespaced_pool(),
             pool: Arc::new(Psr6(SharedAdapter(Arc::clone(&pool)))),
             adapter: Some(pool),
             namespace,
@@ -249,8 +267,9 @@ impl ProxyAdapter {
             CacheItem::validate_key_bytes(namespace)?;
         }
         let pool: Arc<dyn InnerPool> = Arc::new(Psr6(pool));
-        let pool_hash = Arc::as_ptr(&pool).cast::<()>().addr();
+        let pool_hash = pool_hash(&pool, namespace);
         Ok(Self {
+            namespaced: false,
             pool,
             adapter: None,
             namespace: namespace.to_vec(),
@@ -263,24 +282,36 @@ impl ProxyAdapter {
     /// `getId($key)`.
     fn get_id(&self, key: &[u8]) -> Result<Vec<u8>, Throwable> {
         CacheItem::validate_key_bytes(key)?;
-        Ok([self.namespace.as_slice(), key].concat())
+        // Keys that start like a sub-namespace get one more dot
+        let dot: &[u8] = if !self.namespaced && looks_like_sub_namespace(key) {
+            b"."
+        } else {
+            b""
+        };
+        Ok([self.namespace.as_slice(), dot, key].concat())
     }
 
     /// `doSave($item, $method)`.
-    fn do_save(&self, item: &CacheItem, deferred: bool) -> bool {
+    fn expiry(&self, item: &CacheItem) -> Option<f64> {
         #[expect(clippy::cast_precision_loss, reason = "PHP adds an int to a float")]
-        let expiry = match item.expiry {
+        match item.expiry {
             None if 0 < self.default_lifetime => Some(microtime() + self.default_lifetime as f64),
             expiry => expiry,
+        }
+    }
+
+    fn do_save(&self, item: &CacheItem, deferred: bool) -> bool {
+        let expiry = self.expiry(item);
+        let Ok(key) = self.get_id(&item.key) else {
+            return false;
         };
-        let key = [self.namespace.as_slice(), item.key.as_slice()].concat();
         let mut inner = match &item.inner_item {
-            Some(inner) if item.pool_hash == Some(self.pool_hash) => inner.clone_box(),
+            Some(inner) if item.pool_hash.as_ref() == Some(&self.pool_hash) => inner.clone_box(),
             // this is an optimization specific for AdapterInterface
             // implementations so we can save a round-trip to the backend
             // by just creating a new item
             _ if self.adapter.is_some() => {
-                Box::new(create_cache_item(&key, None, self.pool_hash)) as Box<dyn InnerItem>
+                Box::new(create_cache_item(&key, None, &self.pool_hash)) as Box<dyn InnerItem>
             }
             _ => match self.pool.get_item(&key) {
                 Ok(inner) => inner,
@@ -295,12 +326,12 @@ impl ProxyAdapter {
         items
             .into_iter()
             .map(|item| {
-                let key = item
-                    .key()
-                    .get(self.namespace.len()..)
-                    .unwrap_or_default()
-                    .to_vec();
-                create_cache_item(&key, Some(item), self.pool_hash)
+                let mut key = item.key().get(self.namespace.len()..).unwrap_or_default();
+                if !self.namespaced && key.starts_with(b"..") {
+                    key = &key[1..];
+                }
+                let key = key.to_vec();
+                create_cache_item(&key, Some(item), &self.pool_hash)
             })
             .collect()
     }
@@ -315,7 +346,7 @@ impl CacheItemPoolInterface for ProxyAdapter {
 
     fn get_item(&self, key: &[u8]) -> Result<CacheItem, Throwable> {
         let item = self.pool.get_item(&self.get_id(key)?)?;
-        Ok(create_cache_item(key, Some(item), self.pool_hash))
+        Ok(create_cache_item(key, Some(item), &self.pool_hash))
     }
 
     fn get_items(&self, keys: &[&[u8]]) -> Result<Vec<CacheItem>, Throwable> {
@@ -379,6 +410,10 @@ impl AdapterInterface for ProxyAdapter {
         self.reset_with(shutdown);
     }
 
+    fn is_namespaced_pool(&self) -> bool {
+        true
+    }
+
     fn with_sub_namespace_pool(
         &self,
         namespace: &[u8],
@@ -421,11 +456,11 @@ impl CacheInterface for ProxyAdapter {
             &self.get_id(key)?,
             &mut |inner: &mut CacheItem, save: &mut bool| {
                 let mut item =
-                    create_cache_item(key, Some(Box::new(inner.clone())), self.pool_hash);
+                    create_cache_item(key, Some(Box::new(inner.clone())), &self.pool_hash);
                 inner.value = Value::Null;
                 let value = callback(&mut item, save)?;
                 item.value = value.clone();
-                set_inner_item(inner, &item, None);
+                set_inner_item(inner, &item, self.expiry(&item));
                 Ok(value)
             },
             beta,
@@ -446,27 +481,30 @@ impl NamespacedPoolInterface for ProxyAdapter {
             Some(adapter) => adapter.with_sub_namespace_pool(namespace).transpose()?,
             None => None,
         };
-        let (pool, adapter, prefix): (Arc<dyn InnerPool>, _, _) = if let Some(sub) = sub {
-            (
-                Arc::new(Psr6(SharedAdapter(Arc::clone(&sub)))),
-                Some(sub),
-                self.namespace.clone(),
-            )
-        } else {
-            CacheItem::validate_key_bytes(namespace)?;
-            (
-                Arc::clone(&self.pool),
-                self.adapter.clone(),
-                [self.namespace.as_slice(), namespace].concat(),
-            )
-        };
+        let computing = Mutex::new(lock(&self.computing).clone());
+        if let Some(sub) = sub {
+            return Ok(Self {
+                namespaced: sub.is_namespaced_pool(),
+                pool_hash: pool_hash(&sub, &self.namespace),
+                pool: Arc::new(Psr6(SharedAdapter(Arc::clone(&sub)))),
+                adapter: Some(sub),
+                namespace: self.namespace.clone(),
+                default_lifetime: self.default_lifetime,
+                computing,
+            });
+        }
+        CacheItem::validate_key_bytes(namespace)?;
+        // Keys can contain any separator that the pool accepts, so sub-namespaces are prefixed with a dot and their length
+        let length = format!(".{}.", namespace.len());
+        let namespace = [&self.namespace, length.as_bytes(), namespace, b"_"].concat();
         Ok(Self {
-            pool,
-            adapter,
-            namespace: prefix,
-            pool_hash: self.pool_hash,
+            pool: Arc::clone(&self.pool),
+            adapter: self.adapter.clone(),
+            pool_hash: (self.pool_hash.0, Arc::from(namespace.as_slice())),
+            namespace,
+            namespaced: self.namespaced,
             default_lifetime: self.default_lifetime,
-            computing: Mutex::new(lock(&self.computing).clone()),
+            computing,
         })
     }
 }

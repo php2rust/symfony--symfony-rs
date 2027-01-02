@@ -16,7 +16,7 @@ use symfony_security_core::authentication::token::TokenRef;
 use super::oidc_id_token::is_numeric;
 use super::{OidcClientInterface, OidcIdToken, OidcSignatureVerifier};
 use crate::oidc::oidc_back_channel_logout::issuer_of;
-use crate::oidc::{OidcDiscovery, authentication, now};
+use crate::oidc::{OidcDiscovery, authentication, is_client_error, now};
 use crate::util::hash_equals;
 
 /// `final class OidcTokenRefresher`.
@@ -190,7 +190,21 @@ impl OidcTokenRefresher {
             .get(&Key::from("id_token"))
             .filter(|id_token| !id_token.is_null())
         {
-            let claims = self.verify_refreshed_id_token(token, id_token)?;
+            let claims = match self.verify_refreshed_id_token(token, id_token) {
+                Ok(claims) => claims,
+                Err(e) => {
+                    // the ID token isn't rejected when the provider keys
+                    // cannot be fetched: the next attempt needs the new
+                    // refresh token
+                    if e.is_authentication_exception()
+                        && e.previous.as_deref().is_some_and(is_client_error)
+                    {
+                        store_refresh_token(token, &token_data)?;
+                    }
+
+                    return Err(e);
+                }
+            };
             token.set_attribute("oidc_id_token", id_token.clone())?;
             if let Some(sid) = string(claims.get(&Key::from("sid"))) {
                 token.set_attribute("oidc_sid", Value::from(sid.as_str()))?;
@@ -203,13 +217,7 @@ impl OidcTokenRefresher {
             expires_at(&token_data, self.clock.as_ref()),
         )?;
 
-        // RFC 6749, Section 6: issuing a new refresh token is a MAY, and the
-        // one just used stays valid until the provider replaces it
-        if let Some(refresh_token) = string(token_data.get(&Key::from("refresh_token"))) {
-            token.set_attribute("oauth2_refresh_token", Value::from(refresh_token.as_str()))?;
-        }
-
-        Ok(())
+        store_refresh_token(token, &token_data)
     }
 
     /// `verifyRefreshedIdToken($token, $idToken)`: the claims of an ID token
@@ -267,4 +275,15 @@ impl OidcTokenRefresher {
     fn is_token_of_the_firewall(&self, token: &TokenRef) -> bool {
         self.firewall_name.is_none() || self.firewall_name == token.firewall_name()
     }
+}
+
+/// `storeRefreshToken($token, $tokenData)`. RFC 6749, Section 6: issuing a
+/// new refresh token is a MAY, and the one just used stays valid until the
+/// provider replaces it.
+fn store_refresh_token(token: &TokenRef, token_data: &PhpArray) -> Result<(), Error> {
+    if let Some(refresh_token) = string(token_data.get(&Key::from("refresh_token"))) {
+        token.set_attribute("oauth2_refresh_token", Value::from(refresh_token.as_str()))?;
+    }
+
+    Ok(())
 }

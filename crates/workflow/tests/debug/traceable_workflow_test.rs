@@ -9,6 +9,7 @@
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use php2rs_compatibility_tools::value::{Object, PhpArray, Thrown, php_array};
 use php2rs_rustfony_workflow::debug::{CallError, CallReturn, TraceableWorkflow};
@@ -19,7 +20,7 @@ use php2rs_rustfony_workflow::{
     WorkflowInterface,
 };
 use rstest::{fixture, rstest};
-use symfony_stopwatch::Stopwatch;
+use symfony_stopwatch::{Number, Stopwatch};
 
 use crate::fixtures::Subject;
 use crate::workflow_builder::create_simple_workflow_definition;
@@ -37,6 +38,8 @@ struct MockWorkflow {
     inner: Arc<Workflow>,
     method: &'static str,
     answer: Answer,
+    /// How long `method` takes.
+    latency: Duration,
     calls: AtomicUsize,
     /// The contexts `getMarking()` got.
     contexts: Mutex<Vec<PhpArray>>,
@@ -51,6 +54,7 @@ impl MockWorkflow {
             return Err(Error::thrown(Thrown::new("Exception", "not mocked", 0)));
         }
         self.calls.fetch_add(1, Ordering::SeqCst);
+        std::thread::sleep(self.latency);
         match &self.answer {
             Answer::Return(value) => Ok(value.clone()),
             Answer::Throw(message) => Err(Error::thrown(Thrown::new("Exception", *message, 0))),
@@ -139,6 +143,20 @@ impl WorkflowInterface for MockWorkflow {
 /// `setUp()`, with the mock's expectation: the mock and the traceable
 /// workflow over it.
 fn set_up(method: &'static str, answer: Answer) -> (Arc<MockWorkflow>, TraceableWorkflow) {
+    set_up_with(
+        method,
+        answer,
+        Duration::ZERO,
+        Arc::new(Stopwatch::new(false)),
+    )
+}
+
+fn set_up_with(
+    method: &'static str,
+    answer: Answer,
+    latency: Duration,
+    stopwatch: Arc<Stopwatch>,
+) -> (Arc<MockWorkflow>, TraceableWorkflow) {
     let inner = Workflow::new(
         Arc::new(create_simple_workflow_definition()),
         None,
@@ -151,10 +169,11 @@ fn set_up(method: &'static str, answer: Answer) -> (Arc<MockWorkflow>, Traceable
         inner,
         method,
         answer,
+        latency,
         calls: AtomicUsize::new(0),
         contexts: Mutex::default(),
     });
-    let traceable = TraceableWorkflow::new(mock.clone(), Arc::new(Stopwatch::new(false)), None);
+    let traceable = TraceableWorkflow::new(mock.clone(), stopwatch, None);
     (mock, traceable)
 }
 
@@ -269,4 +288,27 @@ fn testReset() {
 
     traceable.reset();
     assert_eq!(0, traceable.get_calls().len());
+}
+
+#[test]
+fn testEachCallHasItsOwnDuration() {
+    let stopwatch = Arc::new(Stopwatch::new(false));
+    let (mock, traceable) = set_up_with(
+        "can",
+        Answer::Return(CallReturn::Bool(true)),
+        Duration::from_millis(2),
+        stopwatch.clone(),
+    );
+
+    for _ in 0..3 {
+        traceable.can(&Subject::new().object(), "foo").unwrap();
+    }
+
+    assert_eq!(3, mock.calls.load(Ordering::SeqCst));
+    let event = stopwatch.get_event("MockObject_Workflow::can").unwrap();
+    let sum = traceable
+        .get_calls()
+        .iter()
+        .fold(Number::Int(0), |sum, call| sum + call.duration);
+    assert_eq!(event.get_duration(), sum);
 }

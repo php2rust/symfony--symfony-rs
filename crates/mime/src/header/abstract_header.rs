@@ -109,8 +109,9 @@ impl HeaderBase {
     }
 
     /// `createPhrase($this, $string, $charset, $shorten)`: the string as
-    /// it is when it is a phrase (quoted when it holds a `(`), quoted when
-    /// it is other ASCII text, otherwise encoded words.
+    /// it is when it is a phrase (quoted when it holds a `(`, or quotes
+    /// other than those of one quoted string), quoted when it is other
+    /// ASCII text, otherwise encoded words.
     pub(crate) fn create_phrase(
         &self,
         needs: NeedsEncoding,
@@ -125,7 +126,10 @@ impl HeaderBase {
             quoted.push(b'"');
             quoted
         };
-        if !is_phrase(string) {
+        // upstream takes a string with many parentheses as no phrase: without
+        // its JIT, PCRE can exhaust the stack on nested comments
+        let parentheses = string.split(|&b| b == b'(').count() - 1;
+        if parentheses > 100 || !is_phrase(string) {
             if string
                 .iter()
                 .all(|&b| matches!(b, 0x00..=0x08 | 0x0B | 0x0C | 0x0E..=0x7F))
@@ -139,7 +143,9 @@ impl HeaderBase {
             };
             return self.encode_words(needs, string, used_length);
         }
-        if string.contains(&b'(') {
+        // comments and the quotes around a quoted-string are not displayed, so the name is escaped;
+        // without parentheses, a name that is one quoted-string is kept, as it can have been quoted on purpose
+        if parentheses > 0 || (string.contains(&b'"') && !is_one_quoted_string(string)) {
             return Ok(quote(string));
         }
         Ok(string.to_vec())
@@ -326,4 +332,9 @@ pub(crate) fn to_tokens(string: &[u8]) -> Vec<Vec<u8>> {
         .iter()
         .flat_map(|token| generate_token_lines(token))
         .collect()
+}
+
+/// `preg_match('/^"[^"]*+"$/D', $string)`.
+fn is_one_quoted_string(string: &[u8]) -> bool {
+    matches!(string, [b'"', inside @ .., b'"'] if !inside.contains(&b'"'))
 }

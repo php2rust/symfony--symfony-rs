@@ -149,6 +149,12 @@ fn testSupports(#[case] dsn: Dsn, #[case] supports: bool) {
         t
     }
 )]
+#[case::credentials_equal_to_zero(Dsn::from_string("smtp://0:0@localhost").unwrap(), {
+    let transport = esmtp("localhost", 25, false);
+    transport.set_username("0");
+    transport.set_password("0");
+    transport
+})]
 #[case::smtps(dsn("smtps", "example.com"), esmtp("example.com", 465, true))]
 #[case::smtps_465(
     dsn_with("smtps", "example.com", "", "", 465, PhpArray::new()),

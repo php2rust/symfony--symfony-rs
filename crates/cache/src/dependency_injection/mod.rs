@@ -22,6 +22,7 @@ mod system_cache;
 
 pub use cache_collector_pass::CacheCollectorPass;
 pub use cache_pool_clearer_pass::CachePoolClearerPass;
+pub(crate) use cache_pool_pass::APP_SERVICES;
 pub use cache_pool_pass::CachePoolPass;
 pub use cache_pool_pruner_pass::CachePoolPrunerPass;
 #[cfg(feature = "data-collector")]

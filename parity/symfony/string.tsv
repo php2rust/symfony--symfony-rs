@@ -1,4 +1,4 @@
-# symfony/string at ec5772c79eb8ed2d3467b88ba407f25bec5e1c43: upstream test	method	status	rust test
+# symfony/string at 693fc199ccb4549df25d488665e397a68913b5ce: upstream test	method	status	rust test
 Tests/ByteStringTest.php	ByteStringTest::testAppend	ported	crates/string/tests/byte_string_test.rs::testAppend
 Tests/ByteStringTest.php	ByteStringTest::testBeforeAfter	ported	crates/string/tests/byte_string_test.rs::testBeforeAfter
 Tests/ByteStringTest.php	ByteStringTest::testBeforeAfterIgnoreCase	ported	crates/string/tests/byte_string_test.rs::testBeforeAfterIgnoreCase
@@ -50,6 +50,10 @@ Tests/ByteStringTest.php	ByteStringTest::testRepeat	ported	crates/string/tests/b
 Tests/ByteStringTest.php	ByteStringTest::testReplace	ported	crates/string/tests/byte_string_test.rs::testReplace
 Tests/ByteStringTest.php	ByteStringTest::testReplaceIgnoreCase	ported	crates/string/tests/byte_string_test.rs::testReplaceIgnoreCase
 Tests/ByteStringTest.php	ByteStringTest::testReplaceMatches	ported	crates/string/tests/byte_string_test.rs::testReplaceMatches
+Tests/ByteStringTest.php	ByteStringTest::testReplaceMatchesForwardsErrorsOfTheCallbackToThePreviousHandler	ported	crates/string/tests/byte_string_test.rs::testReplaceMatchesForwardsErrorsOfTheCallbackToThePreviousHandler
+Tests/ByteStringTest.php	ByteStringTest::testReplaceMatchesLeavesErrorsOfTheCallbackToPhpWithoutPreviousHandler	ported	crates/string/tests/byte_string_test.rs::testReplaceMatchesLeavesErrorsOfTheCallbackToPhpWithoutPreviousHandler
+Tests/ByteStringTest.php	ByteStringTest::testReplaceMatchesWithDeprecatedCallback	n/a: a closure has no #[Deprecated] attribute in Rust	
+Tests/ByteStringTest.php	ByteStringTest::testReplaceMatchesWithInvalidPattern	ported	crates/string/tests/byte_string_test.rs::testReplaceMatchesWithInvalidPattern
 Tests/ByteStringTest.php	ByteStringTest::testReverse	ported	crates/string/tests/byte_string_test.rs::testReverse
 Tests/ByteStringTest.php	ByteStringTest::testSlice	ported	crates/string/tests/byte_string_test.rs::testSlice
 Tests/ByteStringTest.php	ByteStringTest::testSnake	ported	crates/string/tests/byte_string_test.rs::testSnake
@@ -134,6 +138,10 @@ Tests/CodePointStringTest.php	CodePointStringTest::testRepeat	ported	crates/stri
 Tests/CodePointStringTest.php	CodePointStringTest::testReplace	ported	crates/string/tests/code_point_string_test.rs::testReplace
 Tests/CodePointStringTest.php	CodePointStringTest::testReplaceIgnoreCase	ported	crates/string/tests/code_point_string_test.rs::testReplaceIgnoreCase
 Tests/CodePointStringTest.php	CodePointStringTest::testReplaceMatches	ported	crates/string/tests/code_point_string_test.rs::testReplaceMatches
+Tests/CodePointStringTest.php	CodePointStringTest::testReplaceMatchesForwardsErrorsOfTheCallbackToThePreviousHandler	ported	crates/string/tests/code_point_string_test.rs::testReplaceMatchesForwardsErrorsOfTheCallbackToThePreviousHandler
+Tests/CodePointStringTest.php	CodePointStringTest::testReplaceMatchesLeavesErrorsOfTheCallbackToPhpWithoutPreviousHandler	ported	crates/string/tests/code_point_string_test.rs::testReplaceMatchesLeavesErrorsOfTheCallbackToPhpWithoutPreviousHandler
+Tests/CodePointStringTest.php	CodePointStringTest::testReplaceMatchesWithDeprecatedCallback	n/a: a closure has no #[Deprecated] attribute in Rust	
+Tests/CodePointStringTest.php	CodePointStringTest::testReplaceMatchesWithInvalidPattern	ported	crates/string/tests/code_point_string_test.rs::testReplaceMatchesWithInvalidPattern
 Tests/CodePointStringTest.php	CodePointStringTest::testReplaceWithInvalidUtf8Pattern	ported	crates/string/tests/code_point_string_test.rs::testReplaceWithInvalidUtf8Pattern
 Tests/CodePointStringTest.php	CodePointStringTest::testReplaceWithInvalidUtf8PatternReplacement	ported	crates/string/tests/code_point_string_test.rs::testReplaceWithInvalidUtf8PatternReplacement
 Tests/CodePointStringTest.php	CodePointStringTest::testReverse	ported	crates/string/tests/code_point_string_test.rs::testReverse
@@ -197,12 +205,14 @@ Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testSlugEmojiWithSetLocale	
 Tests/Slugger/AsciiSluggerTest.php	AsciiSluggerTest::testSluggingParentLocaleDoesNotDependOnPreviousCalls	ported	crates/string/tests/ascii_slugger_test.rs::testSluggingParentLocaleDoesNotDependOnPreviousCalls
 Tests/SluggerTest.php	SluggerTest::testSeparatorWithoutLocale	ported	crates/string/tests/slugger_test.rs::testSeparatorWithoutLocale
 Tests/SluggerTest.php	SluggerTest::testSlug	ported	crates/string/tests/slugger_test.rs::testSlug
+Tests/SluggerTest.php	SluggerTest::testSlugCharReplacementLeavesNonAsciiLettersToTheTransliterator	ported	crates/string/tests/slugger_test.rs::testSlugCharReplacementLeavesNonAsciiLettersToTheTransliterator
 Tests/SluggerTest.php	SluggerTest::testSlugCharReplacementLocaleConstruct	ported	crates/string/tests/slugger_test.rs::testSlugCharReplacementLocaleConstruct
 Tests/SluggerTest.php	SluggerTest::testSlugCharReplacementLocaleConstructWithoutSymbolsMap	ported	crates/string/tests/slugger_test.rs::testSlugCharReplacementLocaleConstructWithoutSymbolsMap
 Tests/SluggerTest.php	SluggerTest::testSlugCharReplacementLocaleMethod	ported	crates/string/tests/slugger_test.rs::testSlugCharReplacementLocaleMethod
 Tests/SluggerTest.php	SluggerTest::testSlugCharReplacementParentLocaleConstruct	ported	crates/string/tests/slugger_test.rs::testSlugCharReplacementParentLocaleConstruct
 Tests/SluggerTest.php	SluggerTest::testSlugCharReplacementParentLocaleConstructWithoutSymbolsMap	ported	crates/string/tests/slugger_test.rs::testSlugCharReplacementParentLocaleConstructWithoutSymbolsMap
 Tests/SluggerTest.php	SluggerTest::testSlugCharReplacementParentLocaleMethod	ported	crates/string/tests/slugger_test.rs::testSlugCharReplacementParentLocaleMethod
+Tests/SluggerTest.php	SluggerTest::testSlugCharReplacementWithNonAsciiSymbols	ported	crates/string/tests/slugger_test.rs::testSlugCharReplacementWithNonAsciiSymbols
 Tests/SluggerTest.php	SluggerTest::testSlugClosure	ported	crates/string/tests/slugger_test.rs::testSlugClosure
 Tests/UnicodeStringTest.php	UnicodeStringTest::testAppend	ported	crates/string/tests/unicode_string_test.rs::testAppend
 Tests/UnicodeStringTest.php	UnicodeStringTest::testAppendInvalidUtf8String	ported	crates/string/tests/unicode_string_test.rs::testAppendInvalidUtf8String
@@ -247,6 +257,7 @@ Tests/UnicodeStringTest.php	UnicodeStringTest::testKebab	ported	crates/string/te
 Tests/UnicodeStringTest.php	UnicodeStringTest::testLength	ported	crates/string/tests/unicode_string_test.rs::testLength
 Tests/UnicodeStringTest.php	UnicodeStringTest::testLocaleLower	ported	crates/string/tests/unicode_string_test.rs::testLocaleLower
 Tests/UnicodeStringTest.php	UnicodeStringTest::testLocaleLowerWithRegexp	ported	crates/string/tests/unicode_string_test.rs::testLocaleLowerWithRegexp
+Tests/UnicodeStringTest.php	UnicodeStringTest::testLocaleResultsAreNormalized	ported	crates/string/tests/unicode_string_test.rs::testLocaleResultsAreNormalized
 Tests/UnicodeStringTest.php	UnicodeStringTest::testLocaleTitle	ported	crates/string/tests/unicode_string_test.rs::testLocaleTitle
 Tests/UnicodeStringTest.php	UnicodeStringTest::testLocaleTitleWithRegexp	ported	crates/string/tests/unicode_string_test.rs::testLocaleTitleWithRegexp
 Tests/UnicodeStringTest.php	UnicodeStringTest::testLocaleUpper	ported	crates/string/tests/unicode_string_test.rs::testLocaleUpper
@@ -266,8 +277,13 @@ Tests/UnicodeStringTest.php	UnicodeStringTest::testReplaceAndSplitWithManyMatche
 Tests/UnicodeStringTest.php	UnicodeStringTest::testReplaceDoesNotSplitGraphemeClustersAfterManyBytes	ported	crates/string/tests/unicode_string_test.rs::testReplaceDoesNotSplitGraphemeClustersAfterManyBytes
 Tests/UnicodeStringTest.php	UnicodeStringTest::testReplaceIgnoreCase	ported	crates/string/tests/unicode_string_test.rs::testReplaceIgnoreCase
 Tests/UnicodeStringTest.php	UnicodeStringTest::testReplaceMatches	ported	crates/string/tests/unicode_string_test.rs::testReplaceMatches
+Tests/UnicodeStringTest.php	UnicodeStringTest::testReplaceMatchesForwardsErrorsOfTheCallbackToThePreviousHandler	ported	crates/string/tests/unicode_string_test.rs::testReplaceMatchesForwardsErrorsOfTheCallbackToThePreviousHandler
+Tests/UnicodeStringTest.php	UnicodeStringTest::testReplaceMatchesLeavesErrorsOfTheCallbackToPhpWithoutPreviousHandler	ported	crates/string/tests/unicode_string_test.rs::testReplaceMatchesLeavesErrorsOfTheCallbackToPhpWithoutPreviousHandler
+Tests/UnicodeStringTest.php	UnicodeStringTest::testReplaceMatchesWithDeprecatedCallback	n/a: a closure has no #[Deprecated] attribute in Rust	
+Tests/UnicodeStringTest.php	UnicodeStringTest::testReplaceMatchesWithInvalidPattern	ported	crates/string/tests/unicode_string_test.rs::testReplaceMatchesWithInvalidPattern
 Tests/UnicodeStringTest.php	UnicodeStringTest::testReplaceWithInvalidUtf8Pattern	ported	crates/string/tests/unicode_string_test.rs::testReplaceWithInvalidUtf8Pattern
 Tests/UnicodeStringTest.php	UnicodeStringTest::testReplaceWithInvalidUtf8PatternReplacement	ported	crates/string/tests/unicode_string_test.rs::testReplaceWithInvalidUtf8PatternReplacement
+Tests/UnicodeStringTest.php	UnicodeStringTest::testResultsAreNormalized	ported	crates/string/tests/unicode_string_test.rs::testResultsAreNormalized
 Tests/UnicodeStringTest.php	UnicodeStringTest::testReverse	ported	crates/string/tests/unicode_string_test.rs::testReverse
 Tests/UnicodeStringTest.php	UnicodeStringTest::testSlice	ported	crates/string/tests/unicode_string_test.rs::testSlice
 Tests/UnicodeStringTest.php	UnicodeStringTest::testSnake	ported	crates/string/tests/unicode_string_test.rs::testSnake

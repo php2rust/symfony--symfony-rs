@@ -69,6 +69,12 @@ impl File {
         self.filename.as_deref()
     }
 
+    /// `$filename` as the object holds it: the given name, or `None`
+    /// before `getFilename()` stored the `basename()`.
+    pub fn get_stored_filename(&self) -> Option<&[u8]> {
+        self.filename()
+    }
+
     /// `getFilename()` on PHP's object: the `basename()` is stored, as
     /// `??=` does.
     pub(crate) fn cache_filename(&mut self) -> Vec<u8> {

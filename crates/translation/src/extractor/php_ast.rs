@@ -838,7 +838,6 @@ impl<'n, 'a> Walker<'n, 'a, Builder> for Traverser {
         DoWhile: walk_in_do_while, walk_out_do_while;
         Conditional: walk_in_conditional, walk_out_conditional;
         Match: walk_in_match, walk_out_match;
-        NullSafeMethodCall: walk_in_null_safe_method_call, walk_out_null_safe_method_call;
     }
 
     fn walk_in_binary(&self, binary: &'n Binary<'a>, builder: &mut Builder) {
@@ -1192,6 +1191,26 @@ impl<'n, 'a> Walker<'n, 'a, Builder> for Traverser {
     }
 
     fn walk_out_method_call(&self, call: &'n MethodCall<'a>, builder: &mut Builder) {
+        let name = selected(&call.method).map(Name);
+        let node = Node {
+            kind: Kind::MethodCall,
+            name,
+            args: builder.argument_list(&call.argument_list),
+            line: builder.line(call.span().start.offset),
+        };
+        builder.file.nodes.push(node);
+    }
+
+    fn walk_in_null_safe_method_call(&self, _: &'n NullSafeMethodCall<'a>, builder: &mut Builder) {
+        builder.variables.enter_branch();
+    }
+
+    fn walk_out_null_safe_method_call(
+        &self,
+        call: &'n NullSafeMethodCall<'a>,
+        builder: &mut Builder,
+    ) {
+        builder.variables.leave_branch();
         let name = selected(&call.method).map(Name);
         let node = Node {
             kind: Kind::MethodCall,

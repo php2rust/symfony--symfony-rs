@@ -366,17 +366,18 @@ fn extract_xliff1(
             let source = resname.map_or_else(|| source_text.clone(), str::to_owned);
 
             let target_el = child(dom, translation, "target");
-            if let Some(target) = target_el
-                && attribute(dom, target, "state") == Some("needs-translation")
-            {
-                let t = text(dom, target);
-                if t == source || t == source_text {
-                    continue;
-                }
-            }
-
             let target = utf8_to_charset(&text_of(dom, target_el.or(source_el)), encoding)?;
-            messages.insert(string_key(&source), Value::string(target));
+            let is_untranslated = target_el.is_some_and(|target| {
+                let text = text(dom, target);
+                attribute(dom, target, "state") == Some("needs-translation")
+                    && (text == source || text == source_text)
+            });
+
+            if !is_untranslated {
+                messages.insert(string_key(&source), Value::string(target.clone()));
+            } else if messages.get(&string_key(&source)).is_some() {
+                continue;
+            }
 
             let mut metadata = PhpArray::new();
             metadata.insert("source", Value::string(source_text.as_str()));
@@ -401,6 +402,11 @@ fn extract_xliff1(
 
             if let Some(id) = attribute(dom, translation, "id") {
                 metadata.insert("id", Value::string(id));
+            }
+
+            if is_untranslated {
+                // the message is not part of the catalogue, this allows writing it back to the file
+                metadata.insert("untranslated-target", Value::string(target));
             }
 
             catalogue.set_metadata(source.as_bytes(), Value::Array(metadata), domain);

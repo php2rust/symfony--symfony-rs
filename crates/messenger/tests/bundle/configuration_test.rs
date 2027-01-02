@@ -2,10 +2,17 @@
 //!
 //! Upstream: symfony/messenger Tests/DependencyInjection/ConfigurationTest.php
 
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
 use php2rs_compatibility_tools::value::compare::loose_equals;
-use php2rs_compatibility_tools::value::{PhpArray, Value, php_array};
+use php2rs_compatibility_tools::value::{PhpArray, Value, json, php_array};
 use php2rs_rustfony_messenger::bundle::MessengerBundle;
+use rstest::rstest;
 use symfony_bundle_test::{assert_invalid_configuration, process as process_configs};
+use symfony_config::definition::dumper::JsonSchemaDumper;
+use symfony_config::definition::{Configuration, ConfigurationInterface as _};
+use symfony_yaml::schema::{SchemaValidator, SchemaValidatorInterface as _};
 
 fn process(config: PhpArray) -> PhpArray {
     process_configs(MessengerBundle, "messenger", vec![config.into()]).unwrap()
@@ -249,4 +256,44 @@ fn testMiddlewareIdsWithDashesAreNotNormalized() {
             at(&config, &["buses", bus, "middleware"])
         );
     }
+}
+
+fn with_middleware(middleware: PhpArray) -> PhpArray {
+    php_array!["buses" => php_array!["command_bus" => php_array!["middleware" => middleware]]]
+}
+
+/// `provideConfigsForTheJsonSchema()`.
+#[rstest]
+#[case::id(with_middleware(php_array!["doctrine_transaction"]), true)]
+#[case::id_and_arguments(with_middleware(php_array![php_array!["id" => "doctrine_transaction", "arguments" => php_array!["custom"]]]), true)]
+#[case::map_of_id_and_arguments(with_middleware(php_array![php_array!["doctrine_transaction" => php_array!["custom"]]]), true)]
+#[case::unknown_option_of_the_bus(php_array!["buses" => php_array!["command_bus" => php_array!["middlewares" => PhpArray::new()]]], false)]
+fn testTheJsonSchemaAcceptsTheDocumentedShapes(#[case] config: PhpArray, #[case] valid: bool) {
+    static FILES: AtomicUsize = AtomicUsize::new(0);
+
+    let tree = Configuration::new(Arc::new(MessengerBundle), None, "messenger")
+        .get_config_tree_builder()
+        .unwrap()
+        .build_tree()
+        .unwrap();
+    let schema = JsonSchemaDumper::default()
+        .dump(&tree, &PhpArray::new())
+        .unwrap();
+    let schema = json::encode(&Value::Array(schema), 0, 512).unwrap();
+    let schema_file = std::env::temp_dir().join(format!(
+        "sf_schema_messenger_{}_{}",
+        std::process::id(),
+        FILES.fetch_add(1, Ordering::SeqCst)
+    ));
+    std::fs::write(&schema_file, schema.json.unwrap()).unwrap();
+
+    let errors = SchemaValidator::new().validate(
+        &Value::Array(config),
+        &schema_file.to_string_lossy().into_owned().into(),
+        None,
+    );
+    std::fs::remove_file(&schema_file).unwrap();
+
+    let errors = errors.unwrap();
+    assert_eq!(valid, errors.is_empty(), "{errors:?}");
 }

@@ -3,8 +3,9 @@
 // pinned checkouts in upstream/ (upstream.tsv), after the demo's Composer
 // autoloader: a class the demo installs is still loaded from vendor/.
 //
-// Only the FrameworkExtension recorder needs them, to record the sections
-// that register services of these components.
+// The FrameworkExtension recorder needs them for the sections that register
+// services of these components, objects_by_name.php for its messages and
+// workflows.
 
 spl_autoload_register(static function (string $class): void {
     foreach ([

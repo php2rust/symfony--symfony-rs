@@ -142,10 +142,10 @@ fn testQueueWithSubSecondDelay() {
         .send(Envelope::new(std_class(), Vec::new()).with_stamp(DelayStamp::new(500)))
         .unwrap();
 
-    clock.sleep(0.1).unwrap();
+    clock.sleep(0.499).unwrap();
     assert!(transport.get(None).unwrap().is_empty());
 
-    clock.sleep(0.5).unwrap();
+    clock.sleep(0.001).unwrap();
     assert!(same_envelopes(&[envelope], &transport.get(None).unwrap()));
 }
 

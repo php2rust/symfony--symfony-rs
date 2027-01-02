@@ -191,6 +191,14 @@ fn testNamespaces() {
 }
 
 #[test]
+fn testDeleteItemsKeepsDeferredItemsWhenAKeyIsInvalid() {
+    let Some(_guard) = mongo_cases::setup() else {
+        return;
+    };
+    cases::test_delete_items_keeps_deferred_items_when_a_key_is_invalid::<Case>();
+}
+
+#[test]
 fn testDefaultLifeTime() {
     let Some(_guard) = mongo_cases::setup() else {
         return;
@@ -292,6 +300,14 @@ fn testNamespacesAndTags() {
         return;
     };
     tag_cases::test_namespaces_and_tags::<Case>();
+}
+
+#[test]
+fn testKeysCannotOverwriteTags() {
+    let Some(_guard) = mongo_cases::setup() else {
+        return;
+    };
+    tag_cases::test_keys_cannot_overwrite_tags::<Case>();
 }
 
 #[test]

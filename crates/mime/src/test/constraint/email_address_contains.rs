@@ -42,27 +42,27 @@ impl Constraint for EmailAddressContains {
 
         let expected = self.expected_value.as_bytes();
         match headers(message)?.get(&self.header_name) {
+            None => Ok(false),
             Some(Header::Mailbox(header)) => Ok(header.get_address().get_address() == expected),
             Some(Header::MailboxList(header)) => Ok(header
                 .get_addresses()
                 .iter()
                 .any(|address| address.get_address() == expected)),
-            _ => Err(Error::Logic(
+            Some(_) => Err(Error::Logic(
                 "Unable to test a message address on a non-address header.".to_owned(),
             )),
         }
     }
 
     fn failure_description(&self, message: &AnyMessage) -> Result<String, Error> {
-        let Some(header) = headers(message)?.get(&self.header_name) else {
-            return Err(Error::Type(
-                "Call to a member function getBodyAsString() on null".to_owned(),
-            ));
+        let value = match headers(message)?.get(&self.header_name) {
+            Some(header) => header.get_body_as_string()?,
+            None => b"null".to_vec(),
         };
         Ok(format!(
             "the Email {} (value is {})",
             self.to_string(),
-            String::from_utf8_lossy(&header.get_body_as_string()?)
+            String::from_utf8_lossy(&value)
         ))
     }
 }

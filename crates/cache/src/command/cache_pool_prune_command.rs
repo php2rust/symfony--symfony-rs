@@ -29,7 +29,7 @@ const FAILURE: i64 = 1;
 
 /// `final class CachePoolPruneCommand extends Command`.
 pub struct CachePoolPruneCommand {
-    /// `iterable<mixed, PruneableInterface>`: a `RewindableGenerator` or
+    /// `iterable<mixed, CacheItemPoolInterface>`: a `RewindableGenerator` or
     /// an array, read when the command runs.
     pools: Value,
 }
@@ -76,6 +76,11 @@ impl CommandHandler for CachePoolPruneCommand {
         let mut exit_code = SUCCESS;
 
         for (name, pool) in iterable_entries(&self.pools)? {
+            // the adapter of a pool that is configured with a DSN is known only at runtime
+            if !is_pruneable(&pool) {
+                continue;
+            }
+
             io.comment(&[&format!("Pruning cache pool: <info>{name}</info>")])?;
 
             if !call_method(&pool, "prune", &[])?.is_truthy() {
@@ -90,6 +95,11 @@ impl CommandHandler for CachePoolPruneCommand {
 
         Ok(exit_code)
     }
+}
+
+/// `$pool instanceof PruneableInterface`.
+fn is_pruneable(pool: &Value) -> bool {
+    matches!(pool, Value::Object(pool) if pool.instance_of("Symfony\\Component\\Cache\\PruneableInterface"))
 }
 
 /// The constructor of `CachePoolPruneCommand` for a container's class

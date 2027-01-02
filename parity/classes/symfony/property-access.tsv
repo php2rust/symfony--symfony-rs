@@ -1,4 +1,4 @@
-# symfony/property-access at 8b2bd9611f11c60cab80607f159e7ca80e4efa54: upstream file	classes	code lines	status	rust files
+# symfony/property-access at a4e6d1800d5ec59f726698e48e7b1cbfce7a6d7d: upstream file	classes	code lines	status	rust files
 DependencyInjection/RemovePropertyAccessCachePass.php	RemovePropertyAccessCachePass	12	ported	crates/property-access/src/bundle/remove_property_access_cache_pass.rs
 Exception/AccessException.php	AccessException	4	ported	crates/property-access/src/exception.rs
 Exception/ExceptionInterface.php	ExceptionInterface	4	ported	crates/property-access/src/exception.rs
@@ -13,11 +13,11 @@ Exception/UnexpectedTypeException.php	UnexpectedTypeException	16	ported	crates/p
 Exception/UninitializedPropertyException.php	UninitializedPropertyException	4	ported	crates/property-access/src/exception.rs
 PropertyAccess.php	PropertyAccess	15	ported	crates/property-access/src/lib.rs
 PropertyAccessBundle.php	PropertyAccessBundle	76	ported	crates/property-access/src/bundle/mod.rs
-PropertyAccessor.php	PropertyAccessor	608	ported	crates/property-access/src/property_accessor.rs
+PropertyAccessor.php	PropertyAccessor	619	ported	crates/property-access/src/property_accessor.rs
 PropertyAccessorBuilder.php	PropertyAccessorBuilder	146	ported	crates/property-access/src/property_accessor_builder.rs
 PropertyAccessorInterface.php	PropertyAccessorInterface	8	ported	crates/property-access/src/property_accessor.rs
 PropertyPath.php	PropertyPath	130	ported	crates/property-access/src/property_path.rs
-PropertyPathBuilder.php	PropertyPathBuilder	136	ported	crates/property-access/src/property_path_builder.rs
+PropertyPathBuilder.php	PropertyPathBuilder	127	ported	crates/property-access/src/property_path_builder.rs
 PropertyPathInterface.php	PropertyPathInterface	12	ported	crates/property-access/src/property_path.rs
 PropertyPathIterator.php	PropertyPathIterator	17	ported	crates/property-access/src/property_path.rs
 PropertyPathIteratorInterface.php	PropertyPathIteratorInterface	6	ported	crates/property-access/src/property_path.rs

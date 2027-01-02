@@ -23,8 +23,9 @@ use std::fmt::Write as _;
 use std::fs::File;
 use std::sync::{Mutex, PoisonError};
 
+use php2rs_compatibility_tools::value::datetime::{DateTimeImmutable, TimeZone};
 use php2rs_compatibility_tools::value::serialize::{Classes, Unserializer, serialize};
-use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpString, Value};
+use php2rs_compatibility_tools::value::{Handle, Key, PhpArray, PhpString, Value, clock};
 use sha2::{Digest, Sha256};
 use symfony_filesystem::php as fsphp;
 use symfony_finder::fs;
@@ -36,6 +37,7 @@ use symfony_http_foundation::response::Response;
 use super::store_interface::{Lock, StoreInterface};
 use crate::controller::ResponseHandle;
 use crate::exception::{PhpClass, PhpException, Throwable};
+use crate::weak_map::WeakMap;
 
 /// `\DIRECTORY_SEPARATOR`, as on Linux (the oracle's).
 const SEPARATOR: u8 = b'/';
@@ -58,7 +60,7 @@ type Entry = (PhpArray, PhpArray);
 #[derive(Default)]
 struct State {
     /// `$this->keyCache`: the key of each request seen, by identity.
-    key_cache: Vec<(RequestHandle, PhpString)>,
+    key_cache: WeakMap<Request, PhpString>,
     /// `$this->locks`: the open lock files, by key.
     locks: BTreeMap<Vec<u8>, File>,
 }
@@ -69,6 +71,20 @@ pub struct Store {
     /// `$this->options['private_headers']`.
     private_headers: Vec<PhpString>,
     state: Mutex<State>,
+}
+
+/// Makes a stored response stale from now on. `Response::expire()` would
+/// store an Age header that never grows, as the age of stored responses is
+/// computed from their Date.
+fn expire(response: &mut Response) -> symfony_http_foundation::exception::Result<()> {
+    let now = clock::time();
+    let max_age = response.get_max_age()?.unwrap_or_default();
+    let date = |time| DateTimeImmutable::from_timestamp(time, 0, TimeZone::Offset(0));
+    response.set_date(&date(now.saturating_sub(max_age)))?;
+    if response.headers().has("Expires") {
+        response.set_expires(Some(&date(now)))?;
+    }
+    Ok(())
 }
 
 /// `$headers` as a PHP array of lists.
@@ -194,11 +210,12 @@ impl Store {
     ///
     /// What reading the request's URI throws.
     pub fn get_cache_key(&self, request: &RequestHandle) -> Result<PhpString, Throwable> {
-        if let Some((_, key)) = self.state().key_cache.iter().find(|(r, _)| r.same(request)) {
-            return Ok(key.clone());
+        let known = self.state().key_cache.get(request);
+        if let Some(key) = known {
+            return Ok(key);
         }
         let key = request.with_mut(Self::generate_cache_key)?;
-        self.state().key_cache.push((request.clone(), key.clone()));
+        self.state().key_cache.set(request, key.clone());
         Ok(key)
     }
 
@@ -413,6 +430,10 @@ impl Store {
 }
 
 impl StoreInterface for Store {
+    fn is_keyed_by_body(&self) -> bool {
+        true
+    }
+
     fn cleanup(&self) -> Result<(), Throwable> {
         // unlock everything
         let locks = std::mem::take(&mut self.state().locks);
@@ -644,9 +665,7 @@ impl StoreInterface for Store {
             };
             let fresh = response.with(Response::is_fresh).map_err(foundation)?;
             if fresh {
-                response
-                    .with_mut(|r| r.expire().map(|_| ()))
-                    .map_err(foundation)?;
+                response.with_mut(expire).map_err(foundation)?;
                 modified = true;
                 entries.push((env, response.with(Self::persist_response)));
             } else {
@@ -692,7 +711,7 @@ impl Store {
     /// None today: `cleanup()` of the interface can fail.
     pub fn clear(&self) -> Result<(), Throwable> {
         self.cleanup()?;
-        self.state().key_cache.clear();
+        self.state().key_cache.drain();
 
         if let Some(root) = php2rs_compatibility_tools::value::path::to_path(self.root.as_bytes()) {
             clear_directory(&root);

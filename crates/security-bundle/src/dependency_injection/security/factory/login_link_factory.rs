@@ -141,6 +141,7 @@ impl AuthenticatorFactoryInterface for LoginLinkFactory {
 
         let signature_hasher_id =
             format!("security.authenticator.login_link_signature_hasher.{firewall_name}");
+        let has_several_user_providers = container.has_definition("security.user_providers");
         let hasher = container.set_definition(
             &signature_hasher_id,
             Definition::child("security.authenticator.abstract_login_link_signature_hasher"),
@@ -152,6 +153,12 @@ impl AuthenticatorFactoryInterface for LoginLinkFactory {
             expired_storage_id.as_deref().map_or(Value::Null, ref_value),
         )?;
         hasher.replace_argument(4, get(&config, "max_uses").clone())?;
+        if has_several_user_providers {
+            hasher.set_argument(
+                "$purpose",
+                format!("login_link:{}", user_provider_id.unwrap_or_default()),
+            );
+        }
 
         let linker_id = format!("security.authenticator.login_link_handler.{firewall_name}");
         let linker_options = php_array![

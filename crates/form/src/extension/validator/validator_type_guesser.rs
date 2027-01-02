@@ -9,13 +9,11 @@ use std::fmt;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, Value};
-use symfony_options_resolver::php::is_numeric_value;
 use symfony_validator::constraint::{Constraint, ConstraintRef};
 use symfony_validator::constraints::Names;
 use symfony_validator::constraints::file::File;
 use symfony_validator::constraints::image::Image;
 use symfony_validator::constraints::length::{CountUnit, Length};
-use symfony_validator::constraints::range::Range;
 use symfony_validator::constraints::regex::Regex;
 use symfony_validator::constraints::type_constraint::Type;
 use symfony_validator::mapping::MetadataInterface;
@@ -75,11 +73,6 @@ fn input(input: &str) -> PhpArray {
     let mut options = PhpArray::new();
     options.insert("input", Value::from(input));
     options
-}
-
-/// `(string) $number` of an `is_numeric()` value.
-fn number_string(value: &Value) -> String {
-    crate::php::string_cast(value).map_or_default(|s| s.to_string_lossy().into_owned())
 }
 
 /// `\in_array($constraint->type, ['double', 'float', 'numeric', 'real'], true)`.
@@ -225,15 +218,10 @@ impl ValidatorTypeGuesser {
             {
                 return ValueGuess::new(Value::Int(max), HIGH_CONFIDENCE).map(Some);
             }
-        } else if let Some(type_) = constraint.downcast_ref::<Type>() {
-            if is_float_type(type_) {
-                return ValueGuess::new(Value::Null, MEDIUM_CONFIDENCE).map(Some);
-            }
-        } else if let Some(range) = constraint.downcast_ref::<Range>()
-            && is_numeric_value(&range.max)
+        } else if let Some(type_) = constraint.downcast_ref::<Type>()
+            && is_float_type(type_)
         {
-            let length = i64::try_from(number_string(&range.max).len()).unwrap_or(i64::MAX);
-            return ValueGuess::new(Value::Int(length), LOW_CONFIDENCE).map(Some);
+            return ValueGuess::new(Value::Null, MEDIUM_CONFIDENCE).map(Some);
         }
         Ok(None)
     }
@@ -259,12 +247,6 @@ impl ValidatorTypeGuesser {
         } else if let Some(regex) = constraint.downcast_ref::<Regex>() {
             if let Some(html_pattern) = regex.get_html_pattern() {
                 return ValueGuess::new(Value::from(html_pattern), HIGH_CONFIDENCE).map(Some);
-            }
-        } else if let Some(range) = constraint.downcast_ref::<Range>() {
-            if is_numeric_value(&range.min) {
-                let length = number_string(&range.min).len();
-                return ValueGuess::new(Value::from(format!(".{{{length},}}")), LOW_CONFIDENCE)
-                    .map(Some);
             }
         } else if let Some(type_) = constraint.downcast_ref::<Type>()
             && is_float_type(type_)

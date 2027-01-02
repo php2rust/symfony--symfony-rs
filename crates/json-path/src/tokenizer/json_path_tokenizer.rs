@@ -617,7 +617,7 @@ fn validate_bare_literals(expr: &str, position: usize) -> Result<()> {
     let filter_expr = trim(ltrim_char(expr, '?'));
 
     if preg_match(
-        pcre!("/(?<![\"'])\\b(True|False|Null)\\b(?![\"'])/"),
+        pcre!("/(?<![\"'.])\\b(True|False|Null)\\b(?![\"'])/u"),
         filter_expr,
     ) {
         return Err(Error::invalid_json_path(

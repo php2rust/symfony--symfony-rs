@@ -398,7 +398,7 @@ fn new_combined_store(arguments: &PhpArray) -> Result<Value> {
         };
     Ok(StoreObject::value(
         class,
-        Arc::new(CombinedStore::new(stores, strategy)),
+        Arc::new(CombinedStore::new(stores, strategy).map_err(|e| error(&e))?),
     ))
 }
 

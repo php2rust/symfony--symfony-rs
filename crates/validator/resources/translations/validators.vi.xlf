@@ -646,6 +646,14 @@
                 <source>The file does not contain any audio stream.</source>
                 <target>Tệp không chứa luồng âm thanh nào.</target>
             </trans-unit>
+            <trans-unit id="166">
+                <source>This value is not valid YAML.</source>
+                <target>Giá trị này không phải là YAML hợp lệ.</target>
+            </trans-unit>
+            <trans-unit id="167">
+                <source>The video stream is a thumbnail, not a video.</source>
+                <target>Luồng video chỉ là ảnh thu nhỏ, không phải là video.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

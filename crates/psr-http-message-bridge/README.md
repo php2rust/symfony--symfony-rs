@@ -7,7 +7,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 # symfony-psr-http-message-bridge
 
 Port of [symfony/psr-http-message-bridge](https://github.com/symfony/psr-http-message-bridge)
-v8.2.2: HttpFoundation requests and responses to PSR-7 ones
+v8.2.3: HttpFoundation requests and responses to PSR-7 ones
 (`PsrHttpFactory`) and back (`HttpFoundationFactory`), over the
 psr-http-message traits and the nyholm/psr7 port.
 

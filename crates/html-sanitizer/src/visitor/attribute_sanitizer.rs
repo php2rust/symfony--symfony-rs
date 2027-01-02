@@ -201,7 +201,8 @@ impl AttributeSanitizer for UrlAttributeSanitizer {
         if matches!(attribute, "srcset" | "imagesrcset") {
             policy.sanitize_srcset(value)
         } else {
-            policy.sanitize(value)
+            // Browsers strip the spaces around the URL
+            policy.sanitize(value.trim_matches(HTML_WHITESPACE))
         }
     }
 }

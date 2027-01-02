@@ -4,14 +4,14 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
-use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
+use php2rs_compatibility_tools::value::{Key, PhpArray, Value, base64};
 use php2rs_rustfony_resend_mailer::transport::ResendApiTransport;
 use rstest::rstest;
 use symfony_http_client::mock_http_client::Returned;
 use symfony_mailer::header::{MetadataHeader, TagHeader};
 use symfony_mailer::test::api::{
-    array, at, callback_client, get, header_line, json_body, json_response, string_of, strings_of,
-    template_email,
+    array, assert_inline_content_id, assert_json, at, callback_client, exchange, get, header_line,
+    json_body, json_response, mail, path, string_of, strings_of, template_email, zero_bodies,
 };
 use symfony_mailer::transport::TransportInterface;
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
@@ -368,4 +368,79 @@ fn testRemoteTemplateWithSubject() {
 
     assert_eq!(&Value::from("Hello!"), at(&payload, "subject"));
     assert_eq!(&array(r#"{"id": "tpl_123"}"#), at(&payload, "template"));
+}
+
+#[test]
+fn testSendPreservesZeroBodies() {
+    let body = exchange(
+        |client| transport(Some(client)),
+        zero_bodies(),
+        None,
+        ("{}", 200),
+    )
+    .body;
+
+    assert_eq!("0", string_of(path(&body, "text")));
+    assert_eq!("0", string_of(path(&body, "html")));
+}
+
+#[test]
+fn testInlineAttachmentWithContentId() {
+    let mut image =
+        DataPart::new("image", Some(b"logo.png"), Some("image/png"), None).expect("a part");
+    image.as_inline();
+    let content_id = image.get_content_id().expect("a content id");
+    let mut email = mail("fabpot@symfony.com", &["tony.stark@marvel.com"]);
+    email
+        .subject("Hello!")
+        .expect("subject")
+        .html(
+            Some(Body::from(format!("<img src=\"cid:{content_id}\">"))),
+            "utf-8",
+        )
+        .expect("html")
+        .add_part(image)
+        .attach("attachment", Some(b"invoice.txt"), Some("text/plain"))
+        .expect("an attachment");
+
+    let body = exchange(
+        |client| transport(Some(client)),
+        email,
+        None,
+        (r#"{"id":"foobar"}"#, 200),
+    )
+    .body;
+
+    assert_json(
+        &format!(
+            r#"[{{"filename":"logo.png","content":"{}","content_id":"{content_id}"}},{{"filename":"invoice.txt","content":"{}"}}]"#,
+            base64::encode(b"image"),
+            base64::encode(b"attachment"),
+        ),
+        path(&body, "attachments"),
+    );
+}
+
+/// `str_repeat('a', 128)`.
+const LONG_NAME: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+
+#[rstest]
+#[case::word(Some("logo"), Some("logo"))]
+#[case::file_name(Some("my-logo.min-2.png"), Some("my-logo.min-2.png"))]
+#[case::name_with_an_at_sign(Some("logo@2x-dark.min-2.png"), Some("logo@2x-dark.min-2.png"))]
+#[case::longest_name(Some(&LONG_NAME[1..]), Some(&LONG_NAME[1..]))]
+#[case::name_that_is_too_long(Some(LONG_NAME), None)]
+#[case::no_name(None, None)]
+#[case::name_with_a_space(Some("my logo.png"), None)]
+#[case::name_with_a_trailing_line_feed(Some("logo.png\n"), None)]
+fn testInlineAttachmentWithoutContentId(
+    #[case] name: Option<&str>,
+    #[case] expected: Option<&str>,
+) {
+    assert_inline_content_id(
+        |client| transport(Some(client)),
+        |body| string_of(path(body, "attachments.0.content_id")),
+        name,
+        expected,
+    );
 }

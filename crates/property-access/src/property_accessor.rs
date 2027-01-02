@@ -771,6 +771,20 @@ fn is_initialized_readonly_property(object: &Object, class: &ClassInfo, property
         && engine::in_array_cast(object, property)
 }
 
+/// `isReferenceable()`: whether an array held by a property can be modified
+/// through a reference from outside the class. A `get` hook that returns by
+/// reference (`&get`) has no counterpart in a [`PropertyInfo`], so a
+/// property with hooks is never referenceable here.
+fn is_referenceable(class: &ClassInfo, name: &str) -> bool {
+    class.get_property(name).is_none_or(|property| {
+        !property.hooks.has_get()
+            && !property.hooks.has_set()
+            && !property.is_readonly()
+            && !property.is_private_set()
+            && !property.is_protected_set()
+    })
+}
+
 /// `isPersistable()`: whether the info found for a property, with the
 /// methods it uses, can be persisted in the cache pool.
 ///
@@ -945,7 +959,9 @@ impl PropertyAccessor {
         }
         let mut values = Vec::new();
         for value in iterable_values(collection)? {
-            values.push(if next_index < last_index {
+            let goes_on = next_index < last_index
+                && (!value.is_null() || !path.is_null_safe(next_index - 1)?);
+            values.push(if goes_on {
                 self.read_branch(
                     Zval::new(value),
                     path,
@@ -1224,6 +1240,8 @@ impl PropertyAccessor {
                         && zval.has_ref()
                         && access.can_be_reference()
                         && !result.value.is_null()
+                        && (matches!(result.value, Value::Object(_))
+                            || is_referenceable(&class_info, name))
                     {
                         result.reference = Some(Ref::Property {
                             object: object.clone(),

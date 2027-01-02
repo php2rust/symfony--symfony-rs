@@ -776,6 +776,11 @@ fn split(
     }
     boundaries.dict = dict.unwrap_or(opening == b"{");
     if opening != [boundaries.opening()] {
+        // "json_encode()" writes an empty dict as "[]"
+        if boundaries.dict && opening == b"[" && boundaries.scan.next()?.is_none() {
+            boundaries.done = true;
+            return Ok(Some(boundaries));
+        }
         return Err(invalid("JSON is not valid."));
     }
     boundaries.opened = true;

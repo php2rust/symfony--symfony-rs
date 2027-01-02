@@ -2,10 +2,14 @@
 //!
 //! Upstream: symfony/framework-bundle Tests/Command/SecretsSetCommandTest.php
 
+use std::sync::Arc;
+
+use php2rs_compatibility_tools::value::php_array;
 use php2rs_rustfony_framework_bundle::command::secrets_set_command::SecretsSetCommand;
 use rstest::rstest;
 use symfony_console::completion::suggestion::PathSuggestion;
 use symfony_console::tester::command_completion_tester::CommandCompletionTester;
+use symfony_console::tester::command_tester::{CommandTester, ExecuteOptions};
 
 use super::{StubVault, names, shared};
 use crate::command_mocks::path_suggestion;
@@ -34,4 +38,23 @@ fn testCompleteFile() {
         Some(PathSuggestion::Paths),
         path_suggestion(&mut command, &["secrets:set", "SECRET"], 2)
     );
+}
+
+#[test]
+fn testExecuteWhenLocalVaultIsDisabled() {
+    let vault = StubVault::default();
+    let calls = Arc::clone(&vault.calls);
+
+    let mut tester = CommandTester::new(SecretsSetCommand::command(shared(vault), None).unwrap());
+
+    assert_eq!(
+        0,
+        tester
+            .execute(
+                php_array!["name" => "SECRET", "--random" => "16"],
+                ExecuteOptions::default()
+            )
+            .unwrap()
+    );
+    assert_eq!(vec![("seal", "SECRET".to_owned())], *calls.lock().unwrap());
 }

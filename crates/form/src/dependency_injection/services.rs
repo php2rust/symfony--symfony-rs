@@ -32,6 +32,7 @@ use symfony_security_csrf::values::token_manager_of;
 use symfony_translation_contracts::TranslatorInterface;
 use symfony_translation_contracts::translator_object::TranslatorObject;
 use symfony_validator::dependency_injection::validator_services::ValidatorObject;
+use symfony_validator::mapping::factory::MetadataFactoryInterface;
 
 use super::FormPass;
 use crate::cache_warmer::{
@@ -727,6 +728,7 @@ fn data_class_type(arguments: &PhpArray) -> Value {
 /// (`form.type_extension.form.validator`, `.repeated.validator`,
 /// `.submit.validator`, `form.type_guesser.validator`,
 /// `form.type_extension.upload.validator`, `form.violation_mapper`).
+#[expect(clippy::too_many_lines, reason = "one list of constructors")]
 fn register_validator_classes(registry: &mut ClassRegistry) {
     add(registry, VIOLATION_MAPPER, |arguments| {
         let renderer = nullable(
@@ -740,8 +742,21 @@ fn register_validator_classes(registry: &mut ClassRegistry) {
             form_renderer_of,
         )?;
         let translator = translator_argument(VIOLATION_MAPPER, arguments, 1)?;
-        let mapper: Arc<dyn ViolationMapperInterface> =
-            Arc::new(ViolationMapper::new(renderer, translator));
+        let validator = nullable(
+            arguments,
+            (
+                VIOLATION_MAPPER,
+                2,
+                "metadataFactory",
+                "?Symfony\\Component\\Validator\\Mapping\\Factory\\MetadataFactoryInterface",
+            ),
+            ValidatorObject::validator_of,
+        )?;
+        let mapper: Arc<dyn ViolationMapperInterface> = Arc::new(ViolationMapper::new(
+            renderer,
+            translator,
+            validator.map(|validator| -> Arc<dyn MetadataFactoryInterface> { validator }),
+        ));
         Ok(ServiceObject::value(
             VIOLATION_MAPPER,
             VIOLATION_MAPPER_INTERFACE,

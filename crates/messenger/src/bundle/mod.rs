@@ -392,7 +392,8 @@ impl ConfigurableInterface for MessengerBundle {
     .normalize_keys(false)
     .accept_and_wrap(&[ExprType::String], Some(b"id"))?
     .before_normalization()
-    .if_array()
+    // if_array() would make the JSON schema reject the {id: arguments} form
+    .if_true_with(|v| matches!(v, Value::Array(_)))
     .then(normalize_middleware)
     .end()?
     .children()

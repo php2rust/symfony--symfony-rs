@@ -102,6 +102,15 @@ pub trait CacheClearFilesystem: Send + Sync {
     fn read_file(&self, filename: &[u8]) -> Result<Vec<u8>, FilesystemError> {
         Filesystem.read_file(filename)
     }
+
+    /// `dumpFile($filename, $content)`.
+    ///
+    /// # Errors
+    ///
+    /// `IOException` when the file cannot be written.
+    fn dump_file(&self, filename: &[u8], content: &[u8]) -> Result<(), FilesystemError> {
+        Filesystem.dump_file(filename, content)
+    }
 }
 
 impl CacheClearFilesystem for Filesystem {}
@@ -288,13 +297,9 @@ impl CacheClearCommand {
                 self.filesystem.read_file(&file).map_err(filesystem_error)?,
             );
             if count > 0 {
-                std::fs::write(String::from_utf8_lossy(&file).as_ref(), content).map_err(|e| {
-                    thrown(Thrown::new(
-                        "ErrorException",
-                        format!("file_put_contents({}): {e}", String::from_utf8_lossy(&file)),
-                        0,
-                    ))
-                })?;
+                self.filesystem
+                    .dump_file(&file, &content)
+                    .map_err(filesystem_error)?;
             }
         }
         Ok(())

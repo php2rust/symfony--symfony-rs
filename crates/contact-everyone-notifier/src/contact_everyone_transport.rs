@@ -10,7 +10,9 @@ use std::sync::Arc;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_notifier::message::{MessageInterface, SentMessage, SharedMessage, SmsMessage};
-use symfony_notifier::transport::http_support::{array, array_filter, at, nullable, request, text};
+use symfony_notifier::transport::http_support::{
+    array, at, nullable, request, text, without_empty,
+};
 use symfony_notifier::transport::{
     AbstractTransport, SharedHttpClient, http_client, supports_with_options,
 };
@@ -134,7 +136,7 @@ impl ContactEveryoneTransport {
             &self.client,
             "POST",
             &endpoint,
-            array([("query", Value::Array(array_filter(&options)))]),
+            array([("query", Value::Array(without_empty(&options)))]),
         )?;
 
         // Upstream throws without the previous exception: its message

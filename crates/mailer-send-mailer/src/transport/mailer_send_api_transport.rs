@@ -7,14 +7,16 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{PhpArray, Value, base64};
+use php2rs_compatibility_tools::value::{PhpArray, Value, base64, json};
 use psr_log::LoggerInterface;
 use symfony_event_dispatcher_contracts::EventDispatcherInterface;
 use symfony_http_client::Response;
-use symfony_mailer::exception::{Error, Result};
+use symfony_mailer::exception::{Class, Error, Result};
 use symfony_mailer::header::{TagHeader, TrackingHeader};
 use symfony_mailer::transport::abstract_http_transport::SharedHttpClient;
-use symfony_mailer::transport::api_support::{at, attachment_filename, get, string, text, truthy};
+use symfony_mailer::transport::api_support::{
+    at, attachment_filename, get, html_body, inline_content_id, string, text, text_body,
+};
 use symfony_mailer::transport::{AbstractApiTransport, TransportInterface};
 use symfony_mailer::{EnvelopeRef, RemoteTemplateEmailExt as _, SentMessage, SharedMessage};
 use symfony_mime::header::{Header, HeaderBody, Headers};
@@ -25,9 +27,6 @@ const HOST: &str = "api.mailersend.com";
 
 const CLASS: &str =
     "Symfony\\Component\\Mailer\\Bridge\\MailerSend\\Transport\\MailerSendApiTransport";
-
-/// `Symfony\Component\HttpClient\Exception\JsonException`.
-const JSON_EXCEPTION: &str = "Symfony\\Component\\HttpClient\\Exception\\JsonException";
 
 /// The values of the tag headers, at most 5.
 pub(super) fn tags(headers: &Headers) -> Result<Vec<Vec<u8>>> {
@@ -135,9 +134,13 @@ impl MailerSendApiTransport {
         let result = if content.as_bytes().is_empty() {
             PhpArray::new()
         } else {
-            match response.to_array(false) {
-                Ok(result) => result,
-                Err(e) if e.is_a(JSON_EXCEPTION) => {
+            match json::decode_assoc(content.as_bytes(), 512, true) {
+                Ok(Value::Array(result)) => result,
+                decoded => {
+                    let message = decoded.map_or_else(
+                        |error| error.message().to_owned(),
+                        |_| "Expected a JSON object.".to_owned(),
+                    );
                     return Err(Error::http_transport(
                         format!(
                             "Unable to send an email: \"{}\" (code {status_code}).",
@@ -145,28 +148,37 @@ impl MailerSendApiTransport {
                         ),
                         response,
                     )
-                    .with_previous(Arc::new(e)));
+                    .with_previous(Arc::new(Error::new(
+                        Class::Other(
+                            ["JsonException", "Exception", "Throwable"]
+                                .map(str::to_owned)
+                                .to_vec(),
+                        ),
+                        message,
+                    ))));
                 }
-                Err(e) => return Err(Error::from_throwable(Box::new(e))),
             }
         };
 
         if 202 != status_code {
+            let message = match at(&result, "message") {
+                Value::Null => content.to_string_lossy().into_owned(),
+                message => text(message),
+            };
             return Err(Error::http_transport(
-                format!(
-                    "Unable to send an email: {} (code {status_code}).",
-                    text(at(&result, "message"))
-                ),
+                format!("Unable to send an email: {message} (code {status_code})."),
                 response,
             ));
         }
 
-        // PHP: 'Unable to send an email: '.$result['message'] ?? 'All
-        // suppressed' (the `??` applies to the whole concatenation).
         let warning_type = get(get(at(&result, "warnings"), 0), "type");
         if matches!(warning_type, Value::String(t) if t.as_bytes() == b"ALL_SUPPRESSED") {
+            let message = match at(&result, "message") {
+                Value::Null => "All suppressed".to_owned(),
+                message => text(message),
+            };
             return Err(Error::http_transport(
-                format!("Unable to send an email: {}", text(at(&result, "message"))),
+                format!("Unable to send an email: {message}"),
                 response,
             ));
         }
@@ -193,10 +205,10 @@ impl MailerSendApiTransport {
 
         let mut from = PhpArray::new();
         // array_filter(): an empty name is left out.
-        if truthy(sender.get_address()) {
+        if !sender.get_address().is_empty() {
             from.insert("email", string(sender.get_address()));
         }
-        if truthy(sender.get_name()) {
+        if !sender.get_name().is_empty() {
             from.insert("name", string(sender.get_name()));
         }
 
@@ -242,19 +254,11 @@ impl MailerSendApiTransport {
             payload.insert("bcc", Self::prepare_addresses(&bcc));
         }
 
-        if let Some(text) = email
-            .get_text_body()
-            .and_then(AbstractApiTransport::body_string)
-            .filter(|t| truthy(t))
-        {
+        if let Some(text) = text_body(email) {
             payload.insert("text", string(text));
         }
 
-        if let Some(html) = email
-            .get_html_body()
-            .and_then(AbstractApiTransport::body_string)
-            .filter(|h| truthy(h))
-        {
+        if let Some(html) = html_body(email) {
             payload.insert("html", string(html));
         }
 
@@ -313,7 +317,7 @@ impl MailerSendApiTransport {
                 && disposition == b"inline"
             {
                 att.insert("disposition", Value::from("inline"));
-                att.insert("id", string(attachment.get_content_id()?));
+                att.insert("id", string(inline_content_id(&attachment)?));
             }
 
             attachments.push(Value::Array(att));

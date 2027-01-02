@@ -7,7 +7,7 @@ _php2rust is an independent project. It is not affiliated with, or endorsed by, 
 # Symfony RateLimiter: RateLimiterBundle
 
 Private workspace crate: a port of `RateLimiterBundle` and
-`DefaultLockFactoryPass` of `symfony/rate-limiter` v8.2.2, with
+`DefaultLockFactoryPass` of `symfony/rate-limiter` v8.2.3, with
 `Resources/config/rate_limiter.php`. MIT; Symfony source and tests
 copyright Fabien Potencier. Unofficial, not affiliated with or endorsed by
 Symfony.

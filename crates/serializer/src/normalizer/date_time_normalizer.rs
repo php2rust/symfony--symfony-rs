@@ -10,8 +10,10 @@
 //!
 //! Upstream: symfony/serializer Normalizer/DateTimeNormalizer.php
 
+use std::collections::BTreeMap;
+
 use php2rs_compatibility_tools::date::object::{DateTime, thrown, zone_of};
-use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone, FormatError};
+use php2rs_compatibility_tools::date::{DateTimeImmutable, DateTimeZone, FormatError, LastErrors};
 use php2rs_compatibility_tools::value::{Key, PhpArray, Thrown, Value};
 
 use super::date_time_zone_normalizer::{deserialization_path, new_date_time_zone};
@@ -19,7 +21,7 @@ use super::{DenormalizerInterface, NormalizerInterface, SupportedTypes, Supporte
 use crate::exception::Error;
 use crate::mapping::array_merge;
 use crate::php::date_child::DateChild;
-use crate::{Context, Result, SerializerComponent};
+use crate::{Context, Result, SerializerComponent, php};
 
 /// `DateTimeNormalizer::FORMAT_KEY`.
 pub const FORMAT_KEY: &str = "datetime_format";
@@ -163,10 +165,8 @@ impl DateTimeNormalizer {
         format: &str,
         data: &str,
         timezone: Option<&DateTimeZone>,
-    ) -> std::result::Result<
-        std::result::Result<DateTimeImmutable, php2rs_compatibility_tools::date::LastErrors>,
-        Thrown,
-    > {
+    ) -> std::result::Result<std::result::Result<(DateTimeImmutable, LastErrors), LastErrors>, Thrown>
+    {
         if data.contains('\0') {
             return Err(Thrown::new(
                 "ValueError",
@@ -177,7 +177,7 @@ impl DateTimeNormalizer {
                 0,
             ));
         }
-        match DateTimeImmutable::create_from_format(format, data, timezone) {
+        match DateTimeImmutable::create_from_format_with_errors(format, data, timezone) {
             Ok(parsed) => Ok(Ok(parsed)),
             Err(FormatError::Failed(errors)) => Ok(Err(errors)),
             Err(FormatError::Date(error)) => Err(thrown(&error)),
@@ -203,6 +203,41 @@ impl DateTimeNormalizer {
         DateTimeImmutable::new(data, timezone).map_err(|error| thrown(&error))
     }
 
+    /// `rejectNonexistentDate($result, $data, $dateTimeFormat, $context)`:
+    /// rejects dates that PHP moves to the next month with only a
+    /// warning, e.g. February 30th.
+    ///
+    /// Other warnings, e.g. for leap seconds or for the trailing data
+    /// allowed by the "+" format modifier, do not make the input invalid.
+    fn reject_nonexistent_date<M: AsRef<str>>(
+        warnings: &BTreeMap<usize, M>,
+        data: &str,
+        date_time_format: Option<&str>,
+        context: &Context,
+    ) -> Result<()> {
+        let lines: Vec<String> = warnings
+            .iter()
+            .filter(|(_, warning)| warning.as_ref() == "The parsed date was invalid")
+            .map(|(position, message)| format!("at position {position}: {}", message.as_ref()))
+            .collect();
+        if lines.is_empty() {
+            return Ok(());
+        }
+        let using = date_time_format
+            .map_or_else(String::new, |format| format!(" using format \"{format}\""));
+        Err(Error::for_unexpected_data_type(
+            format!(
+                "Parsing datetime string \"{data}\"{using} resulted in {} warnings: \n{}",
+                lines.len(),
+                lines.join("\n")
+            ),
+            &Value::from(data),
+            &["string"],
+            deserialization_path(context).as_deref(),
+            true,
+        ))
+    }
+
     /// The `try` block of `denormalize()`.
     fn denormalize_string(
         &self,
@@ -221,11 +256,20 @@ impl DateTimeNormalizer {
             return match Self::create_from_format(class, &format, data, timezone.as_ref())
                 .map_err(DenormalizeError::Php)?
             {
-                Ok(parsed) => Ok(class.value(
-                    subclass,
-                    self.enforce_timezone(parsed, context)
-                        .map_err(DenormalizeError::Serializer)?,
-                )),
+                Ok((parsed, last_errors)) => {
+                    Self::reject_nonexistent_date(
+                        &last_errors.warnings,
+                        data,
+                        Some(&format),
+                        context,
+                    )
+                    .map_err(DenormalizeError::Serializer)?;
+                    Ok(class.value(
+                        subclass,
+                        self.enforce_timezone(parsed, context)
+                            .map_err(DenormalizeError::Serializer)?,
+                    ))
+                }
                 Err(errors) => {
                     let lines: Vec<String> = errors
                         .errors
@@ -255,9 +299,15 @@ impl DateTimeNormalizer {
             .and_then(string_of);
 
         if let Some(format) = &default_format
-            && let Ok(parsed) = Self::create_from_format(class, format, data, timezone.as_ref())
-                .map_err(DenormalizeError::Php)?
+            && let Some((parsed, last_errors)) =
+                match Self::create_from_format(class, format, data, timezone.as_ref()) {
+                    Ok(parsed) => parsed.ok(),
+                    Err(thrown) if php::is_a(&thrown.class, "Exception") => None,
+                    Err(thrown) => return Err(DenormalizeError::Php(thrown)),
+                }
         {
+            Self::reject_nonexistent_date(&last_errors.warnings, data, Some(format), context)
+                .map_err(DenormalizeError::Serializer)?;
             return Ok(class.value(
                 subclass,
                 self.enforce_timezone(parsed, context)
@@ -267,6 +317,12 @@ impl DateTimeNormalizer {
 
         let constructed =
             Self::construct(class, data, timezone.as_ref()).map_err(DenormalizeError::Php)?;
+        let result = php2rs_compatibility_tools::date::date_parse(data);
+        // PHP gives the same warning for ordinal dates, e.g. "2020-060", but reads them correctly
+        if result.day.is_none_or(|day| day <= 31) {
+            Self::reject_nonexistent_date(&result.warnings, data, None, context)
+                .map_err(DenormalizeError::Serializer)?;
+        }
 
         if let Some(format) = &default_format
             && context.get(&Key::from(FORMAT_KEY)).is_none()

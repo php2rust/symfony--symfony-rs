@@ -1,4 +1,4 @@
-# symfony/lox24-notifier at 2ccd7bef47779036fabadc8e60e605427f9731c4: upstream test	method	status	rust test
+# symfony/lox24-notifier at f5c62823b1c0fbcb6b55cc8d6e723e3410870014: upstream test	method	status	rust test
 Tests/Lox24OptionsTest.php	Lox24OptionsTest::testCallbackData	ported	crates/lox24-notifier/tests/lox24_options_test.rs::testCallbackData
 Tests/Lox24OptionsTest.php	Lox24OptionsTest::testDeliveryAtWithNotNull	ported	crates/lox24-notifier/tests/lox24_options_test.rs::testDeliveryAtWithNotNull
 Tests/Lox24OptionsTest.php	Lox24OptionsTest::testDeliveryWithNull	ported	crates/lox24-notifier/tests/lox24_options_test.rs::testDeliveryWithNull

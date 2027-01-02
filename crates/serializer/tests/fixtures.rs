@@ -4,7 +4,7 @@
 //!
 //! Upstream: symfony/serializer Tests/Fixtures/Dummy.php Tests/Fixtures/ScalarDummy.php Tests/Fixtures/TraversableDummy.php Tests/Fixtures/ScalarTraversableDummy.php Tests/Fixtures/NormalizableTraversableDummy.php Tests/Fixtures/DenormalizableDummy.php Tests/Dummy/DummyClassOne.php Tests/Dummy/DummyClassTwo.php
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use php2rs_compatibility_tools::value::reflection::{ClassInfo, PropertyInfo, PropertyStore};
 use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Thrown, Value, php_array};
@@ -371,4 +371,37 @@ pub fn new_dummy_class(class: &str) -> Value {
 /// `InvalidArgumentException('Invalid UUID.')`).
 pub fn declare_uid() {
     php2rs_rustfony_serializer::uid::declare_classes();
+}
+
+/// A generator over pairs: it can be traversed once.
+#[derive(Debug)]
+pub struct Generator(Mutex<Option<Vec<(Value, Value)>>>);
+
+impl PhpObject for Generator {
+    fn class(&self) -> &'static str {
+        "Generator"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        matches!(class, "Traversable" | "Iterator")
+    }
+
+    fn traverse(&self) -> Option<Result<Vec<(Value, Value)>, Thrown>> {
+        Some(self.0.lock().unwrap().take().ok_or_else(|| {
+            Thrown::new(
+                "Exception",
+                "Cannot traverse an already closed generator",
+                0,
+            )
+        }))
+    }
+}
+
+/// A generator that yields `pairs`.
+pub fn generator(pairs: Vec<(Value, Value)>) -> Value {
+    Value::new_object(Generator(Mutex::new(Some(pairs))))
 }

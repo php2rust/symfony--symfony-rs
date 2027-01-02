@@ -1,4 +1,4 @@
-//! HIncludeFragmentRendererTest.php at symfony/http-kernel v8.2.2, on
+//! HIncludeFragmentRendererTest.php at symfony/http-kernel v8.2.3, on
 //! `HIncludeFragmentRenderer`. Names and assertions are PHPUnit's; Twig's
 //! `Environment` over an empty `ArrayLoader` is a template engine that has
 //! no template.

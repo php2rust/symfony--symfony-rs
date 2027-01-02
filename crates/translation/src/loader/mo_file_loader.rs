@@ -10,6 +10,7 @@ use std::path::Path;
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 
+use super::double_pipes;
 use super::file_loader::{FileLoader, contents, file_loader_interface};
 use crate::exception::{Class, Error};
 
@@ -123,18 +124,27 @@ impl FileLoader for MoFileLoader {
             }
             stream.seek(offset);
             // `implode('|', (array) $translated)` of the NUL-separated forms
-            let translated: Vec<u8> = stream
+            let is_plural = plural.is_some();
+            let translated: Vec<Vec<u8>> = stream
                 .read(length)
-                .iter()
-                .map(|&b| if b == 0 { b'|' } else { b })
+                .split(|&b| b == 0)
+                .map(|form| {
+                    if is_plural {
+                        double_pipes(form)
+                    } else {
+                        form.to_vec()
+                    }
+                })
                 .collect();
+            let translated = translated.join(&b'|');
 
             // `array_filter($messages, 'strlen')` leaves no empty ones
             if !singular.is_empty() {
                 let mut id = singular;
                 if let Some(plural) = plural {
+                    id = double_pipes(&id);
                     id.push(b'|');
-                    id.extend_from_slice(&plural);
+                    id.extend_from_slice(&double_pipes(&plural));
                 }
                 messages.insert(Key::from_bytes(&id), Value::string(translated));
             }

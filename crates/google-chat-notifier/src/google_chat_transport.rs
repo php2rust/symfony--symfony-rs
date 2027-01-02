@@ -13,7 +13,7 @@ use symfony_notifier::message::{
     ChatMessage, MessageInterface, MessageOptionsInterface, SentMessage, SharedMessage,
 };
 use symfony_notifier::transport::http_support::{
-    array, array_filter, at, content, get, request, text,
+    array, at, content, get, request, text, without_empty,
 };
 use symfony_notifier::transport::{
     AbstractTransport, SharedHttpClient, http_client, supports_with_options,
@@ -149,7 +149,7 @@ impl GoogleChatTransport {
             }
         );
 
-        let mut body = array_filter(&options.to_array());
+        let mut body = without_empty(&options.to_array());
         if let Some(thread_key) = thread_key {
             let mut thread = match body.get(&Key::from("thread")) {
                 Some(Value::Array(thread)) => thread.clone(),

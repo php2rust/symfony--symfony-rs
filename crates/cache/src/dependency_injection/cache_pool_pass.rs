@@ -13,12 +13,14 @@
 //!
 //! Upstream: symfony/cache DependencyInjection/CachePoolPass.php
 
+use std::collections::HashSet;
+
 use php2rs_compatibility_tools::value::{Key, PhpArray, Value};
 use symfony_dependency_injection::compiler::CompilerPassInterface;
 use symfony_dependency_injection::container_builder::EnvFormat;
 use symfony_dependency_injection::definition::Index;
 use symfony_dependency_injection::{
-    ContainerBuilder, Definition, Error, InvalidBehavior, Reference, Result,
+    Alias, ContainerBuilder, Definition, Error, InvalidBehavior, Reference, Result,
 };
 
 use super::cache_pool_pruner_pass::implements_pruneable;
@@ -35,11 +37,17 @@ const NULL_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\NullAdapter";
 const PARAMETER_NORMALIZER: &str = "Symfony\\Component\\Cache\\Adapter\\ParameterNormalizer";
 const PHP_FILES_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\PhpFilesAdapter";
 const TAG_AWARE_ADAPTER: &str = "Symfony\\Component\\Cache\\Adapter\\TagAwareAdapter";
+const TAG_AWARE_ADAPTER_INTERFACE: &str =
+    "Symfony\\Component\\Cache\\Adapter\\TagAwareAdapterInterface";
+const TAG_AWARE_CACHE_INTERFACE: &str = "Symfony\\Contracts\\Cache\\TagAwareCacheInterface";
 const EARLY_EXPIRATION_DISPATCHER: &str =
     "Symfony\\Component\\Cache\\Messenger\\EarlyExpirationDispatcher";
 
 /// The service whose argument 0 has the pools of the configuration.
 const CONFIGURED_POOLS: &str = ".cache.configured_pools";
+
+/// The service whose argument 0 has the ids of the services of the app.
+pub(crate) const APP_SERVICES: &str = ".cache.app_services";
 
 /// `self::ADAPTERS_WITHOUT_PROVIDER`.
 const ADAPTERS_WITHOUT_PROVIDER: [&str; 6] = [
@@ -157,6 +165,11 @@ fn union(a: &mut PhpArray, b: &PhpArray) {
     }
 }
 
+/// `is_subclass_of($class, $interface)`.
+fn is_subclass_of(container: &ContainerBuilder, class: &str, interface: &str) -> bool {
+    container.class_registry().is_a(class, interface)
+}
+
 /// `isset($array[$key])`.
 fn isset(array: &PhpArray, key: &str) -> bool {
     attribute(array, key).is_some()
@@ -244,15 +257,29 @@ impl CompilerPassInterface for CachePoolPass {
     )]
     fn process(&mut self, container: &mut ContainerBuilder) -> Result<()> {
         if container.has_definition(CONFIGURED_POOLS) {
+            let app_services = if container.has_definition(APP_SERVICES) {
+                container.get_definition(APP_SERVICES)?.argument(0)?
+            } else {
+                Value::Array(PhpArray::new())
+            };
+            let replaced: Vec<String> = app_services
+                .as_array()
+                .into_iter()
+                .flat_map(PhpArray::values)
+                .map(to_php_string)
+                .collect();
             let configured = container.get_definition(CONFIGURED_POOLS)?.argument(0)?;
             for (id, definition) in configured.as_array().into_iter().flat_map(PhpArray::iter) {
-                if let Some(definition) = Definition::from_value(definition) {
-                    container
-                        .set_definition(&to_php_string(&Value::from(id.clone())), definition)?;
+                let id = to_php_string(&Value::from(id.clone()));
+                if let Some(definition) = Definition::from_value(definition)
+                    && !replaced.contains(&id)
+                {
+                    container.set_definition(&id, definition)?;
                 }
             }
             container.remove_definition(CONFIGURED_POOLS);
         }
+        container.remove_definition(APP_SERVICES);
 
         let seed = if container.has_parameter("cache.prefix.seed") {
             let seed = container.get_parameter("cache.prefix.seed")?;
@@ -270,6 +297,7 @@ impl CompilerPassInterface for CachePoolPass {
         let mut all_pools = PhpArray::new();
         // `$clearers[$clearer][$name]`, by clearer id in insertion order.
         let mut clearers: Vec<(String, PhpArray)> = Vec::new();
+        let mut tag_aware_pools = HashSet::new();
 
         let tagged = container.find_tagged_service_ids("cache.pool", false)?;
         for (id, tags) in tagged.iter() {
@@ -477,7 +505,16 @@ impl CompilerPassInterface for CachePoolPass {
             pool.set_tags(pool_tags);
 
             all_pools.insert(name_key, weak());
+
+            if let Some(class) = &class
+                && is_subclass_of(container, class, TAG_AWARE_ADAPTER_INTERFACE)
+                && is_subclass_of(container, class, TAG_AWARE_CACHE_INTERFACE)
+            {
+                tag_aware_pools.insert(id.to_owned());
+            }
         }
+
+        Self::unwrap_tag_aware_pools(container, &tag_aware_pools)?;
 
         if !state.needs_message_handler {
             container.remove_definition("cache.early_expiration_handler");
@@ -534,6 +571,42 @@ impl CompilerPassInterface for CachePoolPass {
 }
 
 impl CachePoolPass {
+    /// `unwrapTagAwarePools($container, $tagAwarePools)`: pools that support
+    /// tags natively must not be wrapped in a `TagAwareAdapter`: they'd read
+    /// the tag versions it generates as tags.
+    fn unwrap_tag_aware_pools(
+        container: &mut ContainerBuilder,
+        tag_aware_pools: &HashSet<String>,
+    ) -> Result<()> {
+        let taggable = container.find_tagged_service_ids("cache.taggable", false)?;
+        for (id, tags) in taggable.iter() {
+            let wrapper = container.get_definition(id)?;
+            if wrapper.class().as_deref() != Some(TAG_AWARE_ADAPTER) {
+                continue;
+            }
+            let arguments = wrapper.arguments();
+            let Some(pool) = arguments.get(&Key::Int(0)).and_then(Reference::from_value) else {
+                continue;
+            };
+
+            let mut pool_id = pool.id().to_owned();
+            while container.has_alias(&pool_id) {
+                pool_id = container.get_alias(&pool_id)?.to_string();
+            }
+
+            if pool_id == id || !tag_aware_pools.contains(&pool_id) {
+                continue;
+            }
+
+            let pool_definition = container.get_definition(&pool_id)?;
+            if !pool_definition.has_tag("cache.taggable") {
+                pool_definition.add_tag("cache.taggable", first_attributes(tags));
+            }
+            container.set_alias(id, Alias::new(pool_id, wrapper.is_public()))?;
+        }
+        Ok(())
+    }
+
     /// The `ChainAdapter` branch of `process()`: a child pool per chained
     /// adapter, given the chain's provider, namespace, lifetime and
     /// marshaller, as the pool's first argument.

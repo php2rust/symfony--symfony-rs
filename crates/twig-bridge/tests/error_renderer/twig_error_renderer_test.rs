@@ -2,12 +2,14 @@
 //! loader's template is compiled by `build.rs`
 //! (`tests/fixtures/error_renderer/templates.json`); the mock of the
 //! native renderer records the exceptions it renders.
+//! `testCustomErrorTemplateIsHtmlWhenTheSerializerDoesNotSupportTheRequestedFormat`
+//! is in the tests of `SerializerErrorRenderer` (framework-bundle).
 //!
 //! Upstream: symfony/twig-bridge Tests/ErrorRenderer/TwigErrorRendererTest.php
 
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Arc, LazyLock, Mutex, PoisonError};
 
-use php2rs_compatibility_tools::value::{PhpArray, PhpString, Thrown};
+use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Thrown, Value, php_array};
 use symfony_error_handler::error_renderer::ErrorRendererInterface;
 use symfony_error_handler::error_renderer::html_error_renderer::Debug;
 use symfony_error_handler::{Error, FlattenException, Throwable};
@@ -120,4 +122,37 @@ fn testRenderCustomErrorTemplate() {
         PhpString::from("<h1>Page Not Found</h1>"),
         exception.get_as_string()
     );
+}
+
+/// The entries of `@Twig/Exception/error.html.twig`.
+fn error_template() -> &'static [twig::loader::CompiledEntry] {
+    static TEMPLATES: LazyLock<Vec<twig::loader::CompiledEntry>> = LazyLock::new(|| {
+        let all = compiled::TEMPLATES.iter();
+        all.filter(|(name, ..)| *name == b"@Twig/Exception/error.html.twig")
+            .copied()
+            .collect()
+    });
+    &TEMPLATES
+}
+
+/// `$exception->getHeaders()['Content-Type']`, the only header.
+fn content_type(exception: &FlattenException) -> String {
+    let headers = exception.get_headers();
+    assert_eq!(1, headers.len());
+    let header = headers.get(&Key::from("Content-Type"));
+    let header = header.and_then(Value::to_php_string).expect("Content-Type");
+    header.to_string_lossy().into_owned()
+}
+
+#[test]
+fn testCustomErrorTemplateHasTheCharsetOfTwig() {
+    let twig = EnvironmentObject::new(
+        ArrayLoaderObject::value(error_template()),
+        php_array!["charset" => "ISO-8859-1"],
+    );
+    let exception = TwigErrorRenderer::new(twig, None, Debug::Bool(false))
+        .render(&ErrorView(&not_found()))
+        .unwrap();
+
+    assert_eq!("text/html; charset=ISO-8859-1", content_type(&exception));
 }

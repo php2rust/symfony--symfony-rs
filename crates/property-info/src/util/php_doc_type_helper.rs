@@ -17,17 +17,6 @@ use type_resolver::Type as DocType;
 #[derive(Debug, Clone, Copy, Default)]
 pub struct PhpDocTypeHelper;
 
-/// `Type::nullable($type)` of what `createType()` returned: PHP throws a
-/// `TypeError` for `null`.
-fn nullable(ty: Option<Type>) -> Result<Type, Exception> {
-    match ty {
-        Some(ty) => Type::nullable(ty),
-        None => Err(Exception::TypeError(
-            "Symfony\\Component\\TypeInfo\\Type::nullable(): Argument #1 ($type) must be of type Symfony\\Component\\TypeInfo\\Type, null given".to_owned(),
-        )),
-    }
-}
-
 /// `is_a($class, \Traversable::class, true) || is_a($class,
 /// \ArrayAccess::class, true)`.
 fn is_collection(class: Option<&str>) -> bool {
@@ -96,8 +85,7 @@ impl PhpDocTypeHelper {
     ///
     /// # Errors
     ///
-    /// The errors of the type factories, and PHP's `TypeError` where
-    /// upstream passes `null` to `Type::nullable()`.
+    /// The errors of the type factories.
     pub fn get_type(self, var_type: &DocType) -> Result<Option<Type>, Exception> {
         if var_type.instance_of("ConstExpression") {
             // It's safer to fall back to other extractors here, as
@@ -125,12 +113,14 @@ impl PhpDocTypeHelper {
                 is_nullable = true;
             }
 
-            let ty = self.create_type(var_type)?;
+            let Some(ty) = self.create_type(var_type)? else {
+                return Ok(None);
+            };
 
             return if is_nullable {
-                nullable(ty).map(Some)
+                Type::nullable(ty).map(Some)
             } else {
-                Ok(ty)
+                Ok(Some(ty))
             };
         };
 
@@ -164,8 +154,14 @@ impl PhpDocTypeHelper {
 
         let mut union_types = Vec::new();
         for var_type in var_types {
-            let Some(t) = self.create_type(var_type)? else {
-                continue;
+            let t = match var_type {
+                DocType::Expression(value_type) => self.get_type(value_type)?,
+                _ => self.create_type(var_type)?,
+            };
+            let Some(t) = t else {
+                // It's safer to fall back to other extractors here, as a
+                // union without this type would be wrong
+                return Ok(None);
             };
 
             if matches!(&t, Type::Builtin(builtin) if builtin.get_type_identifier() == TypeIdentifier::Mixed)
@@ -260,6 +256,10 @@ impl PhpDocTypeHelper {
             return Ok(None);
         }
 
+        if doc_type.instance_of("Callable_") {
+            return Ok(Some(Type::callable()));
+        }
+
         let is_array = doc_type.instance_of("Array_");
         let value_type = || self.get_optional_type(doc_type.get_value_type().as_ref());
 
@@ -305,7 +305,13 @@ impl PhpDocTypeHelper {
             return object_or_builtin(&php_type, None).map(Some);
         };
         if doc_type.instance_of("Scalar") {
-            return Ok(Some(Type::object_of("scalar")));
+            return Type::union(vec![
+                Type::int(),
+                Type::float(),
+                Type::string(),
+                Type::bool(),
+            ])
+            .map(Some);
         }
         if doc_type.is_pseudo_type() {
             return Ok(match doc_type.underlying_type() {

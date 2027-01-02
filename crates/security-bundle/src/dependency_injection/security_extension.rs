@@ -964,6 +964,15 @@ impl SecurityExtension {
                         "kernel.event_subscriber",
                         php_array!["dispatcher" => firewall_event_dispatcher_id.as_str()],
                     );
+            } else if get(firewall, "stateless").identical(&Value::Bool(false)) {
+                let listener = Definition::child("security.logout.listener.session");
+                listener.add_argument(false);
+                container
+                    .set_definition(&format!("security.logout.listener.session.{id}"), listener)?
+                    .add_tag(
+                        "kernel.event_subscriber",
+                        php_array!["dispatcher" => firewall_event_dispatcher_id.as_str()],
+                    );
             }
 
             // add cookie logout listener
