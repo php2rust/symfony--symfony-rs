@@ -43,7 +43,7 @@ const TEMPLATES: &str = concat!(
 const OTHER: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/service/other");
 const RUNTIME: &str = "ServiceTestRuntime";
 
-fn templates() -> &'static [CompiledEntry] {
+pub fn templates() -> &'static [CompiledEntry] {
     generated::TEMPLATES
 }
 

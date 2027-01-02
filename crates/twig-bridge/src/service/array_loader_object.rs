@@ -5,11 +5,19 @@
 //!
 //! Upstream: none
 
+#![expect(
+    clippy::disallowed_types,
+    reason = "twig shares its loaders (Rc); the service is shared (Arc)"
+)]
+
 use std::fmt;
+use std::rc::Rc;
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{PhpArray, PhpObject, PhpString, Thrown, Value};
-use twig::loader::{CompiledArrayLoader, CompiledEntry};
+use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
+use twig::loader::{ArrayLoader, CompiledArrayLoader, CompiledEntry, Loader};
+
+use super::loader;
 
 /// `ArrayLoader::class`.
 pub const CLASS: &str = "Twig\\Loader\\ArrayLoader";
@@ -60,6 +68,19 @@ impl ArrayLoaderObject {
     }
 }
 
+impl ArrayLoaderObject {
+    /// The sources of the templates.
+    pub(super) fn loader(&self) -> Rc<dyn Loader> {
+        let templates = self
+            .templates
+            .iter()
+            .filter(|(_, index, ..)| index.is_none());
+        Rc::new(ArrayLoader::new(
+            templates.map(|(name, _, _, code)| (*name, *code)),
+        ))
+    }
+}
+
 impl PhpObject for ArrayLoaderObject {
     fn class(&self) -> &str {
         CLASS
@@ -76,31 +97,11 @@ impl PhpObject for ArrayLoaderObject {
     }
 
     fn methods(&self) -> Vec<String> {
-        ["getCacheKey", "exists"].map(str::to_owned).to_vec()
+        loader::METHODS.map(str::to_owned).to_vec()
     }
 
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        let template = || {
-            let template = arguments
-                .first()
-                .and_then(Value::to_php_string)
-                .unwrap_or_default();
-            let entry = self
-                .templates
-                .iter()
-                .find(|(name, ..)| *name == template.as_bytes());
-            (template, entry)
-        };
-        match name.to_ascii_lowercase().as_str() {
-            "exists" => Some(Ok(Value::Bool(template().1.is_some()))),
-            "getcachekey" => Some(match template() {
-                (name, Some((_, _, _, code))) => {
-                    let key = [name.as_bytes(), b":", code].concat();
-                    Ok(Value::from(PhpString::from(key)))
-                }
-                (name, None) => Err(super::thrown(&super::not_defined(name.as_bytes(), &[]))),
-            }),
-            _ => None,
-        }
+        let called = loader::call(self.loader().as_ref(), name, arguments)?;
+        Some(called.map_err(|error| super::thrown(&error)))
     }
 }

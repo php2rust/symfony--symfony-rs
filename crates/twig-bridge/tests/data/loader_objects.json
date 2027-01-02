@@ -1,0 +1,272 @@
+{
+    "rendered": {
+        "own.title": {
+            "gives": "Theme &lt;i&gt;"
+        },
+        "own.page": {
+            "gives": "Theme &lt;i&gt;, only &lt;i&gt;, Theme &lt;i&gt;"
+        },
+        "own.themed_base": {
+            "gives": "[theme base]"
+        },
+        "own.source": {
+            "gives": "Theme {{ x }}|"
+        },
+        "own.only_array": {
+            "class": "Twig\\Error\\LoaderError",
+            "message": "Unable to find template \"only_array.twig\" (looked into: {dir})."
+        },
+        "own.bad": {
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Variable \"missing\" does not exist in \"bad.twig\" at line 2."
+        },
+        "own.broken": {
+            "class": "DomainException",
+            "message": "No templates today."
+        },
+        "own.no": {
+            "class": "Twig\\Error\\LoaderError",
+            "message": "Unable to find template \"no.twig\" (looked into: {dir})."
+        },
+        "chain.title": {
+            "gives": "Array &lt;i&gt;"
+        },
+        "chain.page": {
+            "gives": "Array &lt;i&gt;, only &lt;i&gt;, Array &lt;i&gt;"
+        },
+        "chain.themed_base": {
+            "gives": "[theme base]"
+        },
+        "chain.source": {
+            "gives": "Array {{ x }}|"
+        },
+        "chain.only_array": {
+            "gives": "only in the array"
+        },
+        "chain.bad": {
+            "class": "Twig\\Error\\RuntimeError",
+            "message": "Variable \"missing\" does not exist in \"bad.twig\" at line 2."
+        },
+        "chain.broken": {
+            "class": "DomainException",
+            "message": "No templates today."
+        },
+        "chain.no": {
+            "class": "Twig\\Error\\LoaderError",
+            "message": "Template \"no.twig\" is not defined."
+        }
+    },
+    "called": {
+        "own.title.twig": {
+            "getSourceContext": {
+                "gives": [
+                    "Theme {{ x }}",
+                    "title.twig",
+                    "/theme/title.twig"
+                ]
+            },
+            "getCacheKey": {
+                "gives": "theme:title.twig"
+            },
+            "isFresh": {
+                "gives": false
+            },
+            "exists": {
+                "gives": true
+            }
+        },
+        "own.only_file.twig": {
+            "getSourceContext": {
+                "gives": [
+                    "only {{ x }}",
+                    "only_file.twig",
+                    "{dir}/only_file.twig"
+                ]
+            },
+            "getCacheKey": {
+                "gives": "{dir}/only_file.twig"
+            },
+            "isFresh": {
+                "gives": false
+            },
+            "exists": {
+                "gives": true
+            }
+        },
+        "own.no.twig": {
+            "getSourceContext": {
+                "class": "Twig\\Error\\LoaderError",
+                "message": "Unable to find template \"no.twig\" (looked into: {dir})."
+            },
+            "getCacheKey": {
+                "class": "Twig\\Error\\LoaderError",
+                "message": "Unable to find template \"no.twig\" (looked into: {dir})."
+            },
+            "isFresh": {
+                "class": "Twig\\Error\\LoaderError",
+                "message": "Unable to find template \"no.twig\" (looked into: {dir})."
+            },
+            "exists": {
+                "gives": false
+            }
+        },
+        "chain.title.twig": {
+            "getSourceContext": {
+                "gives": [
+                    "Array {{ x }}",
+                    "title.twig",
+                    ""
+                ]
+            },
+            "getCacheKey": {
+                "gives": "title.twig:Array {{ x }}"
+            },
+            "isFresh": {
+                "gives": true
+            },
+            "exists": {
+                "gives": true
+            }
+        },
+        "chain.only_file.twig": {
+            "getSourceContext": {
+                "gives": [
+                    "only {{ x }}",
+                    "only_file.twig",
+                    "{dir}/only_file.twig"
+                ]
+            },
+            "getCacheKey": {
+                "gives": "{dir}/only_file.twig"
+            },
+            "isFresh": {
+                "gives": false
+            },
+            "exists": {
+                "gives": true
+            }
+        },
+        "chain.no.twig": {
+            "getSourceContext": {
+                "class": "Twig\\Error\\LoaderError",
+                "message": "Template \"no.twig\" is not defined."
+            },
+            "getCacheKey": {
+                "class": "Twig\\Error\\LoaderError",
+                "message": "Template \"no.twig\" is not defined."
+            },
+            "isFresh": {
+                "class": "Twig\\Error\\LoaderError",
+                "message": "Template \"no.twig\" is not defined."
+            },
+            "exists": {
+                "gives": false
+            }
+        },
+        "array.title.twig": {
+            "getSourceContext": {
+                "gives": [
+                    "Array {{ x }}",
+                    "title.twig",
+                    ""
+                ]
+            },
+            "getCacheKey": {
+                "gives": "title.twig:Array {{ x }}"
+            },
+            "isFresh": {
+                "gives": true
+            },
+            "exists": {
+                "gives": true
+            }
+        },
+        "array.only_file.twig": {
+            "getSourceContext": {
+                "class": "Twig\\Error\\LoaderError",
+                "message": "Template \"only_file.twig\" is not defined."
+            },
+            "getCacheKey": {
+                "class": "Twig\\Error\\LoaderError",
+                "message": "Template \"only_file.twig\" is not defined."
+            },
+            "isFresh": {
+                "class": "Twig\\Error\\LoaderError",
+                "message": "Template \"only_file.twig\" is not defined."
+            },
+            "exists": {
+                "gives": false
+            }
+        },
+        "array.no.twig": {
+            "getSourceContext": {
+                "class": "Twig\\Error\\LoaderError",
+                "message": "Template \"no.twig\" is not defined."
+            },
+            "getCacheKey": {
+                "class": "Twig\\Error\\LoaderError",
+                "message": "Template \"no.twig\" is not defined."
+            },
+            "isFresh": {
+                "class": "Twig\\Error\\LoaderError",
+                "message": "Template \"no.twig\" is not defined."
+            },
+            "exists": {
+                "gives": false
+            }
+        },
+        "file.title.twig": {
+            "getSourceContext": {
+                "gives": [
+                    "File {{ x }}",
+                    "title.twig",
+                    "{dir}/title.twig"
+                ]
+            },
+            "getCacheKey": {
+                "gives": "{dir}/title.twig"
+            },
+            "isFresh": {
+                "gives": false
+            },
+            "exists": {
+                "gives": true
+            }
+        },
+        "file.only_file.twig": {
+            "getSourceContext": {
+                "gives": [
+                    "only {{ x }}",
+                    "only_file.twig",
+                    "{dir}/only_file.twig"
+                ]
+            },
+            "getCacheKey": {
+                "gives": "{dir}/only_file.twig"
+            },
+            "isFresh": {
+                "gives": false
+            },
+            "exists": {
+                "gives": true
+            }
+        },
+        "file.no.twig": {
+            "getSourceContext": {
+                "class": "Twig\\Error\\LoaderError",
+                "message": "Unable to find template \"no.twig\" (looked into: {dir})."
+            },
+            "getCacheKey": {
+                "class": "Twig\\Error\\LoaderError",
+                "message": "Unable to find template \"no.twig\" (looked into: {dir})."
+            },
+            "isFresh": {
+                "class": "Twig\\Error\\LoaderError",
+                "message": "Unable to find template \"no.twig\" (looked into: {dir})."
+            },
+            "exists": {
+                "gives": false
+            }
+        }
+    }
+}
