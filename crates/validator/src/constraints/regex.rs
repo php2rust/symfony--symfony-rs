@@ -115,8 +115,12 @@ impl Regex {
             None => format!(".*{pattern}"),
         };
 
-        // Trim trailing $, otherwise append .*
-        Some(match pattern.strip_suffix('$') {
+        // Trim trailing $ unless it is escaped, otherwise append .*
+        let anchored = pattern.strip_suffix('$').filter(|rest| {
+            let backslashes = rest.bytes().rev().take_while(|&byte| byte == b'\\').count();
+            backslashes.is_multiple_of(2)
+        });
+        Some(match anchored {
             Some(rest) => rest.to_owned(),
             None => format!("{pattern}.*"),
         })

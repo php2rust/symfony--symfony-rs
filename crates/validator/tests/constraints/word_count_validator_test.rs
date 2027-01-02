@@ -25,8 +25,8 @@ fn provide_valid_values() -> Vec<(Value, i64)> {
     vec![
         (Value::from("my ascii string"), 3),
         (Value::from("   with a\nnewline"), 3),
-        (Value::from("皆さん、こんにちは。"), 4),
-        (Value::from("你好，世界！这是一个测试。"), 9),
+        (Value::from("皆さん、こんにちは。"), 2),
+        (Value::from("你好，世界！这是一个测试。"), 6),
         (
             Value::new_object(StringableObject::new(
                 "Symfony\\Component\\Validator\\Tests\\Constraints\\Fixtures\\StringableValue",
@@ -39,6 +39,11 @@ fn provide_valid_values() -> Vec<(Value, i64)> {
         // empty string should always pass and eventually be handled by NotBlankValidator
         (Value::from(""), 1),
         (Value::from("My String 0"), 3),
+        (Value::from("Hello, world!"), 2),
+        (Value::from("Bonjour\u{a0}!"), 1),
+        (Value::from("a well-known \"quote\""), 4),
+        (Value::from("I don't have 1,000.50"), 4),
+        (Value::from("สวัสดีครับ"), 2),
     ]
 }
 
@@ -75,6 +80,27 @@ fn testTooShort() -> Result<(), Error> {
         .set_parameter("{{ min }}", 4)
         .set_plural(4)
         .set_invalid_value("my ascii string")
+        .set_code(WordCount::TOO_SHORT_ERROR)
+        .assert_raised();
+    Ok(())
+}
+
+#[test]
+fn testPunctuationOnly() -> Result<(), Error> {
+    let constraint = word_count(WordCountOptions {
+        min: Some(1),
+        min_message: Some("myMessage".to_owned()),
+        ..WordCountOptions::default()
+    })?;
+    let mut test = test_case();
+    test.validate(&Value::from("..."), &constraint)?;
+
+    test.build_violation("myMessage")
+        .set_parameter("{{ count }}", 0)
+        .set_parameter("{{ min }}", 1)
+        .set_plural(1)
+        .set_invalid_value("...")
+        .set_code(WordCount::TOO_SHORT_ERROR)
         .assert_raised();
     Ok(())
 }
@@ -94,6 +120,7 @@ fn testTooLong() -> Result<(), Error> {
         .set_parameter("{{ max }}", 3)
         .set_plural(3)
         .set_invalid_value("my beautiful ascii string")
+        .set_code(WordCount::TOO_LONG_ERROR)
         .assert_raised();
     Ok(())
 }

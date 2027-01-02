@@ -1,0 +1,49 @@
+{
+    "php": "8.4.27",
+    "cases": [
+        {
+            "source": "PD9waHAKCm5hbWVzcGFjZSBBcHA7CgovKioKICogVGhpcyBjbGFzcyBoYXMgdGhlIHdvcmQgImNsYXNzIiBpbiBpdHMgZGVzY3JpcHRpb24uCiAqLwpjbGFzcyBGb28Kewp9Cg==",
+            "stripped": "PD9waHAKIG5hbWVzcGFjZSBBcHA7IGNsYXNzIEZvbyB7IH0g"
+        },
+        {
+            "source": "PD9waHAKLy8gbmFtZXNwYWNlIFdyb25nOwojIGNsYXNzIFdyb25nCiNbQXR0cmlidXRlKEZvbzo6Y2xhc3MpXQpjbGFzcyAgRm9vIGV4dGVuZHMgQmFyIHt9",
+            "stripped": "PD9waHAKICNbQXR0cmlidXRlKEZvbzo6Y2xhc3MpXSBjbGFzcyBGb28gZXh0ZW5kcyBCYXIge30="
+        },
+        {
+            "source": "PD9waHAKbmFtZXNwYWNlIC8qIGEgKi8gQXBwIC8qIGIgKi8gOwpjbGFzcy8qIGMgKi9Gb28ge30=",
+            "stripped": "PD9waHAKbmFtZXNwYWNlIEFwcCA7IGNsYXNzRm9vIHt9"
+        },
+        {
+            "source": "PD9waHAgY2xhc3MgLy8gYwpGb28ge30=",
+            "stripped": "PD9waHAgY2xhc3MgRm9vIHt9"
+        },
+        {
+            "source": "PD9waHAgY2xhc3MgLy8gYwoKICAvLyBkDQogRm9vIHt9IC8vIHRoZSBlbmQ=",
+            "stripped": "PD9waHAgY2xhc3MgRm9vIHt9IA=="
+        },
+        {
+            "source": "PD9waHANCg0KZmluYWwgY2xhc3MgRm9vIHsNCiAgcHVibGljIHN0cmluZyAkbmFtZSA9ICcgdHdvICBzcGFjZXMgLyoga2VwdCAqLyAnOw0KfQ0K",
+            "stripped": "PD9waHANCiBmaW5hbCBjbGFzcyBGb28geyBwdWJsaWMgc3RyaW5nICRuYW1lID0gJyB0d28gIHNwYWNlcyAvKiBrZXB0ICovICc7IH0g"
+        },
+        {
+            "source": "PD9waHAKJGEgPSAieCAgeyRifSAgLy8ga2VwdCI7CiRjID0gMTsK",
+            "stripped": "PD9waHAKJGEgPSAieCAgeyRifSAgLy8ga2VwdCI7ICRjID0gMTsg"
+        },
+        {
+            "source": "aHRtbCAgLyoga2VwdCAqLyA8P3BocCAvKiBnb25lICovIGVjaG8gIDEgPz4KICB0ZXh0ICAvLyBrZXB0Cjw/PSAyID8+",
+            "stripped": "aHRtbCAgLyoga2VwdCAqLyA8P3BocCAgZWNobyAxID8+CiAgdGV4dCAgLy8ga2VwdAo8Pz0gMiA/Pg=="
+        },
+        {
+            "source": "",
+            "stripped": ""
+        },
+        {
+            "source": "bm8gIFBIUA==",
+            "stripped": "bm8gIFBIUA=="
+        },
+        {
+            "source": "PD9waHAgLyogbm90IGNsb3NlZA==",
+            "stripped": "PD9waHAg"
+        }
+    ]
+}

@@ -20,6 +20,8 @@
 //! Upstream: none
 
 use icu_locale_core::LanguageIdentifier;
+use icu_properties::props::{Ideographic, LineBreak, Script, WordBreak};
+use icu_properties::{CodePointMapData, CodePointSetData};
 use icu_segmenter::WordSegmenter;
 use icu_segmenter::options::WordBreakOptions;
 use php2rs_compatibility_tools::value::Thrown;
@@ -56,10 +58,47 @@ fn decode(text: &[u8]) -> (String, Vec<usize>) {
     (decoded, offsets)
 }
 
-/// `iterator_to_array(IntlBreakIterator::createWordInstance($locale)
-/// ->setText($text)->getPartsIterator())`; `locale` `None` is
+/// A part of a text.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Part {
+    pub text: Vec<u8>,
+    /// `$parts->getRuleStatus() >= IntlBreakIterator::WORD_NONE_LIMIT`:
+    /// whether ICU's rules take the part as a word (a number, letters, kana
+    /// or ideographs), not as a space, punctuation or a symbol.
+    pub is_word: bool,
+}
+
+/// Whether ICU's word rules give a part a status of letters, numbers, kana
+/// or ideographs. (ICU4X's own `WordType` reads the last character alone: a
+/// letter with a vowel sign is no word there.)
+fn is_word(part: &str) -> bool {
+    let word_break = CodePointMapData::<WordBreak>::new();
+    let script = CodePointMapData::<Script>::new();
+    let line_break = CodePointMapData::<LineBreak>::new();
+    let ideographic = CodePointSetData::new::<Ideographic>();
+    part.chars().any(|c| {
+        let has_word_rule = match word_break.get(c) {
+            // ICU keeps the iteration mark (々) out of its letters
+            WordBreak::ALetter => script.get(c) != Script::Han,
+            WordBreak::HebrewLetter | WordBreak::Katakana | WordBreak::Numeric => true,
+            _ => false,
+        };
+        has_word_rule
+            || script.get(c) == Script::Hiragana
+            || ideographic.contains(c)
+            || line_break.get(c) == LineBreak::ComplexContext
+    }) || part
+        .chars()
+        // a run of underscores, not a single one
+        .filter(|&c| word_break.get(c) == WordBreak::ExtendNumLet)
+        .nth(1)
+        .is_some()
+}
+
+/// The parts of `IntlBreakIterator::createWordInstance($locale)
+/// ->setText($text)->getPartsIterator()`; `locale` `None` is
 /// `Locale::getDefault()`.
-pub fn word_parts(text: &[u8], locale: Option<&str>) -> Result<Vec<Vec<u8>>, Error> {
+pub fn word_parts(text: &[u8], locale: Option<&str>) -> Result<Vec<Part>, Error> {
     let locale = locale.map_or_else(
         php2rs_compatibility_tools::intl::Locale::get_default,
         str::to_owned,
@@ -90,14 +129,19 @@ pub fn word_parts(text: &[u8], locale: Option<&str>) -> Result<Vec<Vec<u8>>, Err
     })?;
 
     let (decoded, offsets) = decode(text);
-    let boundaries: Vec<usize> = segmenter
-        .as_borrowed()
-        .segment_str(&decoded)
-        .map(|boundary| offsets.get(boundary).copied().unwrap_or(text.len()))
-        .collect();
-    Ok(boundaries
-        .windows(2)
-        .filter_map(|pair| text.get(pair[0]..pair[1]).map(<[u8]>::to_vec))
-        .filter(|part| !part.is_empty())
-        .collect())
+    let mut parts = Vec::new();
+    let mut start = 0;
+    let mut decoded_start = 0;
+    for boundary in segmenter.as_borrowed().segment_str(&decoded) {
+        let end = offsets.get(boundary).copied().unwrap_or(text.len());
+        if let Some(part) = text.get(start..end).filter(|part| !part.is_empty()) {
+            parts.push(Part {
+                text: part.to_vec(),
+                is_word: is_word(&decoded[decoded_start..boundary]),
+            });
+        }
+        start = end;
+        decoded_start = boundary;
+    }
+    Ok(parts)
 }

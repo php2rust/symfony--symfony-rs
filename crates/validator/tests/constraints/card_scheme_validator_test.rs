@@ -54,6 +54,10 @@ fn valid_numbers() -> Vec<(Names, &'static str)> {
         one("DINERS", "38520000023237"),
         one("DISCOVER", "6011111111111117"),
         one("DISCOVER", "6011000990139424"),
+        one("DISCOVER", "6221260000000000"),
+        one("DISCOVER", "6229000000000002"),
+        one("DISCOVER", "6229090000000003"),
+        one("DISCOVER", "6229250000000003"),
         one("INSTAPAYMENT", "6372476031350068"),
         one("INSTAPAYMENT", "6385537775789749"),
         one("INSTAPAYMENT", "6393440808445746"),
@@ -166,6 +170,8 @@ fn invalid_numbers() -> Vec<(&'static str, Value, &'static str)> {
         ("DINERS", Value::from("3056930"), format),
         // only last 4 digits
         ("DISCOVER", Value::from("1117"), format),
+        ("DISCOVER", Value::from("6221250000000001"), format),
+        ("DISCOVER", Value::from("6229260000000002"), format),
         // Not assigned yet
         ("MASTERCARD", Value::from("2721001234567890"), format),
         // Not assigned yet

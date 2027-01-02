@@ -202,18 +202,19 @@ const NON_PUBLIC_V6_SUBNETS: [(Ipv6Addr, u32); 14] = [
 ];
 
 /// `IpValidator::isNonPublicIp()`: whether an address belongs to one of the
-/// non-public subnets, whatever its textual spelling. An address that cannot
-/// be classified counts as non-public.
-fn is_non_public_ip(ip: &[u8]) -> bool {
-    match str::from_utf8(ip).ok().and_then(|ip| ip.parse().ok()) {
-        Some(IpAddr::V4(ip)) => NON_PUBLIC_V4_SUBNETS
+/// non-public subnets, whatever its textual spelling. `None` for an address
+/// that cannot be read (`@inet_pton($ip)` is `false`), which upstream counts
+/// as non-public.
+fn is_non_public_ip(ip: &[u8]) -> Option<bool> {
+    let ip: IpAddr = str::from_utf8(ip).ok()?.parse().ok()?;
+    Some(match ip {
+        IpAddr::V4(ip) => NON_PUBLIC_V4_SUBNETS
             .iter()
             .any(|(subnet, bits)| (ip.to_bits() ^ subnet.to_bits()) >> (u32::BITS - bits) == 0),
-        Some(IpAddr::V6(ip)) => NON_PUBLIC_V6_SUBNETS
+        IpAddr::V6(ip) => NON_PUBLIC_V6_SUBNETS
             .iter()
             .any(|(subnet, bits)| (ip.to_bits() ^ subnet.to_bits()) >> (u128::BITS - bits) == 0),
-        None => true,
-    }
+    })
 }
 
 /// `IpValidator`.
@@ -251,9 +252,18 @@ impl IpValidator {
         }
 
         if flag & (FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) != 0
-            && is_non_public_ip(ip)
+            && is_non_public_ip(ip).unwrap_or(true)
         {
             return false;
+        }
+
+        // filter_var() considers some of the non-public subnets as public
+        if matches!(
+            version,
+            Ip::V4_NO_PUBLIC | Ip::V6_NO_PUBLIC | Ip::ALL_NO_PUBLIC
+        ) && is_non_public_ip(ip) == Some(true)
+        {
+            return true;
         }
 
         let inverse_flag = match version {

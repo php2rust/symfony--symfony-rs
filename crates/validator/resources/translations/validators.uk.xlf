@@ -646,6 +646,14 @@
                 <source>The file does not contain any audio stream.</source>
                 <target>Файл не містить аудіопотоку.</target>
             </trans-unit>
+            <trans-unit id="166">
+                <source>This value is not valid YAML.</source>
+                <target state="needs-review-translation">Це значення не є дійсним YAML.</target>
+            </trans-unit>
+            <trans-unit id="167">
+                <source>The video stream is a thumbnail, not a video.</source>
+                <target state="needs-review-translation">Відеопотік є мініатюрою, а не відео.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

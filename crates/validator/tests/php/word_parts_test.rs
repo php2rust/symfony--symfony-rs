@@ -5,14 +5,14 @@
 //! Upstream: none
 
 use php2rs_compatibility_tools::value::vectors::base64;
-use php2rs_rustfony_validator::php::word_parts::word_parts;
+use php2rs_rustfony_validator::php::word_parts::{Part, word_parts};
 use serde_json::Value as Json;
 
 /// A recorded case: locale, text and PHP's parts.
 struct Case {
     locale: Option<String>,
     text: Vec<u8>,
-    parts: Vec<Vec<u8>>,
+    parts: Vec<Part>,
 }
 
 #[expect(clippy::expect_used, reason = "the recorded file is part of the test")]
@@ -30,7 +30,11 @@ fn cases() -> Vec<Case> {
                 .as_array()
                 .expect("a list of parts")
                 .iter()
-                .map(|part| base64(part.as_str().expect("base64 part")).expect("base64"))
+                .zip(case["words"].as_array().expect("a list of flags"))
+                .map(|(part, is_word)| Part {
+                    text: base64(part.as_str().expect("base64 part")).expect("base64"),
+                    is_word: is_word.as_bool().expect("a flag"),
+                })
                 .collect(),
         })
         .collect()
@@ -72,16 +76,22 @@ fn word_parts_as_php() {
             );
             continue;
         }
-        assert_eq!(
-            got,
-            case.parts,
-            "{:?} {:?}",
-            case.locale,
-            String::from_utf8_lossy(&case.text)
-        );
+        let show = |parts: &[Part]| -> Vec<(String, bool)> {
+            parts
+                .iter()
+                .map(|part| {
+                    (
+                        String::from_utf8_lossy(&part.text).into_owned(),
+                        part.is_word,
+                    )
+                })
+                .collect()
+        };
+        assert_eq!(show(&got), show(&case.parts), "{:?}", case.locale);
+        assert_eq!(got, case.parts);
         compared += 1;
     }
-    assert_eq!(compared, 344);
+    assert_eq!(compared, 432);
 
     php2rs_compatibility_tools::intl::Locale::set_default(&default_locale);
 }

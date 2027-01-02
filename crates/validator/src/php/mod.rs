@@ -10,4 +10,6 @@ pub mod filter_mac;
 pub mod getimagesize;
 pub mod mb_detect_encoding;
 pub mod spoofchecker;
+#[cfg(feature = "console")]
+pub mod strip_whitespace;
 pub mod word_parts;

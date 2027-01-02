@@ -58,7 +58,7 @@ http-kernel = ["dep:symfony-http-kernel"]
 # upstream's require-dev only); the options are dumped with var-dumper.
 # Also the validator of console questions with constraints and its
 # ValidateQuestionInputListener (an event subscriber).
-console = ["dep:symfony-console", "symfony-console/var-dumper", "dep:symfony-event-dispatcher"]
+console = ["dep:symfony-console", "symfony-console/var-dumper", "dep:symfony-event-dispatcher", "dep:symfony-routing"]
 # Email's strict mode (egulias/email-validator is in upstream's suggest
 # only); without it a strict validation is an error.
 email-strict = ["dep:email-validator"]
@@ -105,6 +105,8 @@ symfony-http-kernel = { package = "php2rs-rustfony-http-kernel", version = "0.1.
 symfony-var-dumper = { package = "php2rs-rustfony-var-dumper", version = "0.1.0", path = "../var-dumper", optional = true }
 symfony-console = { workspace = true, optional = true }
 symfony-event-dispatcher = { package = "php2rs-rustfony-event-dispatcher", version = "0.1.0", path = "../event-dispatcher", optional = true }
+# DebugCommand: the tokens of PHP source (`php_tokens`).
+symfony-routing = { package = "php2rs-rustfony-routing", version = "0.1.0", path = "../routing", optional = true }
 # The file system layer that the mapping loaders read through, so that a
 # mapping file can be inside the program (`vendor://`).
 symfony-finder = { package = "php2rs-rustfony-finder", version = "0.1.0", path = "../finder" }

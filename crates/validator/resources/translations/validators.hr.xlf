@@ -646,6 +646,14 @@
                 <source>The file does not contain any audio stream.</source>
                 <target>Datoteka ne sadrži audiotok.</target>
             </trans-unit>
+            <trans-unit id="166">
+                <source>This value is not valid YAML.</source>
+                <target>Ova vrijednost nije valjani YAML.</target>
+            </trans-unit>
+            <trans-unit id="167">
+                <source>The video stream is a thumbnail, not a video.</source>
+                <target>Videotok je sličica, a ne videozapis.</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

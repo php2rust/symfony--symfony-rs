@@ -39,6 +39,7 @@
 #   scripts/record.sh validator-mb-detect-encoding crates/validator/tests/data/mb_detect_encoding.json (mb_detect_encoding() strict)
 #   scripts/record.sh validator-serialize crates/validator/tests/data/serialize.json (serialize() of metadata and constraints)
 #   scripts/record.sh validator-spoofchecker crates/validator/tests/data/spoofchecker.json (Spoofchecker for NoSuspiciousCharacters)
+#   scripts/record.sh validator-strip-whitespace crates/validator/tests/data/strip_whitespace.json (php_strip_whitespace())
 #   scripts/record.sh validator-word-parts crates/validator/tests/data/word_parts.json (IntlBreakIterator word parts)
 #   scripts/record.sh validator-depth crates/validator/tests/data/depth.json (needs upstream/; `Valid` through 511 nested objects, and through 3,000 arrays that the program made)
 #   scripts/record.sh json-path-crawls crates/json-path/tests/data/crawls.json (the crawls and tokenize() calls of upstream's JsonCrawlerTest, CustomFunctionTest and JsonPathTokenizerTest)
@@ -762,11 +763,21 @@ validator_spoofchecker() {
     echo "Spoofchecker answers written to $out"
 }
 
+validator_strip_whitespace() {
+    local out=crates/validator/tests/data/strip_whitespace.json tmp
+    mkdir -p oracle/out "$(dirname "$out")"
+    tmp=$(mktemp -p oracle/out)
+    oracle oracle/recorders/validator_strip_whitespace.php > "$tmp"
+    python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
+    mv "$tmp" "$out"
+    echo "php_strip_whitespace() answers written to $out"
+}
+
 validator_word_parts() {
     local out=crates/validator/tests/data/word_parts.json tmp
     mkdir -p oracle/out "$(dirname "$out")"
     tmp=$(mktemp -p oracle/out)
-    oracle oracle/recorders/validator_word_parts.php > "$tmp"
+    docker compose -f oracle/compose.yaml run --rm -T php-icu78 oracle/recorders/validator_word_parts.php > "$tmp"
     python -c 'import json,sys; json.load(open(sys.argv[1]))' "$tmp"
     mv "$tmp" "$out"
     echo "IntlBreakIterator word parts written to $out"
@@ -2739,6 +2750,7 @@ case "${1:-}" in
     validator-mb-detect-encoding) validator_mb_detect_encoding ;;
     validator-serialize) validator_serialize ;;
     validator-spoofchecker) validator_spoofchecker ;;
+    validator-strip-whitespace) validator_strip_whitespace ;;
     validator-word-parts) validator_word_parts ;;
     validator-depth) validator_depth ;;
     json-path-crawls) json_path_crawls ;;

@@ -646,6 +646,14 @@
                 <source>The file does not contain any audio stream.</source>
                 <target>檔案不包含音訊串流。</target>
             </trans-unit>
+            <trans-unit id="166">
+                <source>This value is not valid YAML.</source>
+                <target>這個值不是有效的 YAML。</target>
+            </trans-unit>
+            <trans-unit id="167">
+                <source>The video stream is a thumbnail, not a video.</source>
+                <target>影片串流是縮圖，而非影片。</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

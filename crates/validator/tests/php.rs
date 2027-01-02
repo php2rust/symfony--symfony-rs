@@ -9,4 +9,5 @@ mod filter_mac_test;
 mod getimagesize_test;
 mod mb_detect_encoding_test;
 mod spoofchecker_test;
+mod strip_whitespace_test;
 mod word_parts_test;

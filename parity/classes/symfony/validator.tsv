@@ -1,8 +1,8 @@
-# symfony/validator at e0271cb307ba3914c1019ddc09352027ab47db5b: upstream file	classes	code lines	status	rust files
+# symfony/validator at 44e91d1f0505c52ed416b2b7c205747e2a80aa87: upstream file	classes	code lines	status	rust files
 Attribute/ExtendsValidationFor.php	ExtendsValidationFor	9	ported	crates/validator/src/attribute/extends_validation_for.rs
 Attribute/HasNamedArguments.php	HasNamedArguments	5	n/a: marks constructors that take PHP named arguments; Rust constructors take typed options	
 CacheWarmer/ValidatorCacheWarmer.php	ValidatorCacheWarmer	73	ported	crates/validator/src/cache_warmer/validator_cache_warmer.rs
-Command/DebugCommand.php	DebugCommand	189	ported	crates/validator/src/command/debug_command.rs
+Command/DebugCommand.php	DebugCommand	191	ported	crates/validator/src/command/debug_command.rs
 Constraint.php	Constraint	79	ported	crates/validator/src/constraint.rs
 ConstraintValidator.php	ConstraintValidator	102	ported	crates/validator/src/constraint_validator.rs crates/validator/src/constraints/object_constraint_validator.rs
 ConstraintValidatorFactory.php	ConstraintValidatorFactory	16	ported	crates/validator/src/constraint_validator_factory.rs
@@ -18,10 +18,10 @@ Constraints/All.php	All	20	ported	crates/validator/src/constraints/all.rs
 Constraints/AllValidator.php	AllValidator	25	ported	crates/validator/src/constraints/all.rs
 Constraints/AtLeastOneOf.php	AtLeastOneOf	30	ported	crates/validator/src/constraints/at_least_one_of.rs
 Constraints/AtLeastOneOfValidator.php	AtLeastOneOfValidator	44	ported	crates/validator/src/constraints/at_least_one_of.rs
-Constraints/Audio.php	Audio	181	ported	crates/validator/src/constraints/audio.rs
+Constraints/Audio.php	Audio	183	ported	crates/validator/src/constraints/audio.rs
 Constraints/AudioValidator.php	AudioValidator	205	ported	crates/validator/src/constraints/audio.rs
 Constraints/BcMathNumberTrait.php	BcMathNumberTrait	33	ported	crates/validator/src/constraints/bc_math_number.rs
-Constraints/Bic.php	Bic	65	ported	crates/validator/src/constraints/bic.rs
+Constraints/Bic.php	Bic	66	ported	crates/validator/src/constraints/bic.rs
 Constraints/BicValidator.php	BicValidator	120	ported	crates/validator/src/constraints/bic.rs
 Constraints/Blank.php	Blank	20	ported	crates/validator/src/constraints/blank.rs
 Constraints/BlankValidator.php	BlankValidator	19	ported	crates/validator/src/constraints/blank.rs
@@ -84,10 +84,10 @@ Constraints/Iban.php	Iban	28	ported	crates/validator/src/constraints/iban.rs
 Constraints/IbanValidator.php	IbanValidator	203	ported	crates/validator/src/constraints/iban.rs
 Constraints/IdenticalTo.php	IdenticalTo	10	ported	crates/validator/src/constraints/comparisons.rs
 Constraints/IdenticalToValidator.php	IdenticalToValidator	12	ported	crates/validator/src/constraints/comparisons.rs
-Constraints/Image.php	Image	183	ported	crates/validator/src/constraints/image.rs
-Constraints/ImageValidator.php	ImageValidator	242	ported	crates/validator/src/constraints/image.rs
+Constraints/Image.php	Image	185	ported	crates/validator/src/constraints/image.rs
+Constraints/ImageValidator.php	ImageValidator	260	ported	crates/validator/src/constraints/image.rs
 Constraints/Ip.php	Ip	87	ported	crates/validator/src/constraints/ip.rs
-Constraints/IpValidator.php	IpValidator	122	ported	crates/validator/src/constraints/ip.rs
+Constraints/IpValidator.php	IpValidator	125	ported	crates/validator/src/constraints/ip.rs
 Constraints/IsFalse.php	IsFalse	20	ported	crates/validator/src/constraints/is_false.rs
 Constraints/IsFalseValidator.php	IsFalseValidator	20	ported	crates/validator/src/constraints/is_false.rs
 Constraints/IsNull.php	IsNull	20	ported	crates/validator/src/constraints/is_null.rs
@@ -150,23 +150,23 @@ Constraints/Traverse.php	Traverse	16	ported	crates/validator/src/constraints/tra
 Constraints/Type.php	Type	22	ported	crates/validator/src/constraints/type_constraint.rs
 Constraints/TypeValidator.php	TypeValidator	74	ported	crates/validator/src/constraints/type_constraint.rs
 Constraints/Ulid.php	Ulid	42	ported	crates/validator/src/constraints/ulid.rs
-Constraints/UlidValidator.php	UlidValidator	67	ported	crates/validator/src/constraints/ulid.rs
+Constraints/UlidValidator.php	UlidValidator	70	ported	crates/validator/src/constraints/ulid.rs
 Constraints/Unique.php	Unique	39	ported	crates/validator/src/constraints/unique.rs
 Constraints/UniqueValidator.php	UniqueValidator	128	ported	crates/validator/src/constraints/unique.rs
 Constraints/Url.php	Url	47	ported	crates/validator/src/constraints/url.rs
 Constraints/UrlValidator.php	UrlValidator	80	ported	crates/validator/src/constraints/url.rs
-Constraints/Uuid.php	Uuid	70	ported	crates/validator/src/constraints/uuid.rs
+Constraints/Uuid.php	Uuid	71	ported	crates/validator/src/constraints/uuid.rs
 Constraints/UuidValidator.php	UuidValidator	138	ported	crates/validator/src/constraints/uuid.rs
 Constraints/Valid.php	Valid	31	ported	crates/validator/src/constraints/valid.rs
 Constraints/ValidValidator.php	ValidValidator	20	ported	crates/validator/src/constraints/valid.rs
-Constraints/Video.php	Video	198	ported	crates/validator/src/constraints/video.rs
+Constraints/Video.php	Video	200	ported	crates/validator/src/constraints/video.rs
 Constraints/VideoValidator.php	VideoValidator	235	ported	crates/validator/src/constraints/video.rs
 Constraints/Week.php	Week	42	ported	crates/validator/src/constraints/week.rs
 Constraints/WeekValidator.php	WeekValidator	56	ported	crates/validator/src/constraints/week.rs
 Constraints/When.php	When	40	ported	crates/validator/src/constraints/when.rs
 Constraints/WhenValidator.php	WhenValidator	43	ported	crates/validator/src/constraints/when.rs
 Constraints/WordCount.php	WordCount	40	ported	crates/validator/src/constraints/word_count.rs
-Constraints/WordCountValidator.php	WordCountValidator	46	ported	crates/validator/src/constraints/word_count.rs
+Constraints/WordCountValidator.php	WordCountValidator	49	ported	crates/validator/src/constraints/word_count.rs
 Constraints/Xml.php	Xml	48	ported	crates/validator/src/constraints/xml.rs
 Constraints/XmlValidator.php	XmlValidator	109	ported	crates/validator/src/constraints/xml.rs
 Constraints/Yaml.php	Yaml	23	ported	crates/validator/src/constraints/yaml.rs

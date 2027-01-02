@@ -5,7 +5,7 @@
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::object::{StdClass, StringableObject};
-use php2rs_compatibility_tools::value::{PhpArray, Value};
+use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 use php2rs_rustfony_validator::constraints::charset::{Charset, CharsetValidator};
 use php2rs_rustfony_validator::constraints::{Common, Names};
 use php2rs_rustfony_validator::exception::{Class, Error};
@@ -44,6 +44,13 @@ fn provide_valid_values() -> Vec<(Value, Names)> {
         (Value::from("my ûtf 8"), many(&["ASCII", "UTF-8"])),
         (Value::from("my ûtf 8"), many(&["UTF-8"])),
         (Value::from("string"), many(&["ISO-8859-1"])),
+        (Value::from("my ûtf 8"), one("utf-8")),
+        (Value::from("my ûtf 8"), many(&["ascii", "utf8"])),
+        (
+            Value::String(PhpString::from(b"my latin 1 \xE9".to_vec())),
+            many(&["latin1"]),
+        ),
+        (Value::from("my ascii string"), one("UTF-8, ASCII")),
         (stringable("my ûtf 8"), many(&["UTF-8"])),
     ]
 }

@@ -12,6 +12,7 @@ use symfony_intl::countries::Countries;
 
 use crate::constraint::{Constraint, ConstraintBase};
 use crate::constraint_validator::{ConstraintValidatorInterface, Format, format_value};
+use crate::constraints::iban::remove_spaces;
 use crate::constraints::intl_code::intl_error;
 use crate::constraints::{ClassName, Common, expect_constraint, property_path_value};
 use crate::context::execution_context::ExecutionContext;
@@ -57,7 +58,6 @@ impl Bic {
     pub const INVALID_IBAN_COUNTRY_CODE_ERROR: &'static str =
         "29a2c3bb-587b-4996-b6f5-53081364cea5";
 
-    // As upstream, INVALID_IBAN_COUNTRY_CODE_ERROR has no name.
     const ERROR_NAMES: &'static [(&'static str, &'static str)] = &[
         (Self::INVALID_LENGTH_ERROR, "INVALID_LENGTH_ERROR"),
         (Self::INVALID_CHARACTERS_ERROR, "INVALID_CHARACTERS_ERROR"),
@@ -66,6 +66,10 @@ impl Bic {
             "INVALID_COUNTRY_CODE_ERROR",
         ),
         (Self::INVALID_CASE_ERROR, "INVALID_CASE_ERROR"),
+        (
+            Self::INVALID_IBAN_COUNTRY_CODE_ERROR,
+            "INVALID_IBAN_COUNTRY_CODE_ERROR",
+        ),
     ];
 
     /// `new Bic(...)`.
@@ -98,7 +102,7 @@ impl Bic {
         if constraint.iban.is_some() && constraint.iban_property_path.is_some() {
             return Err(Error::new(
                 Class::ConstraintDefinition,
-                "The \"iban\" and \"ibanPropertyPath\" options of the Iban constraint cannot be used at the same time.",
+                "The \"iban\" and \"ibanPropertyPath\" options of the Bic constraint cannot be used at the same time.",
             ));
         }
 
@@ -270,7 +274,9 @@ impl ConstraintValidatorInterface for BicValidator {
         let iban = iban
             .to_php_string_or_stringable()
             .unwrap_or_else(|| PhpString::from(""));
-        let iban_country_code = substr(iban.as_bytes(), 0, 2);
+        // Same canonical form as the Iban constraint: no spaces and uppercase
+        let canonical = remove_spaces(iban.as_bytes()).to_ascii_uppercase();
+        let iban_country_code = substr(&canonical, 0, 2);
         if !iban_country_code.is_empty()
             && iban_country_code.iter().all(u8::is_ascii_alphabetic)
             && !Self::bic_and_iban_countries_match(&bic_country_code, iban_country_code)
@@ -278,7 +284,7 @@ impl ConstraintValidatorInterface for BicValidator {
             context
                 .build_violation(constraint.iban_message.as_str())?
                 .set_parameter("{{ value }}", formatted)
-                .set_parameter("{{ iban }}", Value::String(iban.clone()))
+                .set_parameter("{{ iban }}", Value::String(iban))
                 .set_code(Bic::INVALID_IBAN_COUNTRY_CODE_ERROR)
                 .add_violation()?;
         }
