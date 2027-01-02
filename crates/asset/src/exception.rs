@@ -9,6 +9,8 @@
 
 use std::fmt;
 
+use php2rs_compatibility_tools::value::Thrown;
+
 /// The class of an [`Error`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Class {
@@ -79,6 +81,8 @@ pub struct Error {
     message: Vec<u8>,
     alternatives: Vec<Vec<u8>>,
     previous: Option<Box<Self>>,
+    /// What an object of an application threw ([`Class::Passed`]).
+    thrown: Option<Box<Thrown>>,
 }
 
 /// The result of a call that may throw.
@@ -92,6 +96,7 @@ impl Error {
             message: message.into(),
             alternatives: Vec::new(),
             previous: None,
+            thrown: None,
         }
     }
 
@@ -125,6 +130,11 @@ impl Error {
         self.previous.as_deref()
     }
 
+    /// What an object of an application threw.
+    pub fn thrown(&self) -> Option<&Thrown> {
+        self.thrown.as_deref()
+    }
+
     /// `AssetNotFoundException::getAlternatives()`.
     pub fn get_alternatives(&self) -> &[Vec<u8>] {
         &self.alternatives
@@ -143,6 +153,16 @@ impl fmt::Display for Error {
 }
 
 impl std::error::Error for Error {}
+
+/// What an object of an application threw.
+impl From<Thrown> for Error {
+    fn from(thrown: Thrown) -> Self {
+        Self {
+            thrown: Some(Box::new(thrown.clone())),
+            ..Self::new(Class::Passed, thrown.message.as_bytes())
+        }
+    }
+}
 
 impl From<symfony_http_client::Exception> for Error {
     fn from(exception: symfony_http_client::Exception) -> Self {

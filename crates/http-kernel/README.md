@@ -151,6 +151,7 @@ assert_eq!(response.headers()["x-content-type-options"], "nosniff");
 | A successful exception response inherits the failure's status and headers unless custom codes are allowed; redirects and existing error responses keep their status | `HttpKernel::handleThrowable` | Upstream handling, redirection, HTTP exception and custom-status tests |
 | Failure in exception listeners propagates; failure filtering an already handled error does not recursively dispatch exceptions | `HttpKernel::handleThrowable` | Stage failure test |
 | Higher priorities first; ties retain registration order; stop affects only its event | `EventDispatcher::sortListeners`, `callListeners` | Priority/order and per-event propagation tests |
+| Feature `dependency-injection`: an application's own `ExpressionFunction` objects and function providers in an `ExpressionLanguage` service; an exception of an evaluator keeps its object, so also its HTTP status | `ExpressionLanguage/ExpressionFunction.php`, `ExpressionLanguage/ExpressionFunctionProviderInterface.php` | 9 recorded expressions (`scripts/record.sh http-kernel-expression-functions`) |
 
 The source is the pinned (v8.2.2) Symfony HttpKernel commit
 `11ea17d5423d2f6f16d92d2e7d9c6c9003b7f164`. Ten supported methods from its

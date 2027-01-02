@@ -14,7 +14,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use php2rs_compatibility_tools::value::value::Thrown;
 use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_dependency_injection::class_metadata::ClassRegistry;
-use symfony_dependency_injection::exception::{Error, ErrorKind};
+use symfony_dependency_injection::exception::Error;
 use symfony_dependency_injection::service_object::ServiceObject as PlainObject;
 use symfony_expression_language::expression::Expression;
 use symfony_expression_language::syntax_error::Error as SyntaxError;
@@ -112,7 +112,7 @@ impl LazyExpressionCacheWarmer {
         ExpressionCacheWarmer::new(expressions, Arc::new(Parser(Arc::clone(&self.language))))
             .warm_up(&cache_dir, build_dir.as_deref())
             .map(|classes| Value::Array(PhpArray::list(classes.into_iter().map(Value::from))))
-            .map_err(|e| Thrown::new(e.class().name(), e.message().clone(), 0))
+            .map_err(|e| e.to_thrown())
     }
 }
 
@@ -155,7 +155,7 @@ impl Language {
                 )
             })?
             .register_provider(&*given)
-            .map_err(|e| Thrown::new(e.class().name(), e.message().clone(), 0))
+            .map_err(|e| e.to_thrown())
     }
 }
 
@@ -303,12 +303,8 @@ pub fn register_classes(registry: &mut ClassRegistry) {
             .iter()
             .map(|provider| &**provider as &dyn ExpressionFunctionProvider)
             .collect();
-        let language = expression_language(None, &providers).map_err(|e| {
-            Error::new(
-                ErrorKind::Other(e.class().name().to_owned()),
-                e.message().to_string_lossy().into_owned(),
-            )
-        })?;
+        let language = expression_language(None, &providers)
+            .map_err(|e| Error::from_thrown(&e.to_thrown()))?;
         let language = Arc::new(Language(Mutex::new(Arc::new(language))));
         let registered = Arc::clone(&language);
         Ok(ExpressionLanguageObject::with_register_provider(

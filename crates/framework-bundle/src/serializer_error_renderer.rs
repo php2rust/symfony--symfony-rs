@@ -41,7 +41,7 @@ use symfony_http_kernel::services::{
     ERROR_RENDERER_INTERFACE, ErrorRendererObject, lazy_error_renderer, renderer_debug,
 };
 use symfony_serializer::Component;
-use symfony_serializer::component_object::ComponentObject;
+use symfony_serializer::dependency_injection::component_of;
 
 /// `SerializerErrorRenderer::class`.
 pub const CLASS: &str = "Symfony\\Component\\ErrorHandler\\ErrorRenderer\\SerializerErrorRenderer";
@@ -433,7 +433,7 @@ fn fallback(value: &Value) -> Result<Option<Arc<dyn ErrorRendererInterface + Sen
 
 fn construct(arguments: &PhpArray) -> Result<Value> {
     let serializer_value = argument(arguments, 0, "serializer");
-    let serializer = ComponentObject::of(&serializer_value)
+    let serializer = component_of(&serializer_value)
         .filter(|c| c.as_serializer().is_some())
         .ok_or_else(|| type_error(0, "serializer", SERIALIZER_INTERFACE, &serializer_value))?;
     let format_value = argument(arguments, 1, "format");

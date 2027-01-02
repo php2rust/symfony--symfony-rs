@@ -9,9 +9,9 @@ use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 
-use crate::{Component, Link};
+use crate::{Component, Link, component_methods};
 
-const NAMESPACE: &str = "Symfony\\Component\\Serializer\\";
+pub(crate) const NAMESPACE: &str = "Symfony\\Component\\Serializer\\";
 
 /// A normalizer, encoder or serializer as a PHP object. User code wraps
 /// its own normalizers in one ([`ComponentObject::new`]) to register
@@ -19,7 +19,7 @@ const NAMESPACE: &str = "Symfony\\Component\\Serializer\\";
 #[derive(Clone)]
 pub struct ComponentObject {
     class: String,
-    component: Component,
+    component: Link,
 }
 
 impl fmt::Debug for ComponentObject {
@@ -35,7 +35,7 @@ impl ComponentObject {
     pub fn new(component: Component) -> Self {
         Self {
             class: component.debug_type(),
-            component,
+            component: Link::Strong(component),
         }
     }
 
@@ -44,16 +44,21 @@ impl ComponentObject {
         Value::new_object(Self::new(component))
     }
 
+    /// The component of `link` as a value, which holds it as `link` does: a
+    /// normalizer does not keep the serializer that contains it alive.
+    pub(crate) fn linked(link: Link) -> Value {
+        let class = link.get().map(|component| component.debug_type());
+        Value::new_object(Self {
+            class: class.unwrap_or_default(),
+            component: link,
+        })
+    }
+
     /// The component of a value that holds a `ComponentObject`.
     #[must_use]
     pub fn of(value: &Value) -> Option<Component> {
         let object = value.as_object()?.downcast_ref::<Self>()?;
-        Some(Arc::clone(&object.component))
-    }
-
-    /// The component.
-    pub const fn component(&self) -> &Component {
-        &self.component
+        object.component.get()
     }
 }
 
@@ -66,13 +71,26 @@ impl PhpObject for ComponentObject {
         PhpArray::new()
     }
 
+    fn methods(&self) -> Vec<String> {
+        self.component.get().map_or_else(Vec::new, |component| {
+            component_methods::names(&*component)
+                .into_iter()
+                .map(str::to_owned)
+                .collect()
+        })
+    }
+
+    /// The methods of the component's interfaces,
     /// `Serializer::shutdown()`, `AbstractObjectNormalizer::reset()`, and
     /// `setSerializer()`, `setNormalizer()` and `setDenormalizer()` of the
     /// aware interfaces the component implements (the method calls a
     /// container adds); the argument is held weakly, as the serializer
     /// gives itself to its components.
     fn call_method(&self, name: &str, arguments: &[Value]) -> Option<Result<Value, Thrown>> {
-        let c = &self.component;
+        let c = &self.component.get()?;
+        if let Some(result) = component_methods::call(&**c, name, arguments) {
+            return Some(result);
+        }
         match name.to_ascii_lowercase().as_str() {
             "shutdown" => {
                 c.as_shutdown()?.shutdown();
@@ -131,9 +149,13 @@ impl PhpObject for ComponentObject {
             .filter(|prefix| prefix.eq_ignore_ascii_case(NAMESPACE))
             .and_then(|_| class.get(NAMESPACE.len()..))
         else {
-            return class.eq_ignore_ascii_case(&self.class) || self.component.instance_of(class);
+            let component = self.component.get();
+            return class.eq_ignore_ascii_case(&self.class)
+                || component.is_some_and(|component| component.instance_of(class));
         };
-        let c = &self.component;
+        let Some(c) = self.component.get() else {
+            return class.eq_ignore_ascii_case(&self.class);
+        };
         match short {
             "SerializerInterface" => c.as_serializer().is_some(),
             "Normalizer\\NormalizerInterface" => c.as_normalizer().is_some(),

@@ -20,6 +20,7 @@ pub mod bundle;
 pub mod cache_warmer;
 #[cfg(feature = "console")]
 pub mod command;
+mod component_methods;
 pub mod component_object;
 pub mod context;
 #[cfg(feature = "data-collector")]
@@ -37,7 +38,9 @@ pub mod mapping;
 #[cfg(feature = "mime")]
 pub mod mime;
 pub mod name_converter;
+pub mod name_converter_object;
 pub mod normalizer;
+pub mod object_component;
 pub mod php;
 pub mod property_info;
 pub mod serializer;

@@ -12,7 +12,7 @@ use std::any::Any;
 use std::sync::Arc;
 
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
-use symfony_http_kernel::exception::{Throwable, class_of, message_of};
+use symfony_http_kernel::exception::{Throwable, to_thrown};
 use symfony_security_http::logout::LogoutUrlGenerator;
 use symfony_security_http::util::UrlForm;
 use twig::error::Error;
@@ -144,7 +144,7 @@ impl Extension for LogoutUrlExtension {
 
 /// What PHP throws, as the template's exception.
 fn thrown(e: &Throwable) -> Error {
-    Error::exception(class_of(e.as_ref()), message_of(e.as_ref()).as_bytes())
+    Error::from(to_thrown(e.as_ref()))
 }
 
 /// The `?string $key` parameter.

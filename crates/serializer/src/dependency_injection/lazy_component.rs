@@ -24,6 +24,7 @@ use crate::normalizer::{
     DenormalizerAwareInterface, DenormalizerInterface, NormalizerAwareInterface,
     NormalizerInterface, SupportedTypes, SupportedTypesInterface,
 };
+use crate::object_component::ObjectComponent;
 use crate::{
     Component, Context, Error, Link, Result, SerializerAwareInterface, SerializerComponent,
 };
@@ -32,17 +33,25 @@ const NAMESPACE: &str = "Symfony\\Component\\Serializer\\";
 
 /// The component of a value: a [`ComponentObject`], or a lazy proxy of
 /// one (the real component once the proxy is initialized, a
-/// [`LazyComponent`] before).
+/// [`LazyComponent`] before), or an object of an application's own class.
 #[must_use]
 pub fn component_of(value: &Value) -> Option<Component> {
     if let Some(component) = ComponentObject::of(value) {
         return Some(component);
     }
-    let service = value.as_object()?.downcast_ref::<ServiceObject>()?;
+    let Some(service) = value.as_object()?.downcast_ref::<ServiceObject>() else {
+        return own_component(value);
+    };
     if is_uninitialized_lazy_object(value) {
         return Some(lazy_component(value, service));
     }
-    ComponentObject::of(&initialize_lazy_object(value).ok()?)
+    let value = initialize_lazy_object(value).ok()?;
+    ComponentObject::of(&value).or_else(|| own_component(&value))
+}
+
+/// The component of an object of an application's own class.
+fn own_component(value: &Value) -> Option<Component> {
+    ObjectComponent::of(value).map(|component| Arc::new(component) as Component)
 }
 
 /// The live lazy components, by the address of their proxy: the services
@@ -117,7 +126,7 @@ impl LazyComponent {
         }
         let value = initialize_lazy_object(&self.proxy)
             .map_err(|error| Error::runtime(error.to_string()))?;
-        let real = ComponentObject::of(&value).ok_or_else(|| {
+        let real = component_of(&value).ok_or_else(|| {
             Error::logic(format!(
                 "The lazy service of class \"{}\" is no serializer component.",
                 self.class

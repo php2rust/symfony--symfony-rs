@@ -31,6 +31,7 @@ mod environment_object;
 mod extension_object;
 mod filesystem_loader_object;
 mod lexer_object;
+mod php_callable;
 mod php_extension;
 mod runtime_object;
 mod template_wrapper_object;
@@ -45,22 +46,18 @@ pub use filesystem_loader_object::{
     construct as new_filesystem_loader, register_templates,
 };
 pub use lexer_object::LexerObject;
-use php2rs_compatibility_tools::value::{Object, PhpString, Thrown, Value};
+use php2rs_compatibility_tools::value::{Object, Thrown, Value};
 pub use runtime_object::{
     CONTAINER_RUNTIME_LOADER, ContainerRuntimeLoader, RuntimeLoaderObject, RuntimeObject,
     extension_of,
 };
 pub use template_wrapper_object::{CLASS as TEMPLATE_WRAPPER, TemplateWrapperObject};
 
-/// A Twig error as PHP throws it: its class and message, with the
-/// previous error (`getPrevious()`).
+/// A Twig error as PHP throws it: its class, its message and its object,
+/// with the previous exception (`getPrevious()`).
 #[must_use]
 pub fn thrown(error: &twig::Error) -> Thrown {
-    let thrown = Thrown::new(error.class(), PhpString::from(error.message().to_vec()), 0);
-    match error.previous() {
-        Some(previous) => thrown.append_previous(self::thrown(previous)),
-        None => thrown,
-    }
+    error.to_thrown()
 }
 
 /// The `LoaderError` for a template that no loader has, with what each

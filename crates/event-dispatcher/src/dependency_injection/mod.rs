@@ -30,7 +30,10 @@ use symfony_dependency_injection::class_metadata::{
 };
 use symfony_dependency_injection::compiler::Pass;
 use symfony_dependency_injection::{Error, ErrorKind, Result};
-pub use value_events::{CallWithValue, EventConverter, ValueEvent, register_event_converter};
+pub use value_events::{
+    CallWithValue, EventConverter, EventReader, ListenWithEvent, ValueEvent,
+    register_event_converter, register_event_reader,
+};
 
 use crate::attribute::AsEventListener;
 use crate::{CompiledEventDispatcher, ScopedEventDispatcher, SubscribedMethod, Subscription};

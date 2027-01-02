@@ -37,6 +37,7 @@ use symfony_security_http::authenticator::{
 };
 use symfony_security_http::entry_point::{AuthenticationEntryPointInterface, EntryPointObject};
 use symfony_security_http::http_utils::HttpUtils;
+use symfony_translation_contracts::translator_object::{TRANSLATOR_INTERFACE, TranslatorObject};
 
 use super::object::{self, ServiceObject};
 use super::{
@@ -170,6 +171,28 @@ pub(crate) fn authenticator_of(value: &Value) -> Option<Arc<dyn AuthenticatorInt
 
 pub(super) fn authenticator(authenticator: &Arc<dyn AuthenticatorInterface>) -> Value {
     AuthenticatorObject::value(authenticator)
+}
+
+/// `$authenticator->setTranslator($translator)`, a method call of the
+/// service `security.authenticator.json_login`.
+fn set_translator(
+    authenticator: &JsonLoginAuthenticator,
+    arguments: &[Value],
+) -> std::result::Result<Value, Thrown> {
+    let given = arguments.first().unwrap_or(&Value::Null);
+    let translator = TranslatorObject::of(given).ok_or_else(|| {
+        Thrown::new(
+            "TypeError",
+            format!(
+                "{}::setTranslator(): Argument #1 ($translator) must be of type {TRANSLATOR_INTERFACE}, {} given",
+                json_login_authenticator::CLASS,
+                given.debug_type()
+            ),
+            0,
+        )
+    })?;
+    authenticator.set_translator(translator);
+    Ok(Value::Null)
 }
 
 /// Registers the constructors.
@@ -427,7 +450,7 @@ fn register_authenticators(registry: &mut ClassRegistry) {
         let accessor = argument(arguments, 5, "propertyAccessor");
         let accessor = PropertyAccessorObject::of(&accessor)
             .map(|accessor| accessor as json_login_authenticator::PropertyAccessorRef);
-        Ok(authenticator(&arc(JsonLoginAuthenticator::new(
+        let json_login = Arc::new(JsonLoginAuthenticator::new(
             http_utils(arguments, class, 0)?,
             provider,
             success,
@@ -437,7 +460,15 @@ fn register_authenticators(registry: &mut ClassRegistry) {
                 .cloned()
                 .unwrap_or_default(),
             accessor,
-        ))))
+        ));
+        let called = Arc::clone(&json_login);
+        Ok(AuthenticatorObject::with_methods(
+            &(json_login as Arc<dyn AuthenticatorInterface>),
+            Arc::new(move |name, arguments| {
+                name.eq_ignore_ascii_case("setTranslator")
+                    .then(|| set_translator(&called, arguments))
+            }),
+        ))
     });
     add(registry, HTTP_BASIC_AUTHENTICATOR, |arguments| {
         let class = HTTP_BASIC_AUTHENTICATOR;

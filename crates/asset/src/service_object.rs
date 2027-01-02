@@ -9,7 +9,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::value::{PhpObject, Thrown};
+use php2rs_compatibility_tools::value::value::{Object, PhpObject, Thrown};
 use php2rs_compatibility_tools::value::{PhpArray, PhpString, Value};
 
 use crate::context::ContextInterface;
@@ -32,8 +32,12 @@ pub const VERSION_STRATEGY_INTERFACE: &str =
 pub const CONTEXT_INTERFACE: &str = "Symfony\\Component\\Asset\\Context\\ContextInterface";
 
 impl Error {
-    /// The exception as PHP throws it (its class and message).
+    /// The exception as PHP throws it (its class and message), or what an
+    /// object of an application threw.
     pub fn to_thrown(&self) -> Thrown {
+        if let Some(thrown) = self.thrown() {
+            return thrown.clone();
+        }
         Thrown::new(
             self.class().name(),
             PhpString::from(self.get_message().to_vec()),
@@ -70,6 +74,68 @@ fn bytes(result: crate::Result<Vec<u8>>) -> Result<Value, Thrown> {
 fn is_one_of(class: &str, classes: &[&str]) -> bool {
     let class = class.trim_start_matches('\\');
     classes.iter().any(|c| c.eq_ignore_ascii_case(class))
+}
+
+/// A package, a version strategy or a context of an application's own
+/// class: its methods are called by name.
+struct CalledObject(Object);
+
+impl CalledObject {
+    /// The object of `value`, if it is an instance of `interface`.
+    fn of(value: &Value, interface: &str) -> Option<Arc<Self>> {
+        let object = value.as_object()?;
+        object
+            .instance_of(interface)
+            .then(|| Arc::new(Self(Arc::clone(object))))
+    }
+
+    /// `$object->$method(...$arguments)`.
+    fn call(&self, method: &str, arguments: &[Value]) -> crate::Result<Value> {
+        let result = self.0.call_method(method, arguments).unwrap_or_else(|| {
+            Err(Thrown::new(
+                "Error",
+                format!("Call to undefined method {}::{method}()", self.0.class()),
+                0,
+            ))
+        });
+        Ok(result?)
+    }
+
+    /// The string that `$object->$method($path)` gives.
+    fn string(&self, method: &str, path: &[u8]) -> crate::Result<Vec<u8>> {
+        let result = self.call(method, &[Value::String(PhpString::from(path))])?;
+        Ok(string(&[result], 0))
+    }
+}
+
+impl PackageInterface for CalledObject {
+    fn get_version(&self, path: &[u8]) -> crate::Result<Vec<u8>> {
+        self.string("getVersion", path)
+    }
+
+    fn get_url(&self, path: &[u8]) -> crate::Result<Vec<u8>> {
+        self.string("getUrl", path)
+    }
+}
+
+impl VersionStrategyInterface for CalledObject {
+    fn get_version(&self, path: &[u8]) -> crate::Result<Vec<u8>> {
+        self.string("getVersion", path)
+    }
+
+    fn apply_version(&self, path: &[u8]) -> crate::Result<Vec<u8>> {
+        self.string("applyVersion", path)
+    }
+}
+
+impl ContextInterface for CalledObject {
+    fn get_base_path(&self) -> crate::Result<Vec<u8>> {
+        Ok(string(&[self.call("getBasePath", &[])?], 0))
+    }
+
+    fn is_secure(&self) -> crate::Result<bool> {
+        Ok(self.call("isSecure", &[])?.is_truthy())
+    }
 }
 
 /// `Packages` as a PHP value.
@@ -144,10 +210,13 @@ impl PackageObject {
         Value::new_object(Self { class, package })
     }
 
-    /// The package a value holds, if it is a `PackageObject`.
+    /// The package a value holds: that of a `PackageObject`, or an object
+    /// of an application's own class.
     pub fn of(value: &Value) -> Option<Arc<dyn PackageInterface>> {
-        let object = value.as_object()?.downcast_ref::<Self>()?;
-        Some(Arc::clone(&object.package))
+        if let Some(object) = value.as_object()?.downcast_ref::<Self>() {
+            return Some(Arc::clone(&object.package));
+        }
+        Some(CalledObject::of(value, PACKAGE_INTERFACE)?)
     }
 }
 
@@ -199,11 +268,13 @@ impl VersionStrategyObject {
         Value::new_object(Self { class, strategy })
     }
 
-    /// The version strategy a value holds, if it is a
-    /// `VersionStrategyObject`.
+    /// The version strategy a value holds: that of a `VersionStrategyObject`, or an object
+    /// of an application's own class.
     pub fn of(value: &Value) -> Option<Arc<dyn VersionStrategyInterface>> {
-        let object = value.as_object()?.downcast_ref::<Self>()?;
-        Some(Arc::clone(&object.strategy))
+        if let Some(object) = value.as_object()?.downcast_ref::<Self>() {
+            return Some(Arc::clone(&object.strategy));
+        }
+        Some(CalledObject::of(value, VERSION_STRATEGY_INTERFACE)?)
     }
 }
 
@@ -255,10 +326,13 @@ impl ContextObject {
         Value::new_object(Self { class, context })
     }
 
-    /// The context a value holds, if it is a `ContextObject`.
+    /// The context a value holds: that of a `ContextObject`, or an object
+    /// of an application's own class.
     pub fn of(value: &Value) -> Option<Arc<dyn ContextInterface>> {
-        let object = value.as_object()?.downcast_ref::<Self>()?;
-        Some(Arc::clone(&object.context))
+        if let Some(object) = value.as_object()?.downcast_ref::<Self>() {
+            return Some(Arc::clone(&object.context));
+        }
+        Some(CalledObject::of(value, CONTEXT_INTERFACE)?)
     }
 }
 

@@ -1,0 +1,76 @@
+{
+    "a_value": {
+        "class": "Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage",
+        "method": "evaluate",
+        "expression": "found(a)",
+        "variables": {
+            "a": 5
+        },
+        "gives": 5
+    },
+    "an_exception": {
+        "class": "Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage",
+        "method": "evaluate",
+        "expression": "found(a)",
+        "variables": {
+            "a": null,
+            "b": 1
+        },
+        "throws": "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException",
+        "message": "Nothing in a, b.",
+        "status": 404
+    },
+    "the_source": {
+        "class": "Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage",
+        "method": "compile",
+        "expression": "found(a ~ \"x\")",
+        "variables": [
+            "a"
+        ],
+        "gives": "found(($a . \"x\"))"
+    },
+    "a_php_function": {
+        "class": "Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage",
+        "method": "evaluate",
+        "expression": "upper(\"text\")",
+        "variables": [],
+        "gives": "TEXT"
+    },
+    "the_source_of_a_php_function": {
+        "class": "Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage",
+        "method": "compile",
+        "expression": "upper(\"text\")",
+        "variables": [],
+        "gives": "\\strtoupper(\"text\")"
+    },
+    "the_language_of_the_container": {
+        "class": "Symfony\\Component\\DependencyInjection\\ExpressionLanguage",
+        "method": "evaluate",
+        "expression": "found(a) + 1",
+        "variables": {
+            "a": 5
+        },
+        "gives": 6
+    },
+    "a_function_of_the_container": {
+        "class": "Symfony\\Component\\DependencyInjection\\ExpressionLanguage",
+        "method": "compile",
+        "expression": "parameter(\"x\")",
+        "variables": [],
+        "gives": "$container->getParameter(\"x\")"
+    },
+    "an_unknown_function": {
+        "class": "Symfony\\Component\\ExpressionLanguage\\ExpressionLanguage",
+        "method": "evaluate",
+        "expression": "other(1)",
+        "variables": [],
+        "throws": "Symfony\\Component\\ExpressionLanguage\\SyntaxError",
+        "message": "The function \"other\" does not exist around position 1 for expression `other(1)`.",
+        "status": null
+    },
+    "the_function": {
+        "name": "found",
+        "compiler": "found(1)",
+        "evaluator": 7
+    }
+}

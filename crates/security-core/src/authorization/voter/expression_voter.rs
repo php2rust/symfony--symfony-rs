@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{PhpArray, Thrown, Value};
+use php2rs_compatibility_tools::value::{PhpArray, Value};
 use symfony_expression_language::expression::Expression;
 
 use super::voter_interface::{
@@ -142,11 +142,7 @@ impl ExpressionVoter {
 
 /// An expression-language error as a security `Error`.
 fn thrown(error: &symfony_expression_language::syntax_error::Error) -> Error {
-    Error::thrown(Thrown::new(
-        error.class().name(),
-        error.message().to_string_lossy().into_owned(),
-        0,
-    ))
+    Error::thrown(error.to_thrown())
 }
 
 impl VoterInterface for ExpressionVoter {

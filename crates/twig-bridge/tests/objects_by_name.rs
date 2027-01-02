@@ -221,7 +221,7 @@ fn an_environment_has_the_globals(shop: Arc<EnvironmentObject>) {
     Value::Null,
     php_array!["needs_is_sandboxed" => true, "needs_environment" => true]
 )]
-#[case::test(
+#[case::twig_test(
     "own_test",
     CallableKind::Test,
     "c",

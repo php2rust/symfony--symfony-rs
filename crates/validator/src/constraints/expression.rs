@@ -150,11 +150,7 @@ crate::constraint!(Expression {
 
 /// An expression-language exception as the validator passes it on.
 pub(crate) fn expression_error(error: &ExpressionError) -> Error {
-    Error::php(Thrown::new(
-        error.class().name(),
-        error.message().clone(),
-        0,
-    ))
+    Error::php(error.to_thrown())
 }
 
 /// The variables an expression of `Expression` and `When` sees: the

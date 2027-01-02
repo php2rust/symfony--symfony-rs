@@ -15,11 +15,12 @@ use symfony_http_foundation::request::Request;
 use symfony_http_foundation::request_matcher_object::REQUEST_MATCHER_INTERFACE;
 use symfony_http_foundation::request_object::RequestObject;
 use symfony_security_core::authentication::token::{TokenRef, UsernamePasswordToken};
-use symfony_security_core::exception::Error;
+use symfony_security_core::exception::{Class, Error};
 use symfony_security_core::user::ObjectUser;
 use symfony_security_core::user::php_objects::{
     PASSWORD_UPGRADER_INTERFACE, USER_CHECKER_INTERFACE, USER_PROVIDER_INTERFACE,
 };
+use symfony_security_http::authentication::authenticator_manager::AuthenticatorObject;
 
 use crate::objects_by_name::{AppUser, Case, call, construct, list, recorded, told, user};
 
@@ -334,4 +335,52 @@ fn an_own_request_matcher() -> Case {
 #[case::an_own_request_matcher("an_own_request_matcher", an_own_request_matcher())]
 fn the_objects_of_an_application_work_as_in_php(#[case] name: &str, #[case] actual: Case) {
     assert_eq!(told(actual), recorded(name));
+}
+
+/// A translator of an application: each message becomes `foo`.
+#[derive(Debug)]
+struct AppTranslator;
+
+impl PhpObject for AppTranslator {
+    fn class(&self) -> &'static str {
+        "AppTranslator"
+    }
+
+    fn properties(&self) -> PhpArray {
+        PhpArray::new()
+    }
+
+    fn instance_of(&self, class: &str) -> bool {
+        class == "Symfony\\Contracts\\Translation\\TranslatorInterface"
+    }
+
+    fn call_method(&self, name: &str, _: &[Value]) -> Option<Case> {
+        (name == "trans").then(|| Ok("foo".into()))
+    }
+}
+
+/// `testAuthenticationFailureWithTranslator()` of upstream's
+/// `JsonLoginAuthenticatorTest`, with the method call of the service
+/// `security.authenticator.json_login`.
+#[test]
+fn the_json_login_service_gets_the_translator() {
+    let http_utils = construct(
+        "Symfony\\Component\\Security\\Http\\HttpUtils",
+        &php_array![],
+    );
+    let users = Value::new_object(AppUsers::default());
+    let authenticator = construct(
+        "Symfony\\Component\\Security\\Http\\Authenticator\\JsonLoginAuthenticator",
+        &php_array![http_utils, users],
+    );
+    let translator = Value::new_object(AppTranslator);
+    call(&authenticator, "setTranslator", &[translator]).unwrap();
+    let request = Handle::new(Request::default());
+    let response = AuthenticatorObject::of(&authenticator)
+        .unwrap()
+        .on_authentication_failure(&request, &Error::new(Class::Authentication, ""))
+        .unwrap()
+        .unwrap();
+    let content = response.with(|r| r.get_content().unwrap().clone());
+    assert_eq!(content.to_string_lossy(), r#"{"error":"foo"}"#);
 }

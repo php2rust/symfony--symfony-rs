@@ -167,7 +167,7 @@ fn is_template(value: &Value) -> bool {
 }
 
 fn thrown(e: Thrown) -> Error {
-    Error::exception(e.class, e.message.as_bytes().to_vec())
+    Error::from(e)
 }
 
 /// The `dump()` function of templates.

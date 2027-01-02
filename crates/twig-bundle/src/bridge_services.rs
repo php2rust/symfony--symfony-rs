@@ -436,7 +436,7 @@ fn register_serializer(registry: &mut ClassRegistry) {
         let given = argument(arguments, 0, "serializer")
             .cloned()
             .unwrap_or_default();
-        let serializer = symfony_serializer::component_object::ComponentObject::of(&given)
+        let serializer = symfony_serializer::dependency_injection::component_of(&given)
             .filter(|c| c.as_serializer().is_some() || c.as_normalizer().is_some())
             .ok_or_else(|| {
                 type_error(

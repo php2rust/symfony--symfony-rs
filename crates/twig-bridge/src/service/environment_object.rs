@@ -9,10 +9,10 @@
 
 use std::cell::RefCell;
 use std::collections::HashMap;
-use std::fmt;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, Weak};
+use std::{fmt, ptr};
 
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpObject, PhpString, Thrown, Value};
 use twig::runtime::escaper::EscaperRuntime;
@@ -88,7 +88,7 @@ fn undefined_callback(callable: &Value, name: &[u8]) -> Result<(), twig::Error> 
                 format!("Call to undefined method {}::{method}()", object.class()),
             )
         })?
-        .map_err(|e| twig::Error::exception(e.class, e.message.as_bytes().to_vec()))?;
+        .map_err(twig::Error::from)?;
     match result {
         Value::Bool(false) => Ok(()),
         other => Err(twig::Error::logic(format!(
@@ -98,9 +98,12 @@ fn undefined_callback(callable: &Value, name: &[u8]) -> Result<(), twig::Error> 
     }
 }
 
+/// An environment, and the service that built it.
+type Built = (Rc<Environment>, Weak<EnvironmentObject>);
+
 thread_local! {
-    /// The environment each service built on this thread, by service id.
-    static ENVIRONMENTS: RefCell<HashMap<usize, Rc<Environment>>> = RefCell::default();
+    /// What each service built on this thread, by service id.
+    static ENVIRONMENTS: RefCell<HashMap<usize, Built>> = RefCell::default();
 }
 
 /// How the environment meets lazy objects (a container's `lazy: true`
@@ -197,6 +200,18 @@ impl EnvironmentObject {
         super::downcast(value)
     }
 
+    /// The service that built `environment` on this thread: what PHP code
+    /// gets as `Environment`.
+    pub(super) fn running(environment: &Environment) -> Option<Arc<Self>> {
+        ENVIRONMENTS.with(|environments| {
+            let environments = environments.borrow();
+            let mut built = environments.values();
+            built
+                .find(|(built, _)| ptr::eq(&raw const **built, environment))
+                .and_then(|(_, service)| service.upgrade())
+        })
+    }
+
     fn this(&self) -> Option<Arc<Self>> {
         self.this.upgrade()
     }
@@ -291,7 +306,12 @@ impl EnvironmentObject {
     /// The environment this thread built from this service, if any.
     #[must_use]
     pub fn built_here(&self) -> Option<Rc<Environment>> {
-        ENVIRONMENTS.with(|environments| environments.borrow().get(&self.id).cloned())
+        ENVIRONMENTS.with(|environments| {
+            let environments = environments.borrow();
+            environments
+                .get(&self.id)
+                .map(|(built, _)| Rc::clone(built))
+        })
     }
 
     /// Runs `f` on this thread's environment, built first if needed.
@@ -322,7 +342,7 @@ impl EnvironmentObject {
         ENVIRONMENTS.with(|environments| {
             environments
                 .borrow_mut()
-                .insert(self.id, Rc::clone(&environment));
+                .insert(self.id, (Rc::clone(&environment), self.this.clone()));
         });
         self.built.store(true, Ordering::Relaxed);
         Ok(environment)

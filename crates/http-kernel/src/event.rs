@@ -203,7 +203,8 @@ pub trait ExpressionEvaluator: Send + Sync {
 
 impl ExpressionEvaluator for ExpressionLanguage {
     fn evaluate(&self, expression: &Expression, values: &PhpArray) -> Result<Value, Throwable> {
-        Self::evaluate(self, expression.clone(), values).map_err(|e| -> Throwable { Arc::new(e) })
+        Self::evaluate(self, expression.clone(), values)
+            .map_err(|e| -> Throwable { Arc::new(e.to_thrown()) })
     }
 
     fn reads_only(&self, expression: &Expression, names: &[&str]) -> bool {

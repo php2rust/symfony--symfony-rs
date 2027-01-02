@@ -13,18 +13,22 @@
 
 use std::sync::Arc;
 
-use php2rs_compatibility_tools::value::{Handle, PhpArray, Thrown, Value, json, php_array};
+use php2rs_compatibility_tools::value::{
+    Handle, PhpArray, PhpObject as _, Thrown, Value, json, php_array,
+};
 use php2rs_rustfony_http_kernel::controller::{
     Controller, ControllerResult, Parameter, ResponseHandle,
 };
+use php2rs_rustfony_http_kernel::disallow_robots_indexing_listener::DisallowRobotsIndexingListener;
 use php2rs_rustfony_http_kernel::event::{
     ControllerArgumentsEvent, ExceptionEvent, FinishRequestEvent, RequestEvent, ResponseEvent,
     TerminateEvent, ViewEvent,
 };
-use php2rs_rustfony_http_kernel::event_object::with_value;
+use php2rs_rustfony_http_kernel::event_object::{with_event, with_value};
 use rstest::rstest;
 use serde_json::{Value as Json, json};
 use symfony_event_dispatcher::EventObject;
+use symfony_event_dispatcher::dependency_injection::{CallableObject, register_event_reader};
 use symfony_http_foundation::header_bag::ResponseHeaderBag;
 use symfony_http_foundation::redirect_response;
 use symfony_http_foundation::request::Request;
@@ -176,6 +180,30 @@ fn a_listener_uses_the_event_as_in_php(#[case] name: &str) {
     let mut cases = cases.as_array().unwrap().iter();
     let case = cases.find(|case| case["name"] == name).unwrap();
     assert_eq!(&replay(case), case);
+}
+
+/// A listener of an application that calls the Symfony listener it
+/// decorates: `$this->decorated->onResponse($event)`.
+#[test]
+fn a_listener_calls_a_symfony_listener_as_in_php() {
+    register_event_reader(with_event);
+    let response = response("first");
+    let mut event = ResponseEvent::new(kernel(), request(), 1, response.clone(), None);
+    let decorated = CallableObject::subscriber(Arc::new(DisallowRobotsIndexingListener));
+    let mut replayed = json!({"name": "a_decorated_listener"});
+    let mut listener = |event: &Value| {
+        let call = |method| decorated.call_method(method, std::slice::from_ref(event));
+        replayed["gives"] = shown(&call("onResponse").unwrap().unwrap());
+        replayed["has_other_method"] = call("onKernelResponse").is_some().into();
+        Ok(())
+    };
+    with_value(&mut event, &mut listener).unwrap().unwrap();
+    replayed["header"] = response
+        .with(|response| response.headers().get("X-Robots-Tag", None))
+        .map(|header| header.to_string_lossy().into_owned())
+        .into();
+    let cases: Json = serde_json::from_str(include_str!("data/event_object.json")).unwrap();
+    assert_eq!(&replayed, cases.as_array().unwrap().last().unwrap());
 }
 
 /// Calls `method` of the value of `event` as a listener does.

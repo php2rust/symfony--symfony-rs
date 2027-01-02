@@ -111,8 +111,7 @@ impl ExtensionObject {
         let Some(lazy) = &self.lazy else {
             return Ok(Arc::clone(self));
         };
-        let service = (lazy.initialize)(&lazy.object)
-            .map_err(|e| twig::Error::exception(e.class, e.message.as_bytes().to_vec()))?;
+        let service = (lazy.initialize)(&lazy.object).map_err(twig::Error::from)?;
         let own = || Self::of_php_object(&service).map(Arc::new);
         Self::of(&service).or_else(own).ok_or_else(|| {
             twig::Error::logic(format!(

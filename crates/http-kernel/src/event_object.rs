@@ -13,7 +13,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use php2rs_compatibility_tools::value::{PhpArray, PhpObject, Thrown, Value};
 use symfony_dependency_injection::closure::Closure;
-use symfony_event_dispatcher::dependency_injection::CallWithValue;
+use symfony_event_dispatcher::dependency_injection::{CallWithValue, ListenWithEvent};
 use symfony_event_dispatcher::{EventObject, Throwable as ListenerError};
 use symfony_http_foundation::request_object::RequestObject;
 use symfony_http_foundation::request_stack::RequestHandle;
@@ -389,6 +389,31 @@ pub fn with_value(
     let changed = KernelEventObject::of(&value)?.state().clone();
     changed.store(event);
     Some(result)
+}
+
+/// Calls a listener of the port with the kernel event that `value` holds,
+/// and puts what it changed into the value; `None` for another value.
+pub fn with_event(value: &Value, listen: &mut ListenWithEvent<'_>) -> Option<Result<(), Thrown>> {
+    let object = KernelEventObject::of(value)?;
+    // The lock is free during the call: the listener can use the object.
+    let mut state = object.state().clone();
+    let result = match &mut state {
+        State::Request(event) => listen(event),
+        State::Controller(event) => listen(event),
+        State::Arguments(event) => listen(event),
+        State::View(event) => listen(&mut **event),
+        State::Response(event) => listen(event),
+        State::Finish(event) => listen(event),
+        State::Terminate(event) => listen(event),
+        State::Exception(event) => listen(&mut **event),
+    };
+    *object.state() = state;
+    Some(result.map_err(|error| {
+        let error = Throwable::from(error);
+        let thrown = to_thrown(&*error);
+        *object.failure() = Some(error);
+        thrown
+    }))
 }
 
 /// `$closure($event)`, for a closure of the container

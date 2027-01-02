@@ -17,10 +17,10 @@ use php2rs_compatibility_tools::value::value::{Object as PhpHandle, Thrown};
 use symfony_dependency_injection::exception::to_thrown;
 use symfony_dependency_injection::service_object;
 
-use super::event_dispatcher_object::intern;
+use super::event_dispatcher_object::{full_dispatcher_of, intern};
 use crate::interface::EventDispatcherInterface;
-use crate::listener::{Callable, Object};
-use crate::{EventObject, Throwable};
+use crate::listener::{Callable, Object, UndefinedMethod};
+use crate::{EventDispatcher, EventObject, Throwable};
 
 const STOPPABLE_EVENT_INTERFACE: &str = "Psr\\EventDispatcher\\StoppableEventInterface";
 
@@ -81,6 +81,70 @@ pub fn register_event_converter(converter: EventConverter) {
         .any(|known| std::ptr::fn_addr_eq(*known, converter))
     {
         converters.push(converter);
+    }
+}
+
+/// What a listener of the port does with a Rust event.
+pub type ListenWithEvent<'a> = dyn FnMut(&mut dyn EventObject) -> Result<(), Throwable> + 'a;
+
+/// Calls the listener with the Rust event of a PHP value, and puts the
+/// changes of the event into the value; `None` for another value.
+pub type EventReader = fn(&Value, &mut ListenWithEvent<'_>) -> Option<Result<(), Thrown>>;
+
+static EVENT_READERS: Mutex<Vec<EventReader>> = Mutex::new(Vec::new());
+
+/// Registers `reader`, which gives a listener of the port the Rust event of
+/// a PHP value, for PHP-style code that calls the listener
+/// (`$this->decorated->onKernelRequest($event)`); a reader registered again
+/// is kept once.
+pub fn register_event_reader(reader: EventReader) {
+    let mut readers = EVENT_READERS.lock().unwrap_or_else(PoisonError::into_inner);
+    if !readers
+        .iter()
+        .any(|known| std::ptr::fn_addr_eq(*known, reader))
+    {
+        readers.push(reader);
+    }
+}
+
+/// `$listener->$method($event, $eventName, $dispatcher)`, called by
+/// PHP-style code; `None` when the listener has no such method.
+pub(super) fn call_listener(
+    listener: &Object,
+    method: &str,
+    arguments: &[Value],
+) -> Option<Result<Value, Thrown>> {
+    let event = arguments.first()?;
+    let event_name = arguments.get(1).and_then(Value::to_php_string);
+    let event_name =
+        event_name.map_or_else(String::new, |name| name.to_string_lossy().into_owned());
+    let dispatcher = arguments.get(2).and_then(full_dispatcher_of);
+    let dispatcher = dispatcher.unwrap_or_else(|| Arc::new(EventDispatcher::new()));
+    let mut is_undefined = false;
+    let mut listen = |event: &mut dyn EventObject| {
+        let result = listener.call(method, event, &event_name, &*dispatcher);
+        is_undefined = matches!(&result, Err(error) if error.is::<UndefinedMethod>());
+        result
+    };
+    let readers = EVENT_READERS
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clone();
+    let result = readers
+        .into_iter()
+        .find_map(|reader| reader(event, &mut listen))
+        .or_else(|| {
+            let mut event = ValueEvent::new(Arc::clone(event.as_object()?));
+            Some(listen(&mut event).map_err(thrown))
+        })?;
+    (!is_undefined).then(|| result.map(|()| Value::Null))
+}
+
+/// A listener's error as PHP-style code gets it.
+fn thrown(error: Throwable) -> Thrown {
+    match error.downcast::<Thrown>() {
+        Ok(thrown) => *thrown,
+        Err(error) => Thrown::new("Error", error.to_string(), 0),
     }
 }
 

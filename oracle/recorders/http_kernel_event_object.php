@@ -20,6 +20,7 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\Event\TerminateEvent;
 use Symfony\Component\HttpKernel\Event\ViewEvent;
+use Symfony\Component\HttpKernel\EventListener\DisallowRobotsIndexingListener;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 
 $kernel = new class implements HttpKernelInterface {
@@ -78,4 +79,14 @@ foreach ($cases as $name => [$make, $calls]) {
         'is' => array_map(static fn ($class) => $event instanceof $class, [KernelEvent::class => KernelEvent::class, RequestEvent::class => RequestEvent::class, ResponseEvent::class => ResponseEvent::class]),
     ];
 }
+
+// A listener of an application that calls the Symfony listener it decorates.
+$event = new ResponseEvent($kernel, $request, 1, new Response('first'));
+$decorated = new DisallowRobotsIndexingListener();
+$recorded[] = [
+    'name' => 'a_decorated_listener',
+    'gives' => $decorated->onResponse($event),
+    'header' => $event->getResponse()->headers->get('X-Robots-Tag'),
+    'has_other_method' => method_exists($decorated, 'onKernelResponse'),
+];
 echo json_encode($recorded, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), "\n";

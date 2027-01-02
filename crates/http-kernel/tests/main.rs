@@ -75,6 +75,7 @@ mod event_object_recorded;
 mod exception_data_collector_test;
 mod exception_event_test;
 mod expression_collector_test;
+mod expression_functions_recorded;
 mod expression_lint_command_test;
 mod file_profiler_storage_test;
 mod flatten_exception_test;
