@@ -4,8 +4,8 @@
 //! An interval that converts to seconds (a number, `PT…` without days,
 //! months or years, `N sec|min|hour` texts) is computed from the start
 //! date with the floating-point arithmetic PHP uses; any other interval
-//! walks a `DatePeriod` from the start date (php-date's
-//! `period_step()`/`period_step_iso()`).
+//! walks a `DatePeriod` from the wall clock time of the start date
+//! (php-date's `period_step()`/`period_step_iso()`).
 //!
 //! Symfony source copyright (c) Fabien Potencier; distributed under MIT.
 //!
@@ -13,7 +13,9 @@
 
 use std::sync::{Mutex, PoisonError};
 
-use php2rs_compatibility_tools::date::{DateError, DateTimeImmutable, RelativeInterval};
+use php2rs_compatibility_tools::date::{
+    DateError, DateTimeImmutable, DateTimeZone, RelativeInterval,
+};
 use php2rs_compatibility_tools::value::date_interval::DateInterval;
 use php2rs_compatibility_tools::value::numeric::float_to_string;
 use php2rs_compatibility_tools::value::{Key, PhpArray, PhpString, Value};
@@ -377,6 +379,97 @@ impl PeriodicalTrigger {
             .map(|d| d.set_timezone(&from.get_timezone()))
             .map_err(|e| date_error(&e))
     }
+
+    /// The next run of an interval that walks the calendar: a
+    /// `\DatePeriod` on the wall clock time of the "from" date, so that a
+    /// run moved by a clock change does not shift the following ones. Its
+    /// end date is loose (one more day); the result is compared with
+    /// `until` in real time.
+    fn next_calendar_run(
+        &self,
+        interval: &CalendarInterval,
+        run: &DateTimeImmutable,
+        from: &DateTimeImmutable,
+    ) -> Result<Option<DateTimeImmutable>> {
+        let timezone = from.get_timezone();
+        let start = wall_clock(from)?;
+        let end = wall_clock(&self.until.set_timezone(&timezone))?
+            .modify("+1 day")
+            .map_err(|e| date_error(&e))?;
+        // Whatever the UTC offsets, a wall clock time two days before
+        // `run` is before `run`: such runs are skipped without converting
+        // them.
+        let skip_until = wall_clock(&run.set_timezone(&timezone))?
+            .modify("-2 days")
+            .map_err(|e| date_error(&e))?;
+        let mut current = start.clone();
+        let mut previous: Option<DateTimeImmutable> = None;
+        while current < end {
+            if previous.as_ref().is_some_and(|p| current <= *p) {
+                return Err(Error::invalid_argument(format!(
+                    "The interval of the \"{}\" trigger does not move the run date forward. Consider using a cron expression instead.",
+                    self.description
+                )));
+            }
+            // A day skipped by the timezone (Pacific/Apia on 2011-12-30)
+            // maps two elements to the same instant: such a run is
+            // skipped.
+            if current > skip_until {
+                // The exact start date can be the second occurrence of a
+                // repeated time.
+                let next = if current == start {
+                    from.clone()
+                } else {
+                    at_wall_clock(&current, &timezone)?
+                };
+                if *run < next {
+                    // A run moved out of a nonexistent time can end up
+                    // after the end date.
+                    return Ok((self.until > next).then_some(next));
+                }
+            }
+            let next = interval.step(&current)?;
+            previous = Some(std::mem::replace(&mut current, next));
+        }
+        Ok(None)
+    }
+}
+
+const WALL_CLOCK: &str = "Y-m-d H:i:s.u";
+
+/// The wall clock time of `date`, as a UTC date.
+fn wall_clock(date: &DateTimeImmutable) -> Result<DateTimeImmutable> {
+    DateTimeImmutable::new(&date.format(WALL_CLOCK), Some(&DateTimeZone::utc()))
+        .map_err(|e| date_error(&e))
+}
+
+/// `toTimezone()`: the instant at which `timezone` shows a wall clock time.
+fn at_wall_clock(
+    wall_clock: &DateTimeImmutable,
+    timezone: &DateTimeZone,
+) -> Result<DateTimeImmutable> {
+    let formatted = wall_clock.format(WALL_CLOCK);
+    let date = DateTimeImmutable::new(&formatted, Some(timezone)).map_err(|e| date_error(&e))?;
+
+    // PHP can resolve a repeated time to its second occurrence, use the
+    // first one.
+    let offset = date.get_offset();
+    let previous_offset = date
+        .modify("-1 day")
+        .map_err(|e| date_error(&e))?
+        .get_offset();
+    if previous_offset > offset {
+        let first = date
+            .set_timezone(&DateTimeZone::utc())
+            .modify(&format!("-{} seconds", previous_offset - offset))
+            .map_err(|e| date_error(&e))?
+            .set_timezone(timezone);
+        if first.format(WALL_CLOCK) == formatted && first.get_offset() == previous_offset {
+            return Ok(first);
+        }
+    }
+
+    Ok(date)
 }
 
 impl TriggerInterface for PeriodicalTrigger {
@@ -427,30 +520,11 @@ impl TriggerInterface for PeriodicalTrigger {
                 next = Self::at((passed + 2.0) * self.interval_in_seconds + start, &from)?;
             }
             if from > next {
-                return Ok(Some(from));
+                next = from;
             }
             return Ok((self.until > next).then_some(next));
         };
-        // new \DatePeriod($from, $interval, $until), walked from the start.
-        if from >= self.until {
-            return Ok(None);
-        }
-        let mut next = from;
-        let mut previous: Option<DateTimeImmutable> = None;
-        while *run >= next {
-            if previous.as_ref().is_some_and(|p| next <= *p) {
-                return Err(Error::invalid_argument(format!(
-                    "The interval of the \"{}\" trigger does not move the run date forward. Consider using a cron expression instead.",
-                    self.description
-                )));
-            }
-            let current = interval.step(&next)?;
-            previous = Some(std::mem::replace(&mut next, current));
-            if next >= self.until {
-                return Ok(None);
-            }
-        }
-        Ok(Some(next))
+        self.next_calendar_run(interval, run, &from)
     }
 }
 
