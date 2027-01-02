@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, PoisonError, RwLock};
 
 use php2rs_compatibility_tools::value::object::EnumCase;
-use php2rs_compatibility_tools::value::{Object, PhpArray, PhpObject, Value};
+use php2rs_compatibility_tools::value::{Object, Value};
 
 use crate::mapping::factory::ClassMetadataFactoryInterface;
 use crate::normalizer::property_normalizer::{get_value, reflection_class, stored_value};
@@ -120,16 +120,6 @@ impl ClassDiscriminatorMapping {
     /// `getDefaultType()`.
     pub fn get_default_type(&self) -> Option<&str> {
         self.default_type.as_deref()
-    }
-}
-
-impl PhpObject for ClassDiscriminatorMapping {
-    fn class(&self) -> &'static str {
-        "Symfony\\Component\\Serializer\\Mapping\\ClassDiscriminatorMapping"
-    }
-
-    fn properties(&self) -> PhpArray {
-        PhpArray::new()
     }
 }
 

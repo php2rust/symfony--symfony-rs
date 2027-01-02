@@ -37,6 +37,23 @@
     "denormalize_name": {
         "gives": "d:amount:::"
     },
+    "json_encode": {
+        "gives": "[\"\\u003C\u00e9\\u003E\",\"\\/\"]"
+    },
+    "json_encode_context": {
+        "gives": "[\"<\\u00e9>\",\"/\"]"
+    },
+    "json_decode": {
+        "gives": [
+            1,
+            "a"
+        ]
+    },
+    "json_decode_depth": {
+        "throws": "Symfony\\Component\\Serializer\\Exception\\NotEncodableValueException",
+        "message": "Maximum stack depth exceeded",
+        "code": 0
+    },
     "unknown_format": {
         "throws": "Symfony\\Component\\Serializer\\Exception\\UnsupportedFormatException",
         "message": "Serialization for the format \"json\" is not supported.",

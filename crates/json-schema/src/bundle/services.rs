@@ -183,6 +183,7 @@ mod serializer {
     use symfony_serializer::dependency_injection::service_objects::Shared;
     use symfony_serializer::mapping::ClassDiscriminatorResolverInterface;
     use symfony_serializer::mapping::factory::ClassMetadataFactoryInterface;
+    use symfony_serializer::mapping::objects::ObjectMethods;
     use symfony_serializer::name_converter_object::{
         NAME_CONVERTER_INTERFACE, NameConverterObject,
     };
@@ -190,7 +191,7 @@ mod serializer {
     use super::{SCHEMA_GENERATOR, optional};
     use crate::GeneratorOptions;
 
-    fn shared<T: ?Sized + Send + Sync + 'static>(value: &Value) -> Option<Arc<T>> {
+    fn shared<T: ?Sized + ObjectMethods + 'static>(value: &Value) -> Option<Arc<T>> {
         Shared::<T>::of(value)
     }
 

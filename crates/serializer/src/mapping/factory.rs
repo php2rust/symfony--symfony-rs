@@ -17,7 +17,8 @@ use psr_cache::{CacheItemInterface, CacheItemPoolInterface};
 use crate::exception::Error;
 use crate::mapping::ClassMetadata;
 use crate::mapping::loader::LoaderInterface;
-use crate::mapping::serialization::{ClassMetadataObject, class_metadata_of};
+use crate::mapping::objects::ClassMetadataObject;
+use crate::mapping::serialization::class_metadata_of;
 use crate::{ClassOrObject, Result, php};
 
 /// `ClassMetadataFactoryInterface`.

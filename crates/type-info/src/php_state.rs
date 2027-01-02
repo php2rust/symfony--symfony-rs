@@ -43,7 +43,7 @@ fn list(types: &[Type]) -> Value {
     Value::Array(PhpArray::list(types.iter().map(object)))
 }
 
-fn shape(items: &[(Key, ShapeItem)]) -> Value {
+pub(crate) fn shape(items: &[(Key, ShapeItem)]) -> Value {
     let mut shape = PhpArray::new();
     for (key, item) in items {
         let item = php_array!["type" => object(&item.ty), "optional" => item.optional];

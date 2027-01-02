@@ -284,6 +284,42 @@ impl ViolationObject {
     }
 }
 
+impl ViolationObject {
+    /// `new ConstraintViolation(...$arguments)`.
+    ///
+    /// # Errors
+    ///
+    /// A `TypeError` for a message that is no text, and what the methods of
+    /// an application's constraint throw.
+    pub fn construct(arguments: &[Value]) -> Result<Value, Thrown> {
+        let argument = |index: usize| arguments.get(index).cloned().unwrap_or(Value::Null);
+        let text = |index: usize| match argument(index) {
+            Value::Null => None,
+            given => given.to_php_string_or_stringable(),
+        };
+        let lossy = |index: usize| text(index).map(|text| text.to_string_lossy().into_owned());
+        let parameters = argument(2).as_array().cloned().unwrap_or_default();
+        let plural = argument(6);
+        let constraint = argument(8);
+        let constraint = crate::validator::ConstraintObject::constraint_of(&constraint)
+            .transpose()
+            .map_err(|error| error.to_thrown())?;
+        let violation = ConstraintViolation::new(
+            Message::from_value(argument(0))?,
+            text(1),
+            parameters,
+            argument(3),
+            lossy(4),
+            argument(5),
+        )
+        .with_plural((!plural.is_null()).then(|| ops::to_int(&plural)))
+        .with_code(lossy(7))
+        .with_constraint(constraint)
+        .with_cause(argument(9));
+        Ok(Self::value(std::sync::Arc::new(violation)))
+    }
+}
+
 impl php2rs_compatibility_tools::value::PhpObject for ViolationObject {
     fn class(&self) -> &str {
         CLASS
